@@ -154,6 +154,9 @@ $check( 'output: static effect loads only the static sheet', $output['features']
 $output = Renderer::output( $fx->normalize( array( 'anim' => array( array( 'effect' => 'reveal.fade' ) ) ) ) );
 $check( 'output: reveal loads reveal sheet', $output['features'], array( 'motion:reveal' ) );
 
+$output = Renderer::output( $fx->normalize( array( 'anim' => array( array( 'id' => 'blur', 'effect' => 'scroll.blur-reveal' ) ), 'devices' => array( 'mobile' => array( 'off' => array( 'blur' ) ) ) ), 'neco/shaped-cover' ) );
+$check( 'output: scroll reveal mobile-off flag reaches runtime', $output['data']['data-neco-off'] ?? '', 'sr' );
+
 /* ------------------------------------------------------------------ Assets on a real page */
 
 $admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );

@@ -52,7 +52,9 @@ function InspectorResult( { analysis }: { analysis: Analysis } ) {
 							<li
 								key={ `${ candidate.order }-${ i }` }
 								className={
-									i === 0 ? 'is-winner' : 'is-overridden'
+									candidate === analysis.winner
+										? 'is-winner'
+										: 'is-candidate'
 								}
 							>
 								<code>{ candidate.value }</code>
@@ -70,7 +72,7 @@ function InspectorResult( { analysis }: { analysis: Analysis } ) {
 										? `（レイヤー: ${ candidate.layer }）`
 										: '' }
 								</span>
-								{ i > 0 && (
+								{ analysis.winner && i > 0 && (
 									<span className="neco-inspector__state">
 										{ __(
 											'上書きされています',

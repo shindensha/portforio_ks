@@ -348,10 +348,13 @@ const revealScrollItems: RevealScrollItem[] = [];
 const pinItems: PinItem[] = [];
 
 function setupScrollScenes( el: HTMLElement ): void {
-	if ( reduceQuery.matches ) {
+	if ( reduceQuery.matches || ( isMobile && config.simplifyMobile ) ) {
+		if ( isMobile && config.simplifyMobile && el.dataset.necoPin ) {
+			el.style.setProperty( '--neco-pin-len-m', '0px' );
+		}
 		return;
 	}
-	if ( el.dataset.necoSr ) {
+	if ( el.dataset.necoSr && ! offOnThisDevice( el, 'sr' ) ) {
 		try {
 			const v = JSON.parse( el.dataset.necoSr );
 			revealScrollItems.push( {
@@ -373,7 +376,7 @@ function setupScrollScenes( el: HTMLElement ): void {
 		if ( isMobile && v.pinOnMobile === false ) {
 			return;
 		}
-		// The scroll length is already in the page CSS (so history restores land correctly).
+		// Activate the sticky stage; its scroll length was reserved before initialization.
 		el.classList.add( 'is-neco-pinned' );
 		pinItems.push( {
 			el,
@@ -571,6 +574,9 @@ function setupParallax( el: HTMLElement ): void {
 
 function update(): void {
 	ticking = false;
+	if ( reduceQuery.matches ) {
+		return;
+	}
 	const vh = window.innerHeight;
 	for ( const item of parallaxItems ) {
 		const rect = item.el.getBoundingClientRect();
@@ -658,6 +664,34 @@ function requestUpdate(): void {
 	}
 }
 
+/** Return scroll effects to readable, static content when the preference changes. */
+function stopScrollEffects(): void {
+	for ( const { el } of parallaxItems ) {
+		for ( const key of [ 'x', 'y', 'r', 's', 'o' ] ) {
+			el.style.removeProperty( `--neco-px-${ key }` );
+		}
+	}
+	for ( const { el } of bgItems ) {
+		el.style.removeProperty( '--neco-bgpx-y' );
+	}
+	for ( const { el } of revealScrollItems ) {
+		el.classList.remove( 'is-neco-sr' );
+		el.style.removeProperty( '--neco-sr-p' );
+	}
+	for ( const item of pinItems ) {
+		item.el.classList.remove( 'is-neco-pinned' );
+		item.el.style.removeProperty( '--neco-pin-p' );
+		applyLook( item.media, still() );
+		applyLook( item.content, still() );
+	}
+	parallaxItems.length = 0;
+	bgItems.length = 0;
+	revealScrollItems.length = 0;
+	pinItems.length = 0;
+	window.removeEventListener( 'scroll', requestUpdate );
+	window.removeEventListener( 'resize', requestUpdate );
+}
+
 /* ------------------------------------------------------------------ Start */
 
 function init(): void {
@@ -694,6 +728,9 @@ function init(): void {
 	// The visitor switched on reduced motion while reading.
 	reduceQuery.addEventListener?.( 'change', ( event ) => {
 		if ( event.matches ) {
+			revealObserver?.disconnect();
+			loopObserver?.disconnect();
+			stopScrollEffects();
 			document
 				.querySelectorAll< HTMLElement >( '.neco-rv' )
 				.forEach( finish );

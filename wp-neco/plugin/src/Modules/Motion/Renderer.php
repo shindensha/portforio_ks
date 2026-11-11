@@ -195,6 +195,9 @@ final class Renderer {
 					'distance' => $sr['distance'],
 				)
 			);
+			if ( $sr['mobileOff'] ) {
+				$off[] = 'sr';
+			}
 		}
 
 		if ( isset( $groups['pin'] ) ) {
@@ -202,8 +205,8 @@ final class Renderer {
 			$classes[]  = 'neco-pin';
 			$features[] = 'motion:scroll';
 			$data['data-neco-pin'] = (string) wp_json_encode( array_diff_key( $pin, array_flip( array( 'group', 'id', 'key', 'effect', 'mobileOff' ) ) ) );
-			// Scroll length beyond one screen, in the page CSS so the page has its final height
-			// before any script runs (history restores and anchors land in the right place).
+			// Reserve scroll lengths before initialization so reload/history restores keep their position.
+			// The sticky stage is activated only when the runtime can run the scene.
 			$style[] = '--neco-pin-len:' . max( 0, $pin['distance'] - 100 ) . 'vh';
 			$style[] = '--neco-pin-len-m:' . ( $pin['pinOnMobile'] && ! $pin['mobileOff'] ? max( 0, $pin['distanceMobile'] - 100 ) : 0 ) . 'vh';
 			if ( $pin['mobileOff'] ) {

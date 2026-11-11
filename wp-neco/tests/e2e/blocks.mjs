@@ -413,6 +413,9 @@ try {
 
 	t.check( 'blocks: no JavaScript errors', errors, [] );
 	await context.close();
+} catch ( error ) {
+	t.ok( 'suite completed without exception', false );
+	throw error;
 } finally {
 	for ( const id of cleanup ) {
 		try {

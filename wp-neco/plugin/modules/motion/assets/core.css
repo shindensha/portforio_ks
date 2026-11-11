@@ -271,7 +271,7 @@
 		height: calc(100vh + var(--neco-pin-len, 140vh));
 	}
 
-	.neco-pin > .neco-pinned__stage {
+	.neco-pin.is-neco-pinned > .neco-pinned__stage {
 		position: sticky;
 		top: 0;
 		height: 100vh;
@@ -288,6 +288,23 @@
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+	/* Also restore scenes armed before the preference changed, including inline pin styles. */
+	.neco-sc-blur-reveal.is-neco-sr :is(.wp-block-cover__inner-container, .neco-cover__content) {
+		opacity: 1;
+		translate: none;
+	}
+
+	.neco-sc-blur-reveal.is-neco-sr > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+		filter: none;
+		scale: none;
+	}
+
+	.neco-pin :is(.neco-pinned__media, .neco-pinned__content) {
+		transform: none !important;
+		opacity: 1 !important;
+		filter: none !important;
+	}
+
 	/* "fade-only": keep the fade, drop movement, clipping and spacing changes. */
 	.neco-rv.is-neco-armed:not(.is-neco-in):not([data-neco-split]),
 	.neco-rv[data-neco-split].is-neco-armed:not(.is-neco-in) .neco-rv-unit {

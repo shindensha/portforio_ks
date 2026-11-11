@@ -33,7 +33,7 @@ wp-neco/
 | 段階 | 状態 |
 | --- | --- |
 | M0 基盤 | 実装済み（2026-11-11）。CI は未設定 |
-| M1 既存機能の作り直し＋制作体験の核 | 実装済み（2026-11-11）。テストは別途実施予定 |
+| M1 既存機能の作り直し＋制作体験の核 | 主要機能を実装・検査済み（2026-11-11）。設計との差分が残るため、M1 全体は未合格。`docs/m1-audit-2026-11-11.md` を参照 |
 | M2 以降 | 未着手 |
 
 M0 に含まれるもの：モジュール基盤（13モジュールの定義と有効・無効）、設定レジストリ・継承の解決・保存、型別サニタイザー、権限、秘密情報の暗号化、外部通信の窓口、ロック、マイグレーション、監査ログ、ブロックの永続ID（necoId）、CSS 出力、使用分だけのアセット読込、REST（modules / settings / site / motion/effects）、管理画面「WP-NECO」、テーマの骨組み（theme.json・テンプレート・パーツ・スタイル5種・ブロックスタイル）、エフェクト辞書（177件）、出所監査の第1回。
@@ -49,12 +49,14 @@ M1 で未対応（後続で対応）：F07 方式②（アーカイブの見た�
 
 ## 開発の手順
 
+Node.js 24 LTS を使用する。テーブルの単体テストは Node.js の TypeScript 読込機能を使う。別の OS で取得した `node_modules` は再利用せず、`npm ci` でロックファイルから依存関係を入れ直す。
+
 ```bash
-npm install          # 初回のみ
+npm ci               # 初回・依存関係の更新後（OS ごとのバイナリーと実行権限も復元）
 npm run build        # plugin/build/ にエディター用スクリプトを出力
 npm run typecheck    # TypeScript の型検査
 npm run link:local   # ローカルのテストサイトに theme/ と plugin/ をリンク（初回のみ）
-npm run test:php     # ローカルのテストサイト上でサーバー側の検査を実行
+npm run test:php     # 基盤・Motion・Layout・Blocks・Fonts のサーバー側検査
 npm run test:js      # テーブルのモデル単体テスト（Node）
 npm run test:e2e     # ブラウザー検査（headless Chrome。管理者セッションは WP-CLI で発行）
 bash tests/module-toggle.sh   # モジュールの有効・無効で REST とクラスが出入りすることを確認
@@ -62,8 +64,11 @@ bash tests/module-toggle.sh   # モジュールの有効・無効で REST とク
 
 ローカルのテストサイトは Local の「tst」（WordPress 7.1.4 / PHP 8.2）。別の環境を使う場合は、リポジトリ直下に `.env.local` を作り、`tools/wp-local.sh` の先頭にある `NECO_LOCAL_*` を上書きする。
 
+Linux / macOS では `NECO_LOCAL_SITE_PATH`、`NECO_LOCAL_PHP`、`NECO_LOCAL_WPCLI`（WP-CLI phar のパス）を指定できる。`NECO_LOCAL_PHP_INI` は必要な場合だけ指定する。Docker 等で WP-CLI を動かす場合は、実行可能なアダプターの絶対パスを `NECO_LOCAL_WP_COMMAND` に設定すると、WP-CLI の引数をそのまま渡す。`NECO_E2E_BASE` はサイトの URL、`NECO_E2E_CHROME` は Chrome / Chromium の実行ファイルを指定する。
+
 ## 補足
 
 - プラグインとテーマのヘッダーは、テストサイトの PHP に合わせて `Requires PHP: 8.2` にしている（設計書の暫定値は 8.3）。発売時の最低版は D-41 で決める。
 - Composer がこの PC にないため、autoload は `plugin/src/Autoloader.php`（PSR-4）で行っている。
-- テストは WP-CLI で動かす簡易ランナー（`tests/php/run.php`）。PHPUnit と CI は M1 の最初に入れる。
+- PHP テストは WP-CLI で動かす簡易ランナー。PHPUnit と CI は未導入で、設計上の品質基盤の残項目。
+- 最新の M1 検査結果と設計との差分：[`docs/m1-audit-2026-11-11.md`](docs/m1-audit-2026-11-11.md)。`docs/acceptance-2026-11-11.md` は M0 時点の記録。
