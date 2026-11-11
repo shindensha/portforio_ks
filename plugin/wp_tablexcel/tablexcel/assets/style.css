@@ -1,0 +1,67 @@
+/* Public view is plain, semantic HTML: no frontend JavaScript or remote assets. */
+/* A flex/grid item's automatic minimum can grow to the full table width even
+ * when the figure itself has max-width:100%. Allow only ancestors containing
+ * this block to shrink. Zero specificity preserves explicit theme size rules. */
+:where(:has(.wp-block-tablexcel-table.tx-table-block)) {
+    min-width: 0;
+}
+.wp-block-tablexcel-table.tx-table-block {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    margin: 1.5em 0;
+    /* Shrink small tables while max-width and the inner scroller constrain large ones. */
+}
+.wp-block-tablexcel-table .tx-table-scroll {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #d6dfe4;
+    border-radius: 6px;
+}
+.wp-block-tablexcel-table .tx-table-scroll:focus-visible {
+    outline: 2px solid #087f70;
+    outline-offset: 3px;
+}
+.wp-block-tablexcel-table .tx-table {
+    box-sizing: border-box;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+    max-width: none;
+    margin: 0;
+    font-size: inherit;
+    color: inherit;
+    background: transparent;
+}
+.wp-block-tablexcel-table .tx-table :is(td, th) {
+    box-sizing: border-box;
+    border: 1px solid #d6dfe4;
+    padding: 10px 12px;
+    vertical-align: middle;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.6;
+}
+.wp-block-tablexcel-table .tx-table th { background-color: #f0f5f5; font-weight: 700; }
+.wp-block-tablexcel-table .tx-table-caption {
+    caption-side: bottom;
+    text-align: start;
+    padding: 12px;
+    font-size: .875em;
+    color: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+@media print {
+    .wp-block-tablexcel-table.tx-table-block { contain: none; }
+    .wp-block-tablexcel-table .tx-table-scroll { overflow: visible; }
+    .wp-block-tablexcel-table .tx-table { width: 100% !important; min-width: 0 !important; }
+}

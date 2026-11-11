@@ -1,0 +1,10 @@
+/* The editor shows the stage still, at a manageable height. */
+.editor-styles-wrapper .wp-block-neco-pinned > .neco-pinned__stage {
+	min-height: min(100vh, 640px);
+}
+
+.neco-pinned-ratio {
+	margin: 0 0 16px;
+	color: #757575;
+	font-size: 12px;
+}

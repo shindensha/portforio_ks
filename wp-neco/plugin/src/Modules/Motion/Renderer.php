@@ -1,0 +1,281 @@
+<?php
+/**
+ * Adds effect classes, data attributes and CSS variables to blocks when they render.
+ *
+ * Saved markup is never changed (design §7.2.3): switching the Motion module off removes every
+ * effect from the public pages, and static blocks never fail block validation.
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Motion;
+
+use WPNeco\Core\Assets\AssetManager;
+use WP_HTML_Tag_Processor;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Renderer {
+
+	public const ATTRIBUTE = 'necoFx';
+
+	private Fx $fx;
+	private AssetManager $assets;
+
+	public function __construct( Fx $fx, AssetManager $assets ) {
+		$this->fx     = $fx;
+		$this->assets = $assets;
+	}
+
+	public function hooks(): void {
+		add_filter( 'render_block', array( $this, 'render' ), 20, 2 );
+	}
+
+	/**
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function render( string $html, array $block ): string {
+		if ( '' === $html || empty( $block['attrs'][ self::ATTRIBUTE ] ) ) {
+			return $html;
+		}
+		$groups = $this->fx->normalize( $block['attrs'][ self::ATTRIBUTE ], (string) ( $block['blockName'] ?? '' ) );
+		if ( ! $groups ) {
+			return $html;
+		}
+		$output = self::output( $groups );
+
+		$processor = new WP_HTML_Tag_Processor( $html );
+		if ( ! $processor->next_tag() ) {
+			return $html;
+		}
+		foreach ( $output['classes'] as $class ) {
+			$processor->add_class( $class );
+		}
+		foreach ( $output['data'] as $name => $value ) {
+			$processor->set_attribute( $name, $value );
+		}
+		if ( $output['style'] ) {
+			$existing = $processor->get_attribute( 'style' );
+			$existing = is_string( $existing ) ? rtrim( trim( $existing ), ';' ) : '';
+			$processor->set_attribute( 'style', ( '' !== $existing ? $existing . ';' : '' ) . implode( ';', $output['style'] ) );
+		}
+		foreach ( $output['features'] as $feature ) {
+			$this->assets->use( $feature );
+		}
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Classes, data attributes, inline variables and asset features for normalized groups.
+	 * Shared with the editor preview through the REST/inline data so both render the same way.
+	 *
+	 * @param array<string,mixed> $groups From Fx::normalize().
+	 * @return array{classes:string[],data:array<string,string>,style:string[],features:string[]}
+	 */
+	public static function output( array $groups ): array {
+		$classes  = array( 'neco-fx' );
+		$data     = array();
+		$style    = array();
+		$features = array();
+		$off      = array();
+		$motion   = false;
+		$flags    = array();
+
+		if ( isset( $groups['reveal'] ) ) {
+			$reveal    = $groups['reveal'];
+			$motion    = true;
+			$classes[] = 'neco-rv';
+			$features[] = 'motion:reveal';
+			$flags      = array_merge( $flags, $reveal['effect']['flags'] ?? array() );
+
+			$data['data-neco-rv']      = $reveal['key'];
+			$data['data-neco-reduced'] = $reveal['effect']['reducedMotion'];
+			if ( 'inview' !== $reveal['trigger'] ) {
+				$data['data-neco-trigger'] = $reveal['trigger'];
+			}
+			if ( 'none' !== $reveal['split'] ) {
+				$data['data-neco-split'] = $reveal['split'];
+			}
+			if ( null !== $reveal['duration'] ) {
+				$style[] = '--neco-rv-dur-user:' . $reveal['duration'] . 'ms';
+			}
+			if ( null !== $reveal['delay'] ) {
+				$style[] = '--neco-rv-delay-user:' . $reveal['delay'] . 'ms';
+			}
+			if ( null !== $reveal['distance'] ) {
+				$style[] = '--neco-rv-dist-user:' . $reveal['distance'];
+			}
+			if ( null !== $reveal['easing'] ) {
+				$style[] = '--neco-rv-ease-user:' . $reveal['easing'];
+			}
+			$stagger = $reveal['stagger'];
+			if ( null === $stagger ) {
+				foreach ( $reveal['effect']['flags'] ?? array() as $flag ) {
+					if ( 0 === strpos( $flag, 'stagger:' ) ) {
+						$stagger = (int) substr( $flag, 8 );
+					}
+				}
+			}
+			if ( null !== $stagger ) {
+				$style[] = '--neco-rv-stagger-user:' . $stagger . 'ms';
+			}
+			if ( $reveal['mobileOff'] ) {
+				$off[] = 'rv';
+			}
+		}
+
+		if ( isset( $groups['loop'] ) ) {
+			$loop       = $groups['loop'];
+			$motion     = true;
+			$classes[]  = 'neco-lp';
+			$features[] = 'motion:loop';
+			$flags      = array_merge( $flags, $loop['effect']['flags'] ?? array() );
+
+			$data['data-neco-lp'] = $loop['key'];
+			$duration             = $loop['duration'] ?? (int) ( $loop['effect']['params']['duration']['default'] ?? 3000 );
+			$style[]              = '--neco-lp-dur-user:' . (int) $duration . 'ms';
+			if ( null !== $loop['delay'] ) {
+				$style[] = '--neco-lp-delay-user:' . $loop['delay'] . 'ms';
+			}
+			if ( null !== $loop['strength'] ) {
+				$style[] = '--neco-lp-k-user:' . self::number( (float) $loop['strength'] );
+			}
+			if ( null !== $loop['easing'] ) {
+				$style[] = '--neco-lp-ease-user:' . $loop['easing'];
+			}
+			if ( $loop['mobileOff'] ) {
+				$off[] = 'lp';
+			}
+		}
+
+		if ( isset( $groups['parallax'] ) ) {
+			$motion     = true;
+			$features[] = 'motion:scroll';
+			$values     = $groups['parallax']['values'];
+			$data['data-neco-px'] = (string) wp_json_encode(
+				array(
+					'x' => $values['x'],
+					'y' => $values['y'],
+					'r' => $values['rotate'],
+					's' => $values['scale'],
+					'o' => $values['opacity'],
+				)
+			);
+			if ( $groups['parallax']['mobileOff'] ) {
+				$off[] = 'px';
+			}
+		}
+
+		if ( isset( $groups['bgParallax'] ) ) {
+			$classes[]              = 'neco-sc-bgpx';
+			$features[]             = 'motion:scroll';
+			$data['data-neco-bgpx'] = self::number( $groups['bgParallax']['strength'] );
+			if ( $groups['bgParallax']['mobileOff'] ) {
+				$off[] = 'bgpx';
+			}
+		}
+
+		if ( isset( $groups['sticky'] ) ) {
+			$classes[]  = 'neco-sc-sticky';
+			$features[] = 'motion:base';
+			if ( null !== $groups['sticky']['offset'] ) {
+				$style[] = '--neco-sticky-offset:' . $groups['sticky']['offset'];
+			}
+		}
+
+		if ( isset( $groups['blurReveal'] ) ) {
+			$sr         = $groups['blurReveal'];
+			$classes[]  = 'neco-sc-blur-reveal';
+			$features[] = 'motion:scroll';
+			$style[]    = '--neco-sr-blur:' . self::number( $sr['blur'] ) . 'px';
+			$data['data-neco-sr'] = (string) wp_json_encode(
+				array(
+					'start'    => $sr['start'],
+					'distance' => $sr['distance'],
+				)
+			);
+		}
+
+		if ( isset( $groups['pin'] ) ) {
+			$pin        = $groups['pin'];
+			$classes[]  = 'neco-pin';
+			$features[] = 'motion:scroll';
+			$data['data-neco-pin'] = (string) wp_json_encode( array_diff_key( $pin, array_flip( array( 'group', 'id', 'key', 'effect', 'mobileOff' ) ) ) );
+			// Scroll length beyond one screen, in the page CSS so the page has its final height
+			// before any script runs (history restores and anchors land in the right place).
+			$style[] = '--neco-pin-len:' . max( 0, $pin['distance'] - 100 ) . 'vh';
+			$style[] = '--neco-pin-len-m:' . ( $pin['pinOnMobile'] && ! $pin['mobileOff'] ? max( 0, $pin['distanceMobile'] - 100 ) : 0 ) . 'vh';
+			if ( $pin['mobileOff'] ) {
+				$off[] = 'pin';
+			}
+		}
+
+		if ( isset( $groups['hover'] ) ) {
+			$hover      = $groups['hover'];
+			$motion     = $motion || 'blur-reveal' !== $hover['key'];
+			if ( isset( $hover['blur'] ) ) {
+				$style[] = '--neco-hv-blur:' . self::number( $hover['blur'] ) . 'px';
+			}
+			$classes[]  = 'neco-hv-' . $hover['key'];
+			$features[] = 'motion:base';
+			if ( null !== $hover['scale'] ) {
+				$style[] = '--neco-hv-scale:' . self::number( $hover['scale'] );
+			}
+			if ( null !== $hover['lift'] ) {
+				$style[] = '--neco-hv-lift:' . self::number( $hover['lift'] ) . 'px';
+			}
+		}
+
+		if ( isset( $groups['static'] ) ) {
+			$static     = $groups['static'];
+			$features[] = 'motion:static';
+			if ( isset( $static['blend'] ) ) {
+				$classes[] = 'neco-st-blend';
+				$style[]   = '--neco-blend:' . $static['blend'];
+			}
+			if ( isset( $static['filter'] ) ) {
+				$classes[] = 'neco-st-filter';
+				$style[]   = '--neco-st-filter:' . $static['filter'];
+			}
+			if ( isset( $static['glow'] ) ) {
+				$classes[] = 'neco-st-glow';
+				$style[]   = '--neco-glow-size:' . $static['glow']['size'];
+				$style[]   = '--neco-glow-color:' . $static['glow']['color'];
+			}
+			if ( isset( $static['overlay'] ) ) {
+				$classes[] = 'neco-st-overlay';
+				$style[]   = '--neco-overlay:' . $static['overlay']['background'];
+				$style[]   = '--neco-overlay-o:' . self::number( $static['overlay']['opacity'] );
+			}
+			if ( isset( $static['mask'] ) ) {
+				$classes[] = 'neco-st-mask';
+				$style[]   = '--neco-mask:' . $static['mask'];
+			}
+		}
+
+		if ( $motion ) {
+			$classes[] = 'neco-fx-m';
+		}
+		if ( in_array( 'transform', $flags, true ) ) {
+			$classes[] = 'neco-fx-t';
+		}
+		if ( in_array( 'filter', $flags, true ) ) {
+			$classes[] = 'neco-fx-f';
+		}
+		if ( $off ) {
+			$data['data-neco-off'] = implode( ' ', array_unique( $off ) );
+		}
+
+		return array(
+			'classes'  => array_values( array_unique( $classes ) ),
+			'data'     => $data,
+			'style'    => $style,
+			'features' => array_values( array_unique( $features ) ),
+		);
+	}
+
+	private static function number( float $value ): string {
+		return rtrim( rtrim( number_format( $value, 3, '.', '' ), '0' ), '.' );
+	}
+}

@@ -1,0 +1,17 @@
+{
+  "pluginVersion": "1.2.1",
+  "version": "WordPress 6.3.13",
+  "post": {
+    "id": 4,
+    "link": "http://127.0.0.1:9401/2026/10/18/tablexcel-%e5%8b%95%e4%bd%9c%e7%a2%ba%e8%aa%8d/"
+  },
+  "layout": {
+    "viewport": 390,
+    "page": 390,
+    "wrapper": 340,
+    "table": 721,
+    "moved": 100
+  },
+  "checks": 17,
+  "errors": []
+}

@@ -1,0 +1,233 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 2,
+	"name": "suzaku/split-cover",
+	"version": "1.15.0",
+	"title": "フルスプリット",
+	"category": "design",
+	"icon": "columns",
+	"description": "余白なしの50/50で、画像と文章を並べるレスポンシブブロック。",
+	"keywords": ["2カラム", "画像", "分割", "split", "50/50"],
+	"textdomain": "suzaku-shaped-cover",
+	"attributes": {
+		"typingAnimation": { "type": "boolean", "default": false },
+		"typingTarget": { "type": "string", "default": "both" },
+		"typingSpeed": { "type": "number", "default": 40 },
+		"typingTiming": { "type": "number", "default": 50 },
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number"
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imagePosition": {
+			"type": "string",
+			"default": "50% 50%"
+		},
+		"heading": {
+			"type": "string",
+			"default": "写真と言葉を、まっすぐ届ける。"
+		},
+		"body": {
+			"type": "string",
+			"default": "画面をきれいに二分し、片側いっぱいに写真、もう片側に文章を配置します。"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageSide": {
+			"type": "string",
+			"default": "left"
+		},
+		"mobileOrder": {
+			"type": "string",
+			"default": "image-first"
+		},
+		"writingMode": {
+			"type": "string",
+			"default": "horizontal-tb"
+		},
+		"entranceAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"animationDuration": {
+			"type": "number",
+			"default": 900
+		},
+		"animationDistance": {
+			"type": "number",
+			"default": 64
+		},
+		"animationTiming": {
+			"type": "number",
+			"default": 50
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "#f2eee8"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "#17212b"
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": "#17212b"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"topShape": {
+			"type": "string",
+			"default": "none"
+		},
+		"topShapeDirection": {
+			"type": "string",
+			"default": "normal"
+		},
+		"topShapeColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"topShapeHeight": {
+			"type": "number",
+			"default": 72
+		},
+		"shape": {
+			"type": "string",
+			"default": "none"
+		},
+		"shapeDirection": {
+			"type": "string",
+			"default": "normal"
+		},
+		"shapeColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"shapeHeight": {
+			"type": "number",
+			"default": 72
+		},
+		"manualSpacing": {
+			"type": "boolean",
+			"default": false
+		},
+		"desktopSpacing": {
+			"type": "number",
+			"default": 0
+		},
+		"mobileSpacing": {
+			"type": "number",
+			"default": 0
+		},
+		"minHeight": {
+			"type": "number",
+			"default": 560
+		},
+		"textPadding": {
+			"type": "number",
+			"default": 64
+		},
+		"mobileImageHeight": {
+			"type": "number",
+			"default": 320
+		},
+		"backgroundMode": {
+			"type": "string",
+			"default": "solid"
+		},
+		"backgroundColor2": {
+			"type": "string",
+			"default": "#c84332"
+		},
+		"backgroundGradientType": {
+			"type": "string",
+			"default": "linear"
+		},
+		"backgroundAngle": {
+			"type": "number",
+			"default": 135
+		},
+		"backgroundSplit": {
+			"type": "number",
+			"default": 50
+		},
+		"backgroundPattern": {
+			"type": "string",
+			"default": "split"
+		},
+		"backgroundPatternSize": {
+			"type": "number",
+			"default": 32
+		},
+		"shapeResponsive": {
+			"type": "boolean",
+			"default": true
+		},
+		"topShapeWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"topShapeMobileHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"topShapeFlip": {
+			"type": "boolean",
+			"default": false
+		},
+		"topShapeInvert": {
+			"type": "boolean",
+			"default": false
+		},
+		"shapeWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"shapeMobileHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"shapeFlip": {
+			"type": "boolean",
+			"default": false
+		},
+		"shapeInvert": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"align": ["wide", "full"],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "suzaku-split-cover-editor",
+	"style": ["suzaku-design-style", "file:./style.css"],
+	"editorStyle": ["suzaku-design-editor-style", "file:./editor.css"],
+	"viewScript": "suzaku-shaped-cover-view"
+}

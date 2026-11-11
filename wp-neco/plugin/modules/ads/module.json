@@ -1,0 +1,23 @@
+{
+	"id": "ads",
+	"name": "Ads",
+	"label": "広告",
+	"description": "広告の登録、広告枠ブロック、ルールによる自動挿入。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M3",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_manage_ads",
+		"neco_place_ads"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

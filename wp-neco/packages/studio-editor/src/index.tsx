@@ -1,0 +1,97 @@
+/**
+ * WP-NECO Studio — editor features (design §7.1, M1).
+ */
+import { __ } from '@wordpress/i18n';
+import { registerPlugin } from '@wordpress/plugins';
+import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/editor';
+import { addFilter } from '@wordpress/hooks';
+import { createHigherOrderComponent } from '@wordpress/compose';
+import { Fragment, useMemo } from '@wordpress/element';
+import { InspectorControls } from '@wordpress/block-editor';
+import { dispatch } from '@wordpress/data';
+import { useCommandLoader } from '@wordpress/commands';
+import { search as searchIcon } from '@wordpress/icons';
+import domReady from '@wordpress/dom-ready';
+import { SearchPanel, setPendingQuery } from './search-panel';
+import { BlockPanel } from './block-panel';
+import { index, SIDEBAR } from './data';
+import { search } from './search';
+import { startQuickInserter } from './quick-inserter';
+import './editor.css';
+
+function openSidebar( query: string ): void {
+	setPendingQuery( query );
+	const area = dispatch( 'core/interface' ) as any;
+	area?.enableComplementaryArea?.( 'core', SIDEBAR );
+}
+
+function useSettingsCommands( { search: term }: { search: string } ) {
+	const commands = useMemo( () => {
+		return search( index, term, 8 ).map( ( { def } ) => ( {
+			name: `neco/setting/${ def.id }`,
+			label: `WP-NECO：${ def.label }`,
+			// The palette filters by its own fuzzy match; synonyms and CSS names let a result
+			// found by the WP-NECO search (e.g. 「余白」 → ヘッダーの高さ) stay visible.
+			searchLabel: `${ def.label } ${ term }`,
+			keywords: [
+				...def.search.synonyms,
+				...def.search.cssNames,
+				def.labelEn,
+				term,
+			].filter( Boolean ),
+			icon: searchIcon,
+			callback: ( { close }: { close: () => void } ) => {
+				close();
+				openSidebar( term );
+			},
+		} ) );
+	}, [ term ] );
+	return { commands, isLoading: false };
+}
+
+function StudioPlugin() {
+	useCommandLoader( { name: 'neco/settings', hook: useSettingsCommands } );
+	return (
+		<>
+			<PluginSidebarMoreMenuItem
+				target="neco-settings-search"
+				icon={ searchIcon }
+			>
+				{ __( '設定を探す（WP-NECO）', 'wp-neco' ) }
+			</PluginSidebarMoreMenuItem>
+			<PluginSidebar
+				name="neco-settings-search"
+				title={ __( '設定を探す（WP-NECO）', 'wp-neco' ) }
+				icon={ searchIcon }
+			>
+				<SearchPanel />
+			</PluginSidebar>
+		</>
+	);
+}
+
+registerPlugin( 'neco-studio', { render: StudioPlugin } );
+
+const withBlockPanel = createHigherOrderComponent(
+	( BlockEdit: any ) => ( props: any ) => {
+		if ( ! props.isSelected ) {
+			return <BlockEdit { ...props } />;
+		}
+		return (
+			<Fragment>
+				<BlockEdit { ...props } />
+				<InspectorControls group="advanced">
+					<BlockPanel
+						clientId={ props.clientId }
+						name={ props.name }
+					/>
+				</InspectorControls>
+			</Fragment>
+		);
+	},
+	'withNecoStudioBlockPanel'
+);
+
+addFilter( 'editor.BlockEdit', 'neco/studio-block-panel', withBlockPanel );
+
+domReady( startQuickInserter );

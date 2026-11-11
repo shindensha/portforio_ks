@@ -1,0 +1,19 @@
+.spn-track.is-editor-preview .spn-stage {
+	min-height: 560px;
+}
+.spn-track.is-editor-preview .spn-scene {
+	min-height: 560px;
+	opacity: var(--spn-scene-opacity, 1);
+	transform: translate3d(var(--spn-scene-x, 0%), var(--spn-scene-y, 0%), 0) rotate(var(--spn-scene-rotate, 0deg))
+		scale(var(--spn-scene-scale, 1));
+	filter: blur(var(--spn-scene-blur, 0px));
+}
+.spn-track.is-editor-preview:focus-within .spn-scene {
+	opacity: var(--spn-scene-opacity, 1) !important;
+	transform: translate3d(var(--spn-scene-x, 0%), var(--spn-scene-y, 0%), 0) rotate(var(--spn-scene-rotate, 0deg))
+		scale(var(--spn-scene-scale, 1)) !important;
+	filter: blur(var(--spn-scene-blur, 0px)) !important;
+}
+.spn-color-control {
+	margin-block: 16px;
+}

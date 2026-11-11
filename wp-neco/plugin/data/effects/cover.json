@@ -1,0 +1,48 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"neco/shaped-cover",
+				"neco/split-cover",
+				"neco/image-text-box"
+			],
+			"cost": 1,
+			"id": "cover.side-in",
+			"layer": "anim",
+			"label": "画像と文字が左右から現れる",
+			"category": "カバー",
+			"triggers": [
+				"inview",
+				"load"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "number",
+					"default": 64,
+					"min": 0,
+					"max": 400
+				}
+			},
+			"reducedMotion": "static",
+			"source": "suzaku:entranceAnimation"
+		}
+	]
+}

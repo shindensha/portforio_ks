@@ -1,0 +1,53 @@
+<!-- wp:heading {"level":1,"necoFx":{"anim":[{"id":"rv","trigger":"load","effect":"reveal.fade-up","params":{"split":"chars","stagger":40}}]}} -->
+<h1 class="wp-block-heading">文字が順に現れる見出し</h1>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"necoFx":{"anim":[{"id":"rv","trigger":"load","effect":"text.typing"}]}} -->
+<p>タイプライターのように1文字ずつ表示されます。</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:spacer {"height":"110vh"} -->
+<div style="height:110vh" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->
+
+<!-- wp:group {"layout":{"type":"constrained"},"necoFx":{"anim":[{"id":"rv","effect":"reveal.flip-x","params":{"duration":1000}}]}} -->
+<div class="wp-block-group"><!-- wp:paragraph -->
+<p id="neco-flip">スクロールで3D回転しながら現れるグループ</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:columns {"necoFx":{"anim":[{"id":"rv","effect":"reveal.stagger"}]}} -->
+<div class="wp-block-columns"><!-- wp:column -->
+<div class="wp-block-column"><!-- wp:paragraph -->
+<p>カード1</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:paragraph -->
+<p>カード2</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column -->
+<div class="wp-block-column"><!-- wp:paragraph -->
+<p>カード3</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns -->
+
+<!-- wp:paragraph {"necoFx":{"anim":[{"id":"lp","effect":"loop.float","params":{"strength":2}}],"interact":[{"id":"hv","trigger":"hover","effect":"hover.lift"}]}} -->
+<p id="neco-loop">ふわふわ浮かぶ段落（ホバーで浮き上がる）</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"necoFx":{"anim":[{"id":"px","effect":"scroll.parallax","params":{"y":80,"opacity":"in"}}]}} -->
+<p id="neco-px">スクロールに合わせて動く段落</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"necoFx":{"static":{"glow":{"size":10,"color":"var:preset|color|accent-2"}}}} -->
+<p>光る文字</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:spacer {"height":"60vh"} -->
+<div style="height:60vh" aria-hidden="true" class="wp-block-spacer"></div>
+<!-- /wp:spacer -->

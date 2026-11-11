@@ -1,0 +1,22 @@
+{
+	"id": "feedback",
+	"name": "Feedback",
+	"label": "サポート",
+	"description": "不具合報告・改善要望の送信。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M3",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_send_feedback"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/table",
+	"version": "0.1.0",
+	"title": "WP-NECO テーブル",
+	"category": "neco",
+	"icon": "editor-table",
+	"description": "表計算ソフトのように範囲選択・結合・配色・サイズ変更ができる表。Excel や Google スプレッドシートからの貼り付けに対応します。",
+	"keywords": [
+		"table",
+		"表",
+		"テーブル",
+		"excel",
+		"spreadsheet"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"data": {
+			"type": "object",
+			"default": {}
+		},
+		"caption": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"captionPosition": {
+			"type": "string",
+			"enum": [
+				"bottom",
+				"top"
+			],
+			"default": "bottom"
+		},
+		"headerRow": {
+			"type": "boolean",
+			"default": false
+		},
+		"headerColumn": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"styles": [
+		{
+			"name": "default",
+			"label": "標準",
+			"isDefault": true
+		},
+		{
+			"name": "stripes",
+			"label": "ストライプ"
+		},
+		{
+			"name": "borderless",
+			"label": "罫線なし"
+		},
+		{
+			"name": "compact",
+			"label": "コンパクト"
+		},
+		{
+			"name": "header-column",
+			"label": "見出し列強調"
+		}
+	],
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

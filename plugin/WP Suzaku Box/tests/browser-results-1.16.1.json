@@ -1,0 +1,201 @@
+{
+  "pan": [
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 566.0625,
+        "y": 422.78125
+      },
+      "copy": {
+        "height": 351.5625,
+        "width": 1200,
+        "x": 32.5,
+        "y": 184.21875
+      },
+      "heading": {
+        "height": 80,
+        "width": 1136,
+        "x": 64.5,
+        "y": 248.21875
+      },
+      "headingFont": "64px",
+      "image": {
+        "height": 806.4000244140625,
+        "width": 1416.800048828125,
+        "x": -80.2642822265625,
+        "y": -43.20001220703125
+      },
+      "imageTransform": "matrix(1.12, 0, 0, 1.12, -4.36425, 0)",
+      "progress": "0.2963",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 1152
+    },
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 566.0625,
+        "y": 422.78125
+      },
+      "copy": {
+        "height": 351.5625,
+        "width": 1200,
+        "x": 32.5,
+        "y": 184.21875
+      },
+      "heading": {
+        "height": 80,
+        "width": 1136,
+        "x": 64.5,
+        "y": 248.21875
+      },
+      "headingFont": "64px",
+      "image": {
+        "height": 806.4000244140625,
+        "width": 1416.800048828125,
+        "x": -121.03521728515624,
+        "y": -43.20001220703125
+      },
+      "imageTransform": "matrix(1.12, 0, 0, 1.12, -45.1352, 0)",
+      "progress": "0.5880",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 1656
+    }
+  ],
+  "zoom": [
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 566.0625,
+        "y": 422.78125
+      },
+      "copy": {
+        "height": 351.5625,
+        "width": 1200,
+        "x": 32.5,
+        "y": 184.21875
+      },
+      "heading": {
+        "height": 80,
+        "width": 1136,
+        "x": 64.5,
+        "y": 248.21875
+      },
+      "headingFont": "64px",
+      "image": {
+        "height": 726.47998046875,
+        "width": 1276.384765625,
+        "x": -5.69244384765625,
+        "y": -3.239990234375
+      },
+      "imageTransform": "matrix(1.009, 0, 0, 1.009, 0, 0)",
+      "progress": "0.3009",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 4248
+    },
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 566.0625,
+        "y": 422.78125
+      },
+      "copy": {
+        "height": 351.5625,
+        "width": 1200,
+        "x": 32.5,
+        "y": 184.21875
+      },
+      "heading": {
+        "height": 80,
+        "width": 1136,
+        "x": 64.5,
+        "y": 248.21875
+      },
+      "headingFont": "64px",
+      "image": {
+        "height": 782.5679931640625,
+        "width": 1374.928466796875,
+        "x": -54.9642333984375,
+        "y": -31.28399658203125
+      },
+      "imageTransform": "matrix(1.0869, 0, 0, 1.0869, 0, 0)",
+      "progress": "0.5926",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 4752
+    }
+  ],
+  "mobile": [
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 121.0625,
+        "y": 457.390625
+      },
+      "copy": {
+        "height": 248.796875,
+        "width": 375,
+        "x": 0,
+        "y": 297.59375
+      },
+      "heading": {
+        "height": 45,
+        "width": 327,
+        "x": 24,
+        "y": 337.59375
+      },
+      "headingFont": "36px",
+      "image": {
+        "height": 945.280029296875,
+        "width": 420,
+        "x": -24.225006103515625,
+        "y": -50.6400146484375
+      },
+      "imageTransform": "matrix(1.12, 0, 0, 1.12, -1.725, 0)",
+      "progress": "0.3124",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 1161
+    },
+    {
+      "button": {
+        "height": 49,
+        "width": 132.859375,
+        "x": 121.0625,
+        "y": 457.390625
+      },
+      "copy": {
+        "height": 248.796875,
+        "width": 375,
+        "x": 0,
+        "y": 297.59375
+      },
+      "heading": {
+        "height": 45,
+        "width": 327,
+        "x": 24,
+        "y": 337.59375
+      },
+      "headingFont": "36px",
+      "image": {
+        "height": 945.280029296875,
+        "width": 420,
+        "x": -37.39125061035156,
+        "y": -50.6400146484375
+      },
+      "imageTransform": "matrix(1.12, 0, 0, 1.12, -14.8912, 0)",
+      "progress": "0.6249",
+      "sceneTransform": "matrix(1, 0, 0, 1, 0, 0)",
+      "scroll": 1583
+    }
+  ],
+  "history": {
+    "image": "none",
+    "opacity": "1",
+    "progress": "0.6249",
+    "scene": "none",
+    "scroll": 1583
+  }
+}

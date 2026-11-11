@@ -1,0 +1,147 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/pinned",
+	"version": "0.1.0",
+	"title": "WP-NECO ピン止め",
+	"category": "neco",
+	"icon": "sticky",
+	"description": "スクロールの間、画面いっぱいに画像と文字を留め、登場・中間・退出の演出を付けるセクション。動きはモーションモジュールで再生します。",
+	"keywords": [
+		"pin",
+		"sticky",
+		"ピン止め",
+		"スクロール",
+		"演出"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"headingTag": {
+			"type": "string",
+			"enum": [
+				"p",
+				"h1",
+				"h2",
+				"h3"
+			],
+			"default": "p"
+		},
+		"body": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"textColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"contentMode": {
+			"type": "string",
+			"enum": [
+				"image-text",
+				"text-only",
+				"image-only"
+			],
+			"default": "image-text"
+		},
+		"image": {
+			"type": "object",
+			"default": {}
+		},
+		"focalPoint": {
+			"type": "object",
+			"default": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"fill": {
+			"type": "object",
+			"default": {
+				"mode": "solid",
+				"color": "#101820"
+			}
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"overlayOpacity": {
+			"type": "number",
+			"default": 35
+		},
+		"contentWidth": {
+			"type": "number",
+			"default": 960
+		},
+		"textAlign": {
+			"type": "string",
+			"enum": [
+				"left",
+				"center",
+				"right"
+			],
+			"default": "center"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"enum": [
+				"top",
+				"center",
+				"bottom"
+			],
+			"default": "center"
+		},
+		"writingMode": {
+			"type": "string",
+			"enum": [
+				"horizontal-tb",
+				"vertical-rl"
+			],
+			"default": "horizontal-tb"
+		},
+		"pinDefaults": {
+			"type": "boolean",
+			"default": false
+		},
+		"align": {
+			"type": "string",
+			"default": "full"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"full"
+		],
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

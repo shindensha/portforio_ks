@@ -1,0 +1,319 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 2,
+	"name": "suzaku/shaped-cover",
+	"version": "1.14.0",
+	"title": "シェイプ・カバー",
+	"category": "design",
+	"icon": "cover-image",
+	"description": "波型・山型、背景動画、画像＋文字・文字のみの配置、スクロール演出に対応したカバー。",
+	"keywords": [
+		"カバー",
+		"波型",
+		"動画",
+		"cover",
+		"hero"
+	],
+	"textdomain": "suzaku-shaped-cover",
+	"attributes": {
+		"contentLayout": {
+			"type": "string",
+			"default": "image-text"
+		},
+		"backgroundUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundId": {
+			"type": "number"
+		},
+		"backgroundType": {
+			"type": "string",
+			"default": "image"
+		},
+		"backgroundAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundPosition": {
+			"type": "string",
+			"default": "50% 50%"
+		},
+		"fixedBackgroundDesktop": {
+			"type": "boolean",
+			"default": false
+		},
+		"fixedBackgroundAll": {
+			"type": "boolean",
+			"default": false
+		},
+		"foregroundUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"foregroundId": {
+			"type": "number"
+		},
+		"foregroundAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"heading": {
+			"type": "string",
+			"default": "心を動かす、印象的な一枚を。"
+		},
+		"body": {
+			"type": "string",
+			"default": "背景と写真、そして言葉を重ねて、物語のあるカバーを作成できます。"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"overlayOpacity": {
+			"type": "number",
+			"default": 45
+		},
+		"backgroundBlur": {
+			"type": "number",
+			"default": 0
+		},
+		"scrollBlur": {
+			"type": "number",
+			"default": 10
+		},
+		"scrollReveal": {
+			"type": "boolean",
+			"default": false
+		},
+		"scrollEffectStart": {
+			"type": "number",
+			"default": 0
+		},
+		"scrollEffectDistance": {
+			"type": "number",
+			"default": 25
+		},
+		"shape": {
+			"type": "string",
+			"default": "none"
+		},
+		"shapeDirection": {
+			"type": "string",
+			"default": "normal"
+		},
+		"shapeColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"shapeHeight": {
+			"type": "number",
+			"default": 72
+		},
+		"topShape": {
+			"type": "string",
+			"default": "none"
+		},
+		"topShapeDirection": {
+			"type": "string",
+			"default": "normal"
+		},
+		"topShapeColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"topShapeHeight": {
+			"type": "number",
+			"default": 72
+		},
+		"minHeight": {
+			"type": "number",
+			"default": 560
+		},
+		"contentWidth": {
+			"type": "number",
+			"default": 1200
+		},
+		"columnGap": {
+			"type": "number",
+			"default": 56
+		},
+		"mediaWidth": {
+			"type": "number",
+			"default": 50
+		},
+		"imageSide": {
+			"type": "string",
+			"default": "left"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"writingMode": {
+			"type": "string",
+			"default": "horizontal-tb"
+		},
+		"entranceAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"animationDuration": {
+			"type": "number",
+			"default": 900
+		},
+		"animationDistance": {
+			"type": "number",
+			"default": 64
+		},
+		"animationTiming": {
+			"type": "number",
+			"default": 50
+		},
+		"mobileOrder": {
+			"type": "string",
+			"default": "image-first"
+		},
+		"mobileMinHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"mobileTextAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"manualSpacing": {
+			"type": "boolean",
+			"default": false
+		},
+		"desktopSpacing": {
+			"type": "number",
+			"default": 0
+		},
+		"mobileSpacing": {
+			"type": "number",
+			"default": 0
+		},
+		"foregroundRadius": {
+			"type": "number",
+			"default": 16
+		},
+		"foregroundShadow": {
+			"type": "boolean",
+			"default": true
+		},
+		"videoPosterUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"backgroundMode": {
+			"type": "string",
+			"default": "solid"
+		},
+		"backgroundColor2": {
+			"type": "string",
+			"default": "#c84332"
+		},
+		"backgroundGradientType": {
+			"type": "string",
+			"default": "linear"
+		},
+		"backgroundAngle": {
+			"type": "number",
+			"default": 135
+		},
+		"backgroundSplit": {
+			"type": "number",
+			"default": 50
+		},
+		"backgroundPattern": {
+			"type": "string",
+			"default": "split"
+		},
+		"backgroundPatternSize": {
+			"type": "number",
+			"default": 32
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"shapeResponsive": {
+			"type": "boolean",
+			"default": true
+		},
+		"topShapeWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"topShapeMobileHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"topShapeFlip": {
+			"type": "boolean",
+			"default": false
+		},
+		"topShapeInvert": {
+			"type": "boolean",
+			"default": false
+		},
+		"shapeWidth": {
+			"type": "number",
+			"default": 100
+		},
+		"shapeMobileHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"shapeFlip": {
+			"type": "boolean",
+			"default": false
+		},
+		"shapeInvert": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "suzaku-shaped-cover-editor",
+	"style": [
+		"suzaku-design-style",
+		"file:./style.css"
+	],
+	"editorStyle": [
+		"suzaku-design-editor-style",
+		"file:./editor.css"
+	],
+	"viewScript": "suzaku-shaped-cover-view"
+}

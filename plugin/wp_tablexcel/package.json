@@ -1,0 +1,20 @@
+{
+  "name": "tablexcel-development",
+  "version": "1.2.1",
+  "private": true,
+  "description": "Development checks for the no-build Tablexcel WordPress plugin",
+  "scripts": {
+    "test": "node --test tests/model.test.cjs",
+    "test:e2e": "node tests/e2e.cjs",
+    "test:interaction": "node tests/interaction.e2e.cjs",
+    "test:scroll": "node tests/scroll.e2e.cjs",
+    "check": "node --check tablexcel/assets/model.js && node --check tablexcel/assets/editor.js",
+    "package": "node tools/package.cjs",
+    "dev": "node tools/playground.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@wp-playground/cli": "^3.1.58",
+    "jszip": "^3.10.2"
+  }
+}

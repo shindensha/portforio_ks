@@ -1,0 +1,35 @@
+/* ---------- Entrance: image and text from opposite sides (Motion effect cover.side-in) ---------- */
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"] {
+	--neco-side: var(--neco-rv-dist, 64px);
+}
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"] :is(.neco-cover__media, .neco-cover__content) {
+	transition: opacity var(--neco-rv-dur, 800ms) var(--neco-rv-ease, ease) var(--neco-rv-delay, 0ms), translate var(--neco-rv-dur, 800ms) var(--neco-rv-ease, ease) var(--neco-rv-delay, 0ms);
+}
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"].is-neco-armed:not(.is-neco-in) .neco-cover__media {
+	opacity: 0;
+	translate: calc(-1 * var(--neco-side)) 0;
+}
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"].is-neco-armed:not(.is-neco-in) .neco-cover__content {
+	opacity: 0;
+	translate: var(--neco-side) 0;
+}
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"].is-image-right.is-neco-armed:not(.is-neco-in) .neco-cover__media {
+	translate: var(--neco-side) 0;
+}
+
+:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"].is-image-right.is-neco-armed:not(.is-neco-in) .neco-cover__content {
+	translate: calc(-1 * var(--neco-side)) 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:is(.wp-block-neco-shaped-cover, .wp-block-neco-split-cover, .wp-block-neco-image-text-box)[data-neco-rv="cover-side-in"] :is(.neco-cover__media, .neco-cover__content) {
+		opacity: 1 !important;
+		translate: none !important;
+		transition: none !important;
+	}
+}

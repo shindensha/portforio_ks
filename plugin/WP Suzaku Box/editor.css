@@ -1,0 +1,52 @@
+.editor-styles-wrapper .wp-block-suzaku-shaped-cover {
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+.editor-styles-wrapper .sbx-cover .sbx-background--placeholder {
+	background:
+		linear-gradient(135deg, rgba(255,255,255,.08) 25%, transparent 25%) 0 0 / 28px 28px,
+		linear-gradient(315deg, rgba(255,255,255,.08) 25%, transparent 25%) 0 0 / 28px 28px,
+		#25333d;
+}
+
+.sbx-cover .sbx-background-picker {
+	position: absolute;
+	z-index: 4;
+	top: 18px;
+	left: 50%;
+	transform: translateX(-50%);
+}
+
+.sbx-cover .sbx-foreground-placeholder {
+	display: grid;
+	min-height: 260px;
+	place-items: center;
+	border: 2px dashed rgba(255,255,255,.65);
+	border-radius: var(--sbx-radius, 16px);
+	background: rgba(255,255,255,.08);
+}
+
+.sbx-cover .sbx-media-actions {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	line-height: normal;
+	opacity: 0;
+	transition: opacity .2s ease;
+}
+
+.sbx-cover .sbx-foreground-wrap:hover .sbx-media-actions,
+.sbx-cover .sbx-foreground-wrap:focus-within .sbx-media-actions {
+	opacity: 1;
+}
+
+.sbx-cover.is-editor-preview.has-scroll-reveal .sbx-copy {
+	opacity: 1;
+	transform: none;
+}
+
+.sbx-cover .block-editor-rich-text__editable:focus {
+	outline: 1px dashed rgba(255,255,255,.65);
+	outline-offset: 6px;
+}

@@ -1,0 +1,119 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/heading",
+	"version": "0.1.0",
+	"title": "WP-NECO 見出しデザイン",
+	"category": "neco",
+	"icon": "heading",
+	"description": "30種類のデザインから選べる見出し（H2〜H4）。サイトのアクセント色に合わせて表示し、自動連番と登場アニメーションに対応します。",
+	"keywords": [
+		"heading",
+		"見出し",
+		"タイトル",
+		"装飾",
+		"デザイン見出し",
+		"h2",
+		"h3"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"content": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"level": {
+			"type": "number",
+			"enum": [
+				2,
+				3,
+				4
+			],
+			"default": 2
+		},
+		"design": {
+			"type": "string",
+			"enum": [
+				"left-line",
+				"underline",
+				"double-line",
+				"dot-line",
+				"center-line",
+				"glow-line",
+				"slash",
+				"marker",
+				"modern-frame",
+				"brackets",
+				"corner",
+				"circle-accent",
+				"triangle",
+				"diamond",
+				"square-stack",
+				"shapes-trio",
+				"orbit",
+				"level-label",
+				"ring-number",
+				"hexagon-number",
+				"big-number",
+				"step-label",
+				"tag-number",
+				"chapter",
+				"ribbon",
+				"stripe-band",
+				"gradient-band",
+				"neo-brutal",
+				"frame-offset",
+				"bubble"
+			],
+			"default": "left-line"
+		},
+		"accentColor": {
+			"type": "string",
+			"default": ""
+		},
+		"subColor": {
+			"type": "string",
+			"default": ""
+		},
+		"number": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"numberLabel": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"className": true,
+		"splitting": true,
+		"spacing": {
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true,
+			"textAlign": true,
+			"__experimentalFontFamily": true,
+			"__experimentalFontWeight": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		}
+	},
+	"example": {
+		"attributes": {
+			"content": "見出しデザイン",
+			"design": "ring-number"
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

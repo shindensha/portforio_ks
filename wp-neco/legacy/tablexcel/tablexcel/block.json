@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "tablexcel/table",
+  "version": "1.2.1",
+  "title": "Tablexcel テーブル",
+  "category": "text",
+  "icon": "editor-table",
+  "description": "Excelのように範囲選択・結合・配色・サイズ変更ができるテーブル。",
+  "keywords": ["table", "excel", "表"],
+  "textdomain": "tablexcel",
+  "attributes": {
+    "data": { "type": "object", "default": {} },
+    "caption": { "type": "string", "default": "" },
+    "headerRow": { "type": "boolean", "default": false }
+  },
+  "supports": { "html": false, "align": ["wide", "full"] },
+  "editorScript": "tablexcel-editor",
+  "style": "file:./assets/style.css",
+  "editorStyle": "file:./assets/editor.css"
+}

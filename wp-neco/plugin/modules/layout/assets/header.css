@@ -1,0 +1,78 @@
+/*
+ * WP-NECO header behaviour (design §7.8.5). Loaded only when a header uses it.
+ * The template part wrapper is the element that sticks or overlays, so it is targeted with :has().
+ */
+
+.wp-block-template-part:has(> .neco-header--sticky) {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 50;
+}
+
+.wp-block-template-part:has(> .neco-header--transparent) {
+	position: absolute;
+	inset-inline: 0;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 50;
+}
+
+.wp-block-template-part:has(> .neco-header--transparent.neco-header--sticky) {
+	position: fixed;
+}
+
+/* The admin bar is not fixed on small screens. */
+@media (max-width: 600px) {
+	.wp-block-template-part:has(> .neco-header--sticky),
+	.wp-block-template-part:has(> .neco-header--transparent) {
+		top: 0;
+	}
+}
+
+.neco-header--sticky,
+.neco-header--transparent,
+.neco-header--shrink {
+	transition:
+		min-height var(--wp--custom--motion--duration--base, 400ms) var(--wp--custom--motion--easing--out, ease),
+		background-color var(--wp--custom--motion--duration--base, 400ms) ease,
+		box-shadow var(--wp--custom--motion--duration--base, 400ms) ease,
+		border-color var(--wp--custom--motion--duration--base, 400ms) ease;
+}
+
+.neco-header--sticky.is-neco-scrolled {
+	box-shadow: var(--wp--preset--shadow--s, 0 1px 4px rgba(0, 0, 0, 0.1));
+}
+
+.neco-header--shrink.is-neco-scrolled {
+	--neco-header-height: var(--wp--custom--header--shrink-height, 56px);
+}
+
+/* Transparent until the page scrolls. !important is needed here: the header group may carry
+   its own background colour as an inline style, which the visitor should not see until scrolling. */
+.neco-header--transparent:not(.is-neco-scrolled) {
+	background-color: transparent !important;
+	border-color: transparent;
+	box-shadow: none;
+}
+
+/* Hide while scrolling down, show again when scrolling up. */
+.wp-block-template-part:has(> .neco-header--hide-on-scroll) {
+	transition: translate var(--wp--custom--motion--duration--base, 400ms) var(--wp--custom--motion--easing--out, ease);
+}
+
+.wp-block-template-part:has(> .neco-header--hide-on-scroll.is-neco-hidden) {
+	translate: 0 -110%;
+}
+
+/* Keyboard users always see the header while it contains focus. */
+.wp-block-template-part:has(> .neco-header--hide-on-scroll.is-neco-hidden:focus-within) {
+	translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-header--sticky,
+	.neco-header--transparent,
+	.neco-header--shrink,
+	.wp-block-template-part:has(> .neco-header--hide-on-scroll) {
+		transition: none;
+	}
+}

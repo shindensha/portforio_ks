@@ -1,0 +1,114 @@
+/*
+ * WP-NECO コンテナ. Columns come from inline variables written when the block is saved:
+ * --neco-cols-base / -tablet / -mobile. A smaller screen without its own value uses the
+ * next larger one (mobile → tablet → PC).
+ */
+
+.wp-block-neco-container {
+	gap: var(--neco-gap, var(--wp--preset--spacing--m));
+	box-sizing: border-box;
+}
+
+.wp-block-neco-container > * {
+	min-width: 0;
+	margin-block: 0;
+}
+
+/* Grid */
+
+.wp-block-neco-container.is-mode-grid {
+	display: grid;
+	grid-template-columns: var(--neco-cols-base, minmax(0, 1fr));
+}
+
+@media (max-width: 1023px) {
+	.wp-block-neco-container.is-mode-grid {
+		grid-template-columns: var(--neco-cols-tablet, var(--neco-cols-base, minmax(0, 1fr)));
+	}
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-container.is-mode-grid {
+		grid-template-columns: var(--neco-cols-mobile, var(--neco-cols-tablet, var(--neco-cols-base, minmax(0, 1fr))));
+	}
+}
+
+.wp-block-neco-container.is-align-stretch { align-items: stretch; }
+.wp-block-neco-container.is-align-start { align-items: start; }
+.wp-block-neco-container.is-align-center { align-items: center; }
+.wp-block-neco-container.is-align-end { align-items: end; }
+
+/* Bento */
+
+.wp-block-neco-container[class*="is-bento-"] {
+	grid-auto-rows: minmax(var(--neco-row-min, 12rem), auto);
+	grid-auto-flow: dense;
+}
+
+.wp-block-neco-container.is-bento-a,
+.wp-block-neco-container.is-bento-c {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.wp-block-neco-container.is-bento-a > :nth-child(1) {
+	grid-column: span 2;
+	grid-row: span 2;
+}
+
+.wp-block-neco-container.is-bento-b {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wp-block-neco-container.is-bento-b > :nth-child(1) {
+	grid-row: span 2;
+}
+
+.wp-block-neco-container.is-bento-b > :nth-child(4) {
+	grid-column: span 2;
+}
+
+.wp-block-neco-container.is-bento-c > :nth-child(4n + 1),
+.wp-block-neco-container.is-bento-c > :nth-child(4n + 4) {
+	grid-column: span 2;
+}
+
+@media (max-width: 1023px) {
+	.wp-block-neco-container[class*="is-bento-"] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.wp-block-neco-container.is-bento-b > :nth-child(1) {
+		grid-row: auto;
+	}
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-container[class*="is-bento-"] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wp-block-neco-container[class*="is-bento-"] > * {
+		grid-column: auto;
+		grid-row: auto;
+	}
+}
+
+/* Flex */
+
+.wp-block-neco-container.is-mode-flex {
+	display: flex;
+}
+
+.wp-block-neco-container.is-direction-row { flex-direction: row; }
+.wp-block-neco-container.is-direction-column { flex-direction: column; }
+.wp-block-neco-container.is-wrap { flex-wrap: wrap; }
+.wp-block-neco-container.is-nowrap { flex-wrap: nowrap; }
+.wp-block-neco-container.is-justify-start { justify-content: flex-start; }
+.wp-block-neco-container.is-justify-center { justify-content: center; }
+.wp-block-neco-container.is-justify-end { justify-content: flex-end; }
+.wp-block-neco-container.is-justify-space-between { justify-content: space-between; }
+
+/* In a row, children share the width but never get narrower than their content allows. */
+.wp-block-neco-container.is-mode-flex.is-direction-row > * {
+	flex: 1 1 14rem;
+}

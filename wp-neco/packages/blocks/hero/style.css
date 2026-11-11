@@ -1,0 +1,203 @@
+/*
+ * WP-NECO ヒーロー. Without JavaScript the slides stack (all content readable).
+ * view.ts adds .is-neco-carousel and the controls.
+ */
+
+.wp-block-neco-hero {
+	position: relative;
+	overflow: hidden;
+	margin-block: 0;
+}
+
+.neco-hero__slides {
+	display: grid;
+}
+
+.neco-hero-slide {
+	position: relative;
+	display: flex;
+	min-height: var(--neco-hero-min-height, 70vh);
+	padding: var(--wp--preset--spacing--xl) var(--wp--custom--layout--gutter, 24px);
+	overflow: hidden;
+	color: #fff;
+	isolation: isolate;
+}
+
+@media (max-width: 781px) {
+	.neco-hero-slide {
+		min-height: var(--neco-hero-min-height-mobile, var(--neco-hero-min-height, 60svh));
+	}
+}
+
+.neco-hero-slide__picture,
+.neco-hero-slide__media {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	width: 100%;
+	height: 100%;
+}
+
+img.neco-hero-slide__media,
+video.neco-hero-slide__media {
+	object-fit: cover;
+	object-position: var(--neco-focal, 50% 50%);
+}
+
+.neco-hero-slide__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--neco-overlay-color, #000);
+	opacity: var(--neco-overlay-opacity, 0.35);
+	pointer-events: none;
+}
+
+.neco-hero-slide__content {
+	width: 100%;
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin-inline: auto;
+}
+
+.neco-hero-slide__content > * {
+	max-width: 40rem;
+}
+
+.neco-hero-slide[class*="is-position-"][class*="-center"] .neco-hero-slide__content > * { margin-inline: auto; }
+.neco-hero-slide[class*="-right"] .neco-hero-slide__content > * { margin-inline: auto 0; }
+.neco-hero-slide[class*="-left"] .neco-hero-slide__content > * { margin-inline: 0 auto; }
+.neco-hero-slide.is-position-top-left,
+.neco-hero-slide.is-position-top-center,
+.neco-hero-slide.is-position-top-right { align-items: flex-start; }
+.neco-hero-slide.is-position-center-left,
+.neco-hero-slide.is-position-center-center,
+.neco-hero-slide.is-position-center-right { align-items: center; }
+.neco-hero-slide.is-position-bottom-left,
+.neco-hero-slide.is-position-bottom-center,
+.neco-hero-slide.is-position-bottom-right { align-items: flex-end; }
+.neco-hero-slide[class*="-center"]:not([class*="center-left"]):not([class*="center-right"]) .neco-hero-slide__content,
+.neco-hero-slide.is-position-top-center .neco-hero-slide__content,
+.neco-hero-slide.is-position-bottom-center .neco-hero-slide__content { text-align: center; }
+
+/* ---------- Carousel (JavaScript on) ---------- */
+
+.wp-block-neco-hero.is-neco-carousel .neco-hero-slide {
+	grid-area: 1 / 1;
+}
+
+.wp-block-neco-hero.is-neco-carousel .neco-hero-slide:not(.is-active) {
+	visibility: hidden;
+	opacity: 0;
+}
+
+.wp-block-neco-hero.is-neco-carousel.is-transition-fade .neco-hero-slide {
+	transition: opacity 0.8s ease, visibility 0s linear 0.8s;
+}
+
+.wp-block-neco-hero.is-neco-carousel.is-transition-fade .neco-hero-slide.is-active {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 0.8s ease, visibility 0s;
+}
+
+.wp-block-neco-hero.is-neco-carousel.is-transition-slide .neco-hero-slide {
+	transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0s linear 0.7s, visibility 0s linear 0.7s;
+	translate: 100% 0;
+}
+
+.wp-block-neco-hero.is-neco-carousel.is-transition-slide .neco-hero-slide.is-active {
+	opacity: 1;
+	visibility: visible;
+	translate: 0 0;
+	transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-block-neco-hero.is-neco-carousel.is-transition-slide .neco-hero-slide.is-leaving {
+	visibility: visible;
+	opacity: 1;
+	translate: -100% 0;
+}
+
+/* Controls */
+
+.neco-hero__controls {
+	position: absolute;
+	inset: auto 0 var(--wp--preset--spacing--m, 16px) 0;
+	z-index: 2;
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.neco-hero__controls > * {
+	pointer-events: auto;
+}
+
+.neco-hero__button {
+	display: inline-grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.7);
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.neco-hero__button:hover,
+.neco-hero__button:focus-visible {
+	background: rgba(0, 0, 0, 0.7);
+}
+
+.neco-hero__button:focus-visible,
+.neco-hero__dot:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}
+
+.neco-hero__dots {
+	display: flex;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-hero__dot {
+	width: 12px;
+	height: 12px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: transparent;
+	cursor: pointer;
+}
+
+.neco-hero__dot[aria-current="true"] {
+	background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-hero.is-neco-carousel .neco-hero-slide,
+	.wp-block-neco-hero.is-neco-carousel .neco-hero-slide.is-active {
+		transition: none;
+		translate: none;
+	}
+}
+
+/* Announcements for screen readers (also defined by the theme; kept here for other themes). */
+.wp-block-neco-hero .screen-reader-text {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

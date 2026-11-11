@@ -1,0 +1,53 @@
+/* Editor: items stay positioned; the selected one shows its move and width handles. */
+
+.wp-block-neco-layer > .wp-block-neco-layer-item.is-selected {
+	outline: 1px dashed var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-layer-item__move {
+	position: absolute;
+	top: -14px;
+	left: -14px;
+	z-index: 10;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	font-size: 16px;
+	line-height: 1;
+	cursor: move;
+	touch-action: none;
+}
+
+.neco-layer-item__move:focus-visible {
+	outline: 2px solid #fff;
+	box-shadow: 0 0 0 4px var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-layer-item__width {
+	position: absolute;
+	top: 0;
+	right: -5px;
+	bottom: 0;
+	z-index: 10;
+	width: 10px;
+	cursor: ew-resize;
+	touch-action: none;
+}
+
+.neco-layer-item__width::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 3px;
+	width: 4px;
+	height: 32px;
+	margin-top: -16px;
+	border-radius: 2px;
+	background: var(--wp-admin-theme-color, #3858e9);
+}

@@ -1,0 +1,25 @@
+{
+	"id": "translate",
+	"name": "Translate",
+	"label": "翻訳",
+	"description": "PLaMo 3 による翻訳下書きの作成。言語の管理には Polylang が必要です。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M2",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [
+		"pll_languages_list"
+	],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_translate",
+		"neco_translate_bulk"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

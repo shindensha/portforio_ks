@@ -1,0 +1,243 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.fade",
+			"layer": "anim",
+			"label": "見出し：フェードアップ",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:fade"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.slide",
+			"layer": "anim",
+			"label": "見出し：スライドクロス（装飾←／文字→）",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:slide"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.draw",
+			"layer": "anim",
+			"label": "見出し：ドロー（線が伸びて文字が現れる）",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:draw"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.curtain",
+			"layer": "anim",
+			"label": "見出し：カーテン（帯が横切って文字が出現）",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:curtain"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.chars",
+			"layer": "anim",
+			"label": "見出し：一文字ずつ",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:chars"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.zoom",
+			"layer": "anim",
+			"label": "見出し：ぼかしからズーム",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:zoom"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/heading"
+			],
+			"cost": 1,
+			"id": "heading.pop",
+			"layer": "anim",
+			"label": "見出し：ポップ（文字の後に装飾が弾む）",
+			"category": "見出しデザイン",
+			"triggers": [
+				"inview"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "midashi:pop"
+		}
+	]
+}

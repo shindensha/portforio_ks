@@ -1,0 +1,270 @@
+{
+	"schema": 1,
+	"settings": [
+		{
+			"id": "header.height",
+			"label": "ヘッダーの高さ",
+			"labelEn": "Header height",
+			"description": "ヘッダー全体の高さです。ロゴやメニューが収まらない場合は自動で広がります。",
+			"group": "header",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"vh"
+			],
+			"min": 32,
+			"max": 240,
+			"default": "72px",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"responsive": true,
+			"storage": {
+				"site": "globalStyles:settings.custom.header.height",
+				"page": "postMeta:_neco_page.header.height"
+			},
+			"css": {
+				"var": "--neco-header-height",
+				"selectors": [
+					".neco-header"
+				],
+				"properties": [
+					"min-height"
+				]
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー 高さ",
+					"ヘッダーの余白",
+					"上の帯",
+					"メニュー 高さ",
+					"header height"
+				],
+				"cssNames": [
+					"height",
+					"min-height"
+				]
+			},
+			"help": "manual/header#height",
+			"since": "0.1.0"
+		},
+		{
+			"id": "header.heightMobile",
+			"label": "ヘッダーの高さ（スマホ）",
+			"labelEn": "Header height (mobile)",
+			"description": "スマホ表示でのヘッダーの高さです。",
+			"group": "header",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"vh"
+			],
+			"min": 32,
+			"max": 200,
+			"default": "56px",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.header.heightMobile"
+			},
+			"css": {
+				"var": "--neco-header-height-mobile",
+				"selectors": [
+					".neco-header"
+				],
+				"properties": [
+					"min-height"
+				]
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー スマホ 高さ",
+					"モバイル ヘッダー"
+				],
+				"cssNames": [
+					"min-height"
+				]
+			},
+			"since": "0.1.0"
+		},
+		{
+			"id": "page.display.header",
+			"label": "このページのヘッダー表示",
+			"labelEn": "Header on this page",
+			"description": "サイトの設定を引き継ぐか、このページだけ表示・非表示にします。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"show",
+				"hide"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.header",
+				"page": "postMeta:_neco_page.display.header"
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー 非表示",
+					"ヘッダーを消す",
+					"ヘッダー 隠す",
+					"hide header"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"since": "0.1.0"
+		},
+		{
+			"id": "page.display.footer",
+			"label": "このページのフッター表示",
+			"labelEn": "Footer on this page",
+			"description": "サイトの設定を引き継ぐか、このページだけ表示・非表示にします。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"show",
+				"hide"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.footer",
+				"page": "postMeta:_neco_page.display.footer"
+			},
+			"search": {
+				"synonyms": [
+					"フッター 非表示",
+					"フッターを消す",
+					"hide footer"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"since": "0.1.0"
+		},
+		{
+			"id": "motion.duration.base",
+			"label": "動きの標準の長さ",
+			"labelEn": "Default animation duration",
+			"description": "エフェクトで長さを指定しないときに使う時間です。",
+			"group": "motion",
+			"level": "advanced",
+			"type": "text",
+			"default": "400ms",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.motion.duration.base"
+			},
+			"css": {
+				"var": "--neco-motion-duration",
+				"selectors": [
+					":root"
+				],
+				"properties": [
+					"animation-duration",
+					"transition-duration"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"アニメーション 速さ",
+					"動き 速度",
+					"アニメーション 時間"
+				],
+				"cssNames": [
+					"animation-duration",
+					"transition-duration"
+				]
+			},
+			"since": "0.1.0"
+		},
+		{
+			"id": "motion.reduceOnMobile",
+			"label": "スマホでは動きを簡略化する",
+			"labelEn": "Simplify motion on mobile",
+			"description": "スマホ表示で、スクロール連動などの重い動きをフェードだけにします。",
+			"group": "motion",
+			"level": "basic",
+			"type": "boolean",
+			"default": false,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.motion.reduceOnMobile"
+			},
+			"search": {
+				"synonyms": [
+					"スマホ アニメーション 軽く",
+					"モバイル 動き オフ",
+					"重い 動き"
+				],
+				"cssNames": []
+			},
+			"since": "0.1.0"
+		},
+		{
+			"id": "studio.quickInserter.enabled",
+			"label": "クイック挿入を3段にする",
+			"labelEn": "Three-row quick inserter",
+			"description": "ブロック追加パネルを横4×縦3に広げ、上段によく使うブロックを固定します。",
+			"group": "studio",
+			"level": "basic",
+			"type": "boolean",
+			"default": true,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.studio.quickInserter.enabled"
+			},
+			"search": {
+				"synonyms": [
+					"ブロック追加 パネル",
+					"よく使うブロック",
+					"インサーター"
+				],
+				"cssNames": []
+			},
+			"since": "0.1.0"
+		}
+	]
+}

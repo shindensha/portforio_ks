@@ -1,0 +1,21 @@
+{
+  "pluginVersion": "1.2.0",
+  "editorWidth": {
+    "block": 200,
+    "table": 198
+  },
+  "small": {
+    "block": 188,
+    "scroll": 186,
+    "table": 186,
+    "parent": 1200
+  },
+  "mobile": {
+    "page": 390,
+    "viewport": 390,
+    "wrapper": 328,
+    "table": 801,
+    "moved": 100
+  },
+  "errors": []
+}

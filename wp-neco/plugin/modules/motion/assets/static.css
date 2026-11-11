@@ -1,0 +1,70 @@
+/*
+ * WP-NECO Motion — static looks (blend, filter, glow, overlay, shape mask).
+ * Values arrive as inline variables written by the server after validation.
+ */
+
+/* Blend */
+.neco-st-blend {
+	mix-blend-mode: var(--neco-blend, normal);
+}
+
+/* Filter: images and covers filter the picture, other blocks filter themselves. */
+.neco-st-filter:not(.neco-fx-f, .wp-block-image, .wp-block-cover, .wp-block-media-text) {
+	filter: var(--neco-st-filter);
+}
+
+.neco-st-filter:is(.wp-block-image, .wp-block-media-text) img,
+.neco-st-filter.wp-block-cover > :is(.wp-block-cover__image-background, .wp-block-cover__video-background) {
+	filter: var(--neco-st-filter);
+}
+
+/* Glow: text blocks get a text glow, media gets a soft halo. */
+.neco-st-glow:not(.wp-block-image, .wp-block-cover, .wp-block-media-text, .wp-block-group, .wp-block-columns) {
+	text-shadow:
+		0 0 var(--neco-glow-size, 12px) var(--neco-glow-color, currentColor),
+		0 0 calc(var(--neco-glow-size, 12px) * 2) var(--neco-glow-color, currentColor);
+}
+
+.neco-st-glow.wp-block-image img,
+.neco-st-glow:is(.wp-block-cover, .wp-block-group, .wp-block-columns, .wp-block-media-text) {
+	box-shadow:
+		0 0 var(--neco-glow-size, 12px) var(--neco-glow-color, currentColor),
+		0 0 calc(var(--neco-glow-size, 12px) * 2.5) var(--neco-glow-color, currentColor);
+}
+
+/* Gradient overlay */
+.neco-st-overlay {
+	position: relative;
+	isolation: isolate;
+}
+
+.neco-st-overlay::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	border-radius: inherit;
+	background: var(--neco-overlay);
+	opacity: var(--neco-overlay-o, 0.5);
+	pointer-events: none;
+}
+
+/* Inner content of containers stays above the overlay. */
+.neco-st-overlay:is(.wp-block-group, .wp-block-columns, .wp-block-cover) > * {
+	position: relative;
+	z-index: 2;
+}
+
+/* Shape mask: images clip the picture, other blocks clip themselves. */
+.neco-st-mask:not(.wp-block-image) {
+	clip-path: var(--neco-mask);
+}
+
+.neco-st-mask.wp-block-image img {
+	clip-path: var(--neco-mask);
+}
+
+.neco-st-mask.wp-block-image img[style*="aspect-ratio"],
+.neco-st-mask.wp-block-image img {
+	object-fit: cover;
+}

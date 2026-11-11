@@ -1,0 +1,22 @@
+{
+	"id": "anti-spam",
+	"name": "AntiSpam",
+	"label": "スパム対策",
+	"description": "コメントスパムの判定と隔離。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M3",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_manage_spam"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

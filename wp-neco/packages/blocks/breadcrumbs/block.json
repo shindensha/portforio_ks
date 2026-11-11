@@ -1,0 +1,72 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/breadcrumbs",
+	"version": "0.1.0",
+	"title": "WP-NECO パンくず",
+	"category": "neco",
+	"icon": "menu",
+	"description": "表示中のページの位置（ホーム › 親ページ › このページ）を表示します。検索エンジン向けの構造化データも出力します。",
+	"keywords": [
+		"breadcrumbs",
+		"パンくず",
+		"パンくずリスト",
+		"位置"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"showHome": {
+			"type": "boolean",
+			"default": true
+		},
+		"homeLabel": {
+			"type": "string",
+			"default": "ホーム"
+		},
+		"separator": {
+			"type": "string",
+			"enum": [
+				"›",
+				"/",
+				">",
+				"・",
+				"→"
+			],
+			"default": "›"
+		},
+		"showCurrent": {
+			"type": "boolean",
+			"default": true
+		},
+		"structuredData": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"html": false,
+		"color": {
+			"text": true,
+			"link": true,
+			"background": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

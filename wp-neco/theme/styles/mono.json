@@ -1,0 +1,81 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "モノクロ",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "base",
+					"name": "背景",
+					"color": "#ffffff"
+				},
+				{
+					"slug": "base-2",
+					"name": "背景（面）",
+					"color": "#f5f5f5"
+				},
+				{
+					"slug": "base-3",
+					"name": "背景（強調面）",
+					"color": "#e8e8e8"
+				},
+				{
+					"slug": "contrast",
+					"name": "文字",
+					"color": "#111111"
+				},
+				{
+					"slug": "contrast-2",
+					"name": "文字（補助）",
+					"color": "#555555"
+				},
+				{
+					"slug": "contrast-3",
+					"name": "文字（無効）",
+					"color": "#8c8c8c"
+				},
+				{
+					"slug": "accent-1",
+					"name": "アクセント1",
+					"color": "#111111"
+				},
+				{
+					"slug": "accent-2",
+					"name": "アクセント2",
+					"color": "#555555"
+				},
+				{
+					"slug": "accent-3",
+					"name": "アクセント3",
+					"color": "#333333"
+				},
+				{
+					"slug": "border",
+					"name": "罫線",
+					"color": "#d6d6d6"
+				},
+				{
+					"slug": "success",
+					"name": "成功",
+					"color": "#1a7f4b"
+				},
+				{
+					"slug": "warning",
+					"name": "注意",
+					"color": "#a85a00"
+				},
+				{
+					"slug": "danger",
+					"name": "警告",
+					"color": "#b42318"
+				},
+				{
+					"slug": "info",
+					"name": "情報",
+					"color": "#1d5fa8"
+				}
+			]
+		}
+	}
+}

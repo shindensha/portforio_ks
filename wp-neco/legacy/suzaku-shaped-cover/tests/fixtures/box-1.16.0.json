@@ -1,0 +1,220 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 2,
+	"name": "suzaku/image-text-box",
+	"version": "1.16.0",
+	"title": "画像＋文章ボックス",
+	"category": "design",
+	"icon": "align-pull-left",
+	"description": "画像と色付き文章パネルを独立したボックスとして横並び・縦並びにできるブロック。",
+	"keywords": ["画像", "文章", "カード", "ボックス", "image", "text"],
+	"textdomain": "suzaku-shaped-cover",
+	"attributes": {
+		"typingAnimation": { "type": "boolean", "default": false },
+		"typingTarget": { "type": "string", "default": "both" },
+		"typingSpeed": { "type": "number", "default": 40 },
+		"typingTiming": { "type": "number", "default": 50 },
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number"
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imagePosition": {
+			"type": "string",
+			"default": "50% 50%"
+		},
+		"heading": {
+			"type": "string",
+			"default": "セクションタイトル"
+		},
+		"body": {
+			"type": "string",
+			"source": "html",
+			"selector": ".sitb-body",
+			"default": ""
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "詳しく見る"
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageSide": {
+			"type": "string",
+			"default": "left"
+		},
+		"mobileOrder": {
+			"type": "string",
+			"default": "image-first"
+		},
+		"imageWidth": {
+			"type": "number",
+			"default": 48
+		},
+		"customTextPanelWidth": {
+			"type": "boolean",
+			"default": false
+		},
+		"textPanelWidth": {
+			"type": "number",
+			"default": 60
+		},
+		"fullWidthTextPanel": {
+			"type": "boolean",
+			"default": false
+		},
+		"imageHeight": {
+			"type": "number",
+			"default": 380
+		},
+		"panelGap": {
+			"type": "number",
+			"default": 28
+		},
+		"mobileGap": {
+			"type": "number",
+			"default": 20
+		},
+		"panelOverlap": {
+			"type": "number",
+			"default": 0
+		},
+		"mobilePanelOverlap": {
+			"type": "number",
+			"default": 0
+		},
+		"panelVerticalOffset": {
+			"type": "number",
+			"default": 0
+		},
+		"mobilePanelVerticalOffset": {
+			"type": "number",
+			"default": 0
+		},
+		"imageOnTop": {
+			"type": "boolean",
+			"default": false
+		},
+		"panelMinHeight": {
+			"type": "number",
+			"default": 280
+		},
+		"panelPadding": {
+			"type": "number",
+			"default": 48
+		},
+		"verticalAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "left"
+		},
+		"panelBackgroundColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "#17212b"
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": "#17212b"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"borderRadius": {
+			"type": "number",
+			"default": 0
+		},
+		"panelShadow": {
+			"type": "boolean",
+			"default": true
+		},
+		"animateOnScroll": {
+			"type": "boolean",
+			"default": false
+		},
+		"animationDuration": {
+			"type": "number",
+			"default": 900
+		},
+		"animationDistance": {
+			"type": "number",
+			"default": 64
+		},
+		"animationTiming": {
+			"type": "number",
+			"default": 50
+		},
+		"panelParallax": {
+			"type": "boolean",
+			"default": false
+		},
+		"imageScrollSpeed": {
+			"type": "number",
+			"default": 80
+		},
+		"textScrollSpeed": {
+			"type": "number",
+			"default": 110
+		},
+		"parallaxMaxOffset": {
+			"type": "number",
+			"default": 120
+		},
+		"backgroundMode": {
+			"type": "string",
+			"default": "solid"
+		},
+		"backgroundColor2": {
+			"type": "string",
+			"default": "#c84332"
+		},
+		"backgroundGradientType": {
+			"type": "string",
+			"default": "linear"
+		},
+		"backgroundAngle": {
+			"type": "number",
+			"default": 135
+		},
+		"backgroundSplit": {
+			"type": "number",
+			"default": 50
+		},
+		"backgroundPattern": {
+			"type": "string",
+			"default": "split"
+		},
+		"backgroundPatternSize": {
+			"type": "number",
+			"default": 32
+		}
+	},
+	"supports": {
+		"align": ["wide", "full"],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "suzaku-image-text-box-editor",
+	"style": ["suzaku-design-style", "file:./style.css"],
+	"editorStyle": ["suzaku-design-editor-style", "file:./editor.css"],
+	"viewScript": "suzaku-shaped-cover-view"
+}

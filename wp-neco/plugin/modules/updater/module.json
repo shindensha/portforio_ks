@@ -1,0 +1,20 @@
+{
+	"id": "updater",
+	"name": "Updater",
+	"label": "公式更新",
+	"description": "購入IDの登録と、署名を検証した公式更新。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "RC",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

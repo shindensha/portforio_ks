@@ -1,0 +1,35 @@
+.wp-block-neco-breadcrumbs {
+	font-size: var(--wp--preset--font-size--xs, 0.8125rem);
+	color: var(--wp--preset--color--contrast-2, #555);
+}
+
+.neco-breadcrumbs__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-breadcrumbs__item {
+	display: inline-flex;
+	align-items: center;
+	min-width: 0;
+}
+
+.neco-breadcrumbs__item a {
+	color: inherit;
+}
+
+.neco-breadcrumbs__item [aria-current="page"] {
+	overflow: hidden;
+	max-width: 24em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.neco-breadcrumbs__separator {
+	margin-inline: 0.5em;
+	opacity: 0.6;
+}

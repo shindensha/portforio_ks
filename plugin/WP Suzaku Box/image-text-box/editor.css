@@ -1,0 +1,57 @@
+.editor-styles-wrapper .wp-block-suzaku-image-text-box {
+	margin-top: 24px;
+	margin-bottom: 24px;
+}
+
+.suzaku-image-text-box .sitb-image-placeholder {
+	display: grid;
+	place-items: center;
+}
+
+.suzaku-image-text-box .sitb-image-action {
+	position: absolute;
+	z-index: 2;
+	top: 12px;
+	right: 12px;
+	opacity: 0;
+	transition: opacity .2s ease;
+}
+
+.suzaku-image-text-box .sitb-image-panel:hover .sitb-image-action,
+.suzaku-image-text-box .sitb-image-panel:focus-within .sitb-image-action {
+	opacity: 1;
+}
+
+.suzaku-image-text-box .block-editor-rich-text__editable:focus {
+	outline: 1px dashed currentColor;
+	outline-offset: 5px;
+}
+
+.suzaku-image-text-box .sitb-body-field {
+	margin-top: 1rem;
+}
+
+.suzaku-image-text-box .sitb-body-label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 12px;
+	font-weight: 700;
+	opacity: .72;
+}
+
+.suzaku-image-text-box .sitb-body.block-editor-rich-text__editable {
+	min-height: 76px;
+	padding: 12px 14px;
+	border: 1px dashed currentColor;
+	background: rgba(255, 255, 255, .1);
+}
+
+.suzaku-image-text-box .sitb-body.block-editor-rich-text__editable:empty::before {
+	opacity: .68;
+}
+
+.suzaku-image-text-box.is-editor-preview.has-side-reveal .sitb-image-panel,
+.suzaku-image-text-box.is-editor-preview.has-side-reveal .sitb-text-panel {
+	opacity: 1;
+	transform: none;
+}

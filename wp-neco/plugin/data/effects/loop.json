@@ -1,0 +1,1469 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.float",
+			"layer": "anim",
+			"label": "ふわふわ（上下）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:float"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.float-x",
+			"layer": "anim",
+			"label": "ふわふわ（左右）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:float-x"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.float-diag",
+			"layer": "anim",
+			"label": "ふわふわ（斜め）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3600,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:float-diag"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.drift",
+			"layer": "anim",
+			"label": "漂う（8の字）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 7000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:drift"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.orbit",
+			"layer": "anim",
+			"label": "円を描く",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 6000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:orbit"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.bob",
+			"layer": "anim",
+			"label": "小刻みに上下",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 900,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:bob"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.sway",
+			"layer": "anim",
+			"label": "ゆらゆら（傾き）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:sway"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.swing",
+			"layer": "anim",
+			"label": "ぶらさがり揺れ",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2200,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:swing"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.pendulum",
+			"layer": "anim",
+			"label": "振り子",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:pendulum"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.wave",
+			"layer": "anim",
+			"label": "波打つ（スキュー）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2600,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:wave",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.tilt-3d",
+			"layer": "anim",
+			"label": "3Dチルト",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 5000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:tilt-3d",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.flip-loop",
+			"layer": "anim",
+			"label": "横回転（3D）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 4000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:flip-loop",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.spin",
+			"layer": "anim",
+			"label": "回転",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 8000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:spin"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.spin-reverse",
+			"layer": "anim",
+			"label": "逆回転",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 8000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:spin-reverse"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.pulse",
+			"layer": "anim",
+			"label": "鼓動（拡大縮小）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1600,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:pulse"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.heartbeat",
+			"layer": "anim",
+			"label": "ハートビート",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1500,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:heartbeat"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.breathe",
+			"layer": "anim",
+			"label": "呼吸",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 4000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:breathe"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.zoom-breath",
+			"layer": "anim",
+			"label": "ゆっくりズーム往復",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 9000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:zoom-breath"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.ken-burns",
+			"layer": "anim",
+			"label": "ケンバーンズ",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 14000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:ken-burns"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.squash",
+			"layer": "anim",
+			"label": "伸び縮み",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:squash"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.rubber",
+			"layer": "anim",
+			"label": "ラバーバンド",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:rubber"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.jello",
+			"layer": "anim",
+			"label": "ゼリー",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:jello",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.wobble",
+			"layer": "anim",
+			"label": "ウォブル",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:wobble"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.tada",
+			"layer": "anim",
+			"label": "ジャジャーン",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:tada"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.bounce",
+			"layer": "anim",
+			"label": "跳ねる",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1600,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:bounce"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.shake",
+			"layer": "anim",
+			"label": "揺れる（左右）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:shake"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.shake-y",
+			"layer": "anim",
+			"label": "揺れる（上下）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:shake-y"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.jitter",
+			"layer": "anim",
+			"label": "ブルブル",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 300,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:jitter"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.flicker",
+			"layer": "anim",
+			"label": "ちらつき",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:flicker"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.blink",
+			"layer": "anim",
+			"label": "点滅",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1200,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "steps(1,end)"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:blink"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.fade-pulse",
+			"layer": "anim",
+			"label": "ゆっくり明滅",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:fade-pulse"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.glow",
+			"layer": "anim",
+			"label": "発光",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:glow",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.neon",
+			"layer": "anim",
+			"label": "ネオン",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:neon",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.hue",
+			"layer": "anim",
+			"label": "色相変化（虹色）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 6000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "linear"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:hue",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.blur-pulse",
+			"layer": "anim",
+			"label": "ぼかし呼吸",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3200,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:blur-pulse",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.shine",
+			"layer": "anim",
+			"label": "光が走る",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:loop:shine"
+		}
+	]
+}

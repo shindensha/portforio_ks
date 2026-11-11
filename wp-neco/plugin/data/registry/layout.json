@@ -1,0 +1,290 @@
+{
+	"schema": 1,
+	"settings": [
+		{
+			"id": "page.display.logo",
+			"label": "このページのロゴ表示",
+			"description": "サイトの設定を引き継ぐか、このページだけ切り替えます。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"show",
+				"hide"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.logo",
+				"page": "postMeta:_neco_page.display.logo"
+			},
+			"search": {
+				"synonyms": [
+					"ロゴ 非表示",
+					"ロゴを消す",
+					"サイト名 非表示",
+					"hide logo"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "page.display.nav",
+			"label": "このページのメニュー表示",
+			"description": "サイトの設定を引き継ぐか、このページだけ切り替えます。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"show",
+				"hide"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.nav",
+				"page": "postMeta:_neco_page.display.nav"
+			},
+			"search": {
+				"synonyms": [
+					"メニュー 非表示",
+					"ナビゲーション 消す",
+					"グローバルナビ",
+					"hide menu"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "page.display.title",
+			"label": "このページのタイトル表示",
+			"description": "サイトの設定を引き継ぐか、このページだけ切り替えます。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"show",
+				"hide"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.title",
+				"page": "postMeta:_neco_page.display.title"
+			},
+			"search": {
+				"synonyms": [
+					"タイトル 非表示",
+					"見出しを消す",
+					"ページタイトル 隠す",
+					"hide title"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "page.display.transparentHeader",
+			"label": "このページのヘッダーを透明にする",
+			"description": "サイトの設定を引き継ぐか、このページだけ切り替えます。",
+			"group": "page",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"inherit",
+				"on",
+				"off"
+			],
+			"default": "inherit",
+			"scopes": [
+				"site",
+				"page"
+			],
+			"storage": {
+				"site": "option:neco_site.display.transparentHeader",
+				"page": "postMeta:_neco_page.display.transparentHeader"
+			},
+			"search": {
+				"synonyms": [
+					"透明 ヘッダー",
+					"ヘッダー 背景 なし",
+					"ヒーロー ヘッダー 重ねる",
+					"transparent header"
+				],
+				"cssNames": [
+					"display"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "header.sticky",
+			"label": "ヘッダーを画面上部に固定する",
+			"group": "header",
+			"level": "basic",
+			"type": "boolean",
+			"default": false,
+			"scopes": [
+				"template"
+			],
+			"storage": {
+				"template": "blockAttr:core/group#necoHeader.sticky"
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/group",
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー 固定",
+					"スクロール ヘッダー 追従",
+					"sticky header"
+				],
+				"cssNames": [
+					"position"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "header.shrink",
+			"label": "スクロールでヘッダーを小さくする",
+			"group": "header",
+			"level": "basic",
+			"type": "boolean",
+			"default": false,
+			"scopes": [
+				"template"
+			],
+			"storage": {
+				"template": "blockAttr:core/group#necoHeader.shrink"
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/group",
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー 縮小",
+					"ヘッダー 小さく",
+					"shrink header"
+				],
+				"cssNames": [
+					"position"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "header.transparent",
+			"label": "ヘッダーを透明にして重ねる",
+			"group": "header",
+			"level": "basic",
+			"type": "boolean",
+			"default": false,
+			"scopes": [
+				"template"
+			],
+			"storage": {
+				"template": "blockAttr:core/group#necoHeader.transparent"
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/group",
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"透明 ヘッダー",
+					"ヘッダー 重ねる",
+					"transparent header"
+				],
+				"cssNames": [
+					"position"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0"
+		},
+		{
+			"id": "header.hideOnScroll",
+			"label": "下へスクロール中はヘッダーを隠す",
+			"group": "header",
+			"level": "basic",
+			"type": "enum",
+			"default": "",
+			"scopes": [
+				"template"
+			],
+			"storage": {
+				"template": "blockAttr:core/group#necoHeader.hideOnScroll"
+			},
+			"appliesTo": {
+				"blocks": [
+					"core/group",
+					"core/template-part"
+				],
+				"parts": [
+					"header"
+				]
+			},
+			"search": {
+				"synonyms": [
+					"ヘッダー 隠す スクロール",
+					"スマホ ヘッダー 自動で隠す",
+					"hide header on scroll"
+				],
+				"cssNames": [
+					"position"
+				]
+			},
+			"module": "layout",
+			"since": "0.1.0",
+			"options": [
+				"",
+				"mobile",
+				"all"
+			]
+		}
+	]
+}

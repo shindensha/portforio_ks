@@ -1,0 +1,176 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/image-text-box",
+	"version": "0.1.0",
+	"title": "WP-NECO 画像＋文章ボックス",
+	"category": "neco",
+	"icon": "align-pull-left",
+	"description": "写真と色付きの文章パネルを並べたり重ねたりするボックス。重なり、上下位置、重なり順を PC・スマホ別に調整できます。",
+	"keywords": [
+		"image",
+		"text",
+		"box",
+		"画像",
+		"文章",
+		"パネル"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"headingTag": {
+			"type": "string",
+			"enum": [
+				"p",
+				"h1",
+				"h2",
+				"h3"
+			],
+			"default": "p"
+		},
+		"body": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"textColor": {
+			"type": "string",
+			"default": ""
+		},
+		"image": {
+			"type": "object",
+			"default": {}
+		},
+		"focalPoint": {
+			"type": "object",
+			"default": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"imageSide": {
+			"type": "string",
+			"enum": [
+				"left",
+				"right"
+			],
+			"default": "left"
+		},
+		"mobileOrder": {
+			"type": "string",
+			"enum": [
+				"image-first",
+				"text-first"
+			],
+			"default": "image-first"
+		},
+		"imageWidth": {
+			"type": "number",
+			"default": 55
+		},
+		"imageHeight": {
+			"type": "number",
+			"default": 440
+		},
+		"panelWidth": {
+			"type": "number",
+			"default": 50
+		},
+		"fullPanel": {
+			"type": "boolean",
+			"default": false
+		},
+		"overlap": {
+			"type": "number",
+			"default": 12
+		},
+		"mobileOverlap": {
+			"type": "number",
+			"default": 40
+		},
+		"panelOffset": {
+			"type": "number",
+			"default": 0
+		},
+		"gap": {
+			"type": "number",
+			"default": 32
+		},
+		"imageOnTop": {
+			"type": "boolean",
+			"default": false
+		},
+		"panelPadding": {
+			"type": "number",
+			"default": 48
+		},
+		"fill": {
+			"type": "object",
+			"default": {
+				"mode": "solid",
+				"color": "var:preset|color|accent-1"
+			}
+		},
+		"radius": {
+			"type": "number",
+			"default": 12
+		},
+		"shadow": {
+			"type": "boolean",
+			"default": true
+		},
+		"verticalAlign": {
+			"type": "string",
+			"enum": [
+				"top",
+				"center",
+				"bottom"
+			],
+			"default": "center"
+		},
+		"textAlign": {
+			"type": "string",
+			"enum": [
+				"left",
+				"center",
+				"right"
+			],
+			"default": "left"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

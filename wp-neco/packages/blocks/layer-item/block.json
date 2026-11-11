@@ -1,0 +1,49 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/layer-item",
+	"version": "0.1.0",
+	"title": "WP-NECO レイヤー項目",
+	"category": "neco",
+	"icon": "move",
+	"parent": [
+		"neco/layer"
+	],
+	"description": "レイヤーの中の1つの要素。位置（x・y）と幅は％、重なり順は z で指定します。",
+	"textdomain": "wp-neco",
+	"attributes": {
+		"x": {
+			"type": "number",
+			"default": 10
+		},
+		"y": {
+			"type": "number",
+			"default": 10
+		},
+		"w": {
+			"type": "number",
+			"default": 40
+		},
+		"z": {
+			"type": "number",
+			"default": 1
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"spacing": {
+			"padding": true
+		}
+	},
+	"usesContext": [
+		"neco/layerMobileMode"
+	],
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

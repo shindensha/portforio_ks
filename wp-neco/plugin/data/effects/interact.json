@@ -1,0 +1,184 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "click.lightbox",
+			"layer": "interact",
+			"label": "ライトボックス",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"click"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "core:lightbox"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.zoom",
+			"layer": "interact",
+			"label": "ホバーズーム",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:12"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.swap",
+			"layer": "interact",
+			"label": "ホバー画像切替",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:13"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.flip",
+			"layer": "interact",
+			"label": "フリップカード",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover",
+				"click"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:14"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.tilt",
+			"layer": "interact",
+			"label": "3Dチルト",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:15"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.lens",
+			"layer": "interact",
+			"label": "画像ズームレンズ",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:16"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.magnetic",
+			"layer": "interact",
+			"label": "マグネティック",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:19"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/shaped-cover",
+				"core/cover"
+			],
+			"cost": 1,
+			"id": "hover.blur-reveal",
+			"layer": "interact",
+			"label": "ホバーで背景をぼかして文字を表示",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {
+				"blur": {
+					"type": "number",
+					"default": 10,
+					"min": 0,
+					"max": 40
+				}
+			},
+			"reducedMotion": "none",
+			"source": "suzaku:hoverReveal"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.lift",
+			"layer": "interact",
+			"label": "ホバーで浮き上がる",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:extra"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "click.ripple",
+			"layer": "interact",
+			"label": "クリックエフェクト",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"click"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:20"
+		}
+	]
+}

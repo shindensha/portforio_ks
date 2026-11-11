@@ -1,0 +1,23 @@
+{
+  "checks": 213,
+  "blocks": [
+    {
+      "label": "cover",
+      "controlsPreserved": 42,
+      "oldSaveVariants": 14,
+      "newSaveModes": 9
+    },
+    {
+      "label": "split",
+      "controlsPreserved": 29,
+      "oldSaveVariants": 12,
+      "newSaveModes": 9
+    },
+    {
+      "label": "box",
+      "controlsPreserved": 35,
+      "oldSaveVariants": 4,
+      "newSaveModes": 9
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/card",
+	"version": "0.1.0",
+	"title": "WP-NECO カード",
+	"category": "neco",
+	"icon": "id",
+	"description": "画像・見出し・文章・ボタンをまとめたカード。縦・横のレイアウトと、カード全体をリンクにする設定があります。",
+	"keywords": [
+		"card",
+		"カード",
+		"サービス",
+		"特徴"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [
+				"vertical",
+				"horizontal"
+			],
+			"default": "vertical"
+		},
+		"mediaRatio": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"16/9",
+				"4/3",
+				"1/1",
+				"3/4"
+			],
+			"default": "16/9"
+		},
+		"stretchedLink": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"width": true,
+			"color": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

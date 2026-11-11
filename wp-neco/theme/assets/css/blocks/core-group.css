@@ -1,0 +1,45 @@
+/* Box styles for the Group block. Colours come from tokens. */
+
+:where(.wp-block-group[class*="is-style-neco-"]) {
+	padding: var(--wp--preset--spacing--m);
+	border-radius: var(--wp--custom--radius--m);
+}
+
+:where(.wp-block-group.is-style-neco-point) {
+	border-inline-start: 4px solid var(--wp--preset--color--accent-1);
+	background: color-mix(in srgb, var(--wp--preset--color--accent-1) 8%, var(--wp--preset--color--base));
+}
+
+:where(.wp-block-group.is-style-neco-note) {
+	border-inline-start: 4px solid var(--wp--preset--color--info);
+	background: color-mix(in srgb, var(--wp--preset--color--info) 8%, var(--wp--preset--color--base));
+}
+
+:where(.wp-block-group.is-style-neco-warning) {
+	border-inline-start: 4px solid var(--wp--preset--color--danger);
+	background: color-mix(in srgb, var(--wp--preset--color--danger) 8%, var(--wp--preset--color--base));
+}
+
+:where(.wp-block-group.is-style-neco-success) {
+	border-inline-start: 4px solid var(--wp--preset--color--success);
+	background: color-mix(in srgb, var(--wp--preset--color--success) 8%, var(--wp--preset--color--base));
+}
+
+:where(.wp-block-group.is-style-neco-quote) {
+	border-inline-start: 4px solid var(--wp--preset--color--border);
+	border-radius: 0;
+	background: transparent;
+	color: var(--wp--preset--color--contrast-2);
+}
+
+:where(.wp-block-group.is-style-neco-card) {
+	border: 1px solid var(--wp--preset--color--border);
+	border-radius: var(--wp--custom--radius--l);
+	background: var(--wp--preset--color--base);
+	box-shadow: var(--wp--preset--shadow--s);
+}
+
+:where(.wp-block-group.is-style-neco-outline) {
+	border: 1px solid var(--wp--preset--color--border);
+	background: transparent;
+}

@@ -1,0 +1,180 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading",
+				"neco/marquee",
+				"neco/shaped-cover",
+				"neco/split-cover",
+				"neco/image-text-box",
+				"neco/pinned"
+			],
+			"cost": 1,
+			"id": "text.typing",
+			"layer": "anim",
+			"label": "タイピング",
+			"category": "テキスト",
+			"triggers": [
+				"inview",
+				"load"
+			],
+			"params": {
+				"speed": {
+					"type": "ms",
+					"default": 60,
+					"min": 10,
+					"max": 500
+				},
+				"startDelay": {
+					"type": "ms",
+					"default": 0
+				},
+				"target": {
+					"type": "enum",
+					"options": [
+						"heading",
+						"body",
+						"both"
+					],
+					"default": "heading"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "suzaku:typingAnimation"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading",
+				"neco/marquee"
+			],
+			"cost": 1,
+			"id": "text.split-reveal",
+			"layer": "anim",
+			"label": "テキストアニメーション（文字・単語ごと）",
+			"category": "テキスト",
+			"triggers": [
+				"inview",
+				"load"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "new:26"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading",
+				"neco/marquee"
+			],
+			"cost": 1,
+			"id": "text.count-up",
+			"layer": "anim",
+			"label": "数値カウントアップ",
+			"category": "テキスト",
+			"triggers": [
+				"inview",
+				"load"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1600,
+					"min": 100,
+					"max": 20000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "new:28"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading",
+				"neco/marquee"
+			],
+			"cost": 1,
+			"id": "text.marquee",
+			"layer": "anim",
+			"label": "常時横スクロール",
+			"category": "テキスト",
+			"triggers": [
+				"inview",
+				"load"
+			],
+			"params": {
+				"speed": {
+					"type": "number",
+					"default": 80,
+					"min": 5,
+					"max": 2000
+				},
+				"gap": {
+					"type": "number",
+					"default": 48,
+					"min": 0,
+					"max": 600
+				},
+				"direction": {
+					"type": "enum",
+					"options": [
+						"left",
+						"right",
+						"up",
+						"down"
+					],
+					"default": "left"
+				},
+				"pauseOnHover": {
+					"type": "boolean",
+					"default": false
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:marquee"
+		}
+	]
+}

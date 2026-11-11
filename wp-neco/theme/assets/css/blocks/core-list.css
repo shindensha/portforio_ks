@@ -1,0 +1,57 @@
+/* List styles. */
+
+:where(ul.is-style-neco-check, ul.is-style-neco-arrow, ol.is-style-neco-number) {
+	padding-inline-start: 0;
+	list-style: none;
+}
+
+:where(ul.is-style-neco-check > li, ul.is-style-neco-arrow > li, ol.is-style-neco-number > li) {
+	position: relative;
+	padding-inline-start: 1.9em;
+}
+
+:where(ul.is-style-neco-check > li)::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 0.2em;
+	inset-block-start: 0.55em;
+	width: 0.95em;
+	height: 0.5em;
+	border-inline-start: 2.5px solid var(--wp--preset--color--accent-1);
+	border-block-end: 2.5px solid var(--wp--preset--color--accent-1);
+	rotate: -45deg;
+}
+
+:where(ul.is-style-neco-arrow > li)::before {
+	content: "→";
+	position: absolute;
+	inset-inline-start: 0;
+	color: var(--wp--preset--color--accent-1);
+	font-weight: 700;
+}
+
+:where(ol.is-style-neco-number) {
+	counter-reset: neco-list;
+}
+
+:where(ol.is-style-neco-number > li) {
+	counter-increment: neco-list;
+}
+
+:where(ol.is-style-neco-number > li)::before {
+	content: counter(neco-list);
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-start: 0.3em;
+	display: grid;
+	place-items: center;
+	width: 1.5em;
+	height: 1.5em;
+	border-radius: 50%;
+	background: var(--wp--preset--color--accent-1);
+	color: var(--wp--preset--color--base);
+	font-size: 0.8em;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0;
+}

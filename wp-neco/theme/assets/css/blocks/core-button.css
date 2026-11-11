@@ -1,0 +1,50 @@
+/* Button styles. */
+
+:where(.wp-block-button__link) {
+	transition:
+		background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--out),
+		color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--out),
+		border-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--out);
+}
+
+:where(.wp-block-button.is-style-outline .wp-block-button__link) {
+	border: 2px solid currentColor;
+	background: transparent;
+	color: var(--wp--preset--color--accent-1);
+}
+
+:where(.wp-block-button.is-style-neco-text .wp-block-button__link) {
+	padding-inline: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--wp--preset--color--accent-1);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+:where(.wp-block-button.is-style-neco-text .wp-block-button__link:hover) {
+	background: transparent;
+	color: var(--wp--preset--color--accent-3);
+	text-decoration: none;
+}
+
+:where(.wp-block-button.is-style-neco-pill .wp-block-button__link) {
+	border-radius: var(--wp--custom--radius--pill);
+}
+
+:where(.wp-block-button.is-style-neco-arrow .wp-block-button__link)::after {
+	content: "→";
+	display: inline-block;
+	margin-inline-start: 0.5em;
+	transition: translate var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--out);
+}
+
+:where(.wp-block-button.is-style-neco-arrow .wp-block-button__link:hover)::after {
+	translate: 0.25em 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:where(.wp-block-button.is-style-neco-arrow .wp-block-button__link)::after {
+		transition: none;
+	}
+}

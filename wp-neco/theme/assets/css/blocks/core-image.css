@@ -1,0 +1,22 @@
+/* Image styles. */
+
+:where(.wp-block-image.is-style-rounded img) {
+	border-radius: var(--wp--custom--radius--l);
+}
+
+:where(.wp-block-image.is-style-neco-shadow img) {
+	border-radius: var(--wp--custom--radius--m);
+	box-shadow: var(--wp--preset--shadow--m);
+}
+
+:where(.wp-block-image.is-style-neco-frame img) {
+	padding: 6px;
+	border: 1px solid var(--wp--preset--color--border);
+	background: var(--wp--preset--color--base);
+}
+
+:where(.wp-block-image.is-style-neco-polaroid img) {
+	padding: 10px 10px 36px;
+	background: #fff;
+	box-shadow: var(--wp--preset--shadow--m);
+}

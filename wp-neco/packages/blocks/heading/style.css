@@ -1,0 +1,571 @@
+/*
+ * WP-NECO 見出しデザイン. Output is a normal h2–h4 with the text in .neco-heading__text;
+ * decorations use ::before / ::after. Colours default to the theme's accent colours.
+ */
+
+.wp-block-neco-heading {
+	--a: var(--neco-h-accent, var(--wp--preset--color--accent-1, #0f6b5c));
+	--s: var(--neco-h-sub, var(--wp--preset--color--accent-2, #c45a12));
+	--soft: color-mix(in srgb, var(--a) 12%, var(--wp--preset--color--base, #fff));
+	position: relative;
+	box-sizing: border-box;
+}
+
+.wp-block-neco-heading .neco-heading__text {
+	position: relative;
+	z-index: 1;
+}
+
+.wp-block-neco-heading.has-text-align-center { text-align: center; }
+.wp-block-neco-heading.has-text-align-right { text-align: right; }
+
+/* ---------- Numbering: H2 restarts the H3 count, H3 restarts H4 ---------- */
+
+:where(.wp-block-post-content, .entry-content, body) {
+	counter-reset: neco-h2 neco-h3 neco-h4;
+}
+
+.wp-block-neco-heading.is-level-2 { counter-reset: neco-h3 neco-h4; }
+.wp-block-neco-heading.is-level-3 { counter-reset: neco-h4; }
+.wp-block-neco-heading.is-counted.is-level-2 { counter-increment: neco-h2; }
+.wp-block-neco-heading.is-counted.is-level-3 { counter-increment: neco-h3; }
+.wp-block-neco-heading.is-counted.is-level-4 { counter-increment: neco-h4; }
+
+/* ========== Lines ========== */
+
+.is-design-left-line {
+	padding: 0.25em 0 0.25em 0.75em;
+	border-left: 6px solid var(--a);
+}
+
+.is-design-underline {
+	padding-bottom: 0.45em;
+	border-bottom: 2px solid var(--wp--preset--color--border, #ddd);
+}
+
+.is-design-underline::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: -2px;
+	width: 4em;
+	height: 2px;
+	background: var(--a);
+	transform-origin: left;
+}
+
+.has-text-align-center.is-design-underline::after { left: calc(50% - 2em); transform-origin: center; }
+
+.is-design-double-line {
+	padding: 0.45em 0;
+	border-top: 4px double var(--a);
+	border-bottom: 4px double var(--a);
+}
+
+.is-design-dot-line {
+	padding-bottom: 0.4em;
+	border-bottom: 3px dotted var(--a);
+}
+
+.is-design-center-line {
+	display: flex;
+	gap: 0.75em;
+	align-items: center;
+	text-align: center;
+}
+
+.is-design-center-line::before,
+.is-design-center-line::after {
+	content: "";
+	flex: 1;
+	min-width: 1.5em;
+	height: 2px;
+	background: var(--a);
+}
+
+.is-design-glow-line {
+	padding-bottom: 0.5em;
+}
+
+.is-design-glow-line::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 3px;
+	border-radius: 3px;
+	background: linear-gradient(90deg, var(--a), var(--s));
+	box-shadow: 0 0 10px color-mix(in srgb, var(--a) 70%, transparent), 0 0 20px color-mix(in srgb, var(--s) 45%, transparent);
+	transform-origin: left;
+}
+
+.is-design-slash::before {
+	content: "";
+	display: inline-block;
+	width: 0.28em;
+	height: 1.05em;
+	margin-right: 0.6em;
+	background: var(--a);
+	vertical-align: -0.12em;
+	transform: skewX(-18deg);
+}
+
+.is-design-marker .neco-heading__text {
+	padding: 0 0.1em;
+	background: linear-gradient(transparent 58%, color-mix(in srgb, var(--s) 45%, transparent) 58%);
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+/* ========== Shapes ========== */
+
+.is-design-modern-frame {
+	padding: 0.55em 0.9em;
+	border: 2px solid var(--a);
+}
+
+.is-design-modern-frame::before {
+	content: "";
+	position: absolute;
+	top: -7px;
+	left: -7px;
+	width: 14px;
+	height: 14px;
+	background: var(--s);
+}
+
+.is-design-brackets {
+	padding: 0.4em 0.9em;
+}
+
+.is-design-brackets::before,
+.is-design-brackets::after {
+	content: "";
+	position: absolute;
+	width: 0.9em;
+	height: 0.9em;
+	border-color: var(--a);
+	border-style: solid;
+}
+
+.is-design-brackets::before { top: 0; left: 0; border-width: 3px 0 0 3px; }
+.is-design-brackets::after { right: 0; bottom: 0; border-width: 0 3px 3px 0; }
+
+.is-design-corner {
+	padding: 0.55em 0.9em;
+	background: var(--soft);
+}
+
+.is-design-corner::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 1.1em;
+	height: 1.1em;
+	border-top: 4px solid var(--a);
+	border-left: 4px solid var(--a);
+}
+
+.is-design-circle-accent::before {
+	content: "";
+	display: inline-block;
+	width: 0.85em;
+	height: 0.85em;
+	margin-right: 0.55em;
+	border-radius: 50%;
+	background: var(--a);
+	box-shadow: 0.3em 0.3em 0 -0.12em color-mix(in srgb, var(--s) 60%, transparent);
+	vertical-align: -0.05em;
+}
+
+.is-design-triangle::before {
+	content: "";
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	margin-right: 0.55em;
+	background: var(--a);
+	clip-path: polygon(0 0, 100% 50%, 0 100%);
+	vertical-align: -0.02em;
+}
+
+.is-design-diamond::before {
+	content: "";
+	display: inline-block;
+	width: 0.62em;
+	height: 0.62em;
+	margin: 0 0.7em 0 0.15em;
+	background: var(--a);
+	outline: 2px solid var(--s);
+	outline-offset: 3px;
+	rotate: 45deg;
+	vertical-align: 0.05em;
+}
+
+.is-design-square-stack {
+	padding-left: 1.6em;
+}
+
+.is-design-square-stack::before,
+.is-design-square-stack::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	width: 0.7em;
+	height: 0.7em;
+}
+
+.is-design-square-stack::before { left: 0; margin-top: -0.5em; background: var(--a); }
+.is-design-square-stack::after { left: 0.35em; margin-top: -0.15em; background: color-mix(in srgb, var(--s) 75%, transparent); }
+
+.is-design-shapes-trio::before {
+	content: "";
+	display: inline-block;
+	width: 2.4em;
+	height: 0.8em;
+	margin-right: 0.6em;
+	background: linear-gradient(90deg, var(--a) 0 34%, var(--s) 34% 66%, var(--a) 66%);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Ccircle cx='8' cy='10' r='7'/%3E%3Cpath d='M22 17 30 3l8 14z'/%3E%3Crect x='45' y='3' width='14' height='14'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 20'%3E%3Ccircle cx='8' cy='10' r='7'/%3E%3Cpath d='M22 17 30 3l8 14z'/%3E%3Crect x='45' y='3' width='14' height='14'/%3E%3C/svg%3E") center / contain no-repeat;
+	vertical-align: -0.02em;
+}
+
+.is-design-orbit {
+	padding-left: 1.7em;
+}
+
+.is-design-orbit::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0.1em;
+	width: 1.1em;
+	height: 1.1em;
+	margin-top: -0.55em;
+	border: 2px solid var(--a);
+	border-radius: 50%;
+}
+
+.is-design-orbit::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 0.95em;
+	width: 0.42em;
+	height: 0.42em;
+	margin-top: -0.68em;
+	border-radius: 50%;
+	background: var(--s);
+}
+
+.is-design-level-label::before {
+	content: attr(data-level-label);
+	content: attr(data-level-label) / ""; /* decoration: not read by screen readers */
+	display: inline-block;
+	margin-right: 0.6em;
+	padding: 0.15em 0.5em;
+	border-radius: 4px;
+	background: var(--a);
+	color: #fff;
+	font-size: 0.6em;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	vertical-align: 0.25em;
+}
+
+/* ========== Numbers ========== */
+
+.is-counted::before {
+	font-feature-settings: "tnum";
+	letter-spacing: 0;
+}
+
+.is-design-ring-number { padding-left: 2.1em; }
+.is-design-ring-number::before {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 1.6em;
+	height: 1.6em;
+	margin-top: -0.8em;
+	border: 2px solid var(--a);
+	border-radius: 50%;
+	color: var(--a);
+	font-size: 0.9em;
+	line-height: 1;
+}
+
+.is-design-hexagon-number { padding-left: 2.2em; }
+.is-design-hexagon-number::before {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 1.75em;
+	height: 1.6em;
+	margin-top: -0.8em;
+	background: var(--a);
+	color: #fff;
+	font-size: 0.85em;
+	line-height: 1;
+	clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+
+.is-design-big-number { padding-left: 1.6em; }
+.is-design-big-number::before {
+	position: absolute;
+	top: 50%;
+	left: 0;
+	z-index: 0;
+	color: color-mix(in srgb, var(--s) 32%, transparent);
+	font-size: 2.4em;
+	font-weight: 800;
+	line-height: 1;
+	transform: translateY(-58%);
+}
+
+.is-design-step-label::before {
+	display: block;
+	width: fit-content;
+	margin-bottom: 0.4em;
+	padding: 0.25em 0.8em;
+	border-radius: 999px;
+	background: var(--a);
+	color: #fff;
+	font-size: 0.55em;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+}
+
+.has-text-align-center.is-design-step-label::before { margin-inline: auto; }
+
+.is-design-tag-number::before {
+	display: inline-block;
+	margin-right: 0.6em;
+	padding: 0.2em 1em 0.2em 0.6em;
+	background: var(--a);
+	color: #fff;
+	font-size: 0.6em;
+	font-weight: 700;
+	vertical-align: 0.2em;
+	clip-path: polygon(0 0, calc(100% - 0.6em) 0, 100% 50%, calc(100% - 0.6em) 100%, 0 100%);
+}
+
+.is-design-chapter {
+	padding-bottom: 0.4em;
+	border-bottom: 1px solid color-mix(in srgb, var(--a) 40%, transparent);
+}
+
+.is-design-chapter::before {
+	display: block;
+	margin-bottom: 0.25em;
+	color: var(--a);
+	font-size: 0.5em;
+	font-weight: 700;
+	letter-spacing: 0.25em;
+}
+
+/* Number text: label + counter (or the custom number in data-num). */
+.is-counted.is-level-2::before { content: attr(data-label) " " counter(neco-h2, decimal); }
+.is-counted.is-level-3::before { content: attr(data-label) " " counter(neco-h3, decimal); }
+.is-counted.is-level-4::before { content: attr(data-label) " " counter(neco-h4, decimal); }
+.is-design-ring-number.is-level-2::before,
+.is-design-hexagon-number.is-level-2::before { content: counter(neco-h2); }
+.is-design-ring-number.is-level-3::before,
+.is-design-hexagon-number.is-level-3::before { content: counter(neco-h3); }
+.is-design-ring-number.is-level-4::before,
+.is-design-hexagon-number.is-level-4::before { content: counter(neco-h4); }
+.is-design-big-number.is-level-2::before,
+.is-design-chapter.is-level-2:not([data-label])::before { content: counter(neco-h2, decimal-leading-zero); }
+.is-design-big-number.is-level-3::before { content: counter(neco-h3, decimal-leading-zero); }
+.is-design-big-number.is-level-4::before { content: counter(neco-h4, decimal-leading-zero); }
+.is-design-chapter.is-level-2[data-label]::before { content: attr(data-label) " " counter(neco-h2, decimal-leading-zero); }
+.is-design-chapter.is-level-3[data-label]::before { content: attr(data-label) " " counter(neco-h3, decimal-leading-zero); }
+.is-design-chapter.is-level-4[data-label]::before { content: attr(data-label) " " counter(neco-h4, decimal-leading-zero); }
+/* A number typed in the block replaces the automatic one. */
+.wp-block-neco-heading.is-counted[data-num]::before { content: attr(data-label) " " attr(data-num); }
+.wp-block-neco-heading.is-counted:not([data-label])[data-num]::before,
+.wp-block-neco-heading.is-design-ring-number[data-num]::before,
+.wp-block-neco-heading.is-design-hexagon-number[data-num]::before,
+.wp-block-neco-heading.is-design-big-number[data-num]::before { content: attr(data-num); }
+
+/* ========== Bands and boxes ========== */
+
+.is-design-ribbon {
+	margin-left: -0.6em;
+	padding: 0.5em 1em;
+	background: var(--a);
+	color: #fff;
+}
+
+.is-design-ribbon::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: -0.6em;
+	border-style: solid;
+	border-width: 0 0.6em 0.6em 0;
+	border-color: transparent color-mix(in srgb, var(--a) 60%, #000) transparent transparent;
+}
+
+.is-design-stripe-band {
+	padding: 0.5em 0.9em;
+	border-left: 6px solid var(--a);
+	background: repeating-linear-gradient(-45deg, var(--soft) 0 6px, color-mix(in srgb, var(--a) 6%, var(--wp--preset--color--base, #fff)) 6px 12px);
+}
+
+.is-design-gradient-band {
+	padding: 0.55em 1em;
+	border-radius: var(--wp--custom--radius--m, 8px);
+	background: linear-gradient(90deg, var(--a), var(--s));
+	color: #fff;
+}
+
+.is-design-neo-brutal {
+	padding: 0.5em 0.9em;
+	border: 3px solid var(--wp--preset--color--contrast, #111);
+	background: var(--wp--preset--color--base, #fff);
+	box-shadow: 6px 6px 0 var(--a);
+}
+
+.is-design-frame-offset {
+	padding: 0.55em 0.9em;
+	border: 2px solid var(--a);
+	box-shadow: 8px 8px 0 -2px var(--wp--preset--color--base, #fff), 8px 8px 0 0 var(--s);
+}
+
+.is-design-bubble {
+	padding: 0.55em 1em;
+	border-radius: 12px;
+	background: var(--soft);
+}
+
+.is-design-bubble::after {
+	content: "";
+	position: absolute;
+	left: 1.4em;
+	bottom: -0.6em;
+	border-style: solid;
+	border-width: 0.6em 0.5em 0 0.5em;
+	border-color: var(--soft) transparent transparent transparent;
+}
+
+/* ========== Entrance animations (Motion effects heading.*, played by the Motion runtime) ==========
+ * The runtime adds .is-neco-armed, then .is-neco-in, then .is-neco-done after --neco-rv-dur.
+ * Every sequence fits inside that duration, so ending the animations at "done" never jumps.
+ */
+
+.wp-block-neco-heading[data-neco-rv^="heading-"] { --neco-h-dur: var(--neco-rv-dur, 800ms); }
+
+.wp-block-neco-heading[data-neco-rv^="heading-"]:not([data-neco-rv="heading-chars"]).is-neco-armed:not(.is-neco-in) .neco-heading__text,
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-armed:not(.is-neco-in)::before,
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-armed:not(.is-neco-in)::after {
+	opacity: 0;
+}
+
+/* One character after another: units come from the runtime's text splitting. */
+[data-neco-rv="heading-chars"] { --neco-f-o: 0; --neco-f-y: 0.45em; }
+
+@keyframes neco-h-up { from { opacity: 0; translate: 0 0.6em; } to { opacity: 1; translate: 0 0; } }
+@keyframes neco-h-left { from { opacity: 0; translate: -1.2em 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes neco-h-right { from { opacity: 0; translate: 1.2em 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes neco-h-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes neco-h-grow { from { opacity: 0; scale: 0 1; } 20% { opacity: 1; } to { opacity: 1; scale: 1 1; } }
+@keyframes neco-h-zoom { from { opacity: 0; scale: 1.15; filter: blur(8px); } to { opacity: 1; scale: 1; filter: blur(0); } }
+@keyframes neco-h-pop { 0% { opacity: 0; scale: 0.4; } 70% { opacity: 1; scale: 1.15; } 100% { opacity: 1; scale: 1; } }
+@keyframes neco-h-band { 0% { clip-path: inset(0 100% 0 0); } 50% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+@keyframes neco-h-show { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+.wp-block-neco-heading[data-neco-rv="heading-fade"].is-neco-in .neco-heading__text,
+.wp-block-neco-heading[data-neco-rv="heading-fade"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-fade"].is-neco-in::after {
+	animation: neco-h-up var(--neco-h-dur) cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Decoration from the left, text from the right. */
+.wp-block-neco-heading[data-neco-rv="heading-slide"].is-neco-in .neco-heading__text {
+	animation: neco-h-right var(--neco-h-dur) cubic-bezier(.22, 1, .36, 1) both;
+}
+.wp-block-neco-heading[data-neco-rv="heading-slide"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-slide"].is-neco-in::after {
+	animation: neco-h-left var(--neco-h-dur) cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Lines grow first, then the text appears. */
+.wp-block-neco-heading[data-neco-rv="heading-draw"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-draw"].is-neco-in::after {
+	animation: neco-h-grow calc(var(--neco-h-dur) * 0.6) cubic-bezier(.65, 0, .35, 1) both;
+	transform-origin: left center;
+}
+.wp-block-neco-heading[data-neco-rv="heading-draw"].is-neco-in .neco-heading__text {
+	animation: neco-h-fade calc(var(--neco-h-dur) * 0.6) ease calc(var(--neco-h-dur) * 0.4) both;
+}
+
+/* A band sweeps across the text; the text is there once the band leaves. */
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-armed .neco-heading__text::after,
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-in:not(.is-neco-done) .neco-heading__text::after {
+	content: "";
+	position: absolute;
+	inset: 0 -0.1em;
+	z-index: 2;
+	background: var(--s);
+	clip-path: inset(0 100% 0 0);
+	pointer-events: none;
+}
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-in .neco-heading__text::after {
+	animation: neco-h-band var(--neco-h-dur) cubic-bezier(.65, 0, .35, 1) both;
+}
+/* The text stays invisible (but keeps its size) until the band covers it. */
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-in .neco-heading__text {
+	animation: neco-h-curtain-text var(--neco-h-dur) linear both;
+}
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-curtain"].is-neco-in::after {
+	animation: neco-h-show var(--neco-h-dur) linear both;
+}
+@keyframes neco-h-curtain-text { 0%, 49.9% { -webkit-text-fill-color: transparent; } 50%, 100% { -webkit-text-fill-color: currentcolor; } }
+
+.wp-block-neco-heading[data-neco-rv="heading-zoom"].is-neco-in .neco-heading__text {
+	animation: neco-h-zoom var(--neco-h-dur) cubic-bezier(.22, 1, .36, 1) both;
+}
+.wp-block-neco-heading[data-neco-rv="heading-zoom"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-zoom"].is-neco-in::after {
+	animation: neco-h-fade var(--neco-h-dur) ease both;
+}
+
+/* Text first, then the decoration bounces in. */
+.wp-block-neco-heading[data-neco-rv="heading-pop"].is-neco-in .neco-heading__text {
+	animation: neco-h-up calc(var(--neco-h-dur) * 0.6) cubic-bezier(.22, 1, .36, 1) both;
+}
+.wp-block-neco-heading[data-neco-rv="heading-pop"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-pop"].is-neco-in::after {
+	animation: neco-h-pop calc(var(--neco-h-dur) * 0.6) cubic-bezier(.34, 1.56, .64, 1) calc(var(--neco-h-dur) * 0.4) both;
+}
+
+.wp-block-neco-heading[data-neco-rv="heading-chars"].is-neco-in::before,
+.wp-block-neco-heading[data-neco-rv="heading-chars"].is-neco-in::after {
+	animation: neco-h-fade var(--neco-h-dur) ease both;
+}
+
+/* Finished: back to the plain design (also when the page was not rendered meanwhile). */
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-done,
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-done .neco-heading__text,
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-done::before,
+.wp-block-neco-heading[data-neco-rv^="heading-"].is-neco-done::after {
+	animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-heading[data-neco-rv^="heading-"],
+	.wp-block-neco-heading[data-neco-rv^="heading-"] .neco-heading__text,
+	.wp-block-neco-heading[data-neco-rv^="heading-"]::before,
+	.wp-block-neco-heading[data-neco-rv^="heading-"]::after {
+		animation: none !important;
+		opacity: 1 !important;
+	}
+}

@@ -1,0 +1,96 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"title": "ダーク",
+	"settings": {
+		"color": {
+			"palette": [
+				{
+					"slug": "base",
+					"name": "背景",
+					"color": "#15171a"
+				},
+				{
+					"slug": "base-2",
+					"name": "背景（面）",
+					"color": "#1e2126"
+				},
+				{
+					"slug": "base-3",
+					"name": "背景（強調面）",
+					"color": "#2a2e35"
+				},
+				{
+					"slug": "contrast",
+					"name": "文字",
+					"color": "#f2f0ec"
+				},
+				{
+					"slug": "contrast-2",
+					"name": "文字（補助）",
+					"color": "#b9b4ab"
+				},
+				{
+					"slug": "contrast-3",
+					"name": "文字（無効）",
+					"color": "#8a857c"
+				},
+				{
+					"slug": "accent-1",
+					"name": "アクセント1",
+					"color": "#5cc9b4"
+				},
+				{
+					"slug": "accent-2",
+					"name": "アクセント2",
+					"color": "#f0a060"
+				},
+				{
+					"slug": "accent-3",
+					"name": "アクセント3",
+					"color": "#9bc0ee"
+				},
+				{
+					"slug": "border",
+					"name": "罫線",
+					"color": "#3a3f47"
+				},
+				{
+					"slug": "success",
+					"name": "成功",
+					"color": "#5fd093"
+				},
+				{
+					"slug": "warning",
+					"name": "注意",
+					"color": "#f0b860"
+				},
+				{
+					"slug": "danger",
+					"name": "警告",
+					"color": "#f58a80"
+				},
+				{
+					"slug": "info",
+					"name": "情報",
+					"color": "#8fbdf0"
+				}
+			]
+		}
+	},
+	"styles": {
+		"elements": {
+			"button": {
+				"color": {
+					"text": "var(--wp--preset--color--base)"
+				},
+				":hover": {
+					"color": {
+						"background": "var(--wp--preset--color--accent-3)",
+						"text": "var(--wp--preset--color--base)"
+					}
+				}
+			}
+		}
+	}
+}

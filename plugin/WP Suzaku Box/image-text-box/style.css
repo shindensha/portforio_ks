@@ -1,0 +1,332 @@
+.wp-block-suzaku-image-text-box.suzaku-image-text-box {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: minmax(0, var(--sitb-image-width, 48%)) minmax(0, 1fr);
+	align-items: center;
+	gap: var(--sitb-panel-gap, 28px);
+	background: transparent;
+	color: var(--sitb-text-color, #17212b);
+}
+
+.suzaku-image-text-box *,
+.suzaku-image-text-box *::before,
+.suzaku-image-text-box *::after {
+	box-sizing: border-box;
+}
+
+.suzaku-image-text-box .sitb-image-panel,
+.suzaku-image-text-box .sitb-text-panel {
+	position: relative;
+	min-width: 0;
+	border-radius: var(--sitb-radius, 0);
+}
+
+.suzaku-image-text-box .sitb-image-panel {
+	z-index: 1;
+	height: var(--sitb-image-height, 380px);
+	overflow: hidden;
+	background: #ddd;
+}
+
+.suzaku-image-text-box .sitb-image,
+.suzaku-image-text-box .sitb-image-placeholder {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.suzaku-image-text-box .sitb-image {
+	max-width: none;
+	object-fit: cover;
+	object-position: var(--sitb-image-position, 50% 50%);
+}
+
+.suzaku-image-text-box .sitb-image-placeholder {
+	background:
+		linear-gradient(135deg, rgba(0,0,0,.06) 25%, transparent 25%) 0 0 / 28px 28px,
+		linear-gradient(315deg, rgba(0,0,0,.06) 25%, transparent 25%) 0 0 / 28px 28px,
+		#d9d9d9;
+}
+
+.suzaku-image-text-box .sitb-text-panel {
+	z-index: 2;
+	top: var(--sitb-panel-offset-y, 0px);
+	display: flex;
+	align-items: var(--sitb-vertical-align, center);
+	min-height: var(--sitb-panel-min-height, 280px);
+	padding: var(--sitb-panel-padding, 48px);
+	background: var(--sitb-panel-background, #fff);
+	text-align: var(--sitb-text-align, left);
+}
+
+.suzaku-image-text-box.has-sitb-shadow .sitb-image-panel,
+.suzaku-image-text-box.has-sitb-shadow .sitb-text-panel {
+	box-shadow: 0 14px 34px rgba(17, 27, 39, .14);
+}
+
+.suzaku-image-text-box.sitb-image-right .sitb-image-panel {
+	order: 2;
+}
+
+.suzaku-image-text-box.sitb-image-right .sitb-text-panel {
+	order: 1;
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-right {
+	grid-template-columns: minmax(0, 1fr) minmax(0, var(--sitb-image-width, 48%));
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-custom-text-width {
+	grid-template-columns: minmax(0, 1fr) minmax(0, var(--sitb-text-panel-width, 60%));
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-custom-text-width {
+	grid-template-columns: minmax(0, var(--sitb-text-panel-width, 60%)) minmax(0, 1fr);
+}
+
+.suzaku-image-text-box.has-sitb-image-on-top .sitb-image-panel {
+	z-index: 3;
+}
+
+.wp-block-suzaku-image-text-box.has-sitb-full-width-panel .sitb-image-panel,
+.wp-block-suzaku-image-text-box.has-sitb-full-width-panel .sitb-text-panel {
+	grid-row: 1;
+}
+
+.wp-block-suzaku-image-text-box.has-sitb-full-width-panel .sitb-text-panel {
+	z-index: 1;
+	grid-column: 1 / -1;
+	width: 100%;
+	margin-right: 0;
+	margin-left: 0;
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-full-width-panel .sitb-image-panel {
+	z-index: 3;
+	grid-column: 1;
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-full-width-panel .sitb-image-panel {
+	z-index: 3;
+	grid-column: 2;
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-full-width-panel .sitb-text-panel {
+	padding-left: calc(var(--sitb-image-width, 48%) + var(--sitb-panel-gap, 28px) + var(--sitb-panel-padding, 48px));
+}
+
+.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-full-width-panel .sitb-text-panel {
+	padding-right: calc(var(--sitb-image-width, 48%) + var(--sitb-panel-gap, 28px) + var(--sitb-panel-padding, 48px));
+}
+
+.suzaku-image-text-box.sitb-image-left.has-sitb-overlap .sitb-text-panel {
+	margin-left: calc(0px - var(--sitb-panel-gap, 28px) - var(--sitb-panel-overlap, 0px));
+}
+
+.suzaku-image-text-box.sitb-image-right.has-sitb-overlap .sitb-text-panel {
+	margin-right: calc(0px - var(--sitb-panel-gap, 28px) - var(--sitb-panel-overlap, 0px));
+}
+
+.suzaku-image-text-box .sitb-copy {
+	width: 100%;
+}
+
+.suzaku-image-text-box .sitb-heading {
+	margin: 0 0 .8em;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	font-size: clamp(1.35rem, 2.2vw, 2rem);
+	font-weight: 700;
+	line-height: 1.35;
+	letter-spacing: .02em;
+}
+
+.suzaku-image-text-box .sitb-heading::before,
+.suzaku-image-text-box .sitb-heading::after {
+	display: none !important;
+	content: none !important;
+}
+
+.suzaku-image-text-box .sitb-body {
+	margin: 0;
+	font-size: 1rem;
+	line-height: 1.85;
+}
+
+.suzaku-image-text-box .sitb-body > :first-child {
+	margin-top: 0;
+}
+
+.suzaku-image-text-box .sitb-body > :last-child {
+	margin-bottom: 0;
+}
+
+.suzaku-image-text-box .sitb-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	margin-top: 1.6rem;
+	padding: .7rem 1.4rem;
+	border: 2px solid var(--sitb-button-color, #17212b);
+	background: var(--sitb-button-color, #17212b);
+	color: var(--sitb-button-text-color, #fff);
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: opacity .2s ease, transform .2s ease;
+}
+
+.suzaku-image-text-box .sitb-button:hover,
+.suzaku-image-text-box .sitb-button:focus-visible {
+	opacity: .86;
+	transform: translateY(-2px);
+}
+
+.suzaku-image-text-box.has-side-reveal .sitb-image-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax .sitb-image-panel {
+	transform: translate3d(
+		var(--sitb-reveal-x, 0px),
+		var(--sitb-image-parallax-y, 0px),
+		0
+	);
+}
+
+.suzaku-image-text-box.has-side-reveal .sitb-text-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax .sitb-text-panel {
+	transform: translate3d(
+		var(--sitb-reveal-x, 0px),
+		var(--sitb-text-parallax-y, 0px),
+		0
+	);
+}
+
+.suzaku-image-text-box.has-side-reveal .sitb-image-panel,
+.suzaku-image-text-box.has-side-reveal .sitb-text-panel {
+	transition:
+		opacity var(--sitb-animation-duration, 900ms) ease,
+		transform var(--sitb-animation-duration, 900ms) cubic-bezier(.2, .75, .25, 1);
+}
+
+.suzaku-image-text-box.has-sitb-panel-parallax .sitb-image-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax .sitb-text-panel {
+	will-change: transform;
+}
+
+.suzaku-image-text-box.has-sitb-panel-parallax:not(.has-side-reveal) .sitb-image-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax:not(.has-side-reveal) .sitb-text-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax.has-side-reveal.is-side-revealed .sitb-image-panel,
+.suzaku-image-text-box.has-sitb-panel-parallax.has-side-reveal.is-side-revealed .sitb-text-panel {
+	transition: transform .08s linear;
+}
+
+.suzaku-image-text-box.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-image-panel {
+	opacity: 0;
+	--sitb-reveal-x: calc(0px - var(--sitb-animation-distance, 64px));
+}
+
+.suzaku-image-text-box.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-text-panel {
+	opacity: 0;
+	--sitb-reveal-x: var(--sitb-animation-distance, 64px);
+}
+
+.suzaku-image-text-box.sitb-image-right.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-image-panel {
+	--sitb-reveal-x: var(--sitb-animation-distance, 64px);
+}
+
+.suzaku-image-text-box.sitb-image-right.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-text-panel {
+	--sitb-reveal-x: calc(0px - var(--sitb-animation-distance, 64px));
+}
+
+@media (max-width: 781px) {
+	.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-custom-text-width,
+	.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-custom-text-width,
+	.wp-block-suzaku-image-text-box.suzaku-image-text-box {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--sitb-mobile-gap, 20px);
+	}
+
+	.wp-block-suzaku-image-text-box.has-sitb-full-width-panel .sitb-image-panel,
+	.wp-block-suzaku-image-text-box.has-sitb-full-width-panel .sitb-text-panel,
+	.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-full-width-panel .sitb-image-panel,
+	.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-full-width-panel .sitb-image-panel {
+		grid-row: auto;
+		grid-column: 1;
+	}
+
+	.wp-block-suzaku-image-text-box.sitb-image-left.has-sitb-full-width-panel .sitb-text-panel,
+	.wp-block-suzaku-image-text-box.sitb-image-right.has-sitb-full-width-panel .sitb-text-panel {
+		padding: clamp(24px, 8vw, var(--sitb-panel-padding, 48px));
+	}
+
+	.suzaku-image-text-box.sitb-image-left.has-sitb-overlap .sitb-text-panel,
+	.suzaku-image-text-box.sitb-image-right.has-sitb-overlap .sitb-text-panel,
+	.suzaku-image-text-box .sitb-text-panel {
+		top: var(--sitb-mobile-panel-offset-y, 0px);
+		margin-right: 0;
+		margin-left: 0;
+	}
+
+	.suzaku-image-text-box .sitb-image-panel {
+		height: min(var(--sitb-image-height, 380px), 72vw);
+		min-height: 220px;
+	}
+
+	.suzaku-image-text-box .sitb-text-panel {
+		min-height: 0;
+		padding: clamp(24px, 8vw, var(--sitb-panel-padding, 48px));
+	}
+
+	.suzaku-image-text-box.sitb-image-right .sitb-image-panel,
+	.suzaku-image-text-box.sitb-mobile-image-first .sitb-image-panel {
+		order: 1;
+	}
+
+	.suzaku-image-text-box.sitb-image-right .sitb-text-panel,
+	.suzaku-image-text-box.sitb-mobile-image-first .sitb-text-panel {
+		order: 2;
+	}
+
+	.suzaku-image-text-box.sitb-mobile-text-first .sitb-text-panel {
+		order: 1;
+	}
+
+	.suzaku-image-text-box.sitb-mobile-text-first .sitb-image-panel {
+		order: 2;
+	}
+
+	.suzaku-image-text-box.sitb-mobile-image-first.has-sitb-mobile-overlap .sitb-text-panel {
+		margin-top: calc(0px - var(--sitb-mobile-gap, 20px) - var(--sitb-mobile-panel-overlap, 0px));
+	}
+
+	.suzaku-image-text-box.sitb-mobile-text-first.has-sitb-mobile-overlap .sitb-text-panel {
+		margin-bottom: calc(0px - var(--sitb-mobile-gap, 20px) - var(--sitb-mobile-panel-overlap, 0px));
+	}
+
+	.suzaku-image-text-box.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-image-panel {
+		--sitb-reveal-x: calc(0px - min(var(--sitb-animation-distance, 64px), 18vw));
+	}
+
+	.suzaku-image-text-box.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-text-panel {
+		--sitb-reveal-x: min(var(--sitb-animation-distance, 64px), 18vw);
+	}
+
+	.suzaku-image-text-box.sitb-image-right.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-image-panel {
+		--sitb-reveal-x: min(var(--sitb-animation-distance, 64px), 18vw);
+	}
+
+	.suzaku-image-text-box.sitb-image-right.has-side-reveal.is-animation-ready:not(.is-side-revealed) .sitb-text-panel {
+		--sitb-reveal-x: calc(0px - min(var(--sitb-animation-distance, 64px), 18vw));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.suzaku-image-text-box.has-side-reveal .sitb-image-panel,
+	.suzaku-image-text-box.has-side-reveal .sitb-text-panel,
+	.suzaku-image-text-box.has-sitb-panel-parallax .sitb-image-panel,
+	.suzaku-image-text-box.has-sitb-panel-parallax .sitb-text-panel {
+		transition: none !important;
+		transform: none !important;
+	}
+}

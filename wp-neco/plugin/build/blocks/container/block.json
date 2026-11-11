@@ -1,0 +1,121 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/container",
+	"version": "0.1.0",
+	"title": "WP-NECO コンテナ",
+	"category": "neco",
+	"icon": "columns",
+	"description": "子ブロックをグリッドやフレックスで並べます。列の比率はドラッグ・数値・キーボードで変更でき、端末ごとに別の比率にできます。",
+	"keywords": [
+		"container",
+		"grid",
+		"flex",
+		"bento",
+		"コンテナ",
+		"グリッド",
+		"カラム",
+		"段組み",
+		"ベント"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"mode": {
+			"type": "string",
+			"enum": [
+				"grid",
+				"flex"
+			],
+			"default": "grid"
+		},
+		"ratios": {
+			"type": "object",
+			"default": {
+				"base": [
+					1,
+					1
+				],
+				"mobile": [
+					1
+				]
+			}
+		},
+		"gap": {
+			"type": "string",
+			"default": "var:preset|spacing|m"
+		},
+		"alignItems": {
+			"type": "string",
+			"enum": [
+				"stretch",
+				"start",
+				"center",
+				"end"
+			],
+			"default": "stretch"
+		},
+		"flexDirection": {
+			"type": "string",
+			"enum": [
+				"row",
+				"column"
+			],
+			"default": "row"
+		},
+		"flexWrap": {
+			"type": "boolean",
+			"default": true
+		},
+		"justify": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end",
+				"space-between"
+			],
+			"default": "start"
+		},
+		"bento": {
+			"type": "string",
+			"enum": [
+				"",
+				"a",
+				"b",
+				"c"
+			],
+			"default": ""
+		},
+		"rowMin": {
+			"type": "string",
+			"default": "12rem"
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"width": true,
+			"color": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

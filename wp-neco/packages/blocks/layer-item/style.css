@@ -1,0 +1,4 @@
+/* Placement rules live in the WP-NECO レイヤー style. */
+.wp-block-neco-layer-item {
+	box-sizing: border-box;
+}

@@ -1,0 +1,198 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 2,
+	"name": "suzaku/pinned-box",
+	"version": "1.16.1",
+	"title": "ピン止め",
+	"category": "design",
+	"icon": "sticky",
+	"description": "画面いっぱいに表示し、スクロールで登場・中間・退出の演出を進めるピン止めボックス。",
+	"keywords": ["ピン止め", "スクロール", "全画面", "sticky", "pin"],
+	"textdomain": "suzaku-shaped-cover",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full"
+		},
+		"contentMode": {
+			"type": "string",
+			"default": "image-text"
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "number"
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imagePosition": {
+			"type": "string",
+			"default": "50% 50%"
+		},
+		"heading": {
+			"type": "string",
+			"default": "スクロールで、物語をひらく。"
+		},
+		"body": {
+			"type": "string",
+			"default": "画面いっぱいの写真と言葉を、その場に留めて。スクロールに合わせて、登場から退出までを演出できます。"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"backgroundColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"textColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"overlayOpacity": {
+			"type": "number",
+			"default": 35
+		},
+		"contentWidth": {
+			"type": "number",
+			"default": 1200
+		},
+		"headingSize": {
+			"type": "number",
+			"default": 64
+		},
+		"mobileHeadingSize": {
+			"type": "number",
+			"default": 36
+		},
+		"textAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"default": "center"
+		},
+		"writingMode": {
+			"type": "string",
+			"default": "horizontal-tb"
+		},
+		"pinDistance": {
+			"type": "number",
+			"default": 240
+		},
+		"mobilePinDistance": {
+			"type": "number",
+			"default": 160
+		},
+		"pinOnMobile": {
+			"type": "boolean",
+			"default": true
+		},
+		"topOffset": {
+			"type": "number",
+			"default": 0
+		},
+		"entranceAnimation": {
+			"type": "string",
+			"default": "zoom-in"
+		},
+		"middleImageOnly": { "type": "boolean", "default": false },
+		"middleAnimation": {
+			"type": "string",
+			"default": "none"
+		},
+		"exitAnimation": {
+			"type": "string",
+			"default": "fade"
+		},
+		"entranceShare": {
+			"type": "number",
+			"default": 20
+		},
+		"exitShare": {
+			"type": "number",
+			"default": 20
+		},
+		"animationStrength": {
+			"type": "number",
+			"default": 100
+		},
+		"typingAnimation": {
+			"type": "boolean",
+			"default": false
+		},
+		"typingTarget": {
+			"type": "string",
+			"default": "both"
+		},
+		"typingSpeed": {
+			"type": "number",
+			"default": 40
+		},
+		"typingTiming": {
+			"type": "number",
+			"default": 50
+		},
+		"backgroundMode": {
+			"type": "string",
+			"default": "solid"
+		},
+		"backgroundColor2": {
+			"type": "string",
+			"default": "#c84332"
+		},
+		"backgroundGradientType": {
+			"type": "string",
+			"default": "linear"
+		},
+		"backgroundAngle": {
+			"type": "number",
+			"default": 135
+		},
+		"backgroundSplit": {
+			"type": "number",
+			"default": 50
+		},
+		"backgroundPattern": {
+			"type": "string",
+			"default": "split"
+		},
+		"backgroundPatternSize": {
+			"type": "number",
+			"default": 32
+		}
+	},
+	"supports": {
+		"align": ["wide", "full"],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "suzaku-pinned-box-editor",
+	"style": ["suzaku-design-style", "file:./style.css"],
+	"editorStyle": ["suzaku-design-editor-style", "file:./editor.css"],
+	"viewScript": "suzaku-shaped-cover-view"
+}

@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+vendor/
+.pnpm-store/
+
+# build / test output
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+.cache/
+*.zip
+
+# environment
+.wp-env.override.json
+.env
+.env.*
+
+# models / large binaries
+*.gguf
+
+# OS / editor
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/
+
+# local machine settings
+.env.local

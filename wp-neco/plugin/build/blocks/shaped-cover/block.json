@@ -1,0 +1,235 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/shaped-cover",
+	"version": "0.1.0",
+	"title": "WP-NECO シェイプカバー",
+	"category": "neco",
+	"icon": "cover-image",
+	"description": "背景画像・動画の上に写真と文章を重ねるカバー。上下の境界を波や山型に切り抜き、同じ形のブロックどうしを隙間なく連結できます。",
+	"keywords": [
+		"cover",
+		"カバー",
+		"シェイプ",
+		"波",
+		"背景",
+		"hero"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"headingTag": {
+			"type": "string",
+			"enum": [
+				"p",
+				"h1",
+				"h2",
+				"h3"
+			],
+			"default": "p"
+		},
+		"body": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonText": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"layout": {
+			"type": "string",
+			"enum": [
+				"image-text",
+				"text-only"
+			],
+			"default": "image-text"
+		},
+		"foreground": {
+			"type": "object",
+			"default": {}
+		},
+		"background": {
+			"type": "object",
+			"default": {}
+		},
+		"backgroundType": {
+			"type": "string",
+			"enum": [
+				"image",
+				"video",
+				"none"
+			],
+			"default": "image"
+		},
+		"videoPoster": {
+			"type": "string",
+			"default": ""
+		},
+		"focalPoint": {
+			"type": "object",
+			"default": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"fixedBackground": {
+			"type": "string",
+			"enum": [
+				"none",
+				"desktop",
+				"all"
+			],
+			"default": "none"
+		},
+		"backgroundBlur": {
+			"type": "number",
+			"default": 0
+		},
+		"fill": {
+			"type": "object",
+			"default": {
+				"mode": "solid",
+				"color": "#101820"
+			}
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "#101820"
+		},
+		"overlayOpacity": {
+			"type": "number",
+			"default": 45
+		},
+		"textColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"minHeight": {
+			"type": "number",
+			"default": 560
+		},
+		"mobileMinHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"contentWidth": {
+			"type": "number",
+			"default": 1200
+		},
+		"gap": {
+			"type": "number",
+			"default": 56
+		},
+		"mediaWidth": {
+			"type": "number",
+			"default": 50
+		},
+		"imageSide": {
+			"type": "string",
+			"enum": [
+				"left",
+				"right"
+			],
+			"default": "left"
+		},
+		"mobileOrder": {
+			"type": "string",
+			"enum": [
+				"image-first",
+				"text-first"
+			],
+			"default": "image-first"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"enum": [
+				"top",
+				"center",
+				"bottom"
+			],
+			"default": "center"
+		},
+		"textAlign": {
+			"type": "string",
+			"enum": [
+				"left",
+				"center",
+				"right"
+			],
+			"default": "left"
+		},
+		"mobileTextAlign": {
+			"type": "string",
+			"enum": [
+				"left",
+				"center",
+				"right"
+			],
+			"default": "center"
+		},
+		"writingMode": {
+			"type": "string",
+			"enum": [
+				"horizontal-tb",
+				"vertical-rl"
+			],
+			"default": "horizontal-tb"
+		},
+		"foregroundRadius": {
+			"type": "number",
+			"default": 16
+		},
+		"foregroundShadow": {
+			"type": "boolean",
+			"default": true
+		},
+		"topShape": {
+			"type": "object",
+			"default": {
+				"type": "none"
+			}
+		},
+		"bottomShape": {
+			"type": "object",
+			"default": {
+				"type": "wave",
+				"height": 72
+			}
+		},
+		"spacing": {
+			"type": "object"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css"
+}

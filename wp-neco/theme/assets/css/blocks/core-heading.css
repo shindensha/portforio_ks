@@ -1,0 +1,6 @@
+/* Heading styles. Decorative headings live in the WP-NECO 見出しデザイン block. */
+
+:where(.wp-block-heading.is-style-neco-underline) {
+	padding-block-end: 0.4em;
+	border-block-end: 2px solid var(--wp--preset--color--accent-1);
+}

@@ -1,0 +1,113 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/smart-embed",
+	"version": "0.1.0",
+	"title": "WP-NECO 埋め込み",
+	"category": "neco",
+	"icon": "embed-generic",
+	"description": "URL を貼るだけで、動画・SNS・リンクカードの表示方法を自動で選びます。動画はクリックするまで配信元と通信しません。",
+	"keywords": [
+		"embed",
+		"youtube",
+		"vimeo",
+		"oembed",
+		"link card",
+		"埋め込み",
+		"動画",
+		"リンクカード",
+		"URL"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"url": {
+			"type": "string",
+			"default": ""
+		},
+		"kind": {
+			"type": "string",
+			"enum": [
+				"",
+				"youtube",
+				"vimeo",
+				"oembed",
+				"card",
+				"link"
+			],
+			"default": ""
+		},
+		"videoId": {
+			"type": "string",
+			"default": ""
+		},
+		"provider": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"description": {
+			"type": "string",
+			"default": ""
+		},
+		"image": {
+			"type": "string",
+			"default": ""
+		},
+		"siteName": {
+			"type": "string",
+			"default": ""
+		},
+		"facade": {
+			"type": "boolean",
+			"default": true
+		},
+		"showImage": {
+			"type": "boolean",
+			"default": false
+		},
+		"aspectRatio": {
+			"type": "string",
+			"enum": [
+				"16/9",
+				"4/3",
+				"1/1",
+				"9/16",
+				"21/9"
+			],
+			"default": "16/9"
+		},
+		"posterId": {
+			"type": "number",
+			"default": 0
+		},
+		"caption": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full",
+			"left",
+			"right",
+			"center"
+		],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		},
+		"__experimentalBorder": {
+			"radius": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,69 @@
+# WP-NECO（開発リポジトリ・非公開）
+
+WordPress ブロックテーマ「WP-NECO」と専用プラグイン「WP-NECO」（モジュール式）の開発リポジトリ。
+
+- 設計書：`../WP-NECO-architecture-design-04.md`（改訂3）
+- 判断事項：`../WP-NECO-decisions.md`
+- 元の仕様資料：`../wordpress-theme-development-spec.md`、`../WP-NECO-design-addendum-2026-11-10.md`、`../WP-NECO-design-addendum-03.md`
+
+設計資料はリポジトリの1つ上のフォルダーにあり、ユーザーが直接編集する。このリポジトリには含めない。
+
+## 構成（設計書 §13.1）
+
+```
+wp-neco/
+├─ theme/      ブロックテーマ（M0 で作成）
+├─ plugin/     専用プラグイン（M0 で作成）
+├─ packages/   共有 JS（@neco/*）
+├─ legacy/     既存7点の原本とテスト（参照用・読み取り専用・配布物に含めない）
+├─ tests/      PHPUnit / Playwright / Jest / fixtures
+├─ tools/      ビルド・署名・リリース
+└─ docs/       開発用メモ（出所監査の記録など）
+```
+
+## 前提
+
+- WordPress 7.1 以上（D-01）。M0 の PHP 検証は暫定で 8.3、発売時の最低版は D-41 で再確認
+- `@wordpress/scripts` ＋ TypeScript（D-03）
+- テーマはプラグイン必須（D-33）
+- ブロックは `neco/*`、表示名は「WP-NECO 〇〇」（D-05）
+
+## 進み具合
+
+| 段階 | 状態 |
+| --- | --- |
+| M0 基盤 | 実装済み（2026-11-11）。CI は未設定 |
+| M1 既存機能の作り直し＋制作体験の核 | 実装済み（2026-11-11）。テストは別途実施予定 |
+| M2 以降 | 未着手 |
+
+M0 に含まれるもの：モジュール基盤（13モジュールの定義と有効・無効）、設定レジストリ・継承の解決・保存、型別サニタイザー、権限、秘密情報の暗号化、外部通信の窓口、ロック、マイグレーション、監査ログ、ブロックの永続ID（necoId）、CSS 出力、使用分だけのアセット読込、REST（modules / settings / site / motion/effects）、管理画面「WP-NECO」、テーマの骨組み（theme.json・テンプレート・パーツ・スタイル5種・ブロックスタイル）、エフェクト辞書（177件）、出所監査の第1回。
+
+M1 に含まれるもの：
+- Motion：ランタイム（登場・ループ・パララックス・背景パララックス・スクロールでのぼかし表示・ピン止めシーン）と既存資産由来のエフェクト（ready 126件、`docs/effects-map.md`）
+- Studio：設定検索・要素→設定・簡易インスペクター・ドラッグ調整・クイック挿入
+- Layout：表示切替（F11）・ヘッダー挙動・投稿一覧（F07 方式①）
+- ブロック（14種）：コンテナ（F10）、埋め込み（F02）、ヒーロー／スライド（F06）、カード、パンくず、見出しデザイン（Midashi 後継）、テーブル（Tablexcel 後継、Table モジュール）、シェイプカバー／スプリット／画像＋文章ボックス／ピン止め（Suzaku 後継）、レイヤー／レイヤー項目
+- Fonts：WordPress フォントライブラリ経由（持ち込み含む）、Google Fonts の一覧は既定で非表示（D-23）、使用書体だけの @font-face 出力、和文の代替スタック自動付加、管理画面「フォント」（プレビュー・読込確認・使用箇所）
+
+M1 で未対応（後続で対応）：F07 方式②（アーカイブの見た目）、ヒーローのエディター内スライド切替、要素ごとのタイムライン（M2）、汎用 oEmbed のファサード（YouTube・Vimeo のみ対応）、画像＋文章ボックスの部品ごとのスクロール速度、Fonts のウェイト単位の絞り込みと外部サービス（Adobe Fonts は M2）。
+
+## 開発の手順
+
+```bash
+npm install          # 初回のみ
+npm run build        # plugin/build/ にエディター用スクリプトを出力
+npm run typecheck    # TypeScript の型検査
+npm run link:local   # ローカルのテストサイトに theme/ と plugin/ をリンク（初回のみ）
+npm run test:php     # ローカルのテストサイト上でサーバー側の検査を実行
+npm run test:js      # テーブルのモデル単体テスト（Node）
+npm run test:e2e     # ブラウザー検査（headless Chrome。管理者セッションは WP-CLI で発行）
+bash tests/module-toggle.sh   # モジュールの有効・無効で REST とクラスが出入りすることを確認
+```
+
+ローカルのテストサイトは Local の「tst」（WordPress 7.1.4 / PHP 8.2）。別の環境を使う場合は、リポジトリ直下に `.env.local` を作り、`tools/wp-local.sh` の先頭にある `NECO_LOCAL_*` を上書きする。
+
+## 補足
+
+- プラグインとテーマのヘッダーは、テストサイトの PHP に合わせて `Requires PHP: 8.2` にしている（設計書の暫定値は 8.3）。発売時の最低版は D-41 で決める。
+- Composer がこの PC にないため、autoload は `plugin/src/Autoloader.php`（PSR-4）で行っている。
+- テストは WP-CLI で動かす簡易ランナー（`tests/php/run.php`）。PHPUnit と CI は M1 の最初に入れる。

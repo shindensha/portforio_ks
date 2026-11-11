@@ -1,0 +1,144 @@
+@import "../shared/text.css";
+@import "../shared/side-in.css";
+
+/* WP-NECO 画像＋文章ボックス */
+
+.wp-block-neco-image-text-box {
+	position: relative;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+}
+
+.wp-block-neco-image-text-box.is-image-right {
+	flex-direction: row-reverse;
+}
+
+.wp-block-neco-image-text-box.is-valign-top { align-items: flex-start; }
+.wp-block-neco-image-text-box.is-valign-bottom { align-items: flex-end; }
+
+.wp-block-neco-image-text-box > .neco-cover__media {
+	position: relative;
+	z-index: 1;
+	flex: 0 0 var(--neco-box-image-w, 55%);
+	height: var(--neco-box-image-h, 440px);
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--neco-box-radius, 12px);
+	background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.wp-block-neco-image-text-box.is-image-on-top > .neco-cover__media {
+	z-index: 3;
+}
+
+.wp-block-neco-image-text-box > .neco-cover__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.wp-block-neco-image-text-box > .neco-cover__content {
+	position: relative;
+	z-index: 2;
+	top: var(--neco-box-offset, 0px);
+	flex: 0 0 var(--neco-box-panel-w, 50%);
+	min-width: 0;
+	margin-inline-start: var(--neco-box-gap, 32px);
+}
+
+.wp-block-neco-image-text-box.is-image-right > .neco-cover__content {
+	margin-inline: 0 var(--neco-box-gap, 32px);
+}
+
+.wp-block-neco-image-text-box.is-overlapping > .neco-cover__content {
+	margin-inline-start: calc(-1 * var(--neco-box-overlap, 12%));
+}
+
+.wp-block-neco-image-text-box.is-overlapping.is-image-right > .neco-cover__content {
+	margin-inline: 0 calc(-1 * var(--neco-box-overlap, 12%));
+}
+
+.wp-block-neco-image-text-box .neco-box__panel {
+	box-sizing: border-box;
+	padding: var(--neco-box-pad, 48px);
+	border-radius: var(--neco-box-radius, 12px);
+	background: var(--neco-box-fill, var(--wp--preset--color--accent-1, #0f6b5c));
+	color: var(--neco-box-text, #fff);
+}
+
+.wp-block-neco-image-text-box.has-shadow .neco-box__panel,
+.wp-block-neco-image-text-box.has-shadow > .neco-cover__media {
+	box-shadow: 0 16px 40px rgb(0 0 0 / 18%);
+}
+
+.wp-block-neco-image-text-box.has-text-center .neco-box__panel { text-align: center; }
+.wp-block-neco-image-text-box.has-text-right .neco-box__panel { text-align: right; }
+
+/* Full-width panel: a coloured band; the photo sticks out above and below it. */
+.wp-block-neco-image-text-box.is-full-panel {
+	margin-block: calc(var(--neco-box-pad, 48px) * 1.5);
+	padding: var(--neco-box-pad, 48px);
+	border-radius: var(--neco-box-radius, 12px);
+	background: var(--neco-box-fill, var(--wp--preset--color--accent-1, #0f6b5c));
+	color: var(--neco-box-text, #fff);
+}
+
+.wp-block-neco-image-text-box.is-full-panel > .neco-cover__media {
+	margin-block: calc(-1.5 * var(--neco-box-pad, 48px));
+}
+
+.wp-block-neco-image-text-box.is-full-panel > .neco-cover__content {
+	flex: 1;
+	margin-inline: var(--neco-box-gap, 32px) 0;
+}
+
+.wp-block-neco-image-text-box.is-full-panel.is-image-right > .neco-cover__content {
+	margin-inline: 0 var(--neco-box-gap, 32px);
+}
+
+.wp-block-neco-image-text-box.is-full-panel .neco-box__panel {
+	padding: 0;
+	background: none;
+	box-shadow: none;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-image-text-box,
+	.wp-block-neco-image-text-box.is-image-right {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.wp-block-neco-image-text-box > .neco-cover__media {
+		flex: none;
+		height: min(var(--neco-box-image-h, 440px), 70vw);
+	}
+
+	.wp-block-neco-image-text-box > .neco-cover__content,
+	.wp-block-neco-image-text-box.is-image-right > .neco-cover__content,
+	.wp-block-neco-image-text-box.is-overlapping > .neco-cover__content,
+	.wp-block-neco-image-text-box.is-overlapping.is-image-right > .neco-cover__content {
+		top: 0;
+		flex: none;
+		margin: calc(-1 * var(--neco-box-overlap-m, 40px)) 16px 0;
+	}
+
+	.wp-block-neco-image-text-box.is-mobile-text-first {
+		flex-direction: column-reverse;
+	}
+
+	.wp-block-neco-image-text-box.is-mobile-text-first > .neco-cover__content {
+		margin: 0 16px calc(-1 * var(--neco-box-overlap-m, 40px));
+	}
+
+	.wp-block-neco-image-text-box.is-full-panel > .neco-cover__media {
+		margin-block: calc(-1.5 * var(--neco-box-pad, 48px)) 0;
+	}
+
+	.wp-block-neco-image-text-box.is-full-panel > .neco-cover__content {
+		margin: var(--neco-box-gap, 32px) 0 0;
+	}
+}

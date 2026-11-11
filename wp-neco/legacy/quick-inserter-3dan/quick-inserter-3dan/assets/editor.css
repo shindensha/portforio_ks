@@ -1,0 +1,51 @@
+/* パネル幅を 3列 → 4列 分に拡張 */
+@media (min-width: 782px) {
+	.block-editor-inserter__quick-inserter.qi3dan {
+		width: 450px;
+		max-width: calc(100vw - 32px);
+	}
+}
+
+/* 検索欄が空のときは標準一覧を隠して独自グリッドを表示 */
+.block-editor-inserter__quick-inserter.qi3dan.qi3dan-on .block-editor-inserter__quick-inserter-results {
+	display: none;
+}
+.block-editor-inserter__quick-inserter.qi3dan:not(.qi3dan-on) .qi3dan-host {
+	display: none;
+}
+
+/* コア経由で挿入している間（一瞬）はパネルを見せない */
+.block-editor-inserter__quick-inserter.qi3dan.qi3dan-busy {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.qi3dan-host {
+	padding: 0 16px 16px;
+}
+
+.qi3dan-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* 固定段（最上段）と使用頻度段の区切り */
+.qi3dan-grid--fixed {
+	border-bottom: 1px solid #e0e0e0;
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+}
+
+.qi3dan-item.block-editor-block-types-list__item {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+}
+
+.qi3dan-title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	word-break: break-all;
+}

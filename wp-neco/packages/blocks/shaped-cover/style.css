@@ -1,0 +1,137 @@
+@import "../shared/shape.css";
+@import "../shared/text.css";
+@import "../shared/side-in.css";
+
+/* WP-NECO シェイプカバー — public view (no block script; effects come from Motion). */
+
+.wp-block-neco-shaped-cover {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: var(--neco-cover-min-h, 560px);
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--neco-cover-fill, #101820);
+	color: var(--neco-cover-text, #fff);
+}
+
+.wp-block-neco-shaped-cover > .neco-cover__bg {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	overflow: hidden;
+}
+
+.wp-block-neco-shaped-cover .neco-cover__bg-media {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.wp-block-neco-shaped-cover.has-bg-blur > .neco-cover__bg {
+	filter: blur(var(--neco-cover-blur, 0px));
+	scale: 1.08;
+}
+
+.wp-block-neco-shaped-cover:is(.is-bg-fixed-desktop, .is-bg-fixed-all) > .neco-cover__bg {
+	background-image: var(--neco-cover-image);
+	background-position: var(--neco-cover-pos, 50% 50%);
+	background-size: cover;
+	background-attachment: fixed;
+}
+
+.wp-block-neco-shaped-cover > .neco-cover__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--neco-cover-overlay, transparent);
+	opacity: var(--neco-cover-overlay-o, 0.45);
+	pointer-events: none;
+}
+
+.wp-block-neco-shaped-cover > .neco-cover__inner {
+	box-sizing: border-box;
+	display: grid;
+	flex: 1;
+	grid-template-columns: var(--neco-cover-media, 50%) minmax(0, 1fr);
+	gap: var(--neco-cover-gap, 56px);
+	align-items: center;
+	width: 100%;
+	max-width: var(--neco-cover-width, 1200px);
+	margin-inline: auto;
+	padding-inline: var(--wp--style--root--padding-right, 24px);
+}
+
+.wp-block-neco-shaped-cover.is-text-only > .neco-cover__inner {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.wp-block-neco-shaped-cover.is-image-right .neco-cover__media {
+	order: 2;
+}
+
+.wp-block-neco-shaped-cover.is-valign-top > .neco-cover__inner {
+	align-items: start;
+}
+
+.wp-block-neco-shaped-cover.is-valign-bottom > .neco-cover__inner {
+	align-items: end;
+}
+
+.wp-block-neco-shaped-cover .neco-cover__media {
+	margin: 0;
+}
+
+.wp-block-neco-shaped-cover .neco-cover__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--neco-cover-radius, 16px);
+}
+
+.wp-block-neco-shaped-cover.has-media-shadow .neco-cover__media img {
+	box-shadow: 0 18px 48px rgb(0 0 0 / 28%);
+}
+
+.wp-block-neco-shaped-cover .neco-cover__content {
+	min-width: 0;
+}
+
+.wp-block-neco-shaped-cover.has-text-left .neco-cover__content { text-align: left; }
+.wp-block-neco-shaped-cover.has-text-center .neco-cover__content { text-align: center; }
+.wp-block-neco-shaped-cover.has-text-right .neco-cover__content { text-align: right; }
+
+.wp-block-neco-shaped-cover.is-vertical .neco-cover__content {
+	writing-mode: vertical-rl;
+	max-height: 80vh;
+	justify-self: center;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-shaped-cover {
+		min-height: var(--neco-cover-min-hm, auto);
+	}
+
+	.wp-block-neco-shaped-cover > .neco-cover__inner {
+		grid-template-columns: minmax(0, 1fr);
+		gap: min(var(--neco-cover-gap, 56px), 32px);
+	}
+
+	.wp-block-neco-shaped-cover .neco-cover__media {
+		order: 0;
+	}
+
+	.wp-block-neco-shaped-cover.is-mobile-text-first .neco-cover__media {
+		order: 2;
+	}
+
+	.wp-block-neco-shaped-cover.has-mobile-text-left .neco-cover__content { text-align: left; }
+	.wp-block-neco-shaped-cover.has-mobile-text-center .neco-cover__content { text-align: center; }
+	.wp-block-neco-shaped-cover.has-mobile-text-right .neco-cover__content { text-align: right; }
+
+	.wp-block-neco-shaped-cover.is-bg-fixed-desktop > .neco-cover__bg {
+		background-attachment: scroll;
+	}
+}

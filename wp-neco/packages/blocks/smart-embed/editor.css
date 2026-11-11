@@ -1,0 +1,34 @@
+.neco-embed__form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	width: 100%;
+}
+
+.neco-embed__form .components-base-control {
+	flex: 1 1 280px;
+}
+
+.neco-embed__kind {
+	margin-top: 0;
+}
+
+.neco-embed__poster-control {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: 12px;
+}
+
+.neco-embed__image--placeholder {
+	background: var(--wp--preset--color--base-3, #eee);
+}
+
+.neco-embed__link-note {
+	display: grid;
+	gap: 4px;
+	padding: 12px;
+	border: 1px dashed #ccc;
+	font-size: 0.875rem;
+}

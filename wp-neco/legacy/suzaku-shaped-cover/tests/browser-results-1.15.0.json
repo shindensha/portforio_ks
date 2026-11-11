@@ -1,0 +1,20 @@
+{
+  "desktopHover": {
+    "blur": "blur(10px)",
+    "chars": 0,
+    "focus": false,
+    "hover": true,
+    "opacity": "1"
+  },
+  "mobileFadeProgress": {
+    "blur": "blur(6.54997px)",
+    "hidden": 44,
+    "opacity": "0.34649",
+    "ready": true,
+    "revealed": true,
+    "top": 465.375,
+    "typed": 4,
+    "width": 390
+  },
+  "release": "1.15.0"
+}

@@ -1,0 +1,66 @@
+@import "../shared/text.css";
+
+/* WP-NECO ピン止め. The Motion runtime adds .is-neco-pinned (scroll length, sticky stage) and
+   moves .neco-pinned__media / .neco-pinned__content. Without it: a full-screen section. */
+
+.wp-block-neco-pinned {
+	position: relative;
+	background: var(--neco-pinned-fill, #101820);
+	color: var(--neco-pinned-text, #fff);
+}
+
+.wp-block-neco-pinned > .neco-pinned__stage {
+	position: relative;
+	display: grid;
+	min-height: 100vh;
+	min-height: 100svh;
+	overflow: hidden;
+	isolation: isolate;
+}
+
+.wp-block-neco-pinned .neco-pinned__media {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	transform-origin: 50% 50%;
+	will-change: transform, opacity;
+}
+
+.wp-block-neco-pinned .neco-pinned__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.wp-block-neco-pinned.is-mode-image-text .neco-pinned__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--neco-pinned-overlay, transparent);
+	opacity: var(--neco-pinned-overlay-o, 0.35);
+}
+
+.wp-block-neco-pinned .neco-pinned__content {
+	display: grid;
+	align-items: center;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: var(--neco-pinned-width, 960px);
+	margin-inline: auto;
+	padding: 64px var(--wp--style--root--padding-right, 24px);
+	will-change: transform, opacity;
+}
+
+.wp-block-neco-pinned.is-valign-top .neco-pinned__content { align-items: start; }
+.wp-block-neco-pinned.is-valign-bottom .neco-pinned__content { align-items: end; }
+.wp-block-neco-pinned.has-text-left .neco-pinned__text { text-align: left; }
+.wp-block-neco-pinned.has-text-center .neco-pinned__text { text-align: center; }
+.wp-block-neco-pinned.has-text-right .neco-pinned__text { text-align: right; }
+
+.wp-block-neco-pinned.is-vertical .neco-pinned__text {
+	writing-mode: vertical-rl;
+	justify-self: center;
+	max-height: 80vh;
+}

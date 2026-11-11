@@ -1,0 +1,124 @@
+/* WP-NECO テーブル — public view. Plain semantic HTML, no JavaScript. */
+
+/* A flex/grid parent's automatic minimum could grow to the full table width; let the
+   ancestors of this block shrink. Zero specificity keeps the theme's own size rules. */
+:where(:has(> .wp-block-neco-table)) {
+	min-width: 0;
+}
+
+.wp-block-neco-table {
+	--neco-table-line: var(--wp--preset--color--border, #d6dfe4);
+	--neco-table-head: color-mix(in srgb, var(--wp--preset--color--accent-1, #0f6b5c) 8%, var(--wp--preset--color--base, #fff));
+	--neco-table-pad: 10px 12px;
+	box-sizing: border-box;
+	width: fit-content;
+	max-width: 100%;
+	min-width: 0;
+}
+
+/* Layouts give their children a max-width (content size). A table is only as wide as its
+   columns (fit-content), so it must never exceed its parent: the frame scrolls instead. */
+.wp-block-neco-table:not(.alignwide):not(.alignfull) {
+	max-width: 100%;
+}
+
+.wp-block-neco-table.alignwide,
+.wp-block-neco-table.alignfull {
+	width: auto;
+}
+
+.wp-block-neco-table .neco-table__scroll {
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	border: 1px solid var(--neco-table-line);
+	border-radius: var(--wp--custom--radius--s, 6px);
+}
+
+.wp-block-neco-table .neco-table__scroll:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent-1, #0f6b5c);
+	outline-offset: 3px;
+}
+
+.wp-block-neco-table .neco-table__table {
+	box-sizing: border-box;
+	table-layout: fixed;
+	border-collapse: collapse;
+	border-spacing: 0;
+	max-width: none;
+	margin: 0;
+	font-size: inherit;
+	color: inherit;
+	background: transparent;
+}
+
+.wp-block-neco-table .neco-table__table :is(td, th) {
+	box-sizing: border-box;
+	padding: var(--neco-table-pad);
+	border: 1px solid var(--neco-table-line);
+	text-align: start;
+	vertical-align: middle;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	line-height: 1.6;
+}
+
+.wp-block-neco-table .neco-table__table th {
+	background-color: var(--neco-table-head);
+	font-weight: 700;
+}
+
+.wp-block-neco-table .neco-table__caption {
+	caption-side: bottom;
+	padding: 12px;
+	font-size: 0.875em;
+	text-align: start;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.wp-block-neco-table.has-caption-top .neco-table__caption {
+	caption-side: top;
+}
+
+/* ---------- Table styles ---------- */
+
+.wp-block-neco-table.is-style-stripes tbody tr:nth-child(even) > td {
+	background-color: color-mix(in srgb, var(--wp--preset--color--contrast, #111) 4%, transparent);
+}
+
+.wp-block-neco-table.is-style-borderless .neco-table__scroll {
+	border: 0;
+}
+
+.wp-block-neco-table.is-style-borderless .neco-table__table :is(td, th) {
+	border-width: 0 0 1px;
+}
+
+.wp-block-neco-table.is-style-compact {
+	--neco-table-pad: 4px 8px;
+}
+
+.wp-block-neco-table.is-style-compact .neco-table__table :is(td, th) {
+	line-height: 1.4;
+}
+
+.wp-block-neco-table.is-style-header-column tbody tr > :first-child {
+	background-color: var(--neco-table-head);
+	font-weight: 700;
+}
+
+@media print {
+	.wp-block-neco-table .neco-table__scroll {
+		overflow: visible;
+	}
+
+	.wp-block-neco-table .neco-table__table {
+		width: 100% !important;
+		min-width: 0 !important;
+	}
+}

@@ -1,0 +1,65 @@
+{
+  "spacing": [
+    {
+      "width": 390,
+      "margin": "-108px",
+      "height": 50.4,
+      "gap": -57.6,
+      "overflow": false
+    },
+    {
+      "width": 768,
+      "margin": "-108px",
+      "height": 50.4,
+      "gap": -57.6,
+      "overflow": false
+    },
+    {
+      "width": 782,
+      "margin": "-102.4px",
+      "height": 50.4,
+      "gap": -51.991,
+      "overflow": false
+    },
+    {
+      "width": 1024,
+      "margin": "-102.45px",
+      "height": 50.45,
+      "gap": -51.987,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "margin": "-123.25px",
+      "height": 71.25,
+      "gap": -52,
+      "overflow": false
+    },
+    {
+      "width": 1920,
+      "margin": "-147.25px",
+      "height": 95.25,
+      "gap": -52,
+      "overflow": false
+    },
+    {
+      "width": 2560,
+      "margin": "-179.25px",
+      "height": 127.25,
+      "gap": -52,
+      "overflow": false
+    },
+    {
+      "width": 3840,
+      "margin": "-232px",
+      "height": 180,
+      "gap": -52,
+      "overflow": false
+    }
+  ],
+  "mobile": {
+    "columnOpacity": "1",
+    "copyOpacity": "1",
+    "heading": "機関車・客車図鑑"
+  }
+}

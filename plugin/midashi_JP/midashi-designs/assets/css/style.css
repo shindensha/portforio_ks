@@ -1,0 +1,1190 @@
+/**
+ * Midashi Designs — shared front-end and editor styles.
+ *
+ * 構造:
+ * .mjh-heading-wrap (.mjh-style-* / .mjh-counted / .mjh-anim .mjh-anim-*)
+ *   > .mjh-heading (h2 / h3 / h4)
+ *       > .mjh-deco--a / .mjh-deco--b   装飾用の空要素
+ *       > .mjh-heading__num             ナンバー（連番 or 任意の文字）
+ *       > .mjh-heading__text            見出しテキスト
+ *
+ * 色:
+ * --mjh-global-key / --mjh-global-sub  … 設定画面のキーカラー（:root に出力）
+ * --mjh-accent / --mjh-sub             … ブロックごとの上書き
+ *
+ * アニメーション:
+ * 装飾は individual transform（translate / scale / rotate）で、
+ * 図形の形は transform / clip-path で作り、互いに干渉しないようにしています。
+ */
+
+.mjh-heading-wrap {
+	--mjh-accent: var(--mjh-global-key, #2563eb);
+	--mjh-sub: var(--mjh-global-sub, #06b6d4);
+	--mjh-text: currentColor;
+	--mjh-num-font: "Helvetica Neue", "Arial", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+	box-sizing: border-box;
+	margin-block: 1.8em 1em;
+	width: 100%;
+}
+
+.mjh-heading-wrap .mjh-heading {
+	box-sizing: border-box;
+	color: var(--mjh-text);
+	font-family: inherit;
+	font-style: normal;
+	font-weight: 700;
+	letter-spacing: 0.035em;
+	line-height: 1.45;
+	margin: 0;
+	position: relative;
+	text-transform: none;
+}
+
+.mjh-heading-wrap h2.mjh-heading {
+	font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2.1rem);
+}
+
+.mjh-heading-wrap h3.mjh-heading {
+	font-size: clamp(1.3rem, 1.14rem + 0.55vw, 1.7rem);
+}
+
+.mjh-heading-wrap h4.mjh-heading {
+	font-size: clamp(1.12rem, 1.02rem + 0.35vw, 1.38rem);
+}
+
+.mjh-heading__text {
+	position: relative;
+	z-index: 1;
+}
+
+/* 装飾パーツは各デザインで必要なものだけ表示 */
+.mjh-heading-wrap .mjh-deco,
+.mjh-heading-wrap .mjh-heading__num {
+	display: none;
+}
+
+.mjh-deco {
+	box-sizing: border-box;
+	pointer-events: none;
+	position: absolute;
+}
+
+.mjh-heading__num {
+	box-sizing: border-box;
+	font-family: var(--mjh-num-font);
+	font-style: normal;
+	font-variant-numeric: tabular-nums;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1;
+	position: relative;
+	z-index: 1;
+}
+
+/* ------------------------------------------------------------
+ * 自動連番（H2ごと / H3ごとにリセット）
+ * ------------------------------------------------------------ */
+.mjh-heading-wrap[data-level="H2"] { counter-reset: mjh-h3; }
+.mjh-heading-wrap[data-level="H3"] { counter-reset: mjh-h4; }
+.mjh-counted[data-level="H2"] { counter-increment: mjh-h2; }
+.mjh-counted[data-level="H3"] { counter-increment: mjh-h3; }
+.mjh-counted[data-level="H4"] { counter-increment: mjh-h4; }
+.mjh-counted[data-level="H2"] .mjh-heading__num::after { content: counter(mjh-h2, decimal-leading-zero); }
+.mjh-counted[data-level="H3"] .mjh-heading__num::after { content: counter(mjh-h3, decimal-leading-zero); }
+.mjh-counted[data-level="H4"] .mjh-heading__num::after { content: counter(mjh-h4, decimal-leading-zero); }
+.mjh-heading-wrap.mjh-counted .mjh-heading__num[data-num]::after { content: attr(data-num); }
+
+/* ============================================================
+ * 01–10: Classic
+ * ============================================================ */
+
+/* 01: Left line */
+.mjh-style-left-line .mjh-heading {
+	padding: 0.38em 0.6em 0.38em 0.9em;
+}
+
+.mjh-style-left-line .mjh-heading::before {
+	background: var(--mjh-accent);
+	border-radius: 999px;
+	box-shadow: 0.36em 0 0 color-mix(in srgb, var(--mjh-accent) 22%, transparent);
+	content: "";
+	inset: 0.12em auto 0.12em 0;
+	position: absolute;
+	width: 0.23em;
+}
+
+/* 02: Accent underline */
+.mjh-style-underline .mjh-heading {
+	border-bottom: 1px solid color-mix(in srgb, var(--mjh-accent) 35%, transparent);
+	padding: 0.2em 0.15em 0.52em;
+}
+
+.mjh-style-underline .mjh-heading::after {
+	background: var(--mjh-accent);
+	border-radius: 999px;
+	bottom: -2px;
+	content: "";
+	height: 4px;
+	left: 0;
+	position: absolute;
+	width: min(7rem, 32%);
+}
+
+/* 03: Double line */
+.mjh-style-double-line .mjh-heading {
+	border-bottom: 1px solid var(--mjh-accent);
+	border-top: 1px solid var(--mjh-accent);
+	padding: 0.58em 0.72em;
+}
+
+.mjh-style-double-line .mjh-heading::before,
+.mjh-style-double-line .mjh-heading::after {
+	background: var(--mjh-accent);
+	content: "";
+	height: 3px;
+	position: absolute;
+	width: 18%;
+}
+
+.mjh-style-double-line .mjh-heading::before {
+	left: 0;
+	top: -1px;
+}
+
+.mjh-style-double-line .mjh-heading::after {
+	bottom: -1px;
+	right: 0;
+}
+
+/* 04: Modern frame */
+.mjh-style-modern-frame {
+	padding: 0 0.35em 0.35em 0;
+}
+
+.mjh-style-modern-frame .mjh-heading {
+	background: var(--mjh-accent);
+	border: 2px solid var(--mjh-accent);
+	box-shadow: 0.35em 0.35em 0 color-mix(in srgb, var(--mjh-accent) 28%, transparent);
+	color: #fff;
+	padding: 0.55em 0.8em;
+}
+
+/* 05: Ribbon */
+.mjh-style-ribbon {
+	padding-inline: 0.45em;
+}
+
+.mjh-style-ribbon .mjh-heading {
+	background: var(--mjh-accent);
+	box-shadow: 0 0.35em 1em color-mix(in srgb, var(--mjh-accent) 24%, transparent);
+	color: #fff;
+	isolation: isolate;
+	padding: 0.52em 0.95em;
+}
+
+.mjh-style-ribbon .mjh-heading::before,
+.mjh-style-ribbon .mjh-heading::after {
+	background: color-mix(in srgb, var(--mjh-accent) 72%, #000);
+	bottom: -0.42em;
+	content: "";
+	height: 0.55em;
+	position: absolute;
+	width: 0.45em;
+	z-index: -1;
+}
+
+.mjh-style-ribbon .mjh-heading::before {
+	clip-path: polygon(100% 0, 100% 100%, 0 0);
+	left: 0;
+}
+
+.mjh-style-ribbon .mjh-heading::after {
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+	right: 0;
+}
+
+/* 06: Brackets */
+.mjh-style-brackets .mjh-heading {
+	padding: 0.5em 1.05em;
+}
+
+.mjh-style-brackets .mjh-heading::before,
+.mjh-style-brackets .mjh-heading::after {
+	border-block: 3px solid var(--mjh-accent);
+	content: "";
+	inset-block: 0;
+	position: absolute;
+	width: 0.45em;
+}
+
+.mjh-style-brackets .mjh-heading::before {
+	border-left: 3px solid var(--mjh-accent);
+	left: 0;
+}
+
+.mjh-style-brackets .mjh-heading::after {
+	border-right: 3px solid var(--mjh-accent);
+	right: 0;
+}
+
+/* 07: Dot line */
+.mjh-style-dot-line .mjh-heading {
+	padding: 0.42em 0.2em 0.65em 1.05em;
+}
+
+.mjh-style-dot-line .mjh-heading::before {
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	box-shadow: 0 0 0 0.22em color-mix(in srgb, var(--mjh-accent) 18%, transparent);
+	content: "";
+	height: 0.42em;
+	left: 0.25em;
+	position: absolute;
+	top: 0.92em;
+	width: 0.42em;
+}
+
+.mjh-style-dot-line .mjh-heading::after {
+	background-image: radial-gradient(circle, color-mix(in srgb, var(--mjh-accent) 72%, transparent) 1.5px, transparent 1.8px);
+	background-position: left center;
+	background-repeat: repeat-x;
+	background-size: 8px 4px;
+	bottom: 0;
+	content: "";
+	height: 4px;
+	left: 0;
+	position: absolute;
+	right: 0;
+}
+
+/* 08: Corner */
+.mjh-style-corner .mjh-heading {
+	background: color-mix(in srgb, var(--mjh-accent) 7%, transparent);
+	padding: 0.68em 0.85em;
+}
+
+.mjh-style-corner .mjh-heading::before,
+.mjh-style-corner .mjh-heading::after {
+	content: "";
+	height: 0.72em;
+	position: absolute;
+	width: 0.72em;
+}
+
+.mjh-style-corner .mjh-heading::before {
+	border-left: 3px solid var(--mjh-accent);
+	border-top: 3px solid var(--mjh-accent);
+	left: 0;
+	top: 0;
+}
+
+.mjh-style-corner .mjh-heading::after {
+	border-bottom: 3px solid var(--mjh-accent);
+	border-right: 3px solid var(--mjh-accent);
+	bottom: 0;
+	right: 0;
+}
+
+/* 09: Center line */
+.mjh-style-center-line .mjh-heading {
+	align-items: center;
+	display: flex;
+	gap: 0.75em;
+	justify-content: center;
+	text-align: center;
+}
+
+.mjh-style-center-line .mjh-heading::before,
+.mjh-style-center-line .mjh-heading::after {
+	background: linear-gradient(90deg, transparent, var(--mjh-accent));
+	content: "";
+	flex: 1 1 2rem;
+	height: 2px;
+	max-width: 6rem;
+}
+
+.mjh-style-center-line .mjh-heading::after {
+	background: linear-gradient(90deg, var(--mjh-accent), transparent);
+}
+
+/* 10: Level label */
+.mjh-style-level-label .mjh-heading {
+	align-items: center;
+	border-bottom: 2px solid var(--mjh-accent);
+	display: flex;
+	gap: 0.65em;
+	padding: 0.35em 0 0.5em;
+}
+
+.mjh-style-level-label .mjh-heading::before {
+	background: var(--mjh-accent);
+	border-radius: 0.35em;
+	color: #fff;
+	content: "H2";
+	font-family: var(--mjh-num-font);
+	font-size: 0.48em;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	line-height: 1;
+	padding: 0.62em 0.55em;
+}
+
+.mjh-style-level-label[data-level="H3"] .mjh-heading::before { content: "H3"; }
+.mjh-style-level-label[data-level="H4"] .mjh-heading::before { content: "H4"; }
+
+/* ============================================================
+ * 11–: Geometric（〇 △ □ ◇ ⬡）
+ * ============================================================ */
+
+/* 11: Circle accent 〇 */
+.mjh-style-circle-accent .mjh-heading {
+	padding: 0.6em 0.4em 0.6em 1.3em;
+}
+
+.mjh-style-circle-accent .mjh-deco--a {
+	background: color-mix(in srgb, var(--mjh-sub) 30%, transparent);
+	border-radius: 50%;
+	display: block;
+	height: 2.1em;
+	left: 0;
+	margin-top: -1.05em;
+	top: 50%;
+	width: 2.1em;
+}
+
+.mjh-style-circle-accent .mjh-deco--b {
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	display: block;
+	height: 0.5em;
+	left: 1.75em;
+	margin-top: -1.05em;
+	top: 50%;
+	width: 0.5em;
+}
+
+.mjh-style-circle-accent .mjh-heading::after {
+	background: linear-gradient(90deg, var(--mjh-accent), transparent 75%);
+	bottom: 0;
+	content: "";
+	height: 2px;
+	left: 1.3em;
+	position: absolute;
+	right: 0;
+}
+
+/* 12: Ring number 〇 + 数字 */
+.mjh-style-ring-number .mjh-heading {
+	align-items: center;
+	border-bottom: 1px solid color-mix(in srgb, var(--mjh-accent) 25%, transparent);
+	display: flex;
+	gap: 0.85em;
+	padding: 0.45em 0 0.55em 0.3em;
+}
+
+.mjh-style-ring-number .mjh-heading__num {
+	align-items: center;
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	color: #fff;
+	display: flex;
+	flex: 0 0 auto;
+	font-size: 0.62em;
+	height: 3em;
+	justify-content: center;
+	width: 3em;
+}
+
+.mjh-style-ring-number .mjh-deco--a {
+	display: block;
+	height: 2.42em;
+	left: 0.02em;
+	top: calc(50% - 1.25em);
+	width: 2.42em;
+}
+
+.mjh-style-ring-number .mjh-deco--a::before {
+	animation: mjh-spin 14s linear infinite;
+	border: 2px dashed var(--mjh-sub);
+	border-radius: 50%;
+	content: "";
+	inset: 0;
+	position: absolute;
+}
+
+/* 13: Triangle △ */
+.mjh-style-triangle .mjh-heading {
+	padding: 0.45em 0.3em 0.6em 1.65em;
+}
+
+.mjh-style-triangle .mjh-deco--a {
+	background: var(--mjh-accent);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	display: block;
+	height: 0.92em;
+	left: 0.05em;
+	top: calc(50% - 0.6em);
+	width: 1.05em;
+}
+
+.mjh-style-triangle .mjh-deco--b {
+	background: color-mix(in srgb, var(--mjh-sub) 80%, transparent);
+	clip-path: polygon(0 0, 100% 0, 50% 100%);
+	display: block;
+	height: 0.66em;
+	left: 0.62em;
+	mix-blend-mode: multiply;
+	top: calc(50% - 0.12em);
+	width: 0.76em;
+}
+
+.mjh-style-triangle .mjh-heading::after {
+	background: repeating-linear-gradient(90deg, var(--mjh-accent) 0 0.9em, transparent 0.9em 1.15em);
+	bottom: 0;
+	content: "";
+	height: 2px;
+	left: 1.65em;
+	-webkit-mask-image: linear-gradient(90deg, #000 40%, transparent);
+	mask-image: linear-gradient(90deg, #000 40%, transparent);
+	position: absolute;
+	right: 0;
+}
+
+/* 14: Diamond ◇ */
+.mjh-style-diamond .mjh-heading {
+	align-items: center;
+	display: flex;
+	gap: 0.75em;
+	padding: 0.35em 0;
+}
+
+.mjh-style-diamond .mjh-deco--a {
+	border: 2px solid var(--mjh-accent);
+	display: block;
+	flex: 0 0 auto;
+	height: 0.72em;
+	margin-inline: 0.2em 0.05em;
+	position: relative;
+	transform: rotate(45deg);
+	width: 0.72em;
+}
+
+.mjh-style-diamond .mjh-deco--a::after {
+	background: var(--mjh-sub);
+	content: "";
+	inset: 0.14em;
+	position: absolute;
+}
+
+.mjh-style-diamond .mjh-heading::after {
+	background: linear-gradient(90deg, var(--mjh-accent), color-mix(in srgb, var(--mjh-sub) 60%, transparent) 60%, transparent);
+	content: "";
+	flex: 1 1 2em;
+	height: 1px;
+	min-width: 2em;
+}
+
+/* 15: Square stack □ */
+.mjh-style-square-stack .mjh-heading {
+	border-bottom: 2px solid var(--mjh-accent);
+	padding: 0.55em 0.4em 0.55em 1.6em;
+}
+
+.mjh-style-square-stack .mjh-deco--a {
+	border: 2px solid var(--mjh-accent);
+	display: block;
+	height: 0.95em;
+	left: 0;
+	top: 0.5em;
+	width: 0.95em;
+	z-index: 1;
+}
+
+.mjh-style-square-stack .mjh-deco--b {
+	background: color-mix(in srgb, var(--mjh-sub) 55%, transparent);
+	display: block;
+	height: 0.95em;
+	left: 0.34em;
+	top: 0.84em;
+	width: 0.95em;
+}
+
+/* 16: Hexagon number ⬡ */
+.mjh-style-hexagon-number .mjh-heading {
+	align-items: center;
+	display: flex;
+	gap: 0.85em;
+	isolation: isolate;
+	padding: 0.35em 0;
+}
+
+.mjh-style-hexagon-number .mjh-heading__num {
+	align-items: center;
+	background: linear-gradient(135deg, var(--mjh-accent), color-mix(in srgb, var(--mjh-accent) 55%, var(--mjh-sub)));
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	color: #fff;
+	display: flex;
+	flex: 0 0 auto;
+	font-size: 0.66em;
+	height: 3em;
+	justify-content: center;
+	width: 2.6em;
+}
+
+.mjh-style-hexagon-number .mjh-deco--a {
+	background: color-mix(in srgb, var(--mjh-sub) 40%, transparent);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+	display: block;
+	height: 1.98em;
+	left: 0.38em;
+	top: calc(50% - 0.75em);
+	width: 1.72em;
+	z-index: -1;
+}
+
+.mjh-style-hexagon-number .mjh-heading::after {
+	background-image: radial-gradient(circle, color-mix(in srgb, var(--mjh-accent) 60%, transparent) 1.4px, transparent 1.7px);
+	background-size: 7px 4px;
+	bottom: 0;
+	content: "";
+	height: 4px;
+	left: 2.6em;
+	position: absolute;
+	right: 0;
+}
+
+/* 17: Big number（アウトライン数字） */
+.mjh-style-big-number .mjh-heading {
+	align-items: flex-end;
+	display: flex;
+	gap: 0.2em;
+	padding: 0.1em 0 0.55em;
+}
+
+.mjh-style-big-number .mjh-heading__num {
+	background: linear-gradient(180deg, transparent 54%, color-mix(in srgb, var(--mjh-sub) 55%, transparent) 54%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	display: block;
+	flex: 0 0 auto;
+	font-size: 2.5em;
+	font-style: italic;
+	letter-spacing: -0.04em;
+	line-height: 0.84;
+	padding-right: 0.1em;
+	-webkit-text-stroke: 0.022em var(--mjh-accent);
+}
+
+.mjh-style-big-number .mjh-heading__text {
+	padding-bottom: 0.08em;
+}
+
+.mjh-style-big-number .mjh-heading::after {
+	background: linear-gradient(90deg, var(--mjh-accent), var(--mjh-sub));
+	border-radius: 3px;
+	bottom: 0;
+	content: "";
+	height: 3px;
+	left: 0;
+	position: absolute;
+	width: 3.4em;
+}
+
+/* 18: Step label */
+.mjh-style-step-label .mjh-heading {
+	border-bottom: 2px solid color-mix(in srgb, var(--mjh-accent) 18%, transparent);
+	padding: 0 0 0.5em;
+}
+
+.mjh-style-step-label .mjh-heading__num {
+	align-items: baseline;
+	background: var(--mjh-accent);
+	clip-path: polygon(0 0, 100% 0, calc(100% - 0.85em) 100%, 0 100%);
+	color: #fff;
+	display: flex;
+	font-size: 0.5em;
+	gap: 0.4em;
+	letter-spacing: 0.16em;
+	margin-bottom: 0.55em;
+	padding: 0.5em 1.5em 0.45em 0.85em;
+	width: fit-content;
+}
+
+.mjh-style-step-label .mjh-heading__num::before {
+	content: "STEP";
+	font-weight: 700;
+}
+
+.mjh-style-step-label .mjh-heading__num::after {
+	font-size: 1.5em;
+	letter-spacing: 0.04em;
+}
+
+.mjh-style-step-label .mjh-heading__text {
+	display: block;
+}
+
+.mjh-style-step-label .mjh-heading::after {
+	background: var(--mjh-accent);
+	bottom: -2px;
+	content: "";
+	height: 2px;
+	left: 0;
+	position: absolute;
+	width: 3.5em;
+}
+
+/* 19: Shapes trio ○△□ */
+.mjh-style-shapes-trio .mjh-heading {
+	align-items: center;
+	border-bottom: 2px dotted color-mix(in srgb, var(--mjh-accent) 45%, transparent);
+	display: flex;
+	gap: 0.28em;
+	padding: 0.35em 0 0.5em;
+}
+
+.mjh-style-shapes-trio .mjh-heading::before {
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	content: "";
+	flex: 0 0 auto;
+	height: 0.5em;
+	width: 0.5em;
+}
+
+.mjh-style-shapes-trio .mjh-deco--a {
+	background: var(--mjh-sub);
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+	display: block;
+	flex: 0 0 auto;
+	height: 0.5em;
+	position: relative;
+	width: 0.56em;
+}
+
+.mjh-style-shapes-trio .mjh-deco--b {
+	border: 2px solid var(--mjh-accent);
+	display: block;
+	flex: 0 0 auto;
+	height: 0.46em;
+	margin-right: 0.45em;
+	position: relative;
+	transform: rotate(12deg);
+	width: 0.46em;
+}
+
+/* 20: Slash（斜めバー） */
+.mjh-style-slash .mjh-heading {
+	align-items: center;
+	background: color-mix(in srgb, var(--mjh-accent) 7%, transparent);
+	display: flex;
+	gap: 0.9em;
+	overflow: hidden;
+	padding: 0.55em 0.9em;
+}
+
+.mjh-style-slash .mjh-heading::before {
+	background: var(--mjh-accent);
+	box-shadow: 0.42em 0 0 color-mix(in srgb, var(--mjh-sub) 75%, transparent);
+	content: "";
+	flex: 0 0 auto;
+	height: 1.25em;
+	margin-right: 0.35em;
+	transform: skewX(-20deg);
+	width: 0.28em;
+}
+
+.mjh-style-slash .mjh-deco--a {
+	background: repeating-linear-gradient(-60deg, color-mix(in srgb, var(--mjh-accent) 22%, transparent) 0 2px, transparent 2px 8px);
+	bottom: 0;
+	display: block;
+	-webkit-mask-image: linear-gradient(90deg, transparent, #000);
+	mask-image: linear-gradient(90deg, transparent, #000);
+	right: 0;
+	top: 0;
+	width: 5em;
+}
+
+/* 21: Stripe band（ストライプマーカー） */
+.mjh-style-stripe-band .mjh-heading {
+	padding: 0.3em 0.25em 0.3em;
+}
+
+.mjh-style-stripe-band .mjh-deco--a {
+	background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--mjh-sub) 55%, transparent) 0 0.11em, transparent 0.11em 0.26em);
+	bottom: 0.12em;
+	display: block;
+	height: 0.6em;
+	left: 0;
+	right: 0;
+}
+
+.mjh-style-stripe-band .mjh-heading::after {
+	background: var(--mjh-accent);
+	bottom: 0;
+	content: "";
+	height: 3px;
+	left: 0;
+	position: absolute;
+	right: 0;
+}
+
+/* 22: Gradient band */
+.mjh-style-gradient-band .mjh-heading {
+	background: linear-gradient(120deg, var(--mjh-accent), var(--mjh-sub));
+	border-radius: 0.35em;
+	box-shadow: 0 0.5em 1.3em -0.5em color-mix(in srgb, var(--mjh-accent) 65%, transparent);
+	color: #fff;
+	isolation: isolate;
+	overflow: hidden;
+	padding: 0.72em 1.05em;
+}
+
+.mjh-style-gradient-band .mjh-deco--a {
+	border: 0.5em solid rgba(255, 255, 255, 0.18);
+	border-radius: 50%;
+	display: block;
+	height: 4em;
+	right: -1em;
+	top: -1.7em;
+	width: 4em;
+	z-index: -1;
+}
+
+.mjh-style-gradient-band .mjh-deco--b {
+	background: rgba(255, 255, 255, 0.2);
+	border-radius: 50%;
+	bottom: -0.55em;
+	display: block;
+	height: 1.25em;
+	right: 3.4em;
+	width: 1.25em;
+	z-index: -1;
+}
+
+/* 23: Neo brutal */
+.mjh-style-neo-brutal {
+	padding: 0.5em 0.35em 0.35em 0;
+}
+
+.mjh-style-neo-brutal .mjh-heading {
+	background: #fff;
+	border: 2px solid #111;
+	box-shadow: 0.32em 0.32em 0 var(--mjh-accent);
+	color: #111;
+	padding: 0.55em 0.9em;
+}
+
+.mjh-style-neo-brutal .mjh-deco--a {
+	background: var(--mjh-sub);
+	border: 2px solid #111;
+	border-radius: 50%;
+	display: block;
+	height: 0.95em;
+	right: 0.9em;
+	top: -0.5em;
+	width: 0.95em;
+	z-index: 2;
+}
+
+.mjh-style-neo-brutal .mjh-deco--b {
+	background: var(--mjh-accent);
+	border: 2px solid #111;
+	display: block;
+	height: 0.62em;
+	right: 2.25em;
+	top: -0.33em;
+	transform: rotate(45deg);
+	width: 0.62em;
+	z-index: 2;
+}
+
+/* 24: Glow line */
+.mjh-style-glow-line .mjh-heading {
+	padding: 0.3em 0 0.7em;
+}
+
+.mjh-style-glow-line .mjh-heading::after {
+	background: linear-gradient(90deg, var(--mjh-accent), var(--mjh-sub));
+	border-radius: 3px;
+	bottom: 0.2em;
+	box-shadow: 0 0 0.55em color-mix(in srgb, var(--mjh-sub) 70%, transparent);
+	content: "";
+	height: 3px;
+	left: 0;
+	position: absolute;
+	right: 0.5em;
+}
+
+.mjh-style-glow-line .mjh-deco--a {
+	background: var(--mjh-sub);
+	border-radius: 50%;
+	bottom: calc(0.2em + 1.5px - 0.21em);
+	box-shadow: 0 0 0 0.16em color-mix(in srgb, var(--mjh-sub) 28%, transparent), 0 0 0.7em var(--mjh-sub);
+	display: block;
+	height: 0.42em;
+	right: 0.29em;
+	width: 0.42em;
+}
+
+/* 25: Orbit（周回する点） */
+.mjh-style-orbit .mjh-heading {
+	padding: 0.5em 0.3em 0.5em 1.75em;
+}
+
+.mjh-style-orbit .mjh-deco--a {
+	border: 2px solid var(--mjh-accent);
+	border-radius: 50%;
+	display: block;
+	height: 1.2em;
+	left: 0.1em;
+	top: calc(50% - 0.6em);
+	width: 1.2em;
+}
+
+.mjh-style-orbit .mjh-deco--a::before {
+	animation: mjh-spin 3.6s linear infinite;
+	background: radial-gradient(circle at 50% 0.2em, var(--mjh-sub) 0.13em, transparent 0.145em);
+	content: "";
+	inset: calc(-0.2em - 1px);
+	position: absolute;
+}
+
+.mjh-style-orbit .mjh-deco--b {
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	display: block;
+	height: 0.4em;
+	left: 0.5em;
+	top: calc(50% - 0.2em);
+	width: 0.4em;
+}
+
+/* 26: Tag number（ペンタゴンタグ） */
+.mjh-style-tag-number .mjh-heading {
+	align-items: center;
+	border-bottom: 2px solid var(--mjh-accent);
+	display: flex;
+	gap: 0.75em;
+}
+
+.mjh-style-tag-number .mjh-heading__num {
+	align-items: center;
+	align-self: stretch;
+	background: var(--mjh-accent);
+	clip-path: polygon(0 0, calc(100% - 0.9em) 0, 100% 50%, calc(100% - 0.9em) 100%, 0 100%);
+	color: #fff;
+	display: flex;
+	flex: 0 0 auto;
+	font-size: 0.6em;
+	gap: 0.35em;
+	letter-spacing: 0.1em;
+	padding: 0.6em 1.6em 0.6em 0.9em;
+}
+
+.mjh-style-tag-number .mjh-heading__num::before {
+	content: "POINT";
+	font-size: 0.72em;
+	font-weight: 700;
+}
+
+.mjh-style-tag-number .mjh-heading__text {
+	padding-block: 0.45em;
+}
+
+/* 27: Frame offset */
+.mjh-style-frame-offset {
+	padding: 0.4em 0.4em 0 0;
+}
+
+.mjh-style-frame-offset .mjh-heading {
+	background: color-mix(in srgb, var(--mjh-sub) 16%, transparent);
+	padding: 0.65em 0.95em;
+}
+
+.mjh-style-frame-offset .mjh-deco--a {
+	border: 2px solid var(--mjh-accent);
+	bottom: 0.4em;
+	display: block;
+	left: 0.4em;
+	right: -0.4em;
+	top: -0.4em;
+}
+
+/* 28: Chapter */
+.mjh-style-chapter .mjh-heading {
+	align-items: center;
+	display: flex;
+	padding: 0.25em 0;
+}
+
+.mjh-style-chapter .mjh-heading__num {
+	align-items: center;
+	border-right: 1px solid var(--mjh-accent);
+	color: var(--mjh-accent);
+	display: flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	font-size: 0.42em;
+	gap: 0.35em;
+	letter-spacing: 0.22em;
+	margin-right: 1.7em;
+	padding: 0.2em 1.8em 0.2em 0;
+}
+
+.mjh-style-chapter .mjh-heading__num::before {
+	content: "CHAPTER";
+	font-weight: 700;
+}
+
+.mjh-style-chapter .mjh-heading__num::after {
+	background: linear-gradient(180deg, var(--mjh-accent), var(--mjh-sub));
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-size: 2.7em;
+	letter-spacing: 0;
+}
+
+.mjh-style-chapter .mjh-heading::after {
+	background: color-mix(in srgb, var(--mjh-accent) 22%, transparent);
+	bottom: -0.2em;
+	content: "";
+	height: 1px;
+	left: 0;
+	position: absolute;
+	right: 0;
+}
+
+/* 29: Bubble（吹き出し） */
+.mjh-style-bubble {
+	padding-bottom: 0.55em;
+}
+
+.mjh-style-bubble .mjh-heading {
+	background: var(--mjh-accent);
+	border-radius: 0.45em;
+	color: #fff;
+	padding: 0.58em 0.95em 0.58em 1.55em;
+}
+
+.mjh-style-bubble .mjh-heading::before {
+	background: var(--mjh-sub);
+	border-radius: 50%;
+	box-shadow: 0 0 0 0.14em color-mix(in srgb, #fff 35%, transparent);
+	content: "";
+	height: 0.36em;
+	left: 0.65em;
+	margin-top: -0.18em;
+	position: absolute;
+	top: 50%;
+	width: 0.36em;
+}
+
+.mjh-style-bubble .mjh-heading::after {
+	background: var(--mjh-accent);
+	bottom: -0.5em;
+	clip-path: polygon(0 0, 100% 0, 20% 100%);
+	content: "";
+	height: 0.55em;
+	left: 1.5em;
+	position: absolute;
+	width: 0.95em;
+}
+
+/* 30: Marker（手書き風マーカー） */
+.mjh-style-marker .mjh-heading {
+	padding: 0.25em 0;
+}
+
+.mjh-style-marker .mjh-heading::before {
+	background: var(--mjh-accent);
+	border-radius: 50%;
+	content: "";
+	display: inline-block;
+	height: 0.32em;
+	margin-right: 0.5em;
+	vertical-align: 0.32em;
+	width: 0.32em;
+}
+
+.mjh-style-marker .mjh-heading__text {
+	background-image: linear-gradient(transparent 60%, color-mix(in srgb, var(--mjh-sub) 48%, transparent) 60%, color-mix(in srgb, var(--mjh-sub) 48%, transparent) 92%, transparent 92%);
+	background-position: left top;
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	padding-inline: 0.12em;
+	transition: background-size 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s;
+}
+
+/* ============================================================
+ * Animations — 文字と装飾を別々に動かす
+ * ============================================================ */
+@keyframes mjh-spin { to { rotate: 360deg; } }
+
+@keyframes mjh-deco-fade { from { opacity: 0; scale: 0.4; } }
+@keyframes mjh-text-fade { from { opacity: 0; translate: 0 0.7em; } }
+
+@keyframes mjh-deco-slide { from { opacity: 0; translate: -1.6em 0; } }
+@keyframes mjh-text-slide { from { opacity: 0; translate: 1.6em 0; } }
+
+@keyframes mjh-deco-draw { from { opacity: 0; scale: 0 1; } }
+@keyframes mjh-text-draw {
+	from { clip-path: inset(-30% 100% -30% 0); }
+	to { clip-path: inset(-30% -8% -30% 0); }
+}
+
+@keyframes mjh-deco-zoom { from { filter: blur(6px); opacity: 0; scale: 1.9; } }
+@keyframes mjh-text-zoom { from { filter: blur(12px); letter-spacing: 0.6em; opacity: 0; } }
+
+@keyframes mjh-deco-pop { from { opacity: 0; rotate: -25deg; scale: 0; } }
+@keyframes mjh-text-pop { from { opacity: 0; scale: 0.85; translate: 0 -0.5em; } }
+
+@keyframes mjh-curtain {
+	0% { scale: 0 1; transform-origin: left center; }
+	46% { scale: 1 1; transform-origin: left center; }
+	54% { scale: 1 1; transform-origin: right center; }
+	100% { scale: 0 1; transform-origin: right center; }
+}
+@keyframes mjh-text-curtain { 0%, 50% { color: transparent; } }
+
+@keyframes mjh-char-in { from { opacity: 0; rotate: 14deg; translate: 0 0.75em; } }
+
+.mjh-anim {
+	--mjh-dur: 0.9s;
+	--mjh-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--mjh-deco-delay: 0s;
+	--mjh-text-delay: 0.18s;
+}
+
+.mjh-anim-fade { --mjh-deco-anim: mjh-deco-fade; --mjh-text-anim: mjh-text-fade; }
+.mjh-anim-slide { --mjh-deco-anim: mjh-deco-slide; --mjh-text-anim: mjh-text-slide; --mjh-text-delay: 0.1s; }
+.mjh-anim-draw { --mjh-deco-anim: mjh-deco-draw; --mjh-text-anim: mjh-text-draw; --mjh-dur: 1.1s; --mjh-text-delay: 0.3s; }
+.mjh-anim-zoom { --mjh-deco-anim: mjh-deco-zoom; --mjh-text-anim: mjh-text-zoom; --mjh-dur: 1.1s; --mjh-deco-delay: 0.35s; --mjh-text-delay: 0s; }
+.mjh-anim-pop { --mjh-deco-anim: mjh-deco-pop; --mjh-text-anim: mjh-text-pop; --mjh-deco-ease: cubic-bezier(0.34, 1.7, 0.64, 1); --mjh-deco-delay: 0.25s; --mjh-text-delay: 0s; }
+.mjh-anim-curtain { --mjh-deco-anim: mjh-deco-fade; --mjh-text-anim: mjh-text-curtain; --mjh-dur: 1.1s; --mjh-deco-delay: 0.55s; --mjh-text-delay: 0s; }
+.mjh-anim-chars { --mjh-deco-anim: mjh-deco-fade; --mjh-text-anim: mjh-text-fade; --mjh-deco-delay: 0.3s; }
+
+/* 装飾パーツ */
+.mjh-anim .mjh-heading::before,
+.mjh-anim .mjh-heading::after,
+.mjh-anim .mjh-deco,
+.mjh-anim .mjh-heading__num {
+	animation-delay: calc(var(--mjh-deco-delay) + var(--mjh-step, 0s));
+	animation-duration: var(--mjh-dur);
+	animation-fill-mode: both;
+	animation-name: var(--mjh-deco-anim);
+	animation-timing-function: var(--mjh-deco-ease, var(--mjh-ease));
+}
+
+.mjh-anim .mjh-heading__num { --mjh-step: 0.04s; }
+.mjh-anim .mjh-deco--a { --mjh-step: 0.1s; }
+.mjh-anim .mjh-deco--b { --mjh-step: 0.2s; }
+.mjh-anim .mjh-heading::after { --mjh-step: 0.26s; }
+
+/* テキスト */
+:where(.mjh-anim) .mjh-heading__text {
+	display: inline-block;
+}
+
+.mjh-anim .mjh-heading__text {
+	animation: var(--mjh-text-anim) var(--mjh-dur) var(--mjh-ease) var(--mjh-text-delay) both;
+}
+
+/* カーテン：テキスト上をキーカラーの帯が横切る */
+.mjh-anim-curtain .mjh-heading__text::after {
+	animation: mjh-curtain var(--mjh-dur) cubic-bezier(0.77, 0, 0.18, 1) both;
+	background: linear-gradient(90deg, var(--mjh-accent), var(--mjh-sub));
+	content: "";
+	inset: 0 -0.08em;
+	position: absolute;
+	scale: 0 1;
+}
+
+.mjh-anim-curtain:is(.mjh-style-modern-frame, .mjh-style-ribbon, .mjh-style-gradient-band, .mjh-style-bubble) .mjh-heading__text::after {
+	background: #fff;
+}
+
+/* 一文字ずつ（view.js で分割後） */
+.mjh-anim-chars .mjh-heading__text.is-split {
+	animation: none;
+}
+
+.mjh-char {
+	display: inline-block;
+}
+
+.mjh-anim-chars .mjh-char {
+	animation: mjh-char-in 0.7s var(--mjh-ease) calc(0.05s + var(--i, 0) * 0.045s) both;
+}
+
+/* マーカーは transition で引く */
+.mjh-anim.mjh-style-marker .mjh-heading__text {
+	background-repeat: repeat-y;
+	background-size: 100% 1.45em;
+}
+
+/* 画面に入るまで待機（view.js が html に .mjh-js を付与） */
+.mjh-js .mjh-anim:not(.is-inview) .mjh-heading::before,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-heading::after,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-deco,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-heading__num,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-heading__text,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-heading__text::after,
+.mjh-js .mjh-anim:not(.is-inview) .mjh-char {
+	animation-play-state: paused;
+}
+
+.mjh-js .mjh-anim.mjh-style-marker:not(.is-inview) .mjh-heading__text {
+	background-size: 0 1.45em;
+}
+
+/* ============================================================
+ * Responsive / Accessibility
+ * ============================================================ */
+@media (max-width: 600px) {
+	.mjh-heading-wrap {
+		margin-block: 1.45em 0.85em;
+	}
+
+	.mjh-style-center-line .mjh-heading {
+		gap: 0.5em;
+	}
+
+	.mjh-style-center-line .mjh-heading::before,
+	.mjh-style-center-line .mjh-heading::after {
+		max-width: 2.5rem;
+	}
+
+	.mjh-style-chapter .mjh-heading__num {
+		margin-right: 1.2em;
+		padding-right: 1.2em;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mjh-heading-wrap *,
+	.mjh-heading-wrap *::before,
+	.mjh-heading-wrap *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@media print {
+	.mjh-heading-wrap *,
+	.mjh-heading-wrap *::before,
+	.mjh-heading-wrap *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@media (forced-colors: active) {
+	.mjh-heading-wrap .mjh-heading {
+		border-color: currentColor;
+	}
+}

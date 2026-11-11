@@ -1,0 +1,23 @@
+{
+	"id": "assist",
+	"name": "Assist",
+	"label": "AIアシスト",
+	"description": "利用者が用意した AI への接続。相談・操作ガイド・診断。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M2",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_use_assist",
+		"neco_manage_assist"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

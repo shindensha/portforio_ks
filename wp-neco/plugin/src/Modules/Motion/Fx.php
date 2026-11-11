@@ -1,0 +1,400 @@
+<?php
+/**
+ * Validation of the necoFx block attribute (design §7.2.3).
+ *
+ * Stored shape (schema 1):
+ *   {
+ *     "v": 1,
+ *     "anim":     [ { "id": "a1", "trigger": "inview|load|visible|scroll", "effect": "reveal.fade-up", "params": {...} } ],
+ *     "interact": [ { "id": "i1", "trigger": "hover", "effect": "hover.zoom", "params": {...} } ],
+ *     "static":   { "blend": "multiply", "filter": "sepia", "glow": {...}, "overlay": {...}, "mask": {...} },
+ *     "devices":  { "mobile": { "off": [ "a1" ] } }
+ *   }
+ *
+ * normalize() returns one entry per effect group (reveal, loop, parallax, hover, static), because
+ * the groups compose through separate CSS variables and a second effect of the same group would
+ * overwrite the first. Anything unknown or invalid is dropped.
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Motion;
+
+use WPNeco\Core\Security\Sanitizer;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Fx {
+
+	public const SCHEMA = 1;
+
+	public const BLEND = array( 'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'soft-light', 'hard-light', 'difference', 'exclusion', 'luminosity' );
+
+	/** Filter presets: slug => CSS filter value. */
+	public const FILTERS = array(
+		'grayscale' => 'grayscale(1)',
+		'sepia'     => 'sepia(0.75)',
+		'vintage'   => 'sepia(0.35) contrast(1.08) saturate(0.85) brightness(1.04)',
+		'soft'      => 'blur(2px)',
+		'blur'      => 'blur(6px)',
+		'bright'    => 'brightness(1.18)',
+		'dark'      => 'brightness(0.62)',
+		'contrast'  => 'contrast(1.3)',
+		'vivid'     => 'saturate(1.6)',
+		'muted'     => 'saturate(0.55)',
+		'cool'      => 'hue-rotate(-12deg) saturate(1.1)',
+		'warm'      => 'sepia(0.2) saturate(1.2) hue-rotate(-6deg)',
+		'invert'    => 'invert(1)',
+	);
+
+	/** Shape masks: slug => clip-path. */
+	public const MASKS = array(
+		'circle'   => 'circle(50% at 50% 50%)',
+		'ellipse'  => 'ellipse(50% 50% at 50% 50%)',
+		'rounded'  => 'inset(0 round 12%)',
+		'arch'     => 'inset(0 round 50% 50% 0 0)',
+		'pill'     => 'inset(0 round 9999px)',
+		'triangle' => 'polygon(50% 0, 100% 100%, 0 100%)',
+		'diamond'  => 'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)',
+		'pentagon' => 'polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%)',
+		'hexagon'  => 'polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)',
+		'octagon'  => 'polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%)',
+		'star'     => 'polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+		'heart'    => 'polygon(50% 18%, 61% 6%, 76% 2%, 90% 8%, 98% 22%, 98% 38%, 90% 54%, 50% 96%, 10% 54%, 2% 38%, 2% 22%, 10% 8%, 24% 2%, 39% 6%)',
+		'blob'     => 'polygon(48% 2%, 70% 6%, 88% 20%, 98% 42%, 94% 66%, 80% 86%, 56% 98%, 32% 94%, 12% 80%, 2% 58%, 6% 32%, 22% 12%)',
+		'wave'     => 'polygon(0 6%, 12% 0, 25% 5%, 38% 0, 50% 5%, 62% 0, 75% 5%, 88% 0, 100% 6%, 100% 94%, 88% 100%, 75% 95%, 62% 100%, 50% 95%, 38% 100%, 25% 95%, 12% 100%, 0 94%)',
+		'slant'    => 'polygon(0 0, 100% 8%, 100% 100%, 0 92%)',
+	);
+
+	/** Blocks whose text can be split into characters or words. */
+	public const SPLIT_BLOCKS = array( 'core/heading', 'core/paragraph', 'core/post-title', 'core/site-title', 'core/site-tagline', 'core/quote', 'core/pullquote', 'core/verse', 'neco/heading', 'neco/shaped-cover', 'neco/split-cover', 'neco/image-text-box', 'neco/pinned' );
+
+	/** Blocks whose direct children can appear one after another. */
+	public const STAGGER_BLOCKS = array( 'core/group', 'core/columns', 'core/gallery', 'core/buttons', 'core/list', 'core/post-template', 'core/social-links', 'neco/container' );
+
+	/** Default effect ids per group (the editor uses the same ids). */
+	public const GROUP_IDS = array(
+		'reveal'     => 'rv',
+		'loop'       => 'lp',
+		'parallax'   => 'px',
+		'bgParallax' => 'bg',
+		'sticky'     => 'st',
+		'hover'      => 'hv',
+		'blurReveal' => 'sr',
+		'pin'        => 'pn',
+	);
+
+	/** Entrances whose CSS lives in a block style (text and decoration or image and text move separately). */
+	public const BLOCK_REVEALS = array( 'heading', 'cover' );
+
+	public const PIN_ENTER  = array( 'none', 'fade', 'zoom-in', 'zoom-out', 'up', 'down', 'left', 'right', 'blur' );
+	public const PIN_MIDDLE = array( 'stay', 'zoom-in', 'zoom-out', 'up', 'down', 'left', 'right', 'rotate', 'blur' );
+
+	public const TRIGGERS_REVEAL = array( 'inview', 'load' );
+
+	private EffectRegistry $effects;
+
+	public function __construct( EffectRegistry $effects ) {
+		$this->effects = $effects;
+	}
+
+	/**
+	 * @param mixed  $raw        Attribute value.
+	 * @param string $block_name Block the effects belong to.
+	 * @return array<string,mixed> Normalized groups. Empty when there is nothing to apply.
+	 */
+	public function normalize( $raw, string $block_name = '' ): array {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$out = array();
+
+		$mobile_off = array();
+		if ( isset( $raw['devices']['mobile']['off'] ) && is_array( $raw['devices']['mobile']['off'] ) ) {
+			foreach ( $raw['devices']['mobile']['off'] as $id ) {
+				$clean = Sanitizer::id( $id );
+				if ( null !== $clean ) {
+					$mobile_off[ $clean ] = true;
+				}
+			}
+		}
+
+		foreach ( array( 'anim', 'interact' ) as $list ) {
+			if ( empty( $raw[ $list ] ) || ! is_array( $raw[ $list ] ) ) {
+				continue;
+			}
+			foreach ( array_slice( $raw[ $list ], 0, 12 ) as $item ) {
+				$entry = $this->item( $item, $block_name );
+				if ( null === $entry || isset( $out[ $entry['group'] ] ) ) {
+					continue; // One effect per group.
+				}
+				$entry['mobileOff']       = isset( $mobile_off[ $entry['id'] ] );
+				$out[ $entry['group'] ] = $entry;
+			}
+		}
+
+		if ( isset( $raw['static'] ) && is_array( $raw['static'] ) ) {
+			$static = $this->static_looks( $raw['static'] );
+			if ( $static ) {
+				$out['static'] = $static;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param mixed $item
+	 * @return array<string,mixed>|null
+	 */
+	private function item( $item, string $block_name ): ?array {
+		if ( ! is_array( $item ) || ! isset( $item['effect'] ) || ! is_string( $item['effect'] ) ) {
+			return null;
+		}
+		$effect_id = $item['effect'];
+		// Text effects are entrance effects with a fixed way of splitting the text.
+		$aliases = array(
+			'text.typing'       => 'reveal.typewriter',
+			'text.split-reveal' => 'reveal.fade-up',
+		);
+		$alias   = $aliases[ $effect_id ] ?? null;
+		$effect  = $this->effects->get( $alias ?? $effect_id );
+		if ( null === $effect || 'ready' !== $effect['status'] ) {
+			return null;
+		}
+		if ( ! $this->targets( $effect, $block_name ) ) {
+			return null;
+		}
+		$params = isset( $item['params'] ) && is_array( $item['params'] ) ? $item['params'] : array();
+		$prefix = strtok( $effect['id'], '.' );
+		$key    = substr( $effect['id'], strlen( $prefix ) + 1 );
+		$id     = Sanitizer::id( $item['id'] ?? '' ) ?? self::GROUP_IDS[ self::group_of( $prefix, $key ) ] ?? $prefix;
+
+		// Block entrances (heading: text and decoration, cover: image and text) are reveal effects too.
+		if ( in_array( $prefix, self::BLOCK_REVEALS, true ) ) {
+			$key    = $prefix . '-' . $key;
+			$prefix = 'reveal';
+		}
+
+		switch ( $prefix ) {
+			case 'reveal':
+				$trigger = Sanitizer::enum( $item['trigger'] ?? 'inview', self::TRIGGERS_REVEAL ) ?? 'inview';
+				$split   = Sanitizer::enum( $params['split'] ?? 'none', array( 'none', 'chars', 'words' ) ) ?? 'none';
+				if ( 'text.split-reveal' === $effect_id && 'none' === $split ) {
+					$split = 'chars';
+				}
+				if ( 'heading-chars' === $key ) {
+					$split = 'chars';
+				}
+				foreach ( $effect['flags'] ?? array() as $flag ) {
+					if ( 'split:chars' === $flag ) {
+						$split = 'chars-inline'; // Typewriter: characters appear in place.
+					} elseif ( 'split:children' === $flag ) {
+						$split = 'children';
+					}
+				}
+				if ( 'children' === $split ) {
+					if ( '' !== $block_name && ! in_array( $block_name, self::STAGGER_BLOCKS, true ) ) {
+						$split = 'none';
+					}
+				} elseif ( 'none' !== $split && '' !== $block_name && ! in_array( $block_name, self::SPLIT_BLOCKS, true ) ) {
+					$split = 'none';
+				}
+				return array(
+					'group'    => 'reveal',
+					'id'       => $id,
+					'key'      => $key,
+					'effect'   => $effect,
+					'trigger'  => $trigger,
+					'duration' => Sanitizer::number( $params['duration'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
+					'delay'    => Sanitizer::number( $params['delay'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
+					'distance' => isset( $params['distance'] ) ? Sanitizer::length( $params['distance'], array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw' ), 'min' => -2000, 'max' => 2000 ) ) : null,
+					'easing'   => isset( $params['easing'] ) ? Sanitizer::easing( $params['easing'] ) : null,
+					'split'    => $split,
+					'stagger'  => Sanitizer::number( $params['stagger'] ?? null, array( 'min' => 0, 'max' => 2000, 'integer' => true ) ),
+				);
+
+			case 'loop':
+				return array(
+					'group'    => 'loop',
+					'id'       => $id,
+					'key'      => $key,
+					'effect'   => $effect,
+					'duration' => Sanitizer::number( $params['duration'] ?? null, array( 'min' => 100, 'max' => 60000, 'integer' => true ) ),
+					'delay'    => Sanitizer::number( $params['delay'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
+					'strength' => Sanitizer::number( $params['strength'] ?? null, array( 'min' => 0, 'max' => 5 ) ),
+					'easing'   => isset( $params['easing'] ) ? Sanitizer::easing( $params['easing'] ) : null,
+				);
+
+			case 'scroll':
+				if ( 'parallax' === $key ) {
+					$values = array();
+					foreach ( array( 'x' => 400, 'y' => 400, 'rotate' => 1440, 'scale' => 500 ) as $axis => $limit ) {
+						$values[ $axis ] = (float) ( Sanitizer::number( $params[ $axis ] ?? 0, array( 'min' => -$limit, 'max' => $limit ) ) ?? 0 );
+					}
+					$values['opacity'] = Sanitizer::enum( $params['opacity'] ?? 'none', array( 'none', 'in', 'out', 'inout' ) ) ?? 'none';
+					return array(
+						'group'  => 'parallax',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'values' => $values,
+					);
+				}
+				if ( 'bg-parallax' === $key ) {
+					return array(
+						'group'    => 'bgParallax',
+						'id'       => $id,
+						'key'      => $key,
+						'effect'   => $effect,
+						'strength' => (float) ( Sanitizer::number( $params['strength'] ?? 25, array( 'min' => 0, 'max' => 100 ) ) ?? 25 ),
+					);
+				}
+				if ( 'blur-reveal' === $key ) {
+					return array(
+						'group'    => 'blurReveal',
+						'id'       => $id,
+						'key'      => $key,
+						'effect'   => $effect,
+						'blur'     => (float) ( Sanitizer::number( $params['blur'] ?? 8, array( 'min' => 0, 'max' => 40 ) ) ?? 8 ),
+						'start'    => (float) ( Sanitizer::number( $params['start'] ?? 80, array( 'min' => 0, 'max' => 100 ) ) ?? 80 ),
+						'distance' => (float) ( Sanitizer::number( $params['distance'] ?? 40, array( 'min' => 5, 'max' => 100 ) ) ?? 40 ),
+					);
+				}
+				if ( 'pin' === $key ) {
+					$ratio = static fn( $v, int $d ): int => (int) ( Sanitizer::number( $v ?? $d, array( 'min' => 0, 'max' => 100, 'integer' => true ) ) ?? $d );
+					return array(
+						'group'          => 'pin',
+						'id'             => $id,
+						'key'            => $key,
+						'effect'         => $effect,
+						'distance'       => (int) ( Sanitizer::number( $params['distance'] ?? 240, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 240 ),
+						'distanceMobile' => (int) ( Sanitizer::number( $params['distanceMobile'] ?? 160, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 160 ),
+						'pinOnMobile'    => false !== ( $params['pinOnMobile'] ?? true ),
+						'enter'          => Sanitizer::enum( $params['enter'] ?? 'fade', self::PIN_ENTER ) ?? 'fade',
+						'enterRatio'     => $ratio( $params['enterRatio'] ?? null, 20 ),
+						'middle'         => Sanitizer::enum( $params['middle'] ?? 'stay', self::PIN_MIDDLE ) ?? 'stay',
+						'middleRatio'    => $ratio( $params['middleRatio'] ?? null, 60 ),
+						'exit'           => Sanitizer::enum( $params['exit'] ?? 'fade', self::PIN_ENTER ) ?? 'fade',
+						'exitRatio'      => $ratio( $params['exitRatio'] ?? null, 20 ),
+						'strength'       => $ratio( $params['strength'] ?? null, 50 ),
+						'mediaOnly'      => true === ( $params['mediaOnly'] ?? false ),
+					);
+				}
+				if ( 'sticky' === $key ) {
+					return array(
+						'group'  => 'sticky',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'offset' => isset( $params['offset'] ) ? Sanitizer::length( $params['offset'], array( 'units' => array( 'px', 'rem', 'vh' ), 'min' => 0, 'max' => 1000 ) ) : null,
+					);
+				}
+				return null;
+
+			case 'hover':
+				$defaults = array(
+					'zoom' => 1.08,
+					'lift' => -6,
+				);
+				if ( 'blur-reveal' === $key ) {
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'blur'   => (float) ( Sanitizer::number( $params['blur'] ?? 10, array( 'min' => 0, 'max' => 40 ) ) ?? 10 ),
+					);
+				}
+				if ( ! isset( $defaults[ $key ] ) ) {
+					return null;
+				}
+				return array(
+					'group'  => 'hover',
+					'id'     => $id,
+					'key'    => $key,
+					'effect' => $effect,
+					'scale'  => 'zoom' === $key ? (float) ( Sanitizer::number( $params['scale'] ?? $defaults['zoom'], array( 'min' => 0.5, 'max' => 2 ) ) ?? $defaults['zoom'] ) : null,
+					'lift'   => 'lift' === $key ? (float) ( Sanitizer::number( $params['lift'] ?? $defaults['lift'], array( 'min' => -60, 'max' => 60 ) ) ?? $defaults['lift'] ) : null,
+				);
+		}
+		return null;
+	}
+
+	private static function group_of( string $prefix, string $key ): string {
+		switch ( $prefix ) {
+			case 'reveal':
+			case 'heading':
+			case 'cover':
+				return 'reveal';
+			case 'loop':
+				return 'loop';
+			case 'hover':
+				return 'hover';
+			case 'scroll':
+				$map = array(
+					'bg-parallax' => 'bgParallax',
+					'sticky'      => 'sticky',
+					'blur-reveal' => 'blurReveal',
+					'pin'         => 'pin',
+				);
+				return $map[ $key ] ?? 'parallax';
+		}
+		return 'reveal';
+	}
+
+	/**
+	 * @param array<string,mixed> $effect
+	 */
+	private function targets( array $effect, string $block_name ): bool {
+		$targets = $effect['targets'] ?? array( '*' );
+		return in_array( '*', $targets, true ) || '' === $block_name || in_array( $block_name, $targets, true );
+	}
+
+	/**
+	 * @param array<string,mixed> $raw
+	 * @return array<string,mixed>
+	 */
+	private function static_looks( array $raw ): array {
+		$out = array();
+
+		$blend = Sanitizer::enum( $raw['blend'] ?? '', self::BLEND );
+		if ( null !== $blend && 'normal' !== $blend ) {
+			$out['blend'] = $blend;
+		}
+
+		$filter = Sanitizer::enum( $raw['filter'] ?? '', array_keys( self::FILTERS ) );
+		if ( null !== $filter ) {
+			$out['filter'] = self::FILTERS[ $filter ];
+		}
+
+		if ( isset( $raw['glow'] ) && is_array( $raw['glow'] ) ) {
+			$size = Sanitizer::number( $raw['glow']['size'] ?? 12, array( 'min' => 1, 'max' => 80, 'integer' => true ) );
+			if ( null !== $size && $size > 0 ) {
+				$out['glow'] = array(
+					'size'  => $size . 'px',
+					'color' => isset( $raw['glow']['color'] ) ? ( Sanitizer::color( $raw['glow']['color'] ) ?? 'currentColor' ) : 'currentColor',
+				);
+			}
+		}
+
+		if ( isset( $raw['overlay'] ) && is_array( $raw['overlay'] ) ) {
+			$background = Sanitizer::sanitize( 'background', $raw['overlay']['gradient'] ?? '' );
+			if ( is_string( $background ) && '' !== $background ) {
+				$out['overlay'] = array(
+					'background' => $background,
+					'opacity'    => (float) ( Sanitizer::number( $raw['overlay']['opacity'] ?? 0.5, array( 'min' => 0, 'max' => 1 ) ) ?? 0.5 ),
+				);
+			}
+		}
+
+		if ( isset( $raw['mask'] ) && is_array( $raw['mask'] ) ) {
+			$shape = Sanitizer::enum( $raw['mask']['shape'] ?? '', array_keys( self::MASKS ) );
+			if ( null !== $shape ) {
+				$out['mask'] = self::MASKS[ $shape ];
+			}
+		}
+		return $out;
+	}
+}

@@ -1,0 +1,177 @@
+<?php
+/**
+ * Motion module — 動き・エフェクト.
+ *
+ * - Effect dictionary and its REST route (editor).
+ * - necoFx → classes / data / CSS variables at render time (Renderer).
+ * - Front-end runtime (script module) and stylesheets, loaded only on pages that use them.
+ * - Editor panel "動き・エフェクト" for every block.
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Motion;
+
+use WPNeco\Core\Compat\ThemeCompat;
+use WPNeco\Core\Module as BaseModule;
+use WPNeco\Core\Settings\Context;
+
+defined( 'ABSPATH' ) || exit;
+
+final class Module extends BaseModule {
+
+	public const EDITOR_HANDLE = 'neco-motion-editor';
+	public const RUNTIME_ID    = '@neco/motion/runtime';
+
+	private ?EffectRegistry $effects = null;
+	private ?Fx $fx                  = null;
+
+	public function effects(): EffectRegistry {
+		if ( null === $this->effects ) {
+			$this->effects = new EffectRegistry( NECO_DIR . 'data/effects/' );
+		}
+		return $this->effects;
+	}
+
+	public function fx(): Fx {
+		if ( null === $this->fx ) {
+			$this->fx = new Fx( $this->effects() );
+		}
+		return $this->fx;
+	}
+
+	public function register(): void {
+		$assets  = $this->plugin->assets();
+		$base    = $this->url() . 'assets/';
+		$version = NECO_VERSION;
+
+		$assets->register_feature( 'motion:base', array( 'style' => $base . 'core.css', 'version' => $version ) );
+		$assets->register_feature(
+			'motion:runtime',
+			array(
+				'module'  => NECO_URL . 'build/motion-runtime.js',
+				'version' => $this->runtime_version(),
+			)
+		);
+		$assets->register_feature( 'motion:reveal', array( 'style' => $base . 'reveal.css', 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
+		$assets->register_feature( 'motion:loop', array( 'style' => $base . 'loop.css', 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
+		$assets->register_feature( 'motion:scroll', array( 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
+		$assets->register_feature( 'motion:static', array( 'style' => $base . 'static.css', 'version' => $version ) );
+	}
+
+	public function boot(): void {
+		( new Renderer( $this->fx(), $this->plugin->assets() ) )->hooks();
+
+		add_action(
+			'rest_api_init',
+			function (): void {
+				( new EffectsController( $this->effects() ) )->register_routes();
+			}
+		);
+
+		add_filter( 'script_module_data_' . self::RUNTIME_ID, array( $this, 'runtime_data' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
+		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
+	}
+
+	/**
+	 * Settings the runtime needs. Printed as JSON next to the module, only when it is used.
+	 *
+	 * @param array<string,mixed> $data
+	 * @return array<string,mixed>
+	 */
+	public function runtime_data( array $data ): array {
+		$resolved                = $this->plugin->resolver()->resolve( 'motion.reduceOnMobile', new Context() );
+		$data['simplifyMobile']  = ! empty( $resolved['value'] );
+		$data['mobileMax']       = 781;
+		$data['revealStart']     = 85;
+		return $data;
+	}
+
+	private function runtime_version(): string {
+		$asset = NECO_DIR . 'build/motion-runtime.asset.php';
+		if ( is_readable( $asset ) ) {
+			$info = require $asset;
+			if ( is_array( $info ) && isset( $info['version'] ) ) {
+				return (string) $info['version'];
+			}
+		}
+		return NECO_VERSION;
+	}
+
+	/** Editor panel and the dictionary it needs. */
+	public function enqueue_editor(): void {
+		$asset_file = NECO_DIR . 'build/motion-editor.asset.php';
+		if ( ! is_readable( $asset_file ) ) {
+			return;
+		}
+		$asset = require $asset_file;
+		wp_enqueue_script(
+			self::EDITOR_HANDLE,
+			NECO_URL . 'build/motion-editor.js',
+			$asset['dependencies'] ?? array(),
+			$asset['version'] ?? NECO_VERSION,
+			true
+		);
+		if ( is_readable( NECO_DIR . 'build/motion-editor.css' ) ) {
+			wp_enqueue_style( self::EDITOR_HANDLE, NECO_URL . 'build/motion-editor.css', array( 'wp-components' ), $asset['version'] ?? NECO_VERSION );
+		}
+		wp_set_script_translations( self::EDITOR_HANDLE, 'wp-neco', NECO_DIR . 'languages' );
+
+		$effects = array();
+		foreach ( $this->effects()->all() as $effect ) {
+			if ( 'ready' !== $effect['status'] ) {
+				continue;
+			}
+			$effects[] = array(
+				'id'            => $effect['id'],
+				'label'         => $effect['label'],
+				'category'      => $effect['category'],
+				'targets'       => $effect['targets'],
+				'flags'         => $effect['flags'] ?? array(),
+				'reducedMotion' => $effect['reducedMotion'],
+				'params'        => $effect['params'],
+			);
+		}
+		$data = array(
+			'canEdit'     => current_user_can( 'neco_edit_effects' ),
+			'effects'     => $effects,
+			'easings'     => $this->effects()->easings(),
+			'filters'     => array_keys( Fx::FILTERS ),
+			'masks'       => Fx::MASKS,
+			'blends'      => Fx::BLEND,
+			'splitBlocks' => Fx::SPLIT_BLOCKS,
+			'neco'        => ThemeCompat::is_neco_theme(),
+		);
+		wp_add_inline_script( self::EDITOR_HANDLE, 'window.necoMotion = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
+	}
+
+	/**
+	 * Effect styles inside the editor canvas (an iframe), so the preview matches the public page.
+	 */
+	public function enqueue_canvas_styles(): void {
+		if ( ! is_admin() ) {
+			return;
+		}
+		$base = $this->url() . 'assets/';
+		wp_enqueue_style( 'neco-motion-base', $base . 'core.css', array(), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-reveal', $base . 'reveal.css', array( 'neco-motion-base' ), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-loop', $base . 'loop.css', array( 'neco-motion-base' ), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-static', $base . 'static.css', array(), NECO_VERSION );
+	}
+
+	/**
+	 * @return array<string,int>
+	 */
+	public function usage(): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$count = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status NOT IN ('trash','auto-draft','inherit') AND post_content LIKE %s",
+				'%' . $wpdb->esc_like( '"necoFx"' ) . '%'
+			)
+		);
+		return array( __( 'エフェクトを使っている投稿・テンプレート', 'wp-neco' ) => $count );
+	}
+}

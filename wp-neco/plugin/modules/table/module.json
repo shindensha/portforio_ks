@@ -1,0 +1,20 @@
+{
+	"id": "table",
+	"name": "Table",
+	"label": "テーブル",
+	"description": "範囲選択・結合・配色に対応した表ブロック。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M1",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": true,
+	"capabilities": [],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

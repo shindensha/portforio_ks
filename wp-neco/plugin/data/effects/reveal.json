@@ -1,0 +1,3858 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade",
+			"layer": "anim",
+			"label": "フェードイン",
+			"labelExit": "フェードアウト",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-up",
+			"layer": "anim",
+			"label": "下からフェードイン",
+			"labelExit": "下へフェードアウト",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-up"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-down",
+			"layer": "anim",
+			"label": "上からフェードイン",
+			"labelExit": "上へフェードアウト",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-down"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-left",
+			"layer": "anim",
+			"label": "右からフェードイン",
+			"labelExit": "右へフェードアウト",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-left"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-right",
+			"layer": "anim",
+			"label": "左からフェードイン",
+			"labelExit": "左へフェードアウト",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-right"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-up-big",
+			"layer": "anim",
+			"label": "下から大きく",
+			"labelExit": "下へ大きく",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-up-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-down-big",
+			"layer": "anim",
+			"label": "上から大きく",
+			"labelExit": "上へ大きく",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-down-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-left-big",
+			"layer": "anim",
+			"label": "右から大きく",
+			"labelExit": "右へ大きく",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-left-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-right-big",
+			"layer": "anim",
+			"label": "左から大きく",
+			"labelExit": "左へ大きく",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-right-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-up-left",
+			"layer": "anim",
+			"label": "右下から斜めに",
+			"labelExit": "右下へ斜めに",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-up-left"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.fade-up-right",
+			"layer": "anim",
+			"label": "左下から斜めに",
+			"labelExit": "左下へ斜めに",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:fade-up-right"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in",
+			"layer": "anim",
+			"label": "ズームイン",
+			"labelExit": "ズームアウト（縮小して消える）",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in-big",
+			"layer": "anim",
+			"label": "点から拡大",
+			"labelExit": "点へ縮小",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-out",
+			"layer": "anim",
+			"label": "拡大状態から縮小",
+			"labelExit": "拡大して消える",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-out"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-out-big",
+			"layer": "anim",
+			"label": "大きく拡大状態から",
+			"labelExit": "大きく拡大して消える",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-out-big"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in-up",
+			"layer": "anim",
+			"label": "下からズーム",
+			"labelExit": "下へズームアウト",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in-up"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in-down",
+			"layer": "anim",
+			"label": "上からズーム",
+			"labelExit": "上へズームアウト",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in-down"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in-left",
+			"layer": "anim",
+			"label": "右からズーム",
+			"labelExit": "右へズームアウト",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in-left"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.zoom-in-right",
+			"layer": "anim",
+			"label": "左からズーム",
+			"labelExit": "左へズームアウト",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:zoom-in-right"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.puff-in",
+			"layer": "anim",
+			"label": "パフイン（拡大＋ぼかし）",
+			"labelExit": "パフアウト",
+			"category": "ズーム",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:puff-in",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.flip-x",
+			"layer": "anim",
+			"label": "縦フリップ（3D）",
+			"labelExit": "縦フリップで消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:flip-x",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.flip-y",
+			"layer": "anim",
+			"label": "横フリップ（3D）",
+			"labelExit": "横フリップで消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:flip-y",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.flip-down",
+			"layer": "anim",
+			"label": "上端から倒れ込む（3D）",
+			"labelExit": "上端へ起き上がる（3D）",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:flip-down",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.swing-in",
+			"layer": "anim",
+			"label": "スイングイン",
+			"labelExit": "スイングアウト",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:swing-in",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.door-left",
+			"layer": "anim",
+			"label": "ドアが開く（左軸）",
+			"labelExit": "ドアが閉じる（左軸）",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:door-left",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.rotate-in",
+			"layer": "anim",
+			"label": "回転しながら",
+			"labelExit": "回転しながら消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:rotate-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.rotate-in-left",
+			"layer": "anim",
+			"label": "左下を軸に回転",
+			"labelExit": "左下を軸に回転して消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:rotate-in-left"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.rotate-in-right",
+			"layer": "anim",
+			"label": "右下を軸に回転",
+			"labelExit": "右下を軸に回転して消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:rotate-in-right"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.spiral-in",
+			"layer": "anim",
+			"label": "スパイラル",
+			"labelExit": "スパイラルで消える",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:spiral-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.roll-in",
+			"layer": "anim",
+			"label": "左から転がって",
+			"labelExit": "左へ転がって",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:roll-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.jack-in-the-box",
+			"layer": "anim",
+			"label": "びっくり箱",
+			"labelExit": "びっくり箱（逆）",
+			"category": "回転・3D",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:jack-in-the-box"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.bounce-in",
+			"layer": "anim",
+			"label": "バウンス",
+			"labelExit": "バウンスアウト",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:bounce-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.bounce-in-up",
+			"layer": "anim",
+			"label": "下から弾んで",
+			"labelExit": "下へ弾んで",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:bounce-in-up"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.bounce-in-down",
+			"layer": "anim",
+			"label": "上から落ちて弾む",
+			"labelExit": "上へ弾んで",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:bounce-in-down"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.bounce-in-left",
+			"layer": "anim",
+			"label": "右から弾んで",
+			"labelExit": "右へ弾んで",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:bounce-in-left"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.bounce-in-right",
+			"layer": "anim",
+			"label": "左から弾んで",
+			"labelExit": "左へ弾んで",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:bounce-in-right"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.elastic-in",
+			"layer": "anim",
+			"label": "ゴムのように",
+			"labelExit": "ゴムのように消える",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:elastic-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.back-in-up",
+			"layer": "anim",
+			"label": "バックイン（下から）",
+			"labelExit": "バックアウト（下へ）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:back-in-up"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.back-in-down",
+			"layer": "anim",
+			"label": "バックイン（上から）",
+			"labelExit": "バックアウト（上へ）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:back-in-down"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.light-speed-in",
+			"layer": "anim",
+			"label": "ライトスピード（右から）",
+			"labelExit": "ライトスピード（右へ）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:light-speed-in",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.skew-in",
+			"layer": "anim",
+			"label": "スキュー（左から）",
+			"labelExit": "スキュー（左へ）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:skew-in",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.jelly-in",
+			"layer": "anim",
+			"label": "ゼリー",
+			"labelExit": "ゼリー（逆）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:jelly-in"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.blur-in",
+			"layer": "anim",
+			"label": "ぼかしから",
+			"labelExit": "ぼかして消える",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:blur-in",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.blur-up",
+			"layer": "anim",
+			"label": "ぼかし＋下から",
+			"labelExit": "ぼかし＋下へ",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:blur-up",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.focus-in",
+			"layer": "anim",
+			"label": "フォーカスイン",
+			"labelExit": "フォーカスアウト",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:focus-in",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.tracking-in",
+			"layer": "anim",
+			"label": "字間が縮まって登場",
+			"labelExit": "字間が縮まって消える",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:tracking-in",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.tracking-out",
+			"layer": "anim",
+			"label": "字間が広がった状態から",
+			"labelExit": "字間が広がって消える",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:tracking-out"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.typewriter",
+			"layer": "anim",
+			"label": "タイプライター（横書き）",
+			"labelExit": "逆タイプ（横書き）",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:enter:typewriter",
+			"flags": [
+				"split:chars",
+				"stagger:60"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.typewriter-v",
+			"layer": "anim",
+			"label": "タイプライター（縦書き）",
+			"labelExit": "逆タイプ（縦書き）",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:enter:typewriter-v",
+			"flags": [
+				"split:chars",
+				"stagger:60"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.glitch-in",
+			"layer": "anim",
+			"label": "グリッチ",
+			"labelExit": "グリッチで消える",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:enter:glitch-in",
+			"flags": [
+				"keyframes"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.flash-in",
+			"layer": "anim",
+			"label": "フラッシュ",
+			"labelExit": "フラッシュで消える",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:enter:flash-in",
+			"flags": [
+				"keyframes"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.pop-up",
+			"layer": "anim",
+			"label": "ポップアップ",
+			"labelExit": "ポップダウン",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:pop-up"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-up",
+			"layer": "anim",
+			"label": "下からワイプ",
+			"labelExit": "上から消去",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-up",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-down",
+			"layer": "anim",
+			"label": "上からワイプ",
+			"labelExit": "下から消去",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-down",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-left",
+			"layer": "anim",
+			"label": "右からワイプ",
+			"labelExit": "左から消去",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-left",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-right",
+			"layer": "anim",
+			"label": "左からワイプ",
+			"labelExit": "右から消去",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-right",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-center-x",
+			"layer": "anim",
+			"label": "中央から左右に開く",
+			"labelExit": "中央へ閉じる（左右）",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-center-x",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-center-y",
+			"layer": "anim",
+			"label": "中央から上下に開く",
+			"labelExit": "中央へ閉じる（上下）",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-center-y",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-circle",
+			"layer": "anim",
+			"label": "円形に広がる",
+			"labelExit": "円形に縮む",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-circle",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-diamond",
+			"layer": "anim",
+			"label": "ひし形に広がる",
+			"labelExit": "ひし形に縮む",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-diamond",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.clip-diagonal",
+			"layer": "anim",
+			"label": "斜めにワイプ",
+			"labelExit": "斜めに消去",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:clip-diagonal",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.mask-up",
+			"layer": "anim",
+			"label": "せり上がる（マスク）",
+			"labelExit": "沈み込む（マスク）",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:mask-up",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.scale-x",
+			"layer": "anim",
+			"label": "横に伸びる（左起点）",
+			"labelExit": "左へ縮む",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:scale-x"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.scale-y",
+			"layer": "anim",
+			"label": "縦に伸びる（下起点）",
+			"labelExit": "下へ縮む",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:scale-y"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.unfold",
+			"layer": "anim",
+			"label": "展開",
+			"labelExit": "折りたたみ",
+			"category": "マスク・ワイプ",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:enter:unfold",
+			"flags": [
+				"clip"
+			]
+		}
+	]
+}

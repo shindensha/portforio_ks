@@ -1,0 +1,626 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"appearanceTools": true,
+		"useRootPaddingAwareAlignments": true,
+		"viewport": {
+			"mobile": "781px",
+			"tablet": "1023px"
+		},
+		"layout": {
+			"contentSize": "760px",
+			"wideSize": "1200px"
+		},
+		"color": {
+			"defaultPalette": false,
+			"defaultGradients": false,
+			"defaultDuotone": false,
+			"custom": true,
+			"palette": [
+				{
+					"slug": "base",
+					"name": "背景",
+					"color": "#ffffff"
+				},
+				{
+					"slug": "base-2",
+					"name": "背景（面）",
+					"color": "#f7f5f1"
+				},
+				{
+					"slug": "base-3",
+					"name": "背景（強調面）",
+					"color": "#ece7df"
+				},
+				{
+					"slug": "contrast",
+					"name": "文字",
+					"color": "#1f1d1a"
+				},
+				{
+					"slug": "contrast-2",
+					"name": "文字（補助）",
+					"color": "#5a554d"
+				},
+				{
+					"slug": "contrast-3",
+					"name": "文字（無効）",
+					"color": "#8f887d"
+				},
+				{
+					"slug": "accent-1",
+					"name": "アクセント1",
+					"color": "#0f6b5c"
+				},
+				{
+					"slug": "accent-2",
+					"name": "アクセント2",
+					"color": "#c45a12"
+				},
+				{
+					"slug": "accent-3",
+					"name": "アクセント3",
+					"color": "#1d3a5f"
+				},
+				{
+					"slug": "border",
+					"name": "罫線",
+					"color": "#d9d3c8"
+				},
+				{
+					"slug": "success",
+					"name": "成功",
+					"color": "#1a7f4b"
+				},
+				{
+					"slug": "warning",
+					"name": "注意",
+					"color": "#a85a00"
+				},
+				{
+					"slug": "danger",
+					"name": "警告",
+					"color": "#b42318"
+				},
+				{
+					"slug": "info",
+					"name": "情報",
+					"color": "#1d5fa8"
+				}
+			],
+			"gradients": [
+				{
+					"slug": "accent-soft",
+					"name": "アクセント（やわらか）",
+					"gradient": "linear-gradient(135deg, var(--wp--preset--color--accent-1) 0%, var(--wp--preset--color--accent-3) 100%)"
+				},
+				{
+					"slug": "surface",
+					"name": "面のグラデーション",
+					"gradient": "linear-gradient(180deg, var(--wp--preset--color--base) 0%, var(--wp--preset--color--base-2) 100%)"
+				}
+			]
+		},
+		"spacing": {
+			"defaultSpacingSizes": false,
+			"units": [
+				"px",
+				"rem",
+				"em",
+				"%",
+				"vw",
+				"vh"
+			],
+			"spacingSizes": [
+				{
+					"slug": "2xs",
+					"name": "2XS",
+					"size": "0.25rem"
+				},
+				{
+					"slug": "xs",
+					"name": "XS",
+					"size": "0.5rem"
+				},
+				{
+					"slug": "s",
+					"name": "S",
+					"size": "clamp(0.75rem, 0.7rem + 0.25vw, 1rem)"
+				},
+				{
+					"slug": "m",
+					"name": "M",
+					"size": "clamp(1rem, 0.9rem + 0.5vw, 1.5rem)"
+				},
+				{
+					"slug": "l",
+					"name": "L",
+					"size": "clamp(1.5rem, 1.3rem + 1vw, 2.25rem)"
+				},
+				{
+					"slug": "xl",
+					"name": "XL",
+					"size": "clamp(2rem, 1.6rem + 2vw, 3.5rem)"
+				},
+				{
+					"slug": "2xl",
+					"name": "2XL",
+					"size": "clamp(3rem, 2.2rem + 4vw, 5.5rem)"
+				},
+				{
+					"slug": "3xl",
+					"name": "3XL",
+					"size": "clamp(4rem, 2.8rem + 6vw, 8rem)"
+				},
+				{
+					"slug": "4xl",
+					"name": "4XL",
+					"size": "clamp(5rem, 3rem + 10vw, 11rem)"
+				}
+			]
+		},
+		"typography": {
+			"defaultFontSizes": false,
+			"fluid": true,
+			"customFontSize": true,
+			"lineHeight": true,
+			"letterSpacing": true,
+			"writingMode": true,
+			"fontFamilies": [
+				{
+					"slug": "sans",
+					"name": "ゴシック（端末標準）",
+					"fontFamily": "\"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Noto Sans JP\", \"Yu Gothic UI\", Meiryo, system-ui, sans-serif"
+				},
+				{
+					"slug": "serif",
+					"name": "明朝（端末標準）",
+					"fontFamily": "\"Hiragino Mincho ProN\", \"Yu Mincho\", \"Noto Serif JP\", serif"
+				},
+				{
+					"slug": "rounded",
+					"name": "丸ゴシック（端末標準）",
+					"fontFamily": "\"Hiragino Maru Gothic ProN\", \"BIZ UDGothic\", \"Noto Sans JP\", Meiryo, sans-serif"
+				},
+				{
+					"slug": "mono",
+					"name": "等幅",
+					"fontFamily": "ui-monospace, SFMono-Regular, Menlo, Consolas, \"BIZ UDGothic\", monospace"
+				}
+			],
+			"fontSizes": [
+				{
+					"slug": "xs",
+					"name": "XS",
+					"size": "0.8125rem",
+					"fluid": false
+				},
+				{
+					"slug": "s",
+					"name": "S",
+					"size": "0.9375rem",
+					"fluid": false
+				},
+				{
+					"slug": "m",
+					"name": "M",
+					"size": "1.0625rem",
+					"fluid": {
+						"min": "1rem",
+						"max": "1.0625rem"
+					}
+				},
+				{
+					"slug": "l",
+					"name": "L",
+					"size": "1.25rem",
+					"fluid": {
+						"min": "1.125rem",
+						"max": "1.25rem"
+					}
+				},
+				{
+					"slug": "xl",
+					"name": "XL",
+					"size": "1.5rem",
+					"fluid": {
+						"min": "1.25rem",
+						"max": "1.5rem"
+					}
+				},
+				{
+					"slug": "2xl",
+					"name": "2XL",
+					"size": "2rem",
+					"fluid": {
+						"min": "1.5rem",
+						"max": "2rem"
+					}
+				},
+				{
+					"slug": "3xl",
+					"name": "3XL",
+					"size": "2.75rem",
+					"fluid": {
+						"min": "1.875rem",
+						"max": "2.75rem"
+					}
+				},
+				{
+					"slug": "4xl",
+					"name": "4XL",
+					"size": "4rem",
+					"fluid": {
+						"min": "2.25rem",
+						"max": "4rem"
+					}
+				}
+			]
+		},
+		"shadow": {
+			"defaultPresets": false,
+			"presets": [
+				{
+					"slug": "s",
+					"name": "小",
+					"shadow": "0 1px 2px rgba(31, 29, 26, 0.08), 0 2px 6px rgba(31, 29, 26, 0.06)"
+				},
+				{
+					"slug": "m",
+					"name": "中",
+					"shadow": "0 4px 12px rgba(31, 29, 26, 0.10), 0 2px 4px rgba(31, 29, 26, 0.06)"
+				},
+				{
+					"slug": "l",
+					"name": "大",
+					"shadow": "0 16px 40px rgba(31, 29, 26, 0.16), 0 4px 10px rgba(31, 29, 26, 0.08)"
+				}
+			]
+		},
+		"custom": {
+			"radius": {
+				"none": "0",
+				"s": "4px",
+				"m": "8px",
+				"l": "16px",
+				"pill": "9999px"
+			},
+			"motion": {
+				"duration": {
+					"fast": "200ms",
+					"base": "400ms",
+					"slow": "800ms"
+				},
+				"easing": {
+					"out": "cubic-bezier(.22,1,.36,1)",
+					"inOut": "cubic-bezier(.65,0,.35,1)"
+				},
+				"reveal": {
+					"distance": "24px",
+					"start": "85%"
+				}
+			},
+			"header": {
+				"height": "72px",
+				"heightMobile": "56px",
+				"shrinkHeight": "56px"
+			},
+			"layout": {
+				"gutter": "clamp(16px, 4vw, 40px)"
+			},
+			"neco": {
+				"schema": 1
+			}
+		}
+	},
+	"styles": {
+		"color": {
+			"background": "var(--wp--preset--color--base)",
+			"text": "var(--wp--preset--color--contrast)"
+		},
+		"spacing": {
+			"blockGap": "var(--wp--preset--spacing--m)",
+			"padding": {
+				"top": "0",
+				"bottom": "0",
+				"left": "var(--wp--custom--layout--gutter)",
+				"right": "var(--wp--custom--layout--gutter)"
+			}
+		},
+		"typography": {
+			"fontFamily": "var(--wp--preset--font-family--sans)",
+			"fontSize": "var(--wp--preset--font-size--m)",
+			"lineHeight": "1.85",
+			"letterSpacing": "0.03em"
+		},
+		"elements": {
+			"link": {
+				"color": {
+					"text": "var(--wp--preset--color--accent-1)"
+				},
+				"typography": {
+					"textDecoration": "underline"
+				},
+				":hover": {
+					"typography": {
+						"textDecoration": "none"
+					}
+				}
+			},
+			"heading": {
+				"typography": {
+					"fontWeight": "700",
+					"lineHeight": "1.4",
+					"letterSpacing": "0.02em"
+				}
+			},
+			"h1": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--3-xl)"
+				}
+			},
+			"h2": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--2-xl)"
+				}
+			},
+			"h3": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--xl)"
+				}
+			},
+			"h4": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--l)"
+				}
+			},
+			"h5": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--m)"
+				}
+			},
+			"h6": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--s)"
+				}
+			},
+			"button": {
+				"color": {
+					"background": "var(--wp--preset--color--accent-1)",
+					"text": "var(--wp--preset--color--base)"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "0.7em",
+						"bottom": "0.7em",
+						"left": "1.4em",
+						"right": "1.4em"
+					}
+				},
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--s)",
+					"fontWeight": "700",
+					"lineHeight": "1.4"
+				},
+				":hover": {
+					"color": {
+						"background": "var(--wp--preset--color--accent-3)",
+						"text": "var(--wp--preset--color--base)"
+					}
+				},
+				":focus": {
+					"outline": {
+						"color": "var(--wp--preset--color--accent-2)",
+						"offset": "2px",
+						"style": "solid",
+						"width": "2px"
+					}
+				}
+			},
+			"caption": {
+				"color": {
+					"text": "var(--wp--preset--color--contrast-2)"
+				},
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--xs)",
+					"lineHeight": "1.6"
+				}
+			}
+		},
+		"blocks": {
+			"core/site-title": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--l)",
+					"fontWeight": "700",
+					"lineHeight": "1.3"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						},
+						"color": {
+							"text": "var(--wp--preset--color--contrast)"
+						}
+					}
+				}
+			},
+			"core/navigation": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--s)",
+					"fontWeight": "500"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						},
+						":hover": {
+							"typography": {
+								"textDecoration": "underline"
+							}
+						}
+					}
+				}
+			},
+			"core/post-title": {
+				"typography": {
+					"lineHeight": "1.35"
+				},
+				"elements": {
+					"link": {
+						"typography": {
+							"textDecoration": "none"
+						},
+						"color": {
+							"text": "var(--wp--preset--color--contrast)"
+						}
+					}
+				}
+			},
+			"core/post-date": {
+				"color": {
+					"text": "var(--wp--preset--color--contrast-2)"
+				},
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--xs)"
+				}
+			},
+			"core/post-terms": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--xs)"
+				}
+			},
+			"core/quote": {
+				"border": {
+					"left": {
+						"color": "var(--wp--preset--color--accent-1)",
+						"style": "solid",
+						"width": "4px"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"left": "var(--wp--preset--spacing--m)"
+					}
+				},
+				"color": {
+					"text": "var(--wp--preset--color--contrast-2)"
+				}
+			},
+			"core/code": {
+				"color": {
+					"background": "var(--wp--preset--color--base-2)"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--m)",
+					"width": "0"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var(--wp--preset--spacing--m)",
+						"bottom": "var(--wp--preset--spacing--m)",
+						"left": "var(--wp--preset--spacing--m)",
+						"right": "var(--wp--preset--spacing--m)"
+					}
+				},
+				"typography": {
+					"fontFamily": "var(--wp--preset--font-family--mono)",
+					"fontSize": "var(--wp--preset--font-size--s)",
+					"lineHeight": "1.7",
+					"letterSpacing": "0"
+				}
+			},
+			"core/separator": {
+				"color": {
+					"text": "var(--wp--preset--color--border)"
+				}
+			},
+			"core/table": {
+				"typography": {
+					"fontSize": "var(--wp--preset--font-size--s)",
+					"lineHeight": "1.6"
+				}
+			}
+		}
+	},
+	"templateParts": [
+		{
+			"name": "header",
+			"title": "ヘッダー",
+			"area": "header"
+		},
+		{
+			"name": "header-minimal",
+			"title": "ヘッダー（最小）",
+			"area": "header"
+		},
+		{
+			"name": "footer",
+			"title": "フッター",
+			"area": "footer"
+		},
+		{
+			"name": "footer-minimal",
+			"title": "フッター（最小）",
+			"area": "footer"
+		},
+		{
+			"name": "post-meta",
+			"title": "投稿情報",
+			"area": "uncategorized"
+		},
+		{
+			"name": "comments",
+			"title": "コメント",
+			"area": "uncategorized"
+		},
+		{
+			"name": "sidebar",
+			"title": "サイドバー",
+			"area": "uncategorized"
+		},
+		{
+			"name": "breadcrumbs",
+			"title": "パンくず",
+			"area": "uncategorized"
+		}
+	],
+	"customTemplates": [
+		{
+			"name": "page-canvas",
+			"title": "キャンバス（ヘッダー・フッターなし）",
+			"postTypes": [
+				"page",
+				"post"
+			]
+		},
+		{
+			"name": "page-wide",
+			"title": "全幅コンテンツ",
+			"postTypes": [
+				"page",
+				"post"
+			]
+		},
+		{
+			"name": "page-sidebar",
+			"title": "サイドバー付き",
+			"postTypes": [
+				"page",
+				"post"
+			]
+		},
+		{
+			"name": "page-landing",
+			"title": "ランディングページ（最小ヘッダー）",
+			"postTypes": [
+				"page"
+			]
+		}
+	]
+}

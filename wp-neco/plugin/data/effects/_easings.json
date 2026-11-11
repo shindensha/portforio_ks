@@ -1,0 +1,70 @@
+{
+	"schema": 1,
+	"easings": [
+		{
+			"id": "linear",
+			"label": "一定（linear）",
+			"css": "linear"
+		},
+		{
+			"id": "ease",
+			"label": "標準（ease）",
+			"css": "ease"
+		},
+		{
+			"id": "ease-in",
+			"label": "加速（ease-in）",
+			"css": "ease-in"
+		},
+		{
+			"id": "ease-out",
+			"label": "減速（ease-out）",
+			"css": "ease-out"
+		},
+		{
+			"id": "ease-in-out",
+			"label": "加速→減速（ease-in-out）",
+			"css": "ease-in-out"
+		},
+		{
+			"id": "ease-out-cubic",
+			"label": "なめらか減速",
+			"css": "cubic-bezier(.33,1,.68,1)"
+		},
+		{
+			"id": "ease-out-expo",
+			"label": "シャープ減速",
+			"css": "cubic-bezier(.16,1,.3,1)"
+		},
+		{
+			"id": "ease-in-out-quart",
+			"label": "強い加減速",
+			"css": "cubic-bezier(.76,0,.24,1)"
+		},
+		{
+			"id": "ease-in-expo",
+			"label": "シャープ加速",
+			"css": "cubic-bezier(.7,0,.84,0)"
+		},
+		{
+			"id": "back-out",
+			"label": "少し行き過ぎて戻る",
+			"css": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"id": "back-in-out",
+			"label": "溜めて行き過ぎる",
+			"css": "cubic-bezier(.68,-0.6,.32,1.6)"
+		},
+		{
+			"id": "snappy",
+			"label": "キビキビ",
+			"css": "cubic-bezier(.2,.9,.1,1)"
+		},
+		{
+			"id": "soft",
+			"label": "ふんわり",
+			"css": "cubic-bezier(.45,.05,.55,.95)"
+		}
+	]
+}

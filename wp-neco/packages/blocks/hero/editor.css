@@ -1,0 +1,11 @@
+/* In the editor every slide is shown, one under another, with a small gap. */
+.wp-block-neco-hero .neco-hero__slides {
+	gap: 8px;
+}
+
+.neco-hero-slide__media-control {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 12px;
+}

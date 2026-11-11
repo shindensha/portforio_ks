@@ -1,0 +1,184 @@
+.wp-block-neco-smart-embed {
+	margin-inline: 0;
+}
+
+.neco-embed__frame,
+.neco-embed__facade {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: var(--neco-embed-ratio, 16 / 9);
+	overflow: hidden;
+	border-radius: inherit;
+	background: #111;
+}
+
+.neco-embed__frame iframe {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* Facade */
+
+.neco-embed__facade {
+	color: #fff;
+	text-decoration: none;
+	background:
+		radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.08), transparent 60%),
+		linear-gradient(135deg, #1b1b1f, #2c2c35);
+}
+
+.neco-embed__poster {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.85;
+}
+
+.neco-embed__play {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.6);
+	transform: translate(-50%, -50%);
+	transition: background-color 0.2s, scale 0.2s;
+}
+
+.neco-embed__play::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 54%;
+	border-style: solid;
+	border-width: 13px 0 13px 22px;
+	border-color: transparent transparent transparent #fff;
+	transform: translate(-50%, -50%);
+}
+
+.neco-embed__facade:hover .neco-embed__play,
+.neco-embed__facade:focus-visible .neco-embed__play {
+	background: var(--wp--preset--color--accent-1, #c00);
+	scale: 1.06;
+}
+
+.neco-embed__facade:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent-2, #fff);
+	outline-offset: 2px;
+}
+
+.neco-embed__label {
+	position: absolute;
+	inset: auto 0 0 0;
+	display: grid;
+	gap: 2px;
+	padding: 12px 16px;
+	background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.neco-embed__provider {
+	font-size: 0.75rem;
+	opacity: 0.8;
+}
+
+.neco-embed__title {
+	font-weight: 700;
+}
+
+.neco-embed__notice {
+	font-size: 0.75rem;
+	opacity: 0.75;
+}
+
+/* Link card */
+
+.neco-embed__card {
+	display: flex;
+	gap: 16px;
+	align-items: stretch;
+	padding: 16px;
+	border: 1px solid var(--wp--preset--color--border, #ddd);
+	border-radius: var(--wp--custom--radius--m, 8px);
+	color: inherit;
+	text-decoration: none;
+	background: var(--wp--preset--color--base, #fff);
+	transition: box-shadow 0.2s;
+}
+
+.neco-embed__card:hover,
+.neco-embed__card:focus-visible {
+	box-shadow: var(--wp--preset--shadow--m, 0 4px 12px rgba(0, 0, 0, 0.12));
+}
+
+.neco-embed__image {
+	flex: 0 0 min(30%, 180px);
+	width: min(30%, 180px);
+	aspect-ratio: 1.91 / 1;
+	object-fit: cover;
+	border-radius: var(--wp--custom--radius--s, 4px);
+}
+
+.neco-embed__body {
+	display: grid;
+	gap: 4px;
+	align-content: start;
+	min-width: 0;
+}
+
+.neco-embed__card .neco-embed__title {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.neco-embed__description {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--wp--preset--color--contrast-2, #555);
+	font-size: 0.875rem;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.neco-embed__site {
+	color: var(--wp--preset--color--contrast-3, #888);
+	font-size: 0.75rem;
+}
+
+.neco-embed__link {
+	overflow-wrap: anywhere;
+}
+
+.neco-embed__caption {
+	margin-top: 0.5em;
+	color: var(--wp--preset--color--contrast-2, #555);
+	font-size: var(--wp--preset--font-size--xs, 0.8125rem);
+	text-align: center;
+}
+
+@media (max-width: 781px) {
+	.neco-embed__card {
+		flex-direction: column;
+	}
+
+	.neco-embed__image {
+		width: 100%;
+		flex-basis: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-embed__play {
+		transition: none;
+	}
+}

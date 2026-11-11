@@ -1,0 +1,23 @@
+{
+	"id": "studio",
+	"name": "Studio",
+	"label": "編集体験",
+	"description": "設定検索、要素から設定を開く、インスペクター、デュアルプレビュー、ドラッグ調整、プリセット、ページCSS。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M1",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": true,
+	"capabilities": [
+		"neco_manage_presets",
+		"neco_edit_custom_css"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

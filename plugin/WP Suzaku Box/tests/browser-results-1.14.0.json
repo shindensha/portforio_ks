@@ -1,0 +1,61 @@
+{
+  "desktopAlignment": [
+    {
+      "align": "left",
+      "buttonLeft": 24,
+      "columnWidth": 893,
+      "containerWidth": 893,
+      "mediaCount": 0
+    },
+    {
+      "align": "center",
+      "buttonLeft": 414.109375,
+      "columnWidth": 893,
+      "containerWidth": 893,
+      "mediaCount": 0
+    },
+    {
+      "align": "right",
+      "buttonLeft": 804.234375,
+      "columnWidth": 893,
+      "containerWidth": 893,
+      "mediaCount": 0
+    }
+  ],
+  "history": {
+    "blocks": [
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": "列車予約方法"
+      },
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": "動車組車両図鑑"
+      },
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": "機関車・客車図鑑"
+      },
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": "保存施設"
+      },
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": "12306.jpへようこそ"
+      },
+      {
+        "column": "1",
+        "copy": "1",
+        "heading": ""
+      }
+    ],
+    "restored": true,
+    "width": 390
+  }
+}

@@ -1,0 +1,17 @@
+tests/node_modules/
+tests/preview/
+tests/gallery.html
+tests/sample.svg
+tests/results.json
+tests/*.png
+tests/site-covers.json
+tests/runtime-before.html
+tests/runtime-after.html
+tests/navigation-away.html
+tests/text-only.html
+tests/public-home-*.html
+tests/browser-results-*.json
+tests/motion.html
+tests/pinned-parallax.html
+tests/pinned-contained.html
+tests/pinned-middle.html

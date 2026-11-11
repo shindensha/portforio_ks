@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midashi Designs デモ</title>
+<link rel="stylesheet" href="midashi-designs/assets/css/style.css">
+<style>
+	:root { --mjh-global-key: #2563eb; --mjh-global-sub: #06b6d4; }
+	body { background: #f4f5f7; color: #1f2328; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; margin: 0; }
+	.bar { align-items: center; background: #fff; border-bottom: 1px solid #ddd; display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 16px; position: sticky; top: 0; z-index: 10; }
+	.bar label { align-items: center; display: inline-flex; font-size: 13px; gap: 6px; }
+	.grid { display: grid; gap: 18px 24px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); margin: 0 auto; max-width: 1240px; padding: 20px 16px 80px; }
+	.card { background: #fff; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.06); padding: 4px 22px 16px; }
+	.card small { color: #8a8f98; display: block; font-size: 11px; margin-top: 10px; }
+	.card .mjh-heading-wrap { margin-block: .9em .4em; }
+</style>
+<script src="midashi-designs/assets/js/view.js"></script>
+</head>
+<body>
+<div class="bar">
+	<label>キーカラー <input type="color" id="key" value="#2563eb"></label>
+	<label>サブカラー <input type="color" id="sub" value="#06b6d4"></label>
+	<label>アニメーション
+		<select id="anim">
+			<option value="none">なし</option>
+			<option value="fade">フェードアップ</option>
+			<option value="slide">スライドクロス</option>
+			<option value="draw" selected>ドロー</option>
+			<option value="curtain">カーテン</option>
+			<option value="chars">一文字ずつ</option>
+			<option value="zoom">ブラーズーム</option>
+			<option value="pop">ポップ</option>
+		</select>
+	</label>
+	<button id="replay" type="button">▶ 再生</button>
+	<label>レベル <select id="level"><option>2</option><option selected>3</option><option>4</option></select></label>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+	var designs = ['left-line','underline','double-line','modern-frame','ribbon','brackets','dot-line','corner','center-line','level-label','circle-accent','ring-number','triangle','diamond','square-stack','hexagon-number','big-number','step-label','shapes-trio','slash','stripe-band','gradient-band','neo-brutal','glow-line','orbit','tag-number','frame-offset','chapter','bubble','marker'];
+	var counted = ['ring-number','hexagon-number','big-number','step-label','tag-number','chapter'];
+	function render() {
+		var anim = document.getElementById('anim').value;
+		var lv = document.getElementById('level').value;
+		var grid = document.getElementById('grid');
+		grid.innerHTML = designs.map(function (d, i) {
+			var cls = 'mjh-heading-wrap mjh-style-' + d + (counted.indexOf(d) > -1 ? ' mjh-counted' : '') + (anim !== 'none' ? ' mjh-anim mjh-anim-' + anim : '');
+			return '<div class="card"><small>' + (i + 1) + '. ' + d + '</small><div class="' + cls + '" data-level="H' + lv + '"><h' + lv + ' class="mjh-heading"><span class="mjh-deco mjh-deco--a"></span><span class="mjh-deco mjh-deco--b"></span><span class="mjh-heading__num" data-num="' + String(i + 1).padStart(2, '0') + '"></span><span class="mjh-heading__text">こだわりの<strong>見出し</strong>デザイン</span></h' + lv + '></div></div>';
+		}).join('');
+		grid.querySelectorAll('.mjh-anim').forEach(function (w) {
+			if (anim === 'chars') MJH.split(w);
+			requestAnimationFrame(function () { w.classList.add('is-inview'); });
+		});
+	}
+	['anim', 'level'].forEach(function (id) { document.getElementById(id).addEventListener('change', render); });
+	document.getElementById('replay').addEventListener('click', render);
+	document.getElementById('key').addEventListener('input', function () { document.documentElement.style.setProperty('--mjh-global-key', this.value); });
+	document.getElementById('sub').addEventListener('input', function () { document.documentElement.style.setProperty('--mjh-global-sub', this.value); });
+	render();
+</script>
+</body>
+</html>

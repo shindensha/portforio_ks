@@ -1,0 +1,29 @@
+/* Table styles. */
+
+:where(.wp-block-table td, .wp-block-table th) {
+	padding: 0.7em 0.9em;
+	border: 1px solid var(--wp--preset--color--border);
+}
+
+:where(.wp-block-table thead th) {
+	border-block-end-width: 2px;
+	background: var(--wp--preset--color--base-2);
+	text-align: start;
+}
+
+:where(.wp-block-table.is-style-stripes) {
+	border-block-end: 0;
+}
+
+:where(.wp-block-table.is-style-stripes tbody tr:nth-child(odd)) {
+	background: var(--wp--preset--color--base-2);
+}
+
+:where(.wp-block-table.is-style-neco-borderless td, .wp-block-table.is-style-neco-borderless th) {
+	border-inline: 0;
+	border-block-start: 0;
+}
+
+:where(.wp-block-table.is-style-neco-compact td, .wp-block-table.is-style-neco-compact th) {
+	padding: 0.35em 0.6em;
+}

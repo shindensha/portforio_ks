@@ -1,0 +1,328 @@
+/*
+ * WP-NECO Motion — composition of effect variables (design §7.2.4).
+ *
+ * Each effect group writes only its own variables:
+ *   --neco-rv-*  entrance (reveal)        --neco-lp-*  loop while visible
+ *   --neco-px-*  scroll parallax (runtime) --neco-hv-*  hover
+ * This file combines them into translate / scale / rotate / opacity, so several effects
+ * on one block add up instead of overwriting each other. `transform` is used only for
+ * 3D rotation and skew (class .neco-fx-t), `filter` only when an effect needs it (.neco-fx-f).
+ *
+ * Content is never hidden unless the runtime armed the element (.is-neco-armed), so pages
+ * stay readable when JavaScript is off or fails.
+ */
+
+@property --neco-rv-x { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-rv-y { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-rv-s { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-rv-sx { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-rv-sy { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-rv-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-rv-rx { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-rv-ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-rv-skew { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-rv-o { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-rv-blur { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+@property --neco-lp-x { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-lp-y { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-lp-s { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-lp-sx { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-lp-sy { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-lp-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-lp-rx { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-lp-ry { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-lp-skew { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-lp-o { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-lp-blur { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --neco-lp-glow { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --neco-lp-hue { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+@property --neco-px-x { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-px-y { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-px-s { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --neco-px-r { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@property --neco-px-o { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+@property --neco-hv-y { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --neco-hv-s { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+/* ---------- Defaults (overridden by inline variables written by the server) ---------- */
+
+.neco-fx {
+	--neco-rv-dur: var(--neco-rv-dur-user, var(--wp--custom--motion--duration--slow, 800ms));
+	--neco-rv-delay: var(--neco-rv-delay-user, 0ms);
+	--neco-rv-ease: var(--neco-rv-ease-user, var(--neco-rv-ease-default, var(--wp--custom--motion--easing--out, cubic-bezier(.22, 1, .36, 1))));
+	--neco-rv-dist: var(--neco-rv-dist-user, var(--wp--custom--motion--reveal--distance, 24px));
+	--neco-rv-stagger: var(--neco-rv-stagger-user, 50ms);
+	--neco-lp-k: var(--neco-lp-k-user, 1);
+	--neco-lp-dur: var(--neco-lp-dur-user, 3000ms);
+	--neco-lp-delay: var(--neco-lp-delay-user, 0ms);
+	--neco-lp-ease: var(--neco-lp-ease-user, var(--neco-lp-ease-default, ease-in-out));
+	--neco-hv-dur: var(--wp--custom--motion--duration--base, 400ms);
+	--neco-hv-ease: var(--wp--custom--motion--easing--out, cubic-bezier(.22, 1, .36, 1));
+}
+
+/* ---------- Composition ---------- */
+
+.neco-fx-m,
+.neco-rv-unit {
+	translate:
+		calc(var(--neco-rv-x) + var(--neco-lp-x) + var(--neco-px-x))
+		calc(var(--neco-rv-y) + var(--neco-lp-y) + var(--neco-px-y) + var(--neco-hv-y));
+	scale:
+		calc(var(--neco-rv-s) * var(--neco-rv-sx) * var(--neco-lp-s) * var(--neco-lp-sx) * var(--neco-px-s) * var(--neco-hv-s))
+		calc(var(--neco-rv-s) * var(--neco-rv-sy) * var(--neco-lp-s) * var(--neco-lp-sy) * var(--neco-px-s) * var(--neco-hv-s));
+	rotate: calc(var(--neco-rv-r) + var(--neco-lp-r) + var(--neco-px-r));
+	opacity: calc(var(--neco-rv-o) * var(--neco-lp-o) * var(--neco-px-o));
+}
+
+/* 3D and skew need `transform`; it is applied only while an effect uses it, so blocks at rest
+   keep no transform (no extra layer, no containing block for fixed descendants). */
+.neco-fx-t.is-neco-armed:not([data-neco-split]),
+.neco-fx-t.is-neco-in:not(.is-neco-done):not([data-neco-split]),
+.neco-fx-t.neco-lp.is-neco-visible,
+.neco-fx-t.is-neco-armed .neco-rv-unit,
+.neco-fx-t.is-neco-in:not(.is-neco-done) .neco-rv-unit {
+	transform:
+		perspective(900px)
+		rotateX(calc(var(--neco-rv-rx) + var(--neco-lp-rx)))
+		rotateY(calc(var(--neco-rv-ry) + var(--neco-lp-ry)))
+		skewX(calc(var(--neco-rv-skew) + var(--neco-lp-skew)));
+}
+
+.neco-fx-f {
+	filter:
+		var(--neco-st-filter, brightness(1))
+		blur(calc(var(--neco-rv-blur) + var(--neco-lp-blur)))
+		hue-rotate(var(--neco-lp-hue))
+		drop-shadow(0 0 var(--neco-lp-glow) var(--neco-glow-color, currentColor));
+}
+
+.neco-rv-unit:not(.neco-rv-child) {
+	display: inline-block;
+	white-space: pre;
+}
+
+.neco-rv-unit {
+	filter: blur(var(--neco-rv-blur));
+}
+
+/* One accessible copy of split text (the animated copy is aria-hidden). */
+.neco-rv .screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Typing reveals characters without moving them, so normal line breaking is kept. */
+.neco-rv[data-neco-split="chars-inline"] .neco-rv-unit {
+	display: inline;
+	translate: none;
+	scale: none;
+	rotate: none;
+	transform: none;
+	filter: none;
+}
+
+/* ---------- Entrance states ---------- */
+
+/* Armed: the runtime has taken over the element and holds it at the starting state. */
+.neco-rv.is-neco-armed:not(.is-neco-in):not([data-neco-split]),
+.neco-rv[data-neco-split].is-neco-armed:not(.is-neco-in) .neco-rv-unit {
+	--neco-rv-x: var(--neco-f-x, 0px);
+	--neco-rv-y: var(--neco-f-y, 0px);
+	--neco-rv-s: var(--neco-f-s, 1);
+	--neco-rv-sx: var(--neco-f-sx, 1);
+	--neco-rv-sy: var(--neco-f-sy, 1);
+	--neco-rv-r: var(--neco-f-r, 0deg);
+	--neco-rv-rx: var(--neco-f-rx, 0deg);
+	--neco-rv-ry: var(--neco-f-ry, 0deg);
+	--neco-rv-skew: var(--neco-f-skew, 0deg);
+	--neco-rv-o: var(--neco-f-o, 1);
+	--neco-rv-blur: var(--neco-f-blur, 0px);
+	clip-path: var(--neco-f-clip);
+	letter-spacing: var(--neco-f-ls);
+	will-change: translate, scale, opacity;
+}
+
+/* Playing: transition from the starting state to the resting state. */
+.neco-rv.is-neco-in:not(.is-neco-done):not([data-neco-split]),
+.neco-rv[data-neco-split].is-neco-in:not(.is-neco-done) .neco-rv-unit {
+	clip-path: var(--neco-t-clip);
+	transition-property:
+		--neco-rv-x, --neco-rv-y, --neco-rv-s, --neco-rv-sx, --neco-rv-sy, --neco-rv-r,
+		--neco-rv-rx, --neco-rv-ry, --neco-rv-skew, --neco-rv-o, --neco-rv-blur,
+		clip-path, letter-spacing, --neco-hv-y, --neco-hv-s;
+	transition-duration: var(--neco-rv-dur);
+	transition-timing-function: var(--neco-rv-ease);
+	transition-delay: calc(var(--neco-rv-delay) + var(--neco-i, 0) * var(--neco-rv-stagger));
+}
+
+/* ---------- Loops (play only while visible) ---------- */
+
+.neco-lp.is-neco-visible {
+	animation: var(--neco-lp-name, none) var(--neco-lp-dur) var(--neco-lp-ease) var(--neco-lp-delay) infinite var(--neco-lp-dir, normal);
+}
+
+/* ---------- Hover ---------- */
+
+.neco-fx-m:not(.is-neco-in):not(.is-neco-armed),
+.neco-fx-m.is-neco-done {
+	transition: --neco-hv-y var(--neco-hv-dur) var(--neco-hv-ease), --neco-hv-s var(--neco-hv-dur) var(--neco-hv-ease);
+}
+
+@media (hover: hover) {
+	.neco-hv-lift:hover,
+	.neco-hv-zoom:not(.wp-block-image, .wp-block-cover, .wp-block-media-text):hover {
+		--neco-hv-y: var(--neco-hv-lift, 0px);
+		--neco-hv-s: var(--neco-hv-scale, 1);
+	}
+}
+
+.neco-hv-lift:focus-within,
+.neco-hv-zoom:not(.wp-block-image, .wp-block-cover, .wp-block-media-text):focus-within {
+	--neco-hv-y: var(--neco-hv-lift, 0px);
+	--neco-hv-s: var(--neco-hv-scale, 1);
+}
+
+/* Images zoom inside their frame instead of growing over neighbours. */
+.neco-hv-zoom:is(.wp-block-image, .wp-block-media-text) :is(img),
+.neco-hv-zoom.wp-block-cover > :is(.wp-block-cover__image-background, .wp-block-cover__video-background) {
+	transition: scale var(--neco-hv-dur) var(--neco-hv-ease);
+}
+
+.neco-hv-zoom.wp-block-image,
+.neco-hv-zoom .wp-block-media-text__media {
+	overflow: hidden;
+}
+
+@media (hover: hover) {
+	.neco-hv-zoom:is(.wp-block-image, .wp-block-media-text):hover img,
+	.neco-hv-zoom.wp-block-cover:hover > :is(.wp-block-cover__image-background, .wp-block-cover__video-background) {
+		scale: var(--neco-hv-scale, 1.08);
+	}
+}
+
+/* ---------- Scroll ---------- */
+
+.neco-sc-sticky {
+	position: sticky;
+	top: calc(var(--neco-header-offset, 0px) + var(--neco-sticky-offset, 0px));
+	z-index: 1;
+}
+
+.neco-sc-bgpx > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+	translate: 0 var(--neco-bgpx-y, 0px);
+	scale: 1.25;
+	will-change: translate;
+}
+
+/* Background blur and text, driven by scroll (runtime writes --neco-sr-p, 0 → 1). Before the
+   runtime runs the text stays visible. */
+.neco-sc-blur-reveal.is-neco-sr > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+	filter: blur(calc(var(--neco-sr-blur, 8px) * var(--neco-sr-p, 0)));
+	scale: calc(1 + 0.06 * var(--neco-sr-p, 0));
+}
+
+.neco-sc-blur-reveal.is-neco-sr :is(.wp-block-cover__inner-container, .neco-cover__content) {
+	opacity: var(--neco-sr-p, 0);
+	translate: 0 calc((1 - var(--neco-sr-p, 0)) * 24px);
+}
+
+/* Hover: the background blurs and the text appears. Touch screens always show the text. */
+.neco-hv-blur-reveal > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+	transition: filter var(--neco-hv-dur) var(--neco-hv-ease), scale var(--neco-hv-dur) var(--neco-hv-ease);
+}
+
+.neco-hv-blur-reveal :is(.wp-block-cover__inner-container, .neco-cover__content) {
+	transition: opacity var(--neco-hv-dur) var(--neco-hv-ease), translate var(--neco-hv-dur) var(--neco-hv-ease);
+}
+
+@media (hover: hover) {
+	.neco-hv-blur-reveal:not(:hover, :focus-within) :is(.wp-block-cover__inner-container, .neco-cover__content) {
+		opacity: 0;
+		translate: 0 16px;
+	}
+}
+
+.neco-hv-blur-reveal:is(:hover, :focus-within) > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+	filter: blur(var(--neco-hv-blur, 10px));
+	scale: 1.06;
+}
+
+@media (hover: none) {
+	.neco-hv-blur-reveal > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+		filter: blur(var(--neco-hv-blur, 10px));
+		scale: 1.06;
+	}
+}
+
+/* Pin scene: the block gets its scroll length and the stage stays on screen meanwhile; the
+   runtime moves the parts. Without scripting or with reduced motion it is an ordinary section. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.neco-pin {
+		height: calc(100vh + var(--neco-pin-len, 140vh));
+	}
+
+	.neco-pin > .neco-pinned__stage {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		overflow: hidden;
+	}
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 781px) {
+	.neco-pin {
+		height: calc(100vh + var(--neco-pin-len-m, 60vh));
+	}
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	/* "fade-only": keep the fade, drop movement, clipping and spacing changes. */
+	.neco-rv.is-neco-armed:not(.is-neco-in):not([data-neco-split]),
+	.neco-rv[data-neco-split].is-neco-armed:not(.is-neco-in) .neco-rv-unit {
+		--neco-rv-x: 0px;
+		--neco-rv-y: 0px;
+		--neco-rv-s: 1;
+		--neco-rv-sx: 1;
+		--neco-rv-sy: 1;
+		--neco-rv-r: 0deg;
+		--neco-rv-rx: 0deg;
+		--neco-rv-ry: 0deg;
+		--neco-rv-skew: 0deg;
+		--neco-rv-blur: 0px;
+		clip-path: none;
+		letter-spacing: normal;
+	}
+
+	.neco-lp.is-neco-visible {
+		animation: none;
+	}
+
+	.neco-fx-m {
+		--neco-px-x: 0px !important;
+		--neco-px-y: 0px !important;
+		--neco-px-s: 1 !important;
+		--neco-px-r: 0deg !important;
+		--neco-px-o: 1 !important;
+	}
+
+	.neco-sc-bgpx > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+		translate: none;
+		scale: none;
+	}
+
+	.neco-hv-zoom :is(img, .wp-block-cover__image-background) {
+		transition: none;
+	}
+}

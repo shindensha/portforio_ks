@@ -1,0 +1,185 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.text-mask",
+			"layer": "static",
+			"label": "テキストマスク",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:01"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.shape-mask",
+			"layer": "static",
+			"label": "シェイプマスク",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:02"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.duotone",
+			"layer": "static",
+			"label": "デュオトーン（標準機能を使用）",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "core:duotone"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.blend",
+			"layer": "static",
+			"label": "ブレンドモード",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "pxs:style.blend"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.filter",
+			"layer": "static",
+			"label": "画像フィルター",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "pxs:style.filter"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.gradient-overlay",
+			"layer": "static",
+			"label": "グラデーションオーバーレイ",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "suzaku:overlay"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.glass",
+			"layer": "static",
+			"label": "ガラスエフェクト",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:07"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.glow",
+			"layer": "static",
+			"label": "グロー・ネオン",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "pxs:style.tshadow"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.grain",
+			"layer": "static",
+			"label": "グレイン・ノイズ",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:09"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.layered",
+			"layer": "static",
+			"label": "画像の重なり・透過合成",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "new:10"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.shape-divider",
+			"layer": "static",
+			"label": "境界線の形状",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "suzaku:shape"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 0,
+			"id": "static.pattern-bg",
+			"layer": "static",
+			"label": "2色パターン背景",
+			"category": "画像・文字加工",
+			"triggers": [],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "suzaku:backgroundPattern"
+		}
+	]
+}

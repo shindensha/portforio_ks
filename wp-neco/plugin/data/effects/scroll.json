@@ -1,0 +1,316 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 2,
+			"id": "scroll.parallax",
+			"layer": "anim",
+			"label": "パララックス",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"y": {
+					"type": "number",
+					"default": 30,
+					"min": -400,
+					"max": 400
+				},
+				"x": {
+					"type": "number",
+					"default": 0,
+					"min": -400,
+					"max": 400
+				},
+				"rotate": {
+					"type": "number",
+					"default": 0,
+					"min": -1440,
+					"max": 1440
+				},
+				"scale": {
+					"type": "number",
+					"default": 0,
+					"min": -200,
+					"max": 500
+				},
+				"opacity": {
+					"type": "enum",
+					"options": [
+						"none",
+						"in",
+						"out",
+						"inout"
+					],
+					"default": "none"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "pxs:parallax"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"core/cover",
+				"core/group",
+				"neco/shaped-cover",
+				"neco/split-cover",
+				"neco/image-text-box",
+				"neco/pinned"
+			],
+			"cost": 2,
+			"id": "scroll.bg-parallax",
+			"layer": "anim",
+			"label": "背景パララックス",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"strength": {
+					"type": "number",
+					"default": 25,
+					"min": 0,
+					"max": 100
+				}
+			},
+			"reducedMotion": "static",
+			"source": "suzaku:backgroundParallax"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 2,
+			"id": "scroll.zoom",
+			"layer": "anim",
+			"label": "スクロールズーム",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"from": {
+					"type": "number",
+					"default": 1,
+					"min": 0.2,
+					"max": 3
+				},
+				"to": {
+					"type": "number",
+					"default": 1.2,
+					"min": 0.2,
+					"max": 3
+				}
+			},
+			"reducedMotion": "static",
+			"source": "new:24"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/pinned"
+			],
+			"cost": 2,
+			"id": "scroll.pin",
+			"layer": "anim",
+			"label": "ピン止め（登場・中間・退出）",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"distance": {
+					"type": "number",
+					"default": 240,
+					"min": 100,
+					"max": 1000
+				},
+				"distanceMobile": {
+					"type": "number",
+					"default": 160,
+					"min": 100,
+					"max": 1000
+				},
+				"pinOnMobile": {
+					"type": "boolean",
+					"default": true
+				},
+				"enter": {
+					"type": "enum",
+					"options": [
+						"none",
+						"fade",
+						"zoom-in",
+						"zoom-out",
+						"up",
+						"down",
+						"left",
+						"right",
+						"blur"
+					],
+					"default": "fade"
+				},
+				"enterRatio": {
+					"type": "number",
+					"default": 20,
+					"min": 0,
+					"max": 100
+				},
+				"middle": {
+					"type": "enum",
+					"options": [
+						"stay",
+						"zoom-in",
+						"zoom-out",
+						"up",
+						"down",
+						"left",
+						"right",
+						"rotate",
+						"blur"
+					],
+					"default": "stay"
+				},
+				"middleRatio": {
+					"type": "number",
+					"default": 60,
+					"min": 0,
+					"max": 100
+				},
+				"exit": {
+					"type": "enum",
+					"options": [
+						"none",
+						"fade",
+						"zoom-in",
+						"zoom-out",
+						"up",
+						"down",
+						"left",
+						"right",
+						"blur"
+					],
+					"default": "fade"
+				},
+				"exitRatio": {
+					"type": "number",
+					"default": 20,
+					"min": 0,
+					"max": 100
+				},
+				"strength": {
+					"type": "number",
+					"default": 50,
+					"min": 0,
+					"max": 100
+				},
+				"mediaOnly": {
+					"type": "boolean",
+					"default": false
+				}
+			},
+			"reducedMotion": "static",
+			"source": "suzaku:pinned-box"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 2,
+			"id": "scroll.sticky",
+			"layer": "anim",
+			"label": "スティッキー演出",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"offset": {
+					"type": "length",
+					"default": "0px"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "new:25"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"neco/shaped-cover",
+				"core/cover"
+			],
+			"cost": 2,
+			"id": "scroll.blur-reveal",
+			"layer": "anim",
+			"label": "スクロールで背景をぼかして文字を表示",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {
+				"blur": {
+					"type": "number",
+					"default": 8,
+					"min": 0,
+					"max": 40
+				},
+				"start": {
+					"type": "number",
+					"default": 80,
+					"min": 0,
+					"max": 100
+				},
+				"distance": {
+					"type": "number",
+					"default": 40,
+					"min": 5,
+					"max": 100
+				}
+			},
+			"reducedMotion": "static",
+			"source": "suzaku:scrollBlur"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 2,
+			"id": "scroll.video",
+			"layer": "anim",
+			"label": "スクロール連動動画",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:29"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 2,
+			"id": "scroll.horizontal",
+			"layer": "anim",
+			"label": "横スクロールセクション",
+			"category": "スクロール連動",
+			"triggers": [
+				"scroll"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:extra"
+		}
+	]
+}

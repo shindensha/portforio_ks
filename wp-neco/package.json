@@ -1,0 +1,40 @@
+{
+	"name": "wp-neco",
+	"version": "0.1.0",
+	"private": true,
+	"description": "WP-NECO theme and core plugin (development repository)",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"build": "wp-scripts build --config webpack.config.js",
+		"start": "wp-scripts start --config webpack.config.js",
+		"typecheck": "tsc --noEmit",
+		"lint:js": "wp-scripts lint-js packages",
+		"test:js": "node --test tests/js/",
+		"test:php": "bash tools/wp-local.sh eval-file tests/php/run.php && bash tools/wp-local.sh eval-file tests/php/motion.php && bash tools/wp-local.sh eval-file tests/php/layout.php && bash tools/wp-local.sh eval-file tests/php/blocks.php",
+		"link:local": "bash tools/link-local.sh",
+		"test:e2e": "bash tests/e2e/setup.sh && node tests/e2e/motion.mjs && node tests/e2e/editor.mjs && node tests/e2e/studio.mjs && node tests/e2e/blocks.mjs && node tests/e2e/table.mjs && node tests/e2e/covers.mjs",
+		"gen:effects": "node tools/gen-motion-css.js"
+	},
+	"devDependencies": {
+		"@types/react": "^18.3.31",
+		"@wordpress/api-fetch": "^8.1.0",
+		"@wordpress/block-editor": "^20.0.0",
+		"@wordpress/blocks": "^17.1.0",
+		"@wordpress/commands": "^2.1.0",
+		"@wordpress/components": "^44.0.0",
+		"@wordpress/compose": "^9.1.0",
+		"@wordpress/core-data": "^9.1.0",
+		"@wordpress/data": "^11.1.0",
+		"@wordpress/dom-ready": "^5.1.0",
+		"@wordpress/editor": "^16.1.0",
+		"@wordpress/element": "^10.1.0",
+		"@wordpress/hooks": "^5.1.0",
+		"@wordpress/i18n": "^7.1.0",
+		"@wordpress/icons": "^20.0.0",
+		"@wordpress/plugins": "^8.1.0",
+		"@wordpress/scripts": "^30.0.0",
+		"@wordpress/server-side-render": "^7.1.0",
+		"playwright-core": "^1.65.0",
+		"typescript": "^5.6.0"
+	}
+}

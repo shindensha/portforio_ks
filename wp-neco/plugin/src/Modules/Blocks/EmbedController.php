@@ -1,0 +1,198 @@
+<?php
+/**
+ * POST neco/v1/embed/resolve — works out how to show a pasted URL (F02, design §7.3.4).
+ *
+ * Runs while editing only. The result is stored in the block's attributes, so public pages
+ * never contact a third party from the server.
+ *
+ * kind: youtube | vimeo   → iframe built from the video id (privacy-enhanced domain), facade by default
+ *       oembed            → another oEmbed provider supported by WordPress (rendered like core embeds)
+ *       card              → link card from the page's Open Graph tags
+ *       link              → plain link (nothing usable found, or the request failed)
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Blocks;
+
+use WPNeco\Core\Http\SafeHttp;
+use WPNeco\Core\Rest\BaseController;
+use WP_REST_Request;
+use WP_REST_Server;
+
+defined( 'ABSPATH' ) || exit;
+
+final class EmbedController extends BaseController {
+
+	public const CACHE_TTL = DAY_IN_SECONDS;
+
+	private SafeHttp $http;
+
+	public function __construct( SafeHttp $http ) {
+		$this->http = $http;
+	}
+
+	public function register_routes(): void {
+		$this->route(
+			'/embed/resolve',
+			WP_REST_Server::CREATABLE,
+			array( $this, 'resolve' ),
+			$this->require_cap( 'edit_posts' ),
+			array(
+				'url' => array(
+					'type'      => 'string',
+					'format'    => 'uri',
+					'required'  => true,
+					'maxLength' => 2000,
+				),
+			)
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	public function resolve( WP_REST_Request $request ): array {
+		$url = esc_url_raw( trim( (string) $request['url'] ), array( 'http', 'https' ) );
+		if ( '' === $url ) {
+			return self::link( (string) $request['url'] );
+		}
+		$cached = get_transient( 'neco_embed_' . md5( $url ) );
+		if ( is_array( $cached ) ) {
+			return $cached;
+		}
+		$result = self::video( $url ) ?? $this->oembed( $url ) ?? $this->card( $url ) ?? self::link( $url );
+		set_transient( 'neco_embed_' . md5( $url ), $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * YouTube / Vimeo: id from the URL itself, no request needed.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	public static function video( string $url ): ?array {
+		if ( preg_match( '~^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~', $url, $m ) ) {
+			return array(
+				'kind'     => 'youtube',
+				'url'      => $url,
+				'videoId'  => $m[1],
+				'provider' => 'YouTube',
+				'title'    => '',
+			);
+		}
+		if ( preg_match( '~^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?([0-9]{6,12})~', $url, $m ) ) {
+			return array(
+				'kind'     => 'vimeo',
+				'url'      => $url,
+				'videoId'  => $m[1],
+				'provider' => 'Vimeo',
+				'title'    => '',
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Other providers WordPress already knows (no discovery on arbitrary sites).
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function oembed( string $url ): ?array {
+		$oembed   = _wp_oembed_get_object();
+		$provider = $oembed->get_provider( $url, array( 'discover' => false ) );
+		if ( ! $provider ) {
+			return null;
+		}
+		$data = $oembed->get_data( $url, array( 'discover' => false ) );
+		return array(
+			'kind'     => 'oembed',
+			'url'      => $url,
+			'provider' => $data && isset( $data->provider_name ) ? sanitize_text_field( (string) $data->provider_name ) : (string) wp_parse_url( $url, PHP_URL_HOST ),
+			'title'    => $data && isset( $data->title ) ? sanitize_text_field( (string) $data->title ) : '',
+		);
+	}
+
+	/**
+	 * Link card from Open Graph / title tags. The request goes through SafeHttp (HTTPS,
+	 * public addresses only, size and redirect limits).
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function card( string $url ): ?array {
+		if ( 0 !== strpos( $url, 'https://' ) ) {
+			return null;
+		}
+		$response = $this->http->request(
+			'blocks',
+			'GET',
+			$url,
+			array(
+				'timeout'   => 8,
+				'max_bytes' => 512 * KB_IN_BYTES,
+				'redirects' => 3,
+			)
+		);
+		if ( is_wp_error( $response ) || $response['status'] >= 400 || false === stripos( $response['headers']['content-type'] ?? '', 'html' ) ) {
+			return null;
+		}
+		$meta = self::parse_meta( $response['body'] );
+		if ( '' === $meta['title'] ) {
+			return null;
+		}
+		return array(
+			'kind'        => 'card',
+			'url'         => $url,
+			'title'       => $meta['title'],
+			'description' => $meta['description'],
+			'image'       => $meta['image'],
+			'siteName'    => '' !== $meta['siteName'] ? $meta['siteName'] : (string) wp_parse_url( $url, PHP_URL_HOST ),
+		);
+	}
+
+	/**
+	 * @return array{title:string,description:string,image:string,siteName:string}
+	 */
+	public static function parse_meta( string $html ): array {
+		$out       = array(
+			'title'       => '',
+			'description' => '',
+			'image'       => '',
+			'siteName'    => '',
+		);
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		$map       = array(
+			'og:title'       => 'title',
+			'og:description' => 'description',
+			'description'    => 'description',
+			'og:image'       => 'image',
+			'og:site_name'   => 'siteName',
+		);
+		while ( $processor->next_tag( 'meta' ) ) {
+			$key     = strtolower( (string) ( $processor->get_attribute( 'property' ) ?? $processor->get_attribute( 'name' ) ?? '' ) );
+			$content = $processor->get_attribute( 'content' );
+			if ( isset( $map[ $key ] ) && is_string( $content ) && '' === $out[ $map[ $key ] ] ) {
+				$out[ $map[ $key ] ] = $content;
+			}
+		}
+		if ( '' === $out['title'] && preg_match( '~<title[^>]*>(.*?)</title>~is', $html, $m ) ) {
+			$out['title'] = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
+		}
+		$out['title']       = mb_substr( sanitize_text_field( $out['title'] ), 0, 200 );
+		$out['description'] = mb_substr( sanitize_text_field( $out['description'] ), 0, 300 );
+		$out['siteName']    = mb_substr( sanitize_text_field( $out['siteName'] ), 0, 100 );
+		$out['image']       = 0 === strpos( $out['image'], 'https://' ) ? esc_url_raw( $out['image'] ) : '';
+		return $out;
+	}
+
+	/**
+	 * @return array<string,mixed>
+	 */
+	private static function link( string $url ): array {
+		return array(
+			'kind'  => 'link',
+			'url'   => esc_url_raw( $url ),
+			'title' => '',
+		);
+	}
+}

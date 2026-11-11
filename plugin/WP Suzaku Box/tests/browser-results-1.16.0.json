@@ -1,0 +1,104 @@
+{
+  "pinDesktop": [
+    {
+      "clientWidth": 1265,
+      "opacity": "0",
+      "progress": "0.0000",
+      "scroll": 0,
+      "stageHeight": 720,
+      "stageTop": 640,
+      "trackHeight": 2448,
+      "trackTop": 640,
+      "viewport": 720,
+      "width": 1265
+    },
+    {
+      "opacity": "0.1359",
+      "progress": "0.0463",
+      "scroll": 720,
+      "stageTop": 0,
+      "trackTop": -80,
+      "transform": "matrix(0.784, 0, 0, 0.784, 0, 0)"
+    },
+    {
+      "opacity": "1",
+      "progress": "0.3588",
+      "scroll": 1260,
+      "stageTop": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)"
+    },
+    {
+      "opacity": "1",
+      "progress": "0.5671",
+      "scroll": 1620,
+      "stageTop": 0,
+      "transform": "matrix(1, 0, 0, 1, 0, 0)"
+    },
+    {
+      "opacity": "0.4965",
+      "progress": "0.9005",
+      "scroll": 2196,
+      "stageTop": 0
+    },
+    {
+      "opacity": "0",
+      "progress": "1.0000",
+      "scroll": 2628,
+      "stageTop": -260
+    }
+  ],
+  "pinMobile": [
+    {
+      "clientWidth": 375,
+      "height": 844,
+      "progress": "0.0000",
+      "stageHeight": 844,
+      "stageWidth": 375,
+      "trackHeight": 2194.390625,
+      "width": 390
+    },
+    {
+      "opacity": "1",
+      "progress": "0.4523",
+      "scroll": 1350,
+      "stageTop": 0
+    },
+    {
+      "opacity": "1",
+      "progress": "0.6404",
+      "scroll": 1604,
+      "stageTop": 0
+    }
+  ],
+  "parallax": [
+    {
+      "blockBottom": 884,
+      "blockTop": 164,
+      "imageBottom": 1078.6798706054688,
+      "imageTop": -112.67999267578124,
+      "offset": "-41.00px",
+      "overscan": "224.00px",
+      "scroll": 3348,
+      "transform": "matrix(1.02, 0, 0, 1.02, 0, -41)"
+    },
+    {
+      "blockBottom": 596,
+      "blockTop": -124,
+      "imageBottom": 862.6799926757812,
+      "imageTop": -328.67999267578125,
+      "offset": "31.00px",
+      "overscan": "224.00px",
+      "scroll": 3636,
+      "transform": "matrix(1.02, 0, 0, 1.02, 0, 31)"
+    }
+  ],
+  "history": {
+    "height": 844,
+    "history": true,
+    "opacity": "1",
+    "progress": "0.4346",
+    "scroll": 1326,
+    "stageTop": 0,
+    "width": 390
+  }
+}

@@ -1,0 +1,64 @@
+# エフェクト候補と辞書IDの対応表
+
+追補02 §2 の35候補と、エフェクト辞書（`plugin/data/effects/*.json`）のIDの対応。進捗管理に使う（設計書 §7.2.2）。
+
+- 辞書は `node tools/gen-effects-seed.js` で生成する。現在 177 件（登場・退出 65、ループ 36、背景切替 28、スクロール 8、テキスト 4、見出し 7、静的加工 12、操作 10、ページほか 7）。
+- 状態：`planned`＝定義のみ／`ready`＝CSS・JS 実装済み。M1 終了時点で dictionary 上の ready は 126 件（`node tools/gen-motion-css.js` が更新）。
+- 「既存資産」は、動きの仕様の参考にできる旧プラグインの機能。コードは流用せず新しく書く。
+
+## 35候補
+
+| # | 候補 | 辞書ID | 層 | 既存資産 | 実装段階 | 状態 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | テキストマスク | `static.text-mask` | static | — | M2 | planned |
+| 02 | シェイプマスク | `static.shape-mask` | static | Suzaku の形状 | M1 | ready |
+| 03 | デュオトーン | `static.duotone`（標準機能を使用） | static | core | M1 | planned |
+| 04 | ブレンドモード | `static.blend` | static | Parallax | M1 | ready |
+| 05 | 画像フィルター | `static.filter` | static | Parallax | M1 | ready |
+| 06 | グラデーションオーバーレイ | `static.gradient-overlay` | static | Suzaku | M1 | ready |
+| 07 | ガラスエフェクト | `static.glass` | static | — | M2 | planned |
+| 08 | グロー・ネオン | `static.glow` | static | Parallax | M1 | ready |
+| 09 | グレイン・ノイズ | `static.grain` | static | — | M2 | planned |
+| 10 | 画像の重なり・透過合成 | `static.layered` | static | — | M2 | planned |
+| 11 | ライトボックス | `click.lightbox` | interact | core | M2 | planned |
+| 12 | ホバーズーム | `hover.zoom` | interact | — | M1 | ready |
+| 13 | ホバー画像切替 | `hover.swap` | interact | — | M2 | planned |
+| 14 | フリップカード | `hover.flip` | interact | — | M2 | planned |
+| 15 | 3Dチルト | `hover.tilt` | interact | — | M2 | planned |
+| 16 | 画像ズームレンズ | `hover.lens` | interact | — | M3 | planned |
+| 17 | Before / After | （ブロック `neco/before-after`） | — | — | M2 | — |
+| 18 | ホットスポット | （ブロック `neco/hotspot`） | — | — | M2 | — |
+| 19 | マグネティック | `hover.magnetic` | interact | — | M3 | planned |
+| 20 | クリックエフェクト | `click.ripple` | interact | — | M2 | planned |
+| 21 | フェード・スライドリビール | `reveal.fade`、`reveal.fade-up` ほか `reveal.*` 65種 | anim | Parallax | M1 | ready |
+| 22 | マスクリビール | `reveal.mask`（＋ Parallax のマスク／ワイプ系 `reveal.*`） | anim | Parallax | M1 | ready |
+| 23 | スタッガー | `reveal.stagger`（＋各 `reveal.*` の `stagger`） | anim | Parallax | M1 | ready |
+| 24 | スクロールズーム | `scroll.zoom` | anim | Parallax | M2 | planned |
+| 25 | スティッキー演出 | `scroll.sticky`、`scroll.pin` | anim | Suzaku（ピン止め） | M1 | ready |
+| 26 | テキストアニメーション | `text.split-reveal`、`text.typing` | anim | Parallax、Suzaku | M1 | ready |
+| 27 | SVGラインドロー | `svg.line-draw` | anim | — | M3 | planned |
+| 28 | 数値カウントアップ | `text.count-up` | anim | — | M2 | planned |
+| 29 | スクロール連動動画 | `scroll.video` | anim | — | M3 | planned |
+| 30 | ページトランジション | `page.transition` | anim | — | M3 | planned |
+| 31 | アコーディオン | （core の Accordion を使用） | — | core | M1 | — |
+| 32 | タブ切替 | （core の Tabs を使用） | — | core | M1 | — |
+| 33 | モーダル表示 | （ブロック `neco/modal`） | — | — | M2 | — |
+| 34 | カルーセル・スライダー | （ブロック `neco/slider`） | — | — | M2 | — |
+| 35 | ツールチップ・ポップオーバー | （M2 で辞書に追加：`hover.tooltip`） | interact | — | M2 | 未登録 |
+
+## 35候補以外で辞書に入れたもの
+
+| 辞書ID | 内容 | 既存資産 | 実装段階 |
+| --- | --- | --- | --- |
+| `loop.*`（36種） | 表示中の動き（ふわふわ・振り子・鼓動 など） | Parallax | M1 |
+| `transition.*`（背景の切り替え） | スクロールシーン・ヒーローの背景切替 | Parallax | M2 |
+| `scroll.parallax` | 要素のパララックス（縦・横・回転・拡縮・不透明度） | Parallax | M1 |
+| `scroll.bg-parallax` | 背景画像のパララックス | Suzaku | M1 |
+| `scroll.blur-reveal`、`hover.blur-reveal` | 背景をぼかして文字を表示 | Suzaku | M1 |
+| `scroll.horizontal` | 横スクロールセクション | — | M3 |
+| `text.marquee` | 常時横スクロール | Parallax | M2 |
+| `heading.*`（7種） | 見出しの文字と装飾が別々に動く登場 | Midashi | M1 |
+| `static.shape-divider`、`static.pattern-bg` | 境界線の形状、2色パターン背景 | Suzaku | M1 |
+| `hover.lift` | ホバーで浮き上がる | — | M1 |
+| `page.load-sequence` | F01 ページ読み込み時の登場 | — | M2 |
+| `page.cursor`、`page.loader` | F03 カーソル、F04 ローディング | — | M3 |

@@ -1,0 +1,23 @@
+{
+	"id": "code",
+	"name": "Code",
+	"label": "CSSツール",
+	"description": "要素検証からの CSS 書き込み、Flex・グラデーション生成。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M2",
+	"requires": [
+		"core",
+		"studio"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_edit_custom_css"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

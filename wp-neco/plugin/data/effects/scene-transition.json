@@ -1,0 +1,845 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.none",
+			"layer": "anim",
+			"label": "切り替えなし（即時）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:none"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.fade",
+			"layer": "anim",
+			"label": "フェード",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:fade"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.crossfade-zoom",
+			"layer": "anim",
+			"label": "クロスフェード＋ズーム",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:crossfade-zoom"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.zoom-in",
+			"layer": "anim",
+			"label": "ズームイン",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:zoom-in"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.zoom-out",
+			"layer": "anim",
+			"label": "ズームアウト",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:zoom-out"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.blur",
+			"layer": "anim",
+			"label": "ぼかし",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:blur"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.slide-up",
+			"layer": "anim",
+			"label": "スライド（下から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:slide-up"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.slide-down",
+			"layer": "anim",
+			"label": "スライド（上から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:slide-down"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.slide-left",
+			"layer": "anim",
+			"label": "スライド（右から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:slide-left"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.slide-right",
+			"layer": "anim",
+			"label": "スライド（左から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:slide-right"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.push-up",
+			"layer": "anim",
+			"label": "プッシュ（上へ押し出す）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:push-up"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.push-down",
+			"layer": "anim",
+			"label": "プッシュ（下へ押し出す）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:push-down"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.push-left",
+			"layer": "anim",
+			"label": "プッシュ（左へ押し出す）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:push-left"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.push-right",
+			"layer": "anim",
+			"label": "プッシュ（右へ押し出す）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:push-right"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.wipe-up",
+			"layer": "anim",
+			"label": "ワイプ（下から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:wipe-up"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.wipe-down",
+			"layer": "anim",
+			"label": "ワイプ（上から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:wipe-down"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.wipe-left",
+			"layer": "anim",
+			"label": "ワイプ（右から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:wipe-left"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.wipe-right",
+			"layer": "anim",
+			"label": "ワイプ（左から）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:wipe-right"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.circle",
+			"layer": "anim",
+			"label": "サークル（中央から円形）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:circle"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.diamond",
+			"layer": "anim",
+			"label": "ダイヤモンド",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:diamond"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.curtain",
+			"layer": "anim",
+			"label": "カーテン（中央から左右）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:curtain"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.split",
+			"layer": "anim",
+			"label": "スプリット（中央から上下）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:split"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.diagonal",
+			"layer": "anim",
+			"label": "斜めワイプ",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:diagonal"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.blinds",
+			"layer": "anim",
+			"label": "ブラインド",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:blinds"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.rotate-zoom",
+			"layer": "anim",
+			"label": "回転ズーム",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:rotate-zoom"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.flip",
+			"layer": "anim",
+			"label": "フリップ（3D）",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:flip"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.iris-out",
+			"layer": "anim",
+			"label": "旧背景が円形に閉じる",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:iris-out"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"neco/scroll-scene",
+				"neco/hero"
+			],
+			"cost": 1,
+			"id": "transition.fade-black",
+			"layer": "anim",
+			"label": "黒を挟んでフェード",
+			"category": "背景の切り替え",
+			"triggers": [
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 0,
+					"max": 10000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "pxs:bg:fade-black"
+		}
+	]
+}

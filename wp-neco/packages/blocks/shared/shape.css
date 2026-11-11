@@ -1,0 +1,59 @@
+/*
+ * Edge shapes and spacing shared by the cover-type blocks. The edges are CSS masks (SVG data
+ * URIs written into the saved style), so no script measures anything on the page.
+ */
+
+.neco-shaped {
+	--neco-top: 0px;
+	--neco-bottom: 0px;
+	position: relative;
+	box-sizing: border-box;
+}
+
+.neco-shaped.has-top-shape {
+	--neco-top: var(--neco-top-h, 0px);
+}
+
+.neco-shaped.has-bottom-shape {
+	--neco-bottom: var(--neco-bottom-h, 0px);
+}
+
+.neco-shaped:is(.has-top-shape, .has-bottom-shape) {
+	-webkit-mask-image: var(--neco-top-mask, linear-gradient(#000, #000)), var(--neco-bottom-mask, linear-gradient(#000, #000)), linear-gradient(#000, #000);
+	mask-image: var(--neco-top-mask, linear-gradient(#000, #000)), var(--neco-bottom-mask, linear-gradient(#000, #000)), linear-gradient(#000, #000);
+	-webkit-mask-size: 100% max(1px, var(--neco-top)), 100% max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
+	mask-size: 100% max(1px, var(--neco-top)), 100% max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
+	-webkit-mask-position: center top, center bottom, center calc(var(--neco-top) - 1px);
+	mask-position: center top, center bottom, center calc(var(--neco-top) - 1px);
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+}
+
+/* Content keeps clear of the cut-away edges. */
+.neco-shaped > .neco-shaped__inner {
+	padding-block: calc(var(--neco-top) + var(--neco-pad, 48px)) calc(var(--neco-bottom) + var(--neco-pad, 48px));
+}
+
+/* A shaped edge followed by a shaped edge: the blocks interlock without a gap. */
+.neco-shaped.has-bottom-shape + .neco-shaped.has-top-shape {
+	margin-block-start: calc(-1 * var(--neco-top));
+}
+
+/* Manual spacing to the previous block (wins over the theme's block gap and joining). */
+.neco-shaped.has-spacing.has-spacing {
+	margin-block-start: var(--neco-space-d, var(--wp--style--block-gap, 0px));
+}
+
+@media (max-width: 781px) {
+	.neco-shaped.has-top-shape {
+		--neco-top: var(--neco-top-hm, 0px);
+	}
+
+	.neco-shaped.has-bottom-shape {
+		--neco-bottom: var(--neco-bottom-hm, 0px);
+	}
+
+	.neco-shaped.has-spacing.has-spacing {
+		margin-block-start: var(--neco-space-m, var(--neco-space-d, var(--wp--style--block-gap, 0px)));
+	}
+}

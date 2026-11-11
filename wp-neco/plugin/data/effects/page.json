@@ -1,0 +1,138 @@
+{
+	"schema": 1,
+	"effects": [
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "page.load-sequence",
+			"layer": "anim",
+			"label": "ページ読み込み時の登場（F01）",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:F01"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "page.transition",
+			"layer": "anim",
+			"label": "ページトランジション",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:30"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "page.cursor",
+			"layer": "anim",
+			"label": "カスタムカーソル（F03）",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:F03"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "page.loader",
+			"layer": "anim",
+			"label": "ローディングアニメーション（F04）",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:F04"
+		},
+		{
+			"status": "planned",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "svg.line-draw",
+			"layer": "anim",
+			"label": "SVGラインドロー",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:27"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.mask",
+			"layer": "anim",
+			"label": "マスクリビール",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:22",
+			"flags": [
+				"clip"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.stagger",
+			"layer": "anim",
+			"label": "スタッガー（子要素を順に表示）",
+			"category": "ページ・その他",
+			"triggers": [
+				"load",
+				"inview"
+			],
+			"params": {},
+			"reducedMotion": "static",
+			"source": "new:23",
+			"flags": [
+				"split:children",
+				"stagger:120"
+			]
+		}
+	]
+}

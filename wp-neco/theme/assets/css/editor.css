@@ -1,0 +1,10 @@
+/*
+ * Editor-only adjustments. Base and typography styles are shared with the front end
+ * (see inc/setup.php), so this file stays small.
+ */
+
+/* The post title in the editor follows the theme's heading typography. */
+:where(.editor-post-title__input) {
+	font-feature-settings: "palt";
+	line-height: 1.35;
+}

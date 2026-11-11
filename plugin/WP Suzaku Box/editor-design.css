@@ -1,0 +1,107 @@
+.suzaku-settings-tabs > .components-tab-panel__tabs {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	background: #fff;
+	border-bottom: 1px solid #ddd;
+}
+.suzaku-settings-tabs .components-tab-panel__tabs-item {
+	flex: 1;
+	justify-content: center;
+}
+.suzaku-shape-settings {
+	margin: 24px 0 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.suzaku-shape-settings legend {
+	margin-bottom: 12px;
+	font-weight: 600;
+}
+.suzaku-shape-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 16px;
+}
+.suzaku-shape-grid .suzaku-shape-choice {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	height: auto;
+	padding: 9px 4px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	font-size: 11px;
+}
+.suzaku-inspector .suzaku-shape-grid .suzaku-shape-choice[aria-pressed='true'] {
+	color: var(--wp-admin-theme-color, #3858e9);
+	border-color: currentColor;
+	background: #f0f4ff;
+}
+.suzaku-shape-icon {
+	display: block;
+	width: 68px;
+	height: 22px;
+	background: currentColor;
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+}
+.suzaku-background-swatch {
+	height: 64px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+	margin-bottom: 16px;
+}
+.suzaku-edge-preview {
+	height: 48px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	margin-bottom: 16px;
+	-webkit-mask-size: 100% 100%;
+	mask-size: 100% 100%;
+}
+.suzaku-control-label {
+	margin: 16px 0 8px;
+	font-weight: 500;
+}
+.suzaku-settings-help {
+	color: #50575e;
+	font-size: 12px;
+	line-height: 1.6;
+}
+.suzaku-color-dropdown {
+	display: block;
+	margin-bottom: 16px;
+}
+.suzaku-color-trigger.components-button {
+	display: flex;
+	gap: 10px;
+	width: 100%;
+	height: 40px;
+	padding: 6px 10px;
+	border: 1px solid #bbb;
+	border-radius: 4px;
+	text-transform: uppercase;
+}
+.suzaku-color-chip {
+	display: block;
+	flex-shrink: 0;
+	width: 24px;
+	height: 24px;
+	border-radius: 3px;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+}
+.suzaku-color-popover {
+	width: 260px;
+	padding: 12px;
+}
+.suzaku-edge-tabs .components-tab-panel__tabs {
+	display: flex;
+	border-bottom: 1px solid #ddd;
+}
+.suzaku-edge-tabs .components-tab-panel__tabs-item {
+	flex: 1;
+	justify-content: center;
+}

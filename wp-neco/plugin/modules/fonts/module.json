@@ -1,0 +1,22 @@
+{
+	"id": "fonts",
+	"name": "Fonts",
+	"label": "フォント",
+	"description": "フォントの登録・適用・使用分だけの読み込み。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M1",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": true,
+	"capabilities": [
+		"neco_manage_fonts"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}
