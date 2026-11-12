@@ -15,14 +15,30 @@ use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * GET/POST neco/v1/site — site-level settings stored by WP-NECO.
+ */
 final class SiteController extends BaseController {
 
+	/**
+	 * Store.
+	 *
+	 * @var Store
+	 */
 	private Store $store;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Store $store Settings storage.
+	 */
 	public function __construct( Store $store ) {
 		$this->store = $store;
 	}
 
+	/**
+	 * Register this controller’s REST routes.
+	 */
 	public function register_routes(): void {
 		$this->route( '/site', WP_REST_Server::READABLE, array( $this, 'show' ), $this->require_cap( 'neco_manage_settings' ) );
 		$this->route(
@@ -83,6 +99,9 @@ final class SiteController extends BaseController {
 	}
 
 	/**
+	 * Return template-level settings.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function show_template( WP_REST_Request $request ) {
@@ -97,6 +116,9 @@ final class SiteController extends BaseController {
 	}
 
 	/**
+	 * Validate and persist template-level settings.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function update_template( WP_REST_Request $request ) {
@@ -120,6 +142,8 @@ final class SiteController extends BaseController {
 	}
 
 	/**
+	 * Return site-level settings.
+	 *
 	 * @return array<string,mixed>
 	 */
 	public function show(): array {
@@ -127,6 +151,9 @@ final class SiteController extends BaseController {
 	}
 
 	/**
+	 * Validate and persist site-level settings.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function update( WP_REST_Request $request ) {

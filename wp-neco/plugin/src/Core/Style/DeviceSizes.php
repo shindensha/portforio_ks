@@ -22,17 +22,33 @@ use WP_HTML_Tag_Processor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Tablet / mobile sizes set with drag adjustment (F10, design §7.1.5).
+ */
 final class DeviceSizes {
 
 	public const ATTRIBUTE = 'necoSize';
 	public const DEVICES   = array( 'tablet', 'mobile' );
 
+	/**
+	 * Styles.
+	 *
+	 * @var StyleCompiler
+	 */
 	private StyleCompiler $styles;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param StyleCompiler $styles CSS compiler.
+	 */
 	public function __construct( StyleCompiler $styles ) {
 		$this->styles = $styles;
 	}
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		// After StableId adds the block's class (priority 9).
 		add_filter( 'render_block', array( $this, 'render' ), 10, 2 );
@@ -41,6 +57,8 @@ final class DeviceSizes {
 	/**
 	 * Where a size applies for a block type.
 	 *
+	 * @param string $block_name Registered block name.
+	 * @param string $key Storage or property key.
 	 * @return array{property:string,target:string,inline:string[]}|null target: "" (wrapper) or "img".
 	 */
 	public static function target( string $block_name, string $key ): ?array {
@@ -87,7 +105,8 @@ final class DeviceSizes {
 	/**
 	 * Clean device values: device => key => CSS value.
 	 *
-	 * @param mixed $raw
+	 * @param mixed  $raw Untrusted input value.
+	 * @param string $block_name Registered block name.
 	 * @return array<string,array<string,string>>
 	 */
 	public static function sanitize( $raw, string $block_name ): array {
@@ -113,8 +132,10 @@ final class DeviceSizes {
 	}
 
 	/**
-	 * @param string              $html
-	 * @param array<string,mixed> $block
+	 * Render the requested content.
+	 *
+	 * @param string              $html Rendered HTML.
+	 * @param array<string,mixed> $block Block being processed.
 	 */
 	public function render( $html, array $block ): string {
 		$html  = (string) $html;
@@ -136,7 +157,7 @@ final class DeviceSizes {
 		$by_target = array();
 		foreach ( $values as $keys ) {
 			foreach ( array_keys( $keys ) as $key ) {
-				$target                       = self::target( $name, $key );
+				$target                         = self::target( $name, $key );
 				$by_target[ $target['target'] ] = array_merge( $by_target[ $target['target'] ] ?? array(), $target['inline'] );
 			}
 		}
@@ -157,7 +178,16 @@ final class DeviceSizes {
 			}
 			[ $kept, $moved ] = self::split_style( $style, array_unique( $by_target[ $target ] ) );
 			if ( $moved ) {
-				$this->styles->add_block_rules( $id, $moved, array( 'settingId' => 'studio.dragSize', 'layer' => 'block' ), 'base', 'img' === $target ? ' img' : '' );
+				$this->styles->add_block_rules(
+					$id,
+					$moved,
+					array(
+						'settingId' => 'studio.dragSize',
+						'layer'     => 'block',
+					),
+					'base',
+					'img' === $target ? ' img' : ''
+				);
 				if ( '' === $kept ) {
 					$processor->remove_attribute( 'style' );
 				} else {
@@ -170,11 +200,20 @@ final class DeviceSizes {
 		foreach ( $values as $device => $keys ) {
 			$rules = array();
 			foreach ( $keys as $key => $value ) {
-				$target                                              = self::target( $name, $key );
+				$target = self::target( $name, $key );
 				$rules[ $target['target'] ][ $target['property'] ] = $value;
 			}
 			foreach ( $rules as $target => $declarations ) {
-				$this->styles->add_block_rules( $id, $declarations, array( 'settingId' => 'studio.dragSize', 'layer' => 'block' ), $device, 'img' === $target ? ' img' : '' );
+				$this->styles->add_block_rules(
+					$id,
+					$declarations,
+					array(
+						'settingId' => 'studio.dragSize',
+						'layer'     => 'block',
+					),
+					$device,
+					'img' === $target ? ' img' : ''
+				);
 			}
 		}
 		return $html;
@@ -183,7 +222,8 @@ final class DeviceSizes {
 	/**
 	 * Split an inline style into what stays inline and the declarations to move.
 	 *
-	 * @param string[] $properties
+	 * @param string   $style Style.
+	 * @param string[] $properties Properties.
 	 * @return array{0:string,1:array<string,string>}
 	 */
 	public static function split_style( string $style, array $properties ): array {

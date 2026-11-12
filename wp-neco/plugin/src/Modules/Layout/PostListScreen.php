@@ -11,15 +11,24 @@ use WPNeco\Core\Admin\AdminPage;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * "WP-NECO → 記事一覧" admin screen (F07). Server rendered, no JavaScript needed.
+ */
 final class PostListScreen {
 
 	public const CAP = 'neco_edit_site_design';
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . PostList::ACTION, array( $this, 'handle' ) );
 	}
 
+	/**
+	 * Register the administration menu.
+	 */
 	public function menu(): void {
 		add_submenu_page(
 			AdminPage::SLUG,
@@ -31,10 +40,16 @@ final class PostListScreen {
 		);
 	}
 
+	/**
+	 * Check access to the post list administration screen.
+	 */
 	private function allowed(): bool {
 		return current_user_can( self::CAP ) && current_user_can( 'edit_pages' );
 	}
 
+	/**
+	 * Validate and process the submitted administration action.
+	 */
 	public function handle(): void {
 		if ( ! $this->allowed() ) {
 			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
@@ -107,6 +122,9 @@ final class PostListScreen {
 		exit;
 	}
 
+	/**
+	 * Render the requested content.
+	 */
 	public function render(): void {
 		if ( ! $this->allowed() ) {
 			return;
@@ -120,10 +138,21 @@ final class PostListScreen {
 
 		echo '<div class="wrap"><h1>' . esc_html__( '記事一覧の作成', 'wp-neco' ) . '</h1>';
 		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( '作成方法', 'wp-neco' ) . '">';
-		foreach ( array( 'page' => __( '① 固定ページに作る', 'wp-neco' ), 'archive' => __( '② 投稿アーカイブの見た目を変える', 'wp-neco' ) ) as $key => $label ) {
+		foreach ( array(
+			'page'    => __( '① 固定ページに作る', 'wp-neco' ),
+			'archive' => __( '② 投稿アーカイブの見た目を変える', 'wp-neco' ),
+		) as $key => $label ) {
 			printf(
 				'<a href="%1$s" class="nav-tab%2$s"%3$s>%4$s</a>',
-				esc_url( add_query_arg( array( 'page' => PostList::PAGE, 'mode' => $key ), admin_url( 'admin.php' ) ) ),
+				esc_url(
+					add_query_arg(
+						array(
+							'page' => PostList::PAGE,
+							'mode' => $key,
+						),
+						admin_url( 'admin.php' )
+					)
+				),
 				$key === $mode ? ' nav-tab-active' : '',
 				$key === $mode ? ' aria-current="page"' : '',
 				esc_html( $label )
@@ -143,11 +172,12 @@ final class PostListScreen {
 		// phpcs:enable
 
 		if ( $page && in_array( $status['status'], array( 'ok', 'missing-block', 'trashed' ), true ) ) {
+			$page_title = get_the_title( $page );
 			printf(
 				'<p><strong>%1$s</strong> <a href="%2$s">%3$s</a>（%4$s）</p>',
 				esc_html__( '管理しているページ：', 'wp-neco' ),
 				esc_url( (string) get_edit_post_link( $page->ID ) ),
-				esc_html( get_the_title( $page ) ?: __( '（無題）', 'wp-neco' ) ),
+				esc_html( $page_title ? $page_title : __( '（無題）', 'wp-neco' ) ),
 				esc_html( get_post_status_object( $page->post_status )->label ?? $page->post_status )
 			);
 		}
@@ -183,14 +213,17 @@ final class PostListScreen {
 	}
 
 
+	/**
+	 * Render administration status messages.
+	 */
 	private function render_notices(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display-only flags.
 		if ( isset( $_GET['neco_done'] ) ) {
 			$messages = array(
-				'create'   => __( '記事一覧のページを下書きで作成しました。', 'wp-neco' ),
-				'recreate' => __( '記事一覧のページを新しく作り直しました。', 'wp-neco' ),
-				'apply'    => __( '記事一覧を更新しました。ページ内のほかの内容は変更していません。', 'wp-neco' ),
-				'reinsert' => __( 'ページの末尾に記事一覧を配置し直しました。', 'wp-neco' ),
+				'create'        => __( '記事一覧のページを下書きで作成しました。', 'wp-neco' ),
+				'recreate'      => __( '記事一覧のページを新しく作り直しました。', 'wp-neco' ),
+				'apply'         => __( '記事一覧を更新しました。ページ内のほかの内容は変更していません。', 'wp-neco' ),
+				'reinsert'      => __( 'ページの末尾に記事一覧を配置し直しました。', 'wp-neco' ),
 				'archive-apply' => __( '投稿アーカイブの記事一覧を更新しました。テンプレートのほかの部分は変更していません。', 'wp-neco' ),
 				'archive-reset' => __( 'テンプレートをテーマの既定に戻しました。', 'wp-neco' ),
 			);
@@ -210,8 +243,11 @@ final class PostListScreen {
 	}
 
 	/**
-	 * @param array<string,mixed> $current
-	 * @param array<string,mixed> $next
+	 * Render the proposed page changes for confirmation.
+	 *
+	 * @param array<string,mixed> $current Current.
+	 * @param array<string,mixed> $next Next.
+	 * @param \WP_Post            $page Page.
 	 */
 	private function render_confirmation( array $current, array $next, \WP_Post $page ): void {
 		$diff = PostList::diff( $current, $next );
@@ -236,7 +272,11 @@ final class PostListScreen {
 	}
 
 	/**
-	 * @param array<string,mixed> $options
+	 * Render the post list settings form.
+	 *
+	 * @param string              $operation Operation.
+	 * @param string              $button Button.
+	 * @param array<string,mixed> $options Configuration options.
 	 * @param callable|null       $extra_rows Prints more rows at the end of the table.
 	 */
 	private function render_form( string $operation, string $button, array $options, ?callable $extra_rows = null ): void {
@@ -254,7 +294,10 @@ final class PostListScreen {
 			$columns .= '<option value="' . $i . '"' . selected( $options['columns'], $i, false ) . '>' . $i . '</option>';
 		}
 		$this->row( __( '列数（PC）', 'wp-neco' ), '<select name="neco[columns]">' . $columns . '</select>' );
-		foreach ( array( 'columnsTablet' => array( __( '列数（タブレット）', 'wp-neco' ), 4 ), 'columnsMobile' => array( __( '列数（スマホ）', 'wp-neco' ), 2 ) ) as $key => [ $label, $max ] ) {
+		foreach ( array(
+			'columnsTablet' => array( __( '列数（タブレット）', 'wp-neco' ), 4 ),
+			'columnsMobile' => array( __( '列数（スマホ）', 'wp-neco' ), 2 ),
+		) as $key => [ $label, $max ] ) {
 			$choices = '<option value="0"' . selected( $options[ $key ], 0, false ) . '>' . esc_html__( '自動（画面に合わせて減らす）', 'wp-neco' ) . '</option>';
 			for ( $i = 1; $i <= $max; $i++ ) {
 				$choices .= '<option value="' . $i . '"' . selected( $options[ $key ], $i, false ) . '>' . $i . '</option>';
@@ -306,6 +349,9 @@ final class PostListScreen {
 
 	/* ------------------------------------------------------------------ ② Post archives */
 
+	/**
+	 * Render the archive template management controls.
+	 */
 	private function render_archive(): void {
 		echo '<p>' . esc_html__( 'ブログのトップやカテゴリーなどのアーカイブのテンプレートで、記事一覧の部分だけを置き換えます。見出しやヘッダーなど、テンプレートのほかの部分はそのまま残ります。変更はサイトエディターでの編集と同じく、テンプレートのカスタマイズとして保存されます。', 'wp-neco' ) . '</p>';
 		if ( ! current_user_can( 'edit_theme_options' ) ) {
@@ -365,8 +411,10 @@ final class PostListScreen {
 	}
 
 	/**
-	 * @param array{templates:array<string,string>,options:array<string,mixed>} $state
-	 * @param array<string,mixed>                                                $pending
+	 * Render the proposed archive changes for confirmation.
+	 *
+	 * @param array{templates:array<string,string>,options:array<string,mixed>} $state Stored state.
+	 * @param array<string,mixed>                                               $pending Pending.
 	 */
 	private function render_archive_confirmation( array $state, array $pending ): void {
 		$next    = PostList::sanitize_options( $pending['options'] ?? array() );
@@ -397,10 +445,24 @@ final class PostListScreen {
 		wp_nonce_field( PostList::ACTION );
 		echo '<input type="hidden" name="action" value="' . esc_attr( PostList::ACTION ) . '"><input type="hidden" name="operation" value="archive-apply">';
 		submit_button( __( 'この内容で変更', 'wp-neco' ), 'primary', 'submit', false, $can_apply ? array() : array( 'disabled' => 'disabled' ) );
-		echo ' <a class="button" href="' . esc_url( add_query_arg( array( 'page' => PostList::PAGE, 'mode' => 'archive' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( '戻る', 'wp-neco' ) . '</a>';
+		echo ' <a class="button" href="' . esc_url(
+			add_query_arg(
+				array(
+					'page' => PostList::PAGE,
+					'mode' => 'archive',
+				),
+				admin_url( 'admin.php' )
+			)
+		) . '">' . esc_html__( '戻る', 'wp-neco' ) . '</a>';
 		echo '</form>';
 	}
 
+	/**
+	 * Render a post list option control.
+	 *
+	 * @param string $label Display label.
+	 * @param string $control Control.
+	 */
 	private function row( string $label, string $control ): void {
 		// $control is built from escaped parts above.
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . $control . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

@@ -15,24 +15,48 @@ use WP_HTML_Tag_Processor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Adds effect classes, data attributes and CSS variables to blocks when they render.
+ */
 final class Renderer {
 
 	public const ATTRIBUTE = 'necoFx';
 
+	/**
+	 * Fx.
+	 *
+	 * @var Fx
+	 */
 	private Fx $fx;
+	/**
+	 * Assets.
+	 *
+	 * @var AssetManager
+	 */
 	private AssetManager $assets;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Fx           $fx Effect normalizer.
+	 * @param AssetManager $assets Asset manager.
+	 */
 	public function __construct( Fx $fx, AssetManager $assets ) {
 		$this->fx     = $fx;
 		$this->assets = $assets;
 	}
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'render_block', array( $this, 'render' ), 20, 2 );
 	}
 
 	/**
-	 * @param string              $html  Rendered block.
+	 * Render the requested content.
+	 *
+	 * @param string              $html Rendered block.
 	 * @param array<string,mixed> $block Parsed block.
 	 */
 	public function render( string $html, array $block ): string {
@@ -83,9 +107,9 @@ final class Renderer {
 		$flags    = array();
 
 		if ( isset( $groups['reveal'] ) ) {
-			$reveal    = $groups['reveal'];
-			$motion    = true;
-			$classes[] = 'neco-rv';
+			$reveal     = $groups['reveal'];
+			$motion     = true;
+			$classes[]  = 'neco-rv';
 			$features[] = 'motion:reveal';
 			$flags      = array_merge( $flags, $reveal['effect']['flags'] ?? array() );
 
@@ -150,9 +174,9 @@ final class Renderer {
 		}
 
 		if ( isset( $groups['parallax'] ) ) {
-			$motion     = true;
-			$features[] = 'motion:scroll';
-			$values     = $groups['parallax']['values'];
+			$motion               = true;
+			$features[]           = 'motion:scroll';
+			$values               = $groups['parallax']['values'];
 			$data['data-neco-px'] = (string) wp_json_encode(
 				array(
 					'x' => $values['x'],
@@ -185,10 +209,10 @@ final class Renderer {
 		}
 
 		if ( isset( $groups['blurReveal'] ) ) {
-			$sr         = $groups['blurReveal'];
-			$classes[]  = 'neco-sc-blur-reveal';
-			$features[] = 'motion:scroll';
-			$style[]    = '--neco-sr-blur:' . self::number( $sr['blur'] ) . 'px';
+			$sr                   = $groups['blurReveal'];
+			$classes[]            = 'neco-sc-blur-reveal';
+			$features[]           = 'motion:scroll';
+			$style[]              = '--neco-sr-blur:' . self::number( $sr['blur'] ) . 'px';
 			$data['data-neco-sr'] = (string) wp_json_encode(
 				array(
 					'start'    => $sr['start'],
@@ -201,9 +225,9 @@ final class Renderer {
 		}
 
 		if ( isset( $groups['pin'] ) ) {
-			$pin        = $groups['pin'];
-			$classes[]  = 'neco-pin';
-			$features[] = 'motion:scroll';
+			$pin                   = $groups['pin'];
+			$classes[]             = 'neco-pin';
+			$features[]            = 'motion:scroll';
 			$data['data-neco-pin'] = (string) wp_json_encode( array_diff_key( $pin, array_flip( array( 'group', 'id', 'key', 'effect', 'mobileOff' ) ) ) );
 			// Reserve scroll lengths before initialization so reload/history restores keep their position.
 			// The sticky stage is activated only when the runtime can run the scene.
@@ -215,8 +239,8 @@ final class Renderer {
 		}
 
 		if ( isset( $groups['hover'] ) ) {
-			$hover      = $groups['hover'];
-			$motion     = $motion || 'blur-reveal' !== $hover['key'];
+			$hover  = $groups['hover'];
+			$motion = $motion || 'blur-reveal' !== $hover['key'];
 			if ( isset( $hover['blur'] ) ) {
 				$style[] = '--neco-hv-blur:' . self::number( $hover['blur'] ) . 'px';
 			}
@@ -278,6 +302,11 @@ final class Renderer {
 		);
 	}
 
+	/**
+	 * Format a numeric CSS value.
+	 *
+	 * @param float $value Value to process.
+	 */
 	private static function number( float $value ): string {
 		return rtrim( rtrim( number_format( $value, 3, '.', '' ), '0' ), '.' );
 	}

@@ -12,6 +12,9 @@ namespace WPNeco\Core\Security;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Typed validation for setting values and block attributes.
+ */
 final class Sanitizer {
 
 	public const DEVICES = array( 'base', 'tablet', 'mobile' );
@@ -21,9 +24,9 @@ final class Sanitizer {
 	/**
 	 * Sanitize a value for the given type. Returns null when the value is not acceptable.
 	 *
-	 * @param string              $type  One of the registry types.
+	 * @param string              $type One of the registry types.
 	 * @param mixed               $value Raw value.
-	 * @param array<string,mixed> $spec  Constraints (min, max, units, options, ...).
+	 * @param array<string,mixed> $spec Constraints (min, max, units, options, ...).
 	 * @return mixed|null
 	 */
 	public static function sanitize( string $type, $value, array $spec = array() ) {
@@ -78,8 +81,9 @@ final class Sanitizer {
 	 * Sanitize a value that may carry per-device overrides: either a scalar or
 	 * array( 'base' => v, 'tablet' => v, 'mobile' => v ).
 	 *
-	 * @param mixed               $value
-	 * @param array<string,mixed> $spec
+	 * @param string              $type Value type.
+	 * @param mixed               $value Value to process.
+	 * @param array<string,mixed> $spec Validation constraints.
 	 * @return mixed|null
 	 */
 	public static function sanitize_responsive( string $type, $value, array $spec = array() ) {
@@ -99,7 +103,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate and normalize a boolean value.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function boolean( $value ): ?bool {
 		if ( is_bool( $value ) ) {
@@ -113,8 +119,10 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed               $value
-	 * @param array<string,mixed> $spec
+	 * Validate and clamp a numeric setting value.
+	 *
+	 * @param mixed               $value Value to process.
+	 * @param array<string,mixed> $spec Validation constraints.
 	 * @return int|float|null
 	 */
 	public static function number( $value, array $spec = array() ) {
@@ -137,8 +145,8 @@ final class Sanitizer {
 	/**
 	 * A CSS length: number + unit, 0, a design-token reference, or a restricted calc()/clamp()/min()/max().
 	 *
-	 * @param mixed               $value
-	 * @param array<string,mixed> $spec  units: string[], min/max: applied to plain numbers only.
+	 * @param mixed               $value Value to process.
+	 * @param array<string,mixed> $spec units: string[], min/max: applied to plain numbers only.
 	 */
 	public static function length( $value, array $spec = array() ): ?string {
 		if ( is_int( $value ) || is_float( $value ) ) {
@@ -175,7 +183,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate a CSS color or permitted design token.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function color( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -202,7 +212,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate a CSS gradient or permitted design token.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function gradient( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -226,7 +238,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate an HTTP or HTTPS URL.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function url( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -241,7 +255,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed   $value
+	 * Return an allowed enumeration value.
+	 *
+	 * @param mixed   $value Value to process.
 	 * @param mixed[] $options Allowed values. A list, or a map whose keys are the allowed values.
 	 */
 	public static function enum( $value, array $options ): ?string {
@@ -255,7 +271,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate a lowercase setting or module slug.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function slug( $value ): ?string {
 		return ( is_string( $value ) && preg_match( '/^[a-z0-9][a-z0-9._-]{0,63}$/', $value ) ) ? $value : null;
@@ -264,14 +282,16 @@ final class Sanitizer {
 	/**
 	 * Identifier such as a necoId.
 	 *
-	 * @param mixed $value
+	 * @param mixed $value Value to process.
 	 */
 	public static function id( $value ): ?string {
 		return ( is_string( $value ) && preg_match( '/^[A-Za-z0-9_-]{1,40}$/', $value ) ) ? $value : null;
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate a motion easing value.
+	 *
+	 * @param mixed $value Value to process.
 	 */
 	public static function easing( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -295,9 +315,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * font-family list made of quoted or bare names.
+	 * Font-family list made of quoted or bare names.
 	 *
-	 * @param mixed $value
+	 * @param mixed $value Value to process.
 	 */
 	public static function font_family( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -318,9 +338,9 @@ final class Sanitizer {
 	}
 
 	/**
-	 * box-shadow / text-shadow.
+	 * Box-shadow / text-shadow.
 	 *
-	 * @param mixed $value
+	 * @param mixed $value Value to process.
 	 */
 	public static function shadow( $value ): ?string {
 		if ( ! is_string( $value ) ) {
@@ -344,8 +364,10 @@ final class Sanitizer {
 	}
 
 	/**
-	 * @param mixed               $value
-	 * @param array<string,mixed> $spec  maxLength.
+	 * Sanitize plain text and enforce its length limit.
+	 *
+	 * @param mixed               $value Value to process.
+	 * @param array<string,mixed> $spec maxLength.
 	 */
 	public static function text( $value, array $spec = array() ): ?string {
 		if ( ! is_scalar( $value ) ) {
@@ -359,7 +381,7 @@ final class Sanitizer {
 	/**
 	 * A single CSS declaration value written by NECO features (not user-authored CSS).
 	 *
-	 * @param mixed $value
+	 * @param mixed $value Value to process.
 	 */
 	public static function css_value( $value ): ?string {
 		if ( ! is_string( $value ) && ! is_int( $value ) && ! is_float( $value ) ) {
@@ -378,7 +400,7 @@ final class Sanitizer {
 	/**
 	 * A CSS property name.
 	 *
-	 * @param mixed $value
+	 * @param mixed $value Value to process.
 	 */
 	public static function css_property( $value ): ?string {
 		return ( is_string( $value ) && preg_match( '/^(?:--[a-z0-9-]{1,60}|[a-z][a-z-]{1,40})$/', $value ) ) ? $value : null;
@@ -387,6 +409,8 @@ final class Sanitizer {
 	/**
 	 * Accepts WordPress preset references ("var:preset|color|accent-1"), CSS variables of WordPress
 	 * and WP-NECO ("var(--wp--preset--color--accent-1)", "var(--neco-x)") and returns the CSS form.
+	 *
+	 * @param string $value Value to process.
 	 */
 	public static function token_reference( string $value ): ?string {
 		if ( preg_match( '/^var:(preset|custom)\|([a-z0-9-]+(?:\|[a-z0-9-]+){0,5})$/', $value, $m ) ) {
@@ -403,6 +427,11 @@ final class Sanitizer {
 		return null;
 	}
 
+	/**
+	 * Check whether a CSS function uses permitted syntax.
+	 *
+	 * @param string $value Value to process.
+	 */
 	private static function is_safe_css_function( string $value ): bool {
 		if ( ! self::balanced( $value ) ) {
 			return false;
@@ -411,6 +440,11 @@ final class Sanitizer {
 		return is_string( $stripped ) && (bool) preg_match( '/^(?:(?:calc|clamp|min|max)\(|[0-9.]+(?:px|rem|em|%|vh|vw|svh|dvh|lvh|vmin|vmax|ch)?|[-+*\/(),\s])+$/i', $stripped );
 	}
 
+	/**
+	 * Check whether CSS parentheses and quotes are balanced.
+	 *
+	 * @param string $value Value to process.
+	 */
 	private static function balanced( string $value ): bool {
 		$depth = 0;
 		$len   = strlen( $value );

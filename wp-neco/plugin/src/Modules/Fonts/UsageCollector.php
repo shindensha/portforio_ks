@@ -10,17 +10,29 @@ namespace WPNeco\Modules\Fonts;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Collects font presets referenced by rendered blocks and global styles.
+ */
 final class UsageCollector {
 
-	/** @var array<string,true> Preset slugs used by rendered blocks. */
+	/**
+	 * Slugs.
+	 *
+	 * @var array<string,true> Preset slugs used by rendered blocks.
+	 */
 	private array $slugs = array();
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'render_block_data', array( $this, 'collect' ) );
 	}
 
 	/**
-	 * @param array<string,mixed> $block
+	 * Track font presets used by the rendered block.
+	 *
+	 * @param array<string,mixed> $block Block being processed.
 	 * @return array<string,mixed>
 	 */
 	public function collect( array $block ): array {
@@ -40,6 +52,7 @@ final class UsageCollector {
 	/**
 	 * Preset slugs referenced in a value (var:preset|font-family|x or the CSS variable form).
 	 *
+	 * @param string $value Value to process.
 	 * @return string[]
 	 */
 	public static function slugs_in( string $value ): array {
@@ -47,7 +60,11 @@ final class UsageCollector {
 		return $m[1];
 	}
 
-	/** @return string[] Slugs referenced anywhere in Global Styles. */
+	/**
+	 * Return font preset slugs referenced by global styles.
+	 *
+	 * @return string[] Slugs referenced anywhere in Global Styles.
+	 */
 	public static function global_slugs(): array {
 		$styles = function_exists( 'wp_get_global_styles' ) ? wp_get_global_styles() : array();
 		$out    = array();
@@ -64,7 +81,11 @@ final class UsageCollector {
 		return array_keys( $out );
 	}
 
-	/** @return array<string,array{slug:string,name:string,fontFamily:string,origin:string,faces:int}> */
+	/**
+	 * Return the available font presets indexed by slug.
+	 *
+	 * @return array<string,array{slug:string,name:string,fontFamily:string,origin:string,faces:int}>
+	 */
 	public static function families(): array {
 		$settings = wp_get_global_settings( array( 'typography', 'fontFamilies' ) );
 		$out      = array();
@@ -85,9 +106,14 @@ final class UsageCollector {
 		return $out;
 	}
 
-	/** @return array<string,true> Lower-case first family names of the used presets. */
+	/**
+	 * Return the font families used by this request.
+	 *
+	 * @return array<string,true> Lower-case first family names of the used presets.
+	 */
 	public function used_family_names(): array {
-		$slugs    = array_unique( array_merge( array_keys( $this->slugs ), self::global_slugs() ) );
+		$slugs = array_unique( array_merge( array_keys( $this->slugs ), self::global_slugs() ) );
+		// phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions.famRemoved -- Calls our font catalogue method, not the removed FAM extension.
 		$families = self::families();
 		$out      = array();
 		foreach ( $slugs as $slug ) {
@@ -101,7 +127,11 @@ final class UsageCollector {
 		return $out;
 	}
 
-	/** Posts and templates whose content refers to a font preset (for the delete check). */
+	/**
+	 * Posts and templates whose content refers to a font preset (for the delete check).
+	 *
+	 * @param string $slug Registered slug.
+	 */
 	public static function usage_count( string $slug ): int {
 		global $wpdb;
 		$like1 = '%' . $wpdb->esc_like( '"fontFamily":"' . $slug . '"' ) . '%';

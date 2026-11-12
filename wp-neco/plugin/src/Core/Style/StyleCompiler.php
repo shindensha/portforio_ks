@@ -16,6 +16,9 @@ use WPNeco\Core\Security\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Compiles page and block CSS together with editor-only source metadata.
+ */
 final class StyleCompiler {
 
 	public const STORE = 'block-supports';
@@ -27,12 +30,23 @@ final class StyleCompiler {
 		'mobile' => '@media (max-width: 781px)',
 	);
 
-	/** @var array<string,array<int,array{selector:string,declarations:array<string,string>,rules_group?:string}>> */
+	/**
+	 * Rules.
+	 *
+	 * @var array<string,array<int,array{selector:string,declarations:array<string,string>,rules_group?:string}>>
+	 */
 	private array $rules = array();
 
-	/** @var array<int,array<string,string>> */
+	/**
+	 * Source map.
+	 *
+	 * @var array<int,array<string,string>>
+	 */
 	private array $source_map = array();
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		// Core prints the block-supports store in the head for block themes (blocks render before wp_head).
 		add_action( 'wp_enqueue_scripts', array( $this, 'flush' ), 20 );
@@ -42,11 +56,11 @@ final class StyleCompiler {
 	/**
 	 * Add declarations for one block.
 	 *
-	 * @param string               $neco_id      Stable block id.
+	 * @param string               $neco_id Stable block id.
 	 * @param array<string,mixed>  $declarations property => value. Invalid pairs are dropped.
-	 * @param array<string,string> $source       settingId, layer, ref — for the editor's source map.
-	 * @param string               $device       base | tablet | mobile.
-	 * @param string               $suffix       Optional descendant/pseudo suffix, e.g. " > img" or ":hover".
+	 * @param array<string,string> $source settingId, layer, ref — for the editor's source map.
+	 * @param string               $device base | tablet | mobile.
+	 * @param string               $suffix Optional descendant/pseudo suffix, e.g. " > img" or ":hover".
 	 */
 	public function add_block_rules( string $neco_id, array $declarations, array $source = array(), string $device = 'base', string $suffix = '' ): void {
 		$id = Sanitizer::id( $neco_id );
@@ -62,8 +76,10 @@ final class StyleCompiler {
 	/**
 	 * Add declarations for a selector owned by WP-NECO (for example ":root" for page-level variables).
 	 *
-	 * @param array<string,mixed>  $declarations
-	 * @param array<string,string> $source
+	 * @param string               $selector CSS selector.
+	 * @param array<string,mixed>  $declarations CSS declarations.
+	 * @param array<string,string> $source Setting source metadata.
+	 * @param string               $device Device breakpoint.
 	 */
 	public function add_rules( string $selector, array $declarations, array $source = array(), string $device = 'base' ): void {
 		if ( ! isset( self::MEDIA[ $device ] ) || ! preg_match( '/^[\w\s.#:>+~\[\]="()*-]{1,160}$/', $selector ) ) {
@@ -102,7 +118,9 @@ final class StyleCompiler {
 		}
 	}
 
-	/** Hand the collected rules to the Style Engine store that core prints. */
+	/**
+	 * Hand the collected rules to the Style Engine store that core prints.
+	 */
 	public function flush(): void {
 		if ( ! $this->rules ) {
 			return;
@@ -124,7 +142,7 @@ final class StyleCompiler {
 		if ( ! $this->rules ) {
 			return;
 		}
-		$css = $this->compile();
+		$css         = $this->compile();
 		$this->rules = array();
 		if ( '' !== $css ) {
 			wp_register_style( 'neco-late', false, array(), NECO_VERSION );
@@ -140,7 +158,9 @@ final class StyleCompiler {
 		return $this->rules ? (string) wp_style_engine_get_stylesheet_from_css_rules( $this->ordered_rules(), array( 'prettify' => false ) ) : '';
 	}
 
-	/** Narrower overrides must follow wider rules, regardless of registration order. */
+	/**
+	 * Narrower overrides must follow wider rules, regardless of registration order.
+	 */
 	private function ordered_rules(): array {
 		return array_merge( $this->rules['base'] ?? array(), $this->rules['tablet'] ?? array(), $this->rules['mobile'] ?? array() );
 	}

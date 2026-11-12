@@ -24,6 +24,9 @@ use WPNeco\Core\Security\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Validation of the necoFx block attribute (design §7.2.3).
+ */
 final class Fx {
 
 	public const SCHEMA = 1;
@@ -92,14 +95,26 @@ final class Fx {
 
 	public const TRIGGERS_REVEAL = array( 'inview', 'load' );
 
+	/**
+	 * Effects.
+	 *
+	 * @var EffectRegistry
+	 */
 	private EffectRegistry $effects;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param EffectRegistry $effects Effect definitions.
+	 */
 	public function __construct( EffectRegistry $effects ) {
 		$this->effects = $effects;
 	}
 
 	/**
-	 * @param mixed  $raw        Attribute value.
+	 * Normalize and validate the supplied values.
+	 *
+	 * @param mixed  $raw Attribute value.
 	 * @param string $block_name Block the effects belong to.
 	 * @return array<string,mixed> Normalized groups. Empty when there is nothing to apply.
 	 */
@@ -128,7 +143,7 @@ final class Fx {
 				if ( null === $entry || isset( $out[ $entry['group'] ] ) ) {
 					continue; // One effect per group.
 				}
-				$entry['mobileOff']       = isset( $mobile_off[ $entry['id'] ] );
+				$entry['mobileOff']     = isset( $mobile_off[ $entry['id'] ] );
 				$out[ $entry['group'] ] = $entry;
 			}
 		}
@@ -143,7 +158,10 @@ final class Fx {
 	}
 
 	/**
-	 * @param mixed $item
+	 * Normalize one effect against its registry definition.
+	 *
+	 * @param mixed  $item Item to process.
+	 * @param string $block_name Registered block name.
 	 * @return array<string,mixed>|null
 	 */
 	private function item( $item, string $block_name ): ?array {
@@ -205,12 +223,40 @@ final class Fx {
 					'key'      => $key,
 					'effect'   => $effect,
 					'trigger'  => $trigger,
-					'duration' => Sanitizer::number( $params['duration'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
-					'delay'    => Sanitizer::number( $params['delay'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
-					'distance' => isset( $params['distance'] ) ? Sanitizer::length( $params['distance'], array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw' ), 'min' => -2000, 'max' => 2000 ) ) : null,
+					'duration' => Sanitizer::number(
+						$params['duration'] ?? null,
+						array(
+							'min'     => 0,
+							'max'     => 20000,
+							'integer' => true,
+						)
+					),
+					'delay'    => Sanitizer::number(
+						$params['delay'] ?? null,
+						array(
+							'min'     => 0,
+							'max'     => 20000,
+							'integer' => true,
+						)
+					),
+					'distance' => isset( $params['distance'] ) ? Sanitizer::length(
+						$params['distance'],
+						array(
+							'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw' ),
+							'min'   => -2000,
+							'max'   => 2000,
+						)
+					) : null,
 					'easing'   => isset( $params['easing'] ) ? Sanitizer::easing( $params['easing'] ) : null,
 					'split'    => $split,
-					'stagger'  => Sanitizer::number( $params['stagger'] ?? null, array( 'min' => 0, 'max' => 2000, 'integer' => true ) ),
+					'stagger'  => Sanitizer::number(
+						$params['stagger'] ?? null,
+						array(
+							'min'     => 0,
+							'max'     => 2000,
+							'integer' => true,
+						)
+					),
 				);
 
 			case 'loop':
@@ -219,17 +265,48 @@ final class Fx {
 					'id'       => $id,
 					'key'      => $key,
 					'effect'   => $effect,
-					'duration' => Sanitizer::number( $params['duration'] ?? null, array( 'min' => 100, 'max' => 60000, 'integer' => true ) ),
-					'delay'    => Sanitizer::number( $params['delay'] ?? null, array( 'min' => 0, 'max' => 20000, 'integer' => true ) ),
-					'strength' => Sanitizer::number( $params['strength'] ?? null, array( 'min' => 0, 'max' => 5 ) ),
+					'duration' => Sanitizer::number(
+						$params['duration'] ?? null,
+						array(
+							'min'     => 100,
+							'max'     => 60000,
+							'integer' => true,
+						)
+					),
+					'delay'    => Sanitizer::number(
+						$params['delay'] ?? null,
+						array(
+							'min'     => 0,
+							'max'     => 20000,
+							'integer' => true,
+						)
+					),
+					'strength' => Sanitizer::number(
+						$params['strength'] ?? null,
+						array(
+							'min' => 0,
+							'max' => 5,
+						)
+					),
 					'easing'   => isset( $params['easing'] ) ? Sanitizer::easing( $params['easing'] ) : null,
 				);
 
 			case 'scroll':
 				if ( 'parallax' === $key ) {
 					$values = array();
-					foreach ( array( 'x' => 400, 'y' => 400, 'rotate' => 1440, 'scale' => 500 ) as $axis => $limit ) {
-						$values[ $axis ] = (float) ( Sanitizer::number( $params[ $axis ] ?? 0, array( 'min' => -$limit, 'max' => $limit ) ) ?? 0 );
+					foreach ( array(
+						'x'      => 400,
+						'y'      => 400,
+						'rotate' => 1440,
+						'scale'  => 500,
+					) as $axis => $limit ) {
+						$values[ $axis ] = (float) ( Sanitizer::number(
+							$params[ $axis ] ?? 0,
+							array(
+								'min' => -$limit,
+								'max' => $limit,
+							)
+						) ?? 0 );
 					}
 					$values['opacity'] = Sanitizer::enum( $params['opacity'] ?? 'none', array( 'none', 'in', 'out', 'inout' ) ) ?? 'none';
 					return array(
@@ -246,7 +323,13 @@ final class Fx {
 						'id'       => $id,
 						'key'      => $key,
 						'effect'   => $effect,
-						'strength' => (float) ( Sanitizer::number( $params['strength'] ?? 25, array( 'min' => 0, 'max' => 100 ) ) ?? 25 ),
+						'strength' => (float) ( Sanitizer::number(
+							$params['strength'] ?? 25,
+							array(
+								'min' => 0,
+								'max' => 100,
+							)
+						) ?? 25 ),
 					);
 				}
 				if ( 'blur-reveal' === $key ) {
@@ -255,20 +338,59 @@ final class Fx {
 						'id'       => $id,
 						'key'      => $key,
 						'effect'   => $effect,
-						'blur'     => (float) ( Sanitizer::number( $params['blur'] ?? 8, array( 'min' => 0, 'max' => 40 ) ) ?? 8 ),
-						'start'    => (float) ( Sanitizer::number( $params['start'] ?? 80, array( 'min' => 0, 'max' => 100 ) ) ?? 80 ),
-						'distance' => (float) ( Sanitizer::number( $params['distance'] ?? 40, array( 'min' => 5, 'max' => 100 ) ) ?? 40 ),
+						'blur'     => (float) ( Sanitizer::number(
+							$params['blur'] ?? 8,
+							array(
+								'min' => 0,
+								'max' => 40,
+							)
+						) ?? 8 ),
+						'start'    => (float) ( Sanitizer::number(
+							$params['start'] ?? 80,
+							array(
+								'min' => 0,
+								'max' => 100,
+							)
+						) ?? 80 ),
+						'distance' => (float) ( Sanitizer::number(
+							$params['distance'] ?? 40,
+							array(
+								'min' => 5,
+								'max' => 100,
+							)
+						) ?? 40 ),
 					);
 				}
 				if ( 'pin' === $key ) {
-					$ratio = static fn( $v, int $d ): int => (int) ( Sanitizer::number( $v ?? $d, array( 'min' => 0, 'max' => 100, 'integer' => true ) ) ?? $d );
+					$ratio = static fn( $v, int $d ): int => (int) ( Sanitizer::number(
+						$v ?? $d,
+						array(
+							'min'     => 0,
+							'max'     => 100,
+							'integer' => true,
+						)
+					) ?? $d );
 					return array(
 						'group'          => 'pin',
 						'id'             => $id,
 						'key'            => $key,
 						'effect'         => $effect,
-						'distance'       => (int) ( Sanitizer::number( $params['distance'] ?? 240, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 240 ),
-						'distanceMobile' => (int) ( Sanitizer::number( $params['distanceMobile'] ?? 160, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 160 ),
+						'distance'       => (int) ( Sanitizer::number(
+							$params['distance'] ?? 240,
+							array(
+								'min'     => 100,
+								'max'     => 1000,
+								'integer' => true,
+							)
+						) ?? 240 ),
+						'distanceMobile' => (int) ( Sanitizer::number(
+							$params['distanceMobile'] ?? 160,
+							array(
+								'min'     => 100,
+								'max'     => 1000,
+								'integer' => true,
+							)
+						) ?? 160 ),
 						'pinOnMobile'    => false !== ( $params['pinOnMobile'] ?? true ),
 						'enter'          => Sanitizer::enum( $params['enter'] ?? 'fade', self::PIN_ENTER ) ?? 'fade',
 						'enterRatio'     => $ratio( $params['enterRatio'] ?? null, 20 ),
@@ -286,7 +408,14 @@ final class Fx {
 						'id'     => $id,
 						'key'    => $key,
 						'effect' => $effect,
-						'offset' => isset( $params['offset'] ) ? Sanitizer::length( $params['offset'], array( 'units' => array( 'px', 'rem', 'vh' ), 'min' => 0, 'max' => 1000 ) ) : null,
+						'offset' => isset( $params['offset'] ) ? Sanitizer::length(
+							$params['offset'],
+							array(
+								'units' => array( 'px', 'rem', 'vh' ),
+								'min'   => 0,
+								'max'   => 1000,
+							)
+						) : null,
 					);
 				}
 				return null;
@@ -304,7 +433,13 @@ final class Fx {
 						'effect' => $effect,
 						'scale'  => null,
 						'lift'   => null,
-						'blur'   => (float) ( Sanitizer::number( $params['blur'] ?? 10, array( 'min' => 0, 'max' => 40 ) ) ?? 10 ),
+						'blur'   => (float) ( Sanitizer::number(
+							$params['blur'] ?? 10,
+							array(
+								'min' => 0,
+								'max' => 40,
+							)
+						) ?? 10 ),
 					);
 				}
 				if ( ! isset( $defaults[ $key ] ) ) {
@@ -315,13 +450,31 @@ final class Fx {
 					'id'     => $id,
 					'key'    => $key,
 					'effect' => $effect,
-					'scale'  => 'zoom' === $key ? (float) ( Sanitizer::number( $params['scale'] ?? $defaults['zoom'], array( 'min' => 0.5, 'max' => 2 ) ) ?? $defaults['zoom'] ) : null,
-					'lift'   => 'lift' === $key ? (float) ( Sanitizer::number( $params['lift'] ?? $defaults['lift'], array( 'min' => -60, 'max' => 60 ) ) ?? $defaults['lift'] ) : null,
+					'scale'  => 'zoom' === $key ? (float) ( Sanitizer::number(
+						$params['scale'] ?? $defaults['zoom'],
+						array(
+							'min' => 0.5,
+							'max' => 2,
+						)
+					) ?? $defaults['zoom'] ) : null,
+					'lift'   => 'lift' === $key ? (float) ( Sanitizer::number(
+						$params['lift'] ?? $defaults['lift'],
+						array(
+							'min' => -60,
+							'max' => 60,
+						)
+					) ?? $defaults['lift'] ) : null,
 				);
 		}
 		return null;
 	}
 
+	/**
+	 * Return the group containing the requested effect.
+	 *
+	 * @param string $prefix Prefix.
+	 * @param string $key Storage or property key.
+	 */
 	private static function group_of( string $prefix, string $key ): string {
 		switch ( $prefix ) {
 			case 'reveal':
@@ -345,7 +498,10 @@ final class Fx {
 	}
 
 	/**
-	 * @param array<string,mixed> $effect
+	 * Return the permitted targets for the supplied effect.
+	 *
+	 * @param array<string,mixed> $effect Effect definition.
+	 * @param string              $block_name Registered block name.
 	 */
 	private function targets( array $effect, string $block_name ): bool {
 		$targets = $effect['targets'] ?? array( '*' );
@@ -353,7 +509,9 @@ final class Fx {
 	}
 
 	/**
-	 * @param array<string,mixed> $raw
+	 * Normalize the static appearance effects.
+	 *
+	 * @param array<string,mixed> $raw Untrusted input value.
 	 * @return array<string,mixed>
 	 */
 	private function static_looks( array $raw ): array {
@@ -370,7 +528,14 @@ final class Fx {
 		}
 
 		if ( isset( $raw['glow'] ) && is_array( $raw['glow'] ) ) {
-			$size = Sanitizer::number( $raw['glow']['size'] ?? 12, array( 'min' => 1, 'max' => 80, 'integer' => true ) );
+			$size = Sanitizer::number(
+				$raw['glow']['size'] ?? 12,
+				array(
+					'min'     => 1,
+					'max'     => 80,
+					'integer' => true,
+				)
+			);
 			if ( null !== $size && $size > 0 ) {
 				$out['glow'] = array(
 					'size'  => $size . 'px',
@@ -384,7 +549,13 @@ final class Fx {
 			if ( is_string( $background ) && '' !== $background ) {
 				$out['overlay'] = array(
 					'background' => $background,
-					'opacity'    => (float) ( Sanitizer::number( $raw['overlay']['opacity'] ?? 0.5, array( 'min' => 0, 'max' => 1 ) ) ?? 0.5 ),
+					'opacity'    => (float) ( Sanitizer::number(
+						$raw['overlay']['opacity'] ?? 0.5,
+						array(
+							'min' => 0,
+							'max' => 1,
+						)
+					) ?? 0.5 ),
 				);
 			}
 		}

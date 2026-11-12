@@ -11,18 +11,27 @@ namespace WPNeco\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registry of setting definitions (design §6.1).
+ */
 final class Registry {
 
 	public const TYPES  = array( 'length', 'color', 'gradient', 'background', 'enum', 'boolean', 'number', 'integer', 'ms', 'font', 'shadow', 'easing', 'url', 'slug', 'text', 'css' );
 	public const SCOPES = array( 'site', 'template', 'page', 'block' );
 	public const LEVELS = array( 'basic', 'advanced', 'expert' );
 
-	/** @var array<string,array<string,mixed>> */
+	/**
+	 * Definitions.
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
 	private array $definitions = array();
 
 	/**
 	 * Load definitions from a JSON file: { "settings": [ {...}, ... ] }.
 	 *
+	 * @param string $file Local file path.
+	 * @param string $module Module identifier.
 	 * @return int Number of definitions registered.
 	 */
 	public function load_file( string $file, string $module ): int {
@@ -43,7 +52,9 @@ final class Registry {
 	}
 
 	/**
-	 * @param array<string,mixed> $definition
+	 * Register a setting definition and its aliases.
+	 *
+	 * @param array<string,mixed> $definition Setting definition.
 	 */
 	public function register( array $definition ): bool {
 		$id = $definition['id'] ?? null;
@@ -83,7 +94,7 @@ final class Registry {
 			$css['properties'] = $strings( $definition['css']['properties'] ?? array() );
 		}
 
-		$search = isset( $definition['search'] ) && is_array( $definition['search'] ) ? $definition['search'] : array();
+		$search  = isset( $definition['search'] ) && is_array( $definition['search'] ) ? $definition['search'] : array();
 		$applies = isset( $definition['appliesTo'] ) && is_array( $definition['appliesTo'] ) ? $definition['appliesTo'] : array();
 
 		$this->definitions[ $id ] = array(
@@ -116,6 +127,9 @@ final class Registry {
 	}
 
 	/**
+	 * Return the entry identified by the supplied key.
+	 *
+	 * @param string $id Identifier to look up.
 	 * @return array<string,mixed>|null
 	 */
 	public function get( string $id ): ?array {
@@ -123,6 +137,8 @@ final class Registry {
 	}
 
 	/**
+	 * Return the registered entries.
+	 *
 	 * @return array<string,array<string,mixed>>
 	 */
 	public function all(): array {
@@ -132,6 +148,7 @@ final class Registry {
 	/**
 	 * Definitions that apply to a block type.
 	 *
+	 * @param string $block_name Registered block name.
 	 * @return array<string,array<string,mixed>>
 	 */
 	public function for_block( string $block_name ): array {
@@ -147,6 +164,8 @@ final class Registry {
 	 * Japanese has no word boundaries, so the query is matched as a whole phrase first and
 	 * then by character bigrams; ASCII terms are matched by prefix of each word.
 	 *
+	 * @param string $query Search query.
+	 * @param int    $limit Maximum number of results.
 	 * @return array<int,array{id:string,score:float}>
 	 */
 	public function search( string $query, int $limit = 20 ): array {
@@ -194,18 +213,31 @@ final class Registry {
 		}
 		usort(
 			$results,
-			static fn( array $a, array $b ): int => $b['score'] <=> $a['score'] ?: strcmp( $a['id'], $b['id'] )
+			static function ( array $a, array $b ): int {
+				$score_order = $b['score'] <=> $a['score'];
+				return 0 !== $score_order ? $score_order : strcmp( $a['id'], $b['id'] );
+			}
 		);
 		return array_slice( $results, 0, max( 1, $limit ) );
 	}
 
+	/**
+	 * Normalize search text, including Japanese kana and whitespace.
+	 *
+	 * @param string $text Text.
+	 */
 	private static function normalize( string $text ): string {
 		$text = function_exists( 'mb_convert_kana' ) ? mb_convert_kana( $text, 'asKV', 'UTF-8' ) : $text;
 		$text = mb_strtolower( $text, 'UTF-8' );
 		return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 	}
 
-	/** Share of the term's character bigrams found in the text (0..1). */
+	/**
+	 * Share of the term's character bigrams found in the text (0..1).
+	 *
+	 * @param string $term Term.
+	 * @param string $text Text.
+	 */
 	private static function bigram_overlap( string $term, string $text ): float {
 		$length = mb_strlen( $term );
 		if ( $length < 2 ) {

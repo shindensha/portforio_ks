@@ -31,23 +31,94 @@ use WPNeco\Core\Style\StyleCompiler;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Plugin bootstrap and service access.
+ */
 final class Plugin {
 
+	/**
+	 * Instance.
+	 *
+	 * @var Plugin|null
+	 */
 	private static ?Plugin $instance = null;
 
+	/**
+	 * Modules.
+	 *
+	 * @var ModuleManager
+	 */
 	private ModuleManager $modules;
+	/**
+	 * Registry.
+	 *
+	 * @var Registry
+	 */
 	private Registry $registry;
+	/**
+	 * Store.
+	 *
+	 * @var Store
+	 */
 	private Store $store;
+	/**
+	 * Resolver.
+	 *
+	 * @var Resolver
+	 */
 	private Resolver $resolver;
+	/**
+	 * Styles.
+	 *
+	 * @var StyleCompiler
+	 */
 	private StyleCompiler $styles;
+	/**
+	 * Assets.
+	 *
+	 * @var AssetManager
+	 */
 	private AssetManager $assets;
+	/**
+	 * Secrets.
+	 *
+	 * @var Secrets
+	 */
 	private Secrets $secrets;
+	/**
+	 * Http.
+	 *
+	 * @var SafeHttp
+	 */
 	private SafeHttp $http;
+	/**
+	 * Lock.
+	 *
+	 * @var Lock
+	 */
 	private Lock $lock;
+	/**
+	 * Logger.
+	 *
+	 * @var Logger
+	 */
 	private Logger $logger;
+	/**
+	 * Migrator.
+	 *
+	 * @var Migrator
+	 */
 	private Migrator $migrator;
+	/**
+	 * Caps.
+	 *
+	 * @var Caps
+	 */
 	private Caps $caps;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 */
 	private function __construct() {
 		$this->logger   = new Logger();
 		$this->caps     = new Caps();
@@ -63,6 +134,9 @@ final class Plugin {
 		$this->http     = new SafeHttp( $this->modules, $this->logger );
 	}
 
+	/**
+	 * Return the shared plugin instance.
+	 */
 	public static function instance(): Plugin {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -70,7 +144,9 @@ final class Plugin {
 		return self::$instance;
 	}
 
-	/** Hooked on plugins_loaded. */
+	/**
+	 * Hooked on plugins_loaded.
+	 */
 	public static function boot(): void {
 		$plugin = self::instance();
 
@@ -111,9 +187,13 @@ final class Plugin {
 		 *
 		 * @param Plugin $plugin Plugin instance.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Preserve the public slash-namespaced hook API.
 		do_action( 'neco/loaded', $plugin );
 	}
 
+	/**
+	 * Initialize activation data.
+	 */
 	public static function activate(): void {
 		$plugin = self::instance();
 		$plugin->caps->grant_defaults();
@@ -123,56 +203,95 @@ final class Plugin {
 		$plugin->modules->run_lifecycle( 'activate', $plugin );
 	}
 
+	/**
+	 * Release runtime resources on deactivation.
+	 */
 	public static function deactivate(): void {
 		$plugin = self::instance();
 		$plugin->modules->discover();
 		$plugin->modules->run_lifecycle( 'deactivate', $plugin );
 	}
 
+	/**
+	 * Return the module manager.
+	 */
 	public function modules(): ModuleManager {
 		return $this->modules;
 	}
 
+	/**
+	 * Return the settings registry.
+	 */
 	public function registry(): Registry {
 		return $this->registry;
 	}
 
+	/**
+	 * Return the settings store.
+	 */
 	public function store(): Store {
 		return $this->store;
 	}
 
+	/**
+	 * Return the settings resolver.
+	 */
 	public function resolver(): Resolver {
 		return $this->resolver;
 	}
 
+	/**
+	 * Return the CSS compiler.
+	 */
 	public function styles(): StyleCompiler {
 		return $this->styles;
 	}
 
+	/**
+	 * Return the asset manager.
+	 */
 	public function assets(): AssetManager {
 		return $this->assets;
 	}
 
+	/**
+	 * Return the secret storage service.
+	 */
 	public function secrets(): Secrets {
 		return $this->secrets;
 	}
 
+	/**
+	 * Return the HTTP gateway.
+	 */
 	public function http(): SafeHttp {
 		return $this->http;
 	}
 
+	/**
+	 * Return the lock service.
+	 */
 	public function lock(): Lock {
 		return $this->lock;
 	}
 
+	/**
+	 * Return the audit logger.
+	 */
 	public function logger(): Logger {
 		return $this->logger;
 	}
 
+	/**
+	 * Return the schema migrator.
+	 */
 	public function migrator(): Migrator {
 		return $this->migrator;
 	}
 
+	/**
+	 * Return the capability service.
+	 */
 	public function caps(): Caps {
 		return $this->caps;
 	}

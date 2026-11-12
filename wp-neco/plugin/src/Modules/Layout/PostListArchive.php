@@ -25,6 +25,9 @@ use WPNeco\Core\Style\StableId;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * F07 method ②: change how the post archives look (design §7.8.4).
+ */
 final class PostListArchive {
 
 	/** Template slug => label. */
@@ -36,6 +39,8 @@ final class PostListArchive {
 	/* ------------------------------------------------------------------ State */
 
 	/**
+	 * Return the stored post list management state.
+	 *
 	 * @return array{templates:array<string,string>,options:array<string,mixed>}
 	 */
 	public static function state(): array {
@@ -55,7 +60,9 @@ final class PostListArchive {
 	}
 
 	/**
-	 * @param array{templates:array<string,string>,options:array<string,mixed>} $state
+	 * Persist the post list management state.
+	 *
+	 * @param array{templates:array<string,string>,options:array<string,mixed>} $state Stored state.
 	 */
 	private static function save_state( array $state ): void {
 		$site                                  = get_option( 'neco_site', array() );
@@ -69,11 +76,20 @@ final class PostListArchive {
 
 	/* ------------------------------------------------------------------ Templates */
 
+	/**
+	 * Build the theme-scoped template identifier.
+	 *
+	 * @param string $slug Registered slug.
+	 */
 	private static function template_id( string $slug ): string {
 		return get_stylesheet() . '//' . $slug;
 	}
 
-	/** The user's customized template post, if any. */
+	/**
+	 * The user's customized template post, if any.
+	 *
+	 * @param string $slug Registered slug.
+	 */
 	private static function custom_post( string $slug ): ?\WP_Post {
 		$template = get_block_template( self::template_id( $slug ), 'wp_template' );
 		if ( ! $template || 'custom' !== $template->source || empty( $template->wp_id ) ) {
@@ -85,6 +101,8 @@ final class PostListArchive {
 
 	/**
 	 * Markup of the theme's own template file (before any customization).
+	 *
+	 * @param string $slug Registered slug.
 	 */
 	private static function theme_content( string $slug ): string {
 		$file = get_block_theme_folders()['wp_template'] ?? 'templates';
@@ -101,6 +119,7 @@ final class PostListArchive {
 	/**
 	 * Status of one archive template.
 	 *
+	 * @param string $slug Registered slug.
 	 * @return string theme | ok | customized | missing-block | no-loop
 	 *   theme:         not customized yet; the first run customizes it.
 	 *   ok:            customized by WP-NECO and the managed loop is there.
@@ -127,7 +146,8 @@ final class PostListArchive {
 	/**
 	 * First Query Loop that shows the main query (inherit), with its path.
 	 *
-	 * @param array<int,array<string,mixed>> $blocks
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 * @param array                          $path Path to the requested value.
 	 * @return int[]|null Index path to the block.
 	 */
 	public static function find_inherit( array $blocks, array $path = array() ): ?array {
@@ -146,9 +166,11 @@ final class PostListArchive {
 	}
 
 	/**
-	 * @param array<int,array<string,mixed>> $blocks
-	 * @param int[]                          $path
-	 * @param array<string,mixed>            $replacement
+	 * Replace a block at the supplied path in a block tree.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 * @param int[]                          $path Path to the requested value.
+	 * @param array<string,mixed>            $replacement Replacement.
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function replace_at( array $blocks, array $path, array $replacement ): array {
@@ -166,7 +188,8 @@ final class PostListArchive {
 	/**
 	 * What applying would do to each template (for the confirmation screen).
 	 *
-	 * @param string[] $slugs
+	 * @param string[] $slugs Slugs.
+	 * @param bool     $replace_customized Replace customized.
 	 * @return array<string,string> slug => create | update | replace | skip-customized | skip-missing | skip-no-loop
 	 */
 	public static function plan( array $slugs, bool $replace_customized ): array {
@@ -195,11 +218,9 @@ final class PostListArchive {
 	/**
 	 * Apply the options to the chosen archive templates.
 	 *
-	 * @param array<string,mixed> $options
-	 * @param string[]            $slugs
-	 * @param bool                $replace_customized Explicit choice to replace the post loop of a
-	 *                                                template the user customized (or whose managed
-	 *                                                loop was removed).
+	 * @param array<string,mixed> $options Configuration options.
+	 * @param string[]            $slugs Slugs.
+	 * @param bool                $replace_customized Explicit choice to replace the post loop of a template the user customized (or whose managed loop was removed).
 	 * @return array<string,string>|\WP_Error slug => what was done (see plan()).
 	 */
 	public static function apply( array $options, array $slugs, bool $replace_customized = false ) {
@@ -243,6 +264,11 @@ final class PostListArchive {
 	}
 
 	/**
+	 * Persist managed template block content.
+	 *
+	 * @param string        $slug Registered slug.
+	 * @param string        $content Block content.
+	 * @param \WP_Post|null $post Post being processed.
 	 * @return true|\WP_Error
 	 */
 	private static function save_template( string $slug, string $content, ?\WP_Post $post ) {
@@ -282,6 +308,7 @@ final class PostListArchive {
 	/**
 	 * Back to the theme's template: deletes the customization, but only one WP-NECO manages.
 	 *
+	 * @param string $slug Registered slug.
 	 * @return true|\WP_Error
 	 */
 	public static function reset( string $slug ) {
@@ -305,6 +332,8 @@ final class PostListArchive {
 
 	/**
 	 * Number of posts and order for the archive views WP-NECO manages.
+	 *
+	 * @param \WP_Query $query Search query.
 	 */
 	public static function pre_get_posts( \WP_Query $query ): void {
 		if ( is_admin() || ! $query->is_main_query() || $query->is_feed() || $query->is_search() ) {

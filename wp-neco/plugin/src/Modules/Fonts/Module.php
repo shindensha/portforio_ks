@@ -18,6 +18,9 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Fonts module — フォント (design §7.6, M1: Font Library route and bring-your-own fonts).
+ */
 final class Module extends BaseModule {
 
 	public const OPTION = 'neco_fonts';
@@ -30,8 +33,16 @@ final class Module extends BaseModule {
 		'mono'   => 'ui-monospace, SFMono-Regular, Menlo, Consolas, "BIZ UDGothic", monospace',
 	);
 
+	/**
+	 * Usage.
+	 *
+	 * @var UsageCollector
+	 */
 	private UsageCollector $usage;
 
+	/**
+	 * Register the module’s features.
+	 */
 	public function register(): void {
 		$this->usage = new UsageCollector();
 		$this->usage->hooks();
@@ -48,20 +59,30 @@ final class Module extends BaseModule {
 		( new FontsScreen() )->hooks();
 	}
 
-	/** @return array{google:bool} */
+	/**
+	 * Return the effective settings.
+	 *
+	 * @return array{google:bool}
+	 */
 	public static function settings(): array {
 		$raw = get_option( self::OPTION, array() );
 		return array( 'google' => is_array( $raw ) && ! empty( $raw['google'] ) );
 	}
 
-	/** Hides the Google Fonts collection unless the site chose to use it (D-23). */
+	/**
+	 * Hides the Google Fonts collection unless the site chose to use it (D-23).
+	 */
 	public static function collections(): void {
 		if ( ! self::settings()['google'] && function_exists( 'wp_unregister_font_collection' ) ) {
 			wp_unregister_font_collection( 'google-fonts' );
 		}
 	}
 
-	/** Which fallback group a family belongs to, from its name. */
+	/**
+	 * Which fallback group a family belongs to, from its name.
+	 *
+	 * @param string $family Family.
+	 */
 	public static function group_of( string $family ): string {
 		if ( preg_match( '/mono|code|等幅/i', $family ) ) {
 			return 'mono';
@@ -75,7 +96,11 @@ final class Module extends BaseModule {
 		return 'gothic';
 	}
 
-	/** Appends the fallback stack when a family list does not end with a generic family. */
+	/**
+	 * Appends the fallback stack when a family list does not end with a generic family.
+	 *
+	 * @param string $value Value to process.
+	 */
 	public static function with_fallback( string $value ): string {
 		$value = trim( $value );
 		if ( '' === $value || 0 === strpos( $value, 'var(' ) ) {
@@ -88,7 +113,9 @@ final class Module extends BaseModule {
 	}
 
 	/**
-	 * @param \WP_Theme_JSON_Data $data
+	 * Add fallbacks.
+	 *
+	 * @param \WP_Theme_JSON_Data $data Data to process.
 	 * @return \WP_Theme_JSON_Data
 	 */
 	public static function with_fallbacks( $data ) {
@@ -122,9 +149,17 @@ final class Module extends BaseModule {
 			return $data;
 		}
 		$json['settings']['typography']['fontFamilies'] = array_is_list( $families ) ? $lists[ null ] : $lists;
-		return $data->update_with( array( 'version' => $json['version'] ?? 3, 'settings' => array( 'typography' => array( 'fontFamilies' => $json['settings']['typography']['fontFamilies'] ) ) ) );
+		return $data->update_with(
+			array(
+				'version'  => $json['version'] ?? 3,
+				'settings' => array( 'typography' => array( 'fontFamilies' => $json['settings']['typography']['fontFamilies'] ) ),
+			)
+		);
 	}
 
+	/**
+	 * Print font faces used by the current page.
+	 */
 	public function print_font_faces(): void {
 		if ( ! class_exists( '\WP_Font_Face_Resolver' ) ) {
 			return;

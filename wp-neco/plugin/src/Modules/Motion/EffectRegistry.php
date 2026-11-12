@@ -9,24 +9,47 @@ namespace WPNeco\Modules\Motion;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Effect dictionary (design §7.2.2). Reads data/effects/*.json.
+ */
 final class EffectRegistry {
 
 	public const LAYERS   = array( 'static', 'interact', 'anim' );
 	public const STATUSES = array( 'planned', 'ready' );
 
+	/**
+	 * Dir.
+	 *
+	 * @var string
+	 */
 	private string $dir;
 
-	/** @var array<string,array<string,mixed>>|null */
+	/**
+	 * Effects.
+	 *
+	 * @var array<string,array<string,mixed>>|null
+	 */
 	private ?array $effects = null;
 
-	/** @var array<int,array{id:string,label:string,css:string}>|null */
+	/**
+	 * Easings.
+	 *
+	 * @var array<int,array{id:string,label:string,css:string}>|null
+	 */
 	private ?array $easings = null;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param string $dir Local directory path.
+	 */
 	public function __construct( string $dir ) {
 		$this->dir = trailingslashit( $dir );
 	}
 
 	/**
+	 * Return the registered entries.
+	 *
 	 * @return array<string,array<string,mixed>>
 	 */
 	public function all(): array {
@@ -56,11 +79,15 @@ final class EffectRegistry {
 		 *
 		 * @param array<string,array<string,mixed>> $effects Effects keyed by id.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Preserve the public slash-namespaced hook API.
 		$this->effects = (array) apply_filters( 'neco/motion/effects', $this->effects );
 		return $this->effects;
 	}
 
 	/**
+	 * Return the entry identified by the supplied key.
+	 *
+	 * @param string $id Identifier to look up.
 	 * @return array<string,mixed>|null
 	 */
 	public function get( string $id ): ?array {
@@ -68,6 +95,8 @@ final class EffectRegistry {
 	}
 
 	/**
+	 * Return the supported motion easing definitions.
+	 *
 	 * @return array<int,array{id:string,label:string,css:string}>
 	 */
 	public function easings(): array {
@@ -92,7 +121,9 @@ final class EffectRegistry {
 	}
 
 	/**
-	 * @param mixed $effect
+	 * Normalize and validate the supplied values.
+	 *
+	 * @param mixed $effect Effect definition.
 	 * @return array<string,mixed>|null
 	 */
 	private function normalize( $effect ): ?array {

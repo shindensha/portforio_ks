@@ -10,15 +10,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$neco_items = array(); // Each: array( label, url|'' ).
+$neco_items = array(); // Each item contains a label and an optional URL.
 
 if ( ! empty( $attributes['showHome'] ) ) {
 	$neco_items[] = array( (string) ( $attributes['homeLabel'] ?? 'ホーム' ), home_url( '/' ) );
 }
 
 $neco_term_chain = static function ( WP_Term $term ) use ( &$neco_items ): void {
-	foreach ( array_reverse( get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ) as $ancestor_id ) {
-		$ancestor = get_term( $ancestor_id, $term->taxonomy );
+	foreach ( array_reverse( get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' ) ) as $neco_ancestor_id ) {
+		$ancestor = get_term( $neco_ancestor_id, $term->taxonomy );
 		if ( $ancestor instanceof WP_Term ) {
 			$neco_items[] = array( $ancestor->name, (string) get_term_link( $ancestor ) );
 		}
@@ -42,8 +42,8 @@ if ( $neco_is_editor_preview ) {
 	$neco_post = get_queried_object();
 	if ( $neco_post instanceof WP_Post ) {
 		if ( is_post_type_hierarchical( $neco_post->post_type ) ) {
-			foreach ( array_reverse( get_post_ancestors( $neco_post ) ) as $ancestor_id ) {
-				$neco_items[] = array( get_the_title( $ancestor_id ), (string) get_permalink( $ancestor_id ) );
+			foreach ( array_reverse( get_post_ancestors( $neco_post ) ) as $neco_ancestor_id ) {
+				$neco_items[] = array( get_the_title( $neco_ancestor_id ), (string) get_permalink( $neco_ancestor_id ) );
 			}
 		} elseif ( 'post' === $neco_post->post_type ) {
 			$neco_categories = get_the_category( $neco_post->ID );

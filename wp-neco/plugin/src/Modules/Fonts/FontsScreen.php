@@ -13,16 +13,25 @@ use WPNeco\Core\Admin\AdminPage;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Displays installed fonts, Japanese previews, usage and provider settings.
+ */
 final class FontsScreen {
 
 	public const PAGE   = 'wp-neco-fonts';
 	public const ACTION = 'neco_fonts_settings';
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'save' ) );
 	}
 
+	/**
+	 * Register the administration menu.
+	 */
 	public function menu(): void {
 		$hook = add_submenu_page( AdminPage::SLUG, __( 'フォント', 'wp-neco' ), __( 'フォント', 'wp-neco' ), 'neco_manage_fonts', self::PAGE, array( $this, 'render' ) );
 		if ( $hook ) {
@@ -31,26 +40,44 @@ final class FontsScreen {
 		}
 	}
 
+	/**
+	 * Print font faces for the administration preview.
+	 */
 	public static function preview_faces(): void {
 		if ( function_exists( 'wp_print_font_faces' ) ) {
 			wp_print_font_faces();
 		}
 	}
 
+	/**
+	 * Validate and persist the submitted settings.
+	 */
 	public function save(): void {
 		if ( ! current_user_can( 'neco_manage_fonts' ) ) {
 			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
 		}
 		check_admin_referer( self::ACTION );
 		update_option( Module::OPTION, array( 'google' => ! empty( $_POST['google'] ) ), false );
-		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, 'updated' => 1 ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'    => self::PAGE,
+					'updated' => 1,
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
+	/**
+	 * Render the requested content.
+	 */
 	public function render(): void {
 		if ( ! current_user_can( 'neco_manage_fonts' ) ) {
 			return;
 		}
+		// phpcs:ignore PHPCompatibility.Extensions.RemovedExtensions.famRemoved -- Calls our font catalogue method, not the removed FAM extension.
 		$families = UsageCollector::families();
 		$global   = array_flip( UsageCollector::global_slugs() );
 		$sample   = '永遠の言葉 Typography 0123456789「、。！？」';

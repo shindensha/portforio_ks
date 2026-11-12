@@ -14,14 +14,29 @@ use WPNeco\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Base class for WP-NECO modules.
+ */
 abstract class Module {
 
+	/**
+	 * Plugin.
+	 *
+	 * @var Plugin
+	 */
 	protected Plugin $plugin;
 
-	/** @var array<string,mixed> Parsed module.json. */
+	/**
+	 * Manifest.
+	 *
+	 * @var array<string,mixed> Parsed module.json.
+	 */
 	protected array $manifest;
 
 	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Plugin              $plugin Shared plugin services.
 	 * @param array<string,mixed> $manifest Parsed module.json.
 	 */
 	public function __construct( Plugin $plugin, array $manifest ) {
@@ -29,20 +44,32 @@ abstract class Module {
 		$this->manifest = $manifest;
 	}
 
+	/**
+	 * Return the module identifier.
+	 */
 	public function id(): string {
 		return (string) $this->manifest['id'];
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * Return the module manifest.
+	 *
+	 * @return array<string,mixed>
+	 */
 	public function manifest(): array {
 		return $this->manifest;
 	}
 
-	/** Absolute path of the module's asset directory (modules/<id>/). */
+	/**
+	 * Absolute path of the module's asset directory (modules/<id>/).
+	 */
 	public function dir(): string {
 		return NECO_DIR . 'modules/' . $this->id() . '/';
 	}
 
+	/**
+	 * Return the module asset URL.
+	 */
 	public function url(): string {
 		return NECO_URL . 'modules/' . $this->id() . '/';
 	}

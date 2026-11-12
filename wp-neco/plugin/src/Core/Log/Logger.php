@@ -14,18 +14,26 @@ use WPNeco\Core\Security\Secrets;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Audit log for important changes (modules, settings, outbound requests).
+ */
 final class Logger {
 
 	public const TABLE          = 'neco_log';
 	public const RETENTION_DAYS = 90;
 
+	/**
+	 * Return the audit log table name.
+	 */
 	public static function table(): string {
 		global $wpdb;
 		return $wpdb->prefix . self::TABLE;
 	}
 
 	/**
-	 * @param string              $event   Dot separated event name, e.g. "module.toggle".
+	 * Write an audit event with secret values removed.
+	 *
+	 * @param string              $event Dot separated event name, e.g. "module.toggle".
 	 * @param array<string,mixed> $context Extra data. Secret-looking keys are redacted.
 	 */
 	public function log( string $event, array $context = array() ): void {
@@ -53,6 +61,10 @@ final class Logger {
 	}
 
 	/**
+	 * Return the most recent audit log entries.
+	 *
+	 * @param int    $limit Maximum number of results.
+	 * @param string $event_prefix Event prefix.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function recent( int $limit = 50, string $event_prefix = '' ): array {
@@ -83,6 +95,9 @@ final class Logger {
 		return is_array( $rows ) ? $rows : array();
 	}
 
+	/**
+	 * Delete audit log entries outside the retention period.
+	 */
 	public function cleanup(): void {
 		global $wpdb;
 
@@ -94,6 +109,9 @@ final class Logger {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", gmdate( 'Y-m-d H:i:s', time() - self::RETENTION_DAYS * DAY_IN_SECONDS ) ) );
 	}
 
+	/**
+	 * Check whether the audit log table exists.
+	 */
 	private function table_exists(): bool {
 		static $exists = null;
 		if ( null === $exists || false === $exists ) {

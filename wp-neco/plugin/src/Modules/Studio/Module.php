@@ -16,6 +16,9 @@ use WPNeco\Core\Settings\Context;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Studio module — 編集体験 (design §7.1).
+ */
 final class Module extends BaseModule {
 
 	public const EDITOR_HANDLE = 'neco-studio-editor';
@@ -23,6 +26,9 @@ final class Module extends BaseModule {
 	/** Default fixed blocks of the quick inserter's top row. */
 	public const DEFAULT_FIXED = array( 'core/paragraph', 'core/heading', 'core/image', 'core/list' );
 
+	/**
+	 * Attach the module’s runtime hooks.
+	 */
 	public function boot(): void {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 90 );
@@ -53,15 +59,29 @@ final class Module extends BaseModule {
 		return array(
 			'postEditUrl' => $can_post ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
 			'templateUrl' => $can_theme && is_string( $_wp_current_template_id ) && '' !== $_wp_current_template_id
-				? add_query_arg( array( 'p' => '/wp_template/' . $_wp_current_template_id, 'canvas' => 'edit' ), $editor )
+				? add_query_arg(
+					array(
+						'p'      => '/wp_template/' . $_wp_current_template_id,
+						'canvas' => 'edit',
+					),
+					$editor
+				)
 				: '',
 			// "{part}" is replaced with the part slug (header / footer) by the script.
-			'partUrl'     => $can_theme ? add_query_arg( array( 'p' => '/wp_template_part/' . get_stylesheet() . '//{part}', 'canvas' => 'edit' ), $editor ) : '',
+			'partUrl'     => $can_theme ? add_query_arg(
+				array(
+					'p'      => '/wp_template_part/' . get_stylesheet() . '//{part}',
+					'canvas' => 'edit',
+				),
+				$editor
+			) : '',
 		);
 	}
 
 	/**
-	 * @param \WP_Admin_Bar $bar
+	 * Add the Studio entry to the administration toolbar.
+	 *
+	 * @param \WP_Admin_Bar $bar WordPress admin bar.
 	 */
 	public function admin_bar( $bar ): void {
 		if ( ! $this->pick_targets() ) {
@@ -80,13 +100,24 @@ final class Module extends BaseModule {
 		);
 	}
 
-	/** Small front-end script for the pick mode; only for users who can edit the page. */
+	/**
+	 * Small front-end script for the pick mode; only for users who can edit the page.
+	 */
 	public function enqueue_pick(): void {
 		$targets = $this->pick_targets();
 		if ( ! $targets ) {
 			return;
 		}
-		wp_enqueue_script( 'neco-studio-pick', $this->url() . 'assets/pick.js', array(), NECO_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script(
+			'neco-studio-pick',
+			$this->url() . 'assets/pick.js',
+			array(),
+			NECO_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 		wp_enqueue_style( 'neco-studio-pick', $this->url() . 'assets/pick.css', array(), NECO_VERSION );
 		wp_add_inline_script(
 			'neco-studio-pick',
@@ -101,7 +132,11 @@ final class Module extends BaseModule {
 		);
 	}
 
-	/** @return string[] */
+	/**
+	 * Return the four configured quick inserter block names.
+	 *
+	 * @return string[]
+	 */
 	public static function fixed_blocks(): array {
 		$site  = get_option( 'neco_site', array() );
 		$saved = is_array( $site ) ? ( $site['studio']['quickInserter']['fixed'] ?? null ) : null;
@@ -117,6 +152,9 @@ final class Module extends BaseModule {
 		);
 	}
 
+	/**
+	 * Enqueue the block editor assets.
+	 */
 	public function enqueue_editor(): void {
 		$asset_file = NECO_DIR . 'build/studio-editor.asset.php';
 		if ( ! is_readable( $asset_file ) ) {
@@ -134,8 +172,8 @@ final class Module extends BaseModule {
 		$site     = array();
 		foreach ( $registry->all() as $id => $definition ) {
 			if ( in_array( 'site', $definition['scopes'], true ) ) {
-				$resolved     = $resolver->resolve( $id, new Context() );
-				$site[ $id ]  = $resolved ? array(
+				$resolved    = $resolver->resolve( $id, new Context() );
+				$site[ $id ] = $resolved ? array(
 					'value' => $resolved['value'],
 					'layer' => $resolved['layer'],
 				) : null;

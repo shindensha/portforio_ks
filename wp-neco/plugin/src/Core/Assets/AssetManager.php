@@ -14,23 +14,38 @@ namespace WPNeco\Core\Assets;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Loads front-end assets only for features used by the current request.
+ */
 final class AssetManager {
 
-	/** @var array<string,array{style:string,module:string,deps:string[],version:string}> */
+	/**
+	 * Features.
+	 *
+	 * @var array<string,array{style:string,module:string,deps:string[],version:string}>
+	 */
 	private array $features = array();
 
-	/** @var array<string,bool> */
+	/**
+	 * Used.
+	 *
+	 * @var array<string,bool>
+	 */
 	private array $used = array();
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_used' ), 15 );
 		add_action( 'wp_footer', array( $this, 'enqueue_used' ), 1 );
 	}
 
 	/**
-	 * @param string              $key  Feature key, e.g. "effect:reveal".
-	 * @param array<string,mixed> $args style: URL of a CSS file, module: URL of a script module,
-	 *                                  deps: other feature keys, version: cache-busting string.
+	 * Register an asset feature and its dependencies.
+	 *
+	 * @param string              $key Feature key, e.g. "effect:reveal".
+	 * @param array<string,mixed> $args style: URL of a CSS file, module: URL of a script module, deps: other feature keys, version: cache-busting string.
 	 */
 	public function register_feature( string $key, array $args ): void {
 		if ( ! preg_match( '/^[a-z0-9]+(?::[a-z0-9._-]+)+$/', $key ) ) {
@@ -44,7 +59,11 @@ final class AssetManager {
 		);
 	}
 
-	/** Mark a feature as used on the current page. Unknown features are ignored. */
+	/**
+	 * Mark a feature as used on the current page. Unknown features are ignored.
+	 *
+	 * @param string $key Storage or property key.
+	 */
 	public function use( string $key ): void {
 		if ( ! isset( $this->features[ $key ] ) || isset( $this->used[ $key ] ) ) {
 			return;
@@ -59,15 +78,27 @@ final class AssetManager {
 		}
 	}
 
+	/**
+	 * Check whether the feature is used by this request.
+	 *
+	 * @param string $key Storage or property key.
+	 */
 	public function is_used( string $key ): bool {
 		return isset( $this->used[ $key ] );
 	}
 
-	/** @return string[] */
+	/**
+	 * Return the asset feature keys used by this request.
+	 *
+	 * @return string[]
+	 */
 	public function used(): array {
 		return array_keys( $this->used );
 	}
 
+	/**
+	 * Enqueue assets for the features used by this request.
+	 */
 	public function enqueue_used(): void {
 		foreach ( $this->used as $key => $done ) {
 			if ( $done ) {

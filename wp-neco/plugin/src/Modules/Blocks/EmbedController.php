@@ -24,6 +24,9 @@ use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * POST neco/v1/embed/resolve — works out how to show a pasted URL (F02, design §7.3.4).
+ */
 final class EmbedController extends BaseController {
 
 	public const CACHE_TTL = DAY_IN_SECONDS;
@@ -31,12 +34,25 @@ final class EmbedController extends BaseController {
 	/** Cache key prefix. Bumped when the stored result format changes (v2: oEmbed markup). */
 	public const CACHE_PREFIX = 'neco_embed2_';
 
+	/**
+	 * Http.
+	 *
+	 * @var SafeHttp
+	 */
 	private SafeHttp $http;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param SafeHttp $http Outbound HTTP gateway.
+	 */
 	public function __construct( SafeHttp $http ) {
 		$this->http = $http;
 	}
 
+	/**
+	 * Register this controller’s REST routes.
+	 */
 	public function register_routes(): void {
 		$this->route(
 			'/embed/resolve',
@@ -55,6 +71,9 @@ final class EmbedController extends BaseController {
 	}
 
 	/**
+	 * Resolve an allowed URL into a cached embed or link card response.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<string,mixed>
 	 */
 	public function resolve( WP_REST_Request $request ): array {
@@ -74,6 +93,7 @@ final class EmbedController extends BaseController {
 	/**
 	 * YouTube / Vimeo: id from the URL itself, no request needed.
 	 *
+	 * @param string $url URL to process.
 	 * @return array<string,mixed>|null
 	 */
 	public static function video( string $url ): ?array {
@@ -101,6 +121,7 @@ final class EmbedController extends BaseController {
 	/**
 	 * Other providers WordPress already knows (no discovery on arbitrary sites).
 	 *
+	 * @param string $url URL to process.
 	 * @return array<string,mixed>|null
 	 */
 	private function oembed( string $url ): ?array {
@@ -130,6 +151,7 @@ final class EmbedController extends BaseController {
 	 * Link card from Open Graph / title tags. The request goes through SafeHttp (HTTPS,
 	 * public addresses only, size and redirect limits).
 	 *
+	 * @param string $url URL to process.
 	 * @return array<string,mixed>|null
 	 */
 	private function card( string $url ): ?array {
@@ -164,6 +186,9 @@ final class EmbedController extends BaseController {
 	}
 
 	/**
+	 * Extract link card metadata from an HTML document.
+	 *
+	 * @param string $html Rendered HTML.
 	 * @return array{title:string,description:string,image:string,siteName:string}
 	 */
 	public static function parse_meta( string $html ): array {
@@ -199,6 +224,9 @@ final class EmbedController extends BaseController {
 	}
 
 	/**
+	 * Build a link card fallback response.
+	 *
+	 * @param string $url URL to process.
 	 * @return array<string,mixed>
 	 */
 	private static function link( string $url ): array {

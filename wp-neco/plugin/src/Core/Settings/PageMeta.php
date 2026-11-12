@@ -15,6 +15,9 @@ use WPNeco\Core\Security\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Registers the _neco_page post meta for the block editor (design §6.2, §15.2).
+ */
 final class PageMeta {
 
 	public const KEY = Store::PAGE_META;
@@ -28,10 +31,16 @@ final class PageMeta {
 		'transparentHeader' => array( 'inherit', 'on', 'off' ),
 	);
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'init', array( $this, 'register' ), 20 );
 	}
 
+	/**
+	 * Register the page settings metadata with WordPress.
+	 */
 	public function register(): void {
 		$display_properties = array();
 		foreach ( self::DISPLAY as $key => $options ) {
@@ -72,10 +81,10 @@ final class PageMeta {
 								'additionalProperties' => false,
 								'properties'           => array(
 									'height' => array(
-										'type'                 => array( 'string', 'object' ),
-										'maxLength'            => 200,
+										'type'       => array( 'string', 'object' ),
+										'maxLength'  => 200,
 										'additionalProperties' => false,
-										'properties'           => array(
+										'properties' => array(
 											'base'   => $length,
 											'tablet' => $length,
 											'mobile' => $length,
@@ -91,7 +100,9 @@ final class PageMeta {
 	}
 
 	/**
-	 * @param mixed $value
+	 * Validate the page settings metadata before storage.
+	 *
+	 * @param mixed $value Value to process.
 	 * @return array<string,mixed>
 	 */
 	public static function sanitize( $value ): array {
@@ -120,7 +131,15 @@ final class PageMeta {
 
 		if ( isset( $value['header'] ) ) {
 			$height = isset( $value['header']['height'] )
-				? Sanitizer::sanitize_responsive( 'length', $value['header']['height'], array( 'units' => array( 'px', 'rem', 'vh' ), 'min' => 32, 'max' => 240 ) )
+				? Sanitizer::sanitize_responsive(
+					'length',
+					$value['header']['height'],
+					array(
+						'units' => array( 'px', 'rem', 'vh' ),
+						'min'   => 32,
+						'max'   => 240,
+					)
+				)
 				: null;
 			if ( null !== $height ) {
 				$out['header'] = array( 'height' => $height );

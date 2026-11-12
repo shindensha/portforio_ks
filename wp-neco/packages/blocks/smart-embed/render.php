@@ -33,7 +33,7 @@ if ( 'youtube' === $neco_kind && preg_match( '/^[A-Za-z0-9_-]{11}$/', $neco_vide
 	$neco_src = 'https://player.vimeo.com/video/' . $neco_video_id . '?dnt=1';
 }
 
-$neco_figure_open = static function ( string $extra ) use ( $neco_ratio ): string {
+$neco_figure_open  = static function ( string $extra ) use ( $neco_ratio ): string {
 	return '<figure ' . get_block_wrapper_attributes(
 		array(
 			'class' => 'neco-embed ' . $extra,
@@ -49,7 +49,16 @@ if ( '' !== $neco_src ) {
 	echo $neco_figure_open( 'is-video is-' . esc_attr( $neco_kind ) . ( ! empty( $attributes['facade'] ) ? ' is-facade' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 
 	if ( ! empty( $attributes['facade'] ) ) {
-		$neco_poster = ! empty( $attributes['posterId'] ) ? wp_get_attachment_image( (int) $attributes['posterId'], 'large', false, array( 'class' => 'neco-embed__poster', 'alt' => '', 'loading' => 'lazy' ) ) : '';
+		$neco_poster = ! empty( $attributes['posterId'] ) ? wp_get_attachment_image(
+			(int) $attributes['posterId'],
+			'large',
+			false,
+			array(
+				'class'   => 'neco-embed__poster',
+				'alt'     => '',
+				'loading' => 'lazy',
+			)
+		) : '';
 		$neco_play   = add_query_arg( 'autoplay', '1', $neco_src );
 		// Without JavaScript this is a normal link to the original page.
 		printf(
@@ -82,7 +91,16 @@ if ( 'oembed' === $neco_kind ) {
 		echo $neco_figure_open( $neco_classes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		if ( ! empty( $attributes['facade'] ) ) {
 			$neco_provider_name = '' !== $neco_provider ? $neco_provider : (string) wp_parse_url( $neco_url, PHP_URL_HOST );
-			$neco_poster        = ! empty( $attributes['posterId'] ) ? wp_get_attachment_image( (int) $attributes['posterId'], 'large', false, array( 'class' => 'neco-embed__poster', 'alt' => '', 'loading' => 'lazy' ) ) : '';
+			$neco_poster        = ! empty( $attributes['posterId'] ) ? wp_get_attachment_image(
+				(int) $attributes['posterId'],
+				'large',
+				false,
+				array(
+					'class'   => 'neco-embed__poster',
+					'alt'     => '',
+					'loading' => 'lazy',
+				)
+			) : '';
 			// The stored markup sits in an inert <template>: nothing loads until the visitor asks for it.
 			// Without JavaScript the facade is a normal link to the original page.
 			printf(
@@ -113,7 +131,7 @@ if ( 'card' === $neco_kind && '' !== $neco_title ) {
 	printf(
 		'<a class="neco-embed__card" href="%1$s" target="_blank" rel="noopener">%2$s<span class="neco-embed__body"><span class="neco-embed__title">%3$s</span>%4$s<span class="neco-embed__site">%5$s</span></span></a>',
 		esc_url( $neco_url ),
-		'' !== $neco_image ? '<img class="neco-embed__image" src="' . $neco_image . '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '',
+		'' !== $neco_image ? '<img class="neco-embed__image" src="' . esc_url( $neco_image, array( 'https' ) ) . '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '',
 		esc_html( $neco_title ),
 		! empty( $attributes['description'] ) ? '<span class="neco-embed__description">' . esc_html( (string) $attributes['description'] ) . '</span>' : '',
 		esc_html( (string) ( $attributes['siteName'] ?? wp_parse_url( $neco_url, PHP_URL_HOST ) ) )

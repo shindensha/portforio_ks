@@ -19,6 +19,27 @@
 		<exclude name="WordPress.Files.FileName"/>
 	</rule>
 	<rule ref="PHPCompatibilityWP"/>
+	<!-- Registered by Core/Security/Caps::grant_defaults(). -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="neco_manage_settings"/>
+				<element value="neco_edit_site_design"/>
+				<element value="neco_edit_custom_css"/>
+				<element value="neco_manage_presets"/>
+				<element value="neco_edit_effects"/>
+				<element value="neco_manage_fonts"/>
+				<element value="neco_manage_ads"/>
+				<element value="neco_place_ads"/>
+				<element value="neco_translate"/>
+				<element value="neco_translate_bulk"/>
+				<element value="neco_use_assist"/>
+				<element value="neco_manage_assist"/>
+				<element value="neco_send_feedback"/>
+				<element value="neco_manage_spam"/>
+			</property>
+		</properties>
+	</rule>
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">

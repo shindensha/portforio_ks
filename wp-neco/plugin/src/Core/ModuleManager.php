@@ -13,21 +13,53 @@ use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Discovers modules, resolves dependencies and loads the enabled ones.
+ */
 final class ModuleManager {
 
 	public const OPTION = 'neco_modules';
 
+	/**
+	 * Modules dir.
+	 *
+	 * @var string
+	 */
 	private string $modules_dir;
+	/**
+	 * Logger.
+	 *
+	 * @var Logger
+	 */
 	private Logger $logger;
 
-	/** @var array<string,array<string,mixed>> id => manifest */
+	/**
+	 * Manifests.
+	 *
+	 * @var array<string,array<string,mixed>> id => manifest
+	 */
 	private array $manifests = array();
 
-	/** @var array<string,Module> id => loaded module */
+	/**
+	 * Loaded.
+	 *
+	 * @var array<string,Module> id => loaded module
+	 */
 	private array $loaded = array();
 
+	/**
+	 * Discovered.
+	 *
+	 * @var bool
+	 */
 	private bool $discovered = false;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param string $modules_dir Modules dir.
+	 * @param Logger $logger Audit logger.
+	 */
 	public function __construct( string $modules_dir, Logger $logger ) {
 		$this->modules_dir = trailingslashit( $modules_dir );
 		$this->logger      = $logger;
@@ -56,6 +88,9 @@ final class ModuleManager {
 	}
 
 	/**
+	 * Read and validate a module manifest.
+	 *
+	 * @param string $file Local file path.
 	 * @return array<string,mixed>|null
 	 */
 	private function read_manifest( string $file ): ?array {
@@ -98,6 +133,8 @@ final class ModuleManager {
 	}
 
 	/**
+	 * Return all module manifests.
+	 *
 	 * @return array<string,array<string,mixed>>
 	 */
 	public function manifests(): array {
@@ -106,6 +143,9 @@ final class ModuleManager {
 	}
 
 	/**
+	 * Return the module manifest.
+	 *
+	 * @param string $id Identifier to look up.
 	 * @return array<string,mixed>|null
 	 */
 	public function manifest( string $id ): ?array {
@@ -133,16 +173,30 @@ final class ModuleManager {
 		return $states;
 	}
 
+	/**
+	 * Check whether the module is enabled.
+	 *
+	 * @param string $id Identifier to look up.
+	 */
 	public function is_enabled( string $id ): bool {
 		$states = $this->states();
 		return ! empty( $states[ $id ] );
 	}
 
-	/** Enabled and actually loaded in this request (dependencies satisfied). */
+	/**
+	 * Enabled and actually loaded in this request (dependencies satisfied).
+	 *
+	 * @param string $id Identifier to look up.
+	 */
 	public function is_active( string $id ): bool {
 		return isset( $this->loaded[ $id ] );
 	}
 
+	/**
+	 * Return the loaded module identified by its ID.
+	 *
+	 * @param string $id Identifier to look up.
+	 */
 	public function get( string $id ): ?Module {
 		return $this->loaded[ $id ] ?? null;
 	}
@@ -150,6 +204,7 @@ final class ModuleManager {
 	/**
 	 * Reasons why a module cannot run right now. Empty array means it can.
 	 *
+	 * @param string                  $id Identifier to look up.
 	 * @param array<string,bool>|null $states States to check against (defaults to stored states).
 	 * @return string[]
 	 */
@@ -185,6 +240,7 @@ final class ModuleManager {
 	/**
 	 * Enabled modules that require the given module.
 	 *
+	 * @param string $id Identifier to look up.
 	 * @return string[] Module ids.
 	 */
 	public function dependents( string $id ): array {
@@ -199,6 +255,8 @@ final class ModuleManager {
 
 	/**
 	 * Instantiate, register and boot enabled modules in dependency order.
+	 *
+	 * @param Plugin $plugin Shared plugin services.
 	 */
 	public function load_enabled( Plugin $plugin ): void {
 		$states = $this->states();
@@ -232,7 +290,10 @@ final class ModuleManager {
 	}
 
 	/**
-	 * @param array<string,mixed> $manifest
+	 * Construct the module class declared by its manifest.
+	 *
+	 * @param Plugin              $plugin Shared plugin services.
+	 * @param array<string,mixed> $manifest Module manifest.
 	 */
 	private function instantiate( Plugin $plugin, array $manifest ): ?Module {
 		$class = $manifest['class'];
@@ -274,6 +335,9 @@ final class ModuleManager {
 	/**
 	 * Switch a module on or off. Takes effect on the next request.
 	 *
+	 * @param string $id Identifier to look up.
+	 * @param bool   $enabled Whether to enable the feature.
+	 * @param Plugin $plugin Shared plugin services.
 	 * @return true|WP_Error
 	 */
 	public function set_enabled( string $id, bool $enabled, Plugin $plugin ) {
@@ -344,7 +408,8 @@ final class ModuleManager {
 	/**
 	 * Cron hooks declared in module.json are always cleared when a module is switched off.
 	 *
-	 * @param array<string,mixed> $manifest
+	 * @param array<string,mixed> $manifest Module manifest.
+	 * @param bool                $enabled Whether to enable the feature.
 	 */
 	private function unschedule_cron( array $manifest, bool $enabled ): void {
 		if ( $enabled ) {
@@ -357,6 +422,9 @@ final class ModuleManager {
 
 	/**
 	 * Run activate()/deactivate() on every enabled module (plugin activation/deactivation).
+	 *
+	 * @param string $method HTTP method.
+	 * @param Plugin $plugin Shared plugin services.
 	 */
 	public function run_lifecycle( string $method, Plugin $plugin ): void {
 		if ( ! in_array( $method, array( 'activate', 'deactivate' ), true ) ) {

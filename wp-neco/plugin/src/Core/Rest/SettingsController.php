@@ -17,16 +17,38 @@ use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * GET neco/v1/settings/registry — setting definitions for the editor.
+ */
 final class SettingsController extends BaseController {
 
+	/**
+	 * Registry.
+	 *
+	 * @var Registry
+	 */
 	private Registry $registry;
+	/**
+	 * Resolver.
+	 *
+	 * @var Resolver
+	 */
 	private Resolver $resolver;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Registry $registry Settings registry.
+	 * @param Resolver $resolver Settings resolver.
+	 */
 	public function __construct( Registry $registry, Resolver $resolver ) {
 		$this->registry = $registry;
 		$this->resolver = $resolver;
 	}
 
+	/**
+	 * Register this controller’s REST routes.
+	 */
 	public function register_routes(): void {
 		$this->route( '/settings/registry', WP_REST_Server::READABLE, array( $this, 'registry' ), $this->require_cap( 'edit_posts' ) );
 		$this->route(
@@ -87,6 +109,9 @@ final class SettingsController extends BaseController {
 	}
 
 	/**
+	 * Check access to a setting resolution context.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return true|WP_Error
 	 */
 	public function can_resolve( WP_REST_Request $request ) {
@@ -99,6 +124,8 @@ final class SettingsController extends BaseController {
 	}
 
 	/**
+	 * Return the public setting registry definitions.
+	 *
 	 * @return array<string,mixed>
 	 */
 	public function registry(): array {
@@ -109,6 +136,9 @@ final class SettingsController extends BaseController {
 	}
 
 	/**
+	 * Return registry settings matching the search request.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function search( WP_REST_Request $request ): array {
@@ -129,6 +159,9 @@ final class SettingsController extends BaseController {
 	}
 
 	/**
+	 * Return a resolved setting and its source metadata.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<string,mixed>
 	 */
 	public function resolve( WP_REST_Request $request ): array {

@@ -19,22 +19,42 @@ use WpOrg\Requests\Iri;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * The single gateway for server-side outbound requests made by WP-NECO (design §11.3).
+ */
 final class SafeHttp {
 
+	/**
+	 * Modules.
+	 *
+	 * @var ModuleManager
+	 */
 	private ModuleManager $modules;
+	/**
+	 * Logger.
+	 *
+	 * @var Logger
+	 */
 	private Logger $logger;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param ModuleManager $modules Module manager.
+	 * @param Logger        $logger Audit logger.
+	 */
 	public function __construct( ModuleManager $modules, Logger $logger ) {
 		$this->modules = $modules;
 		$this->logger  = $logger;
 	}
 
 	/**
+	 * Send an HTTP request after validating the destination and policy.
+	 *
 	 * @param string              $module Module id making the request.
 	 * @param string              $method GET or POST.
-	 * @param string              $url    Absolute https URL.
-	 * @param array<string,mixed> $args   headers, body, timeout (s), max_bytes, redirects.
-	 *                                    Redirects are followed only for GET without custom headers or a body.
+	 * @param string              $url Absolute https URL.
+	 * @param array<string,mixed> $args headers, body, timeout (s), max_bytes, redirects. Redirects are followed only for GET without custom headers or a body.
 	 * @return array{status:int,headers:array<string,string>,body:string}|WP_Error
 	 */
 	public function request( string $module, string $method, string $url, array $args = array() ) {
@@ -71,7 +91,7 @@ final class SafeHttp {
 					'user-agent'          => 'WP-NECO/' . NECO_VERSION,
 				)
 			);
-			$status = wp_remote_retrieve_response_code( $response );
+			$status   = wp_remote_retrieve_response_code( $response );
 
 			$this->logger->log(
 				'http.request',
@@ -111,7 +131,13 @@ final class SafeHttp {
 		);
 	}
 
-	/** @return string|WP_Error The approved host, or an error before any HTTP request is sent. */
+	/**
+	 * Validate the URL, allowed host and resolved IP addresses.
+	 *
+	 * @param string $module Module identifier.
+	 * @param string $url URL to process.
+	 * @return string|WP_Error The approved host, or an error before any HTTP request is sent.
+	 */
 	private function validate_target( string $module, string $url ) {
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || empty( $parts['host'] ) || 'https' !== strtolower( $parts['scheme'] ?? '' ) || isset( $parts['user'] ) || isset( $parts['pass'] ) || 443 !== ( $parts['port'] ?? 443 ) || preg_match( '/[\x00-\x20\\\\]/', $url ) ) {
@@ -119,7 +145,13 @@ final class SafeHttp {
 		}
 		$host = strtolower( $parts['host'] );
 		if ( ! $this->host_allowed( $module, $host ) ) {
-			$this->logger->log( 'http.blocked', array( 'module' => $module, 'host' => $host ) );
+			$this->logger->log(
+				'http.blocked',
+				array(
+					'module' => $module,
+					'host'   => $host,
+				)
+			);
 			return new WP_Error( 'neco_http_host', __( 'このモジュールに許可されていない通信先です。', 'wp-neco' ) );
 		}
 		if ( ! $this->is_public_host( $host ) ) {
@@ -128,6 +160,11 @@ final class SafeHttp {
 		return $host;
 	}
 
+	/**
+	 * Check that a host resolves exclusively to public IP addresses.
+	 *
+	 * @param string $host Destination host.
+	 */
 	private function is_public_host( string $host ): bool {
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
 			return false !== filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE );
@@ -136,6 +173,7 @@ final class SafeHttp {
 			return false;
 		}
 		$ipv4 = gethostbynamel( $host );
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Resolver warnings are suppressed; a failed lookup is rejected immediately below.
 		$ipv6 = @dns_get_record( $host, DNS_AAAA );
 		if ( ! $ipv4 || false === $ipv6 ) {
 			return false;
@@ -150,6 +188,9 @@ final class SafeHttp {
 
 	/**
 	 * Exact host match, or "*.example.com" wildcard declared in module.json.
+	 *
+	 * @param string $module Module identifier.
+	 * @param string $host Destination host.
 	 */
 	public function host_allowed( string $module, string $host ): bool {
 		$manifest = $this->modules->manifest( $module );
@@ -163,6 +204,7 @@ final class SafeHttp {
 		 * @param string[] $hosts  Allowed hosts.
 		 * @param string   $module Module id.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- Preserve the public slash-namespaced hook API.
 		$allowed = (array) apply_filters( 'neco/http/allowed_hosts', $manifest['externalHosts'], $module );
 		foreach ( $allowed as $pattern ) {
 			if ( ! is_string( $pattern ) || '' === $pattern ) {

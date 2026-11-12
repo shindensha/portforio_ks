@@ -24,25 +24,59 @@ use WP_HTML_Tag_Processor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Page-level display switches (F11, design §7.8.3) and header behaviour (§7.8.5).
+ */
 final class Display {
 
+	/**
+	 * Resolver.
+	 *
+	 * @var Resolver
+	 */
 	private Resolver $resolver;
+	/**
+	 * Assets.
+	 *
+	 * @var AssetManager
+	 */
 	private AssetManager $assets;
 
-	/** @var string[] Stack of block names being rendered (with template part areas). */
+	/**
+	 * Stack.
+	 *
+	 * @var string[] Stack of block names being rendered (with template part areas).
+	 */
 	private array $stack = array();
 
-	/** @var array<string,string> Template part id => area. */
+	/**
+	 * Areas.
+	 *
+	 * @var array<string,string> Template part id => area.
+	 */
 	private array $areas = array();
 
-	/** @var array<string,string>|null Resolved switches for the current request. */
+	/**
+	 * Switches.
+	 *
+	 * @var array<string,string>|null Resolved switches for the current request.
+	 */
 	private ?array $switches = null;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Resolver     $resolver Settings resolver.
+	 * @param AssetManager $assets Asset manager.
+	 */
 	public function __construct( Resolver $resolver, AssetManager $assets ) {
 		$this->resolver = $resolver;
 		$this->assets   = $assets;
 	}
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'pre_render_block', array( $this, 'skip_parts' ), 10, 2 );
 		add_filter( 'render_block_data', array( $this, 'enter' ), 10, 1 );
@@ -87,7 +121,9 @@ final class Display {
 		return is_string( $_wp_current_template_id ) ? $_wp_current_template_id : '';
 	}
 
-	/** Reset between requests (tests render several pages in one process). */
+	/**
+	 * Reset between requests (tests render several pages in one process).
+	 */
 	public function reset(): void {
 		$this->switches = null;
 		$this->stack    = array();
@@ -96,7 +132,7 @@ final class Display {
 	/**
 	 * Hidden header/footer parts are skipped before anything inside them renders.
 	 *
-	 * @param string|null         $pre   Short-circuit value.
+	 * @param string|null         $pre Short-circuit value.
 	 * @param array<string,mixed> $block Parsed block.
 	 * @return string|null
 	 */
@@ -113,7 +149,9 @@ final class Display {
 	}
 
 	/**
-	 * @param array<string,mixed> $block
+	 * Track the block currently being rendered.
+	 *
+	 * @param array<string,mixed> $block Block being processed.
 	 * @return array<string,mixed>
 	 */
 	public function enter( array $block ): array {
@@ -126,8 +164,10 @@ final class Display {
 	}
 
 	/**
-	 * @param string              $html
-	 * @param array<string,mixed> $block
+	 * Restore the parent block rendering context.
+	 *
+	 * @param string              $html Rendered HTML.
+	 * @param array<string,mixed> $block Block being processed.
 	 */
 	public function leave( string $html, array $block ): string {
 		$name = (string) ( $block['blockName'] ?? '' );
@@ -160,7 +200,8 @@ final class Display {
 	/**
 	 * Adds header behaviour classes to the header part's top-level group.
 	 *
-	 * @param array<string,mixed> $block
+	 * @param string              $html Rendered HTML.
+	 * @param array<string,mixed> $block Block being processed.
 	 */
 	private function header_group( string $html, array $block ): string {
 		$settings = self::header_settings( $block['attrs']['necoHeader'] ?? null );
@@ -198,7 +239,9 @@ final class Display {
 	}
 
 	/**
-	 * @param mixed $raw
+	 * Resolve header settings in the current rendering context.
+	 *
+	 * @param mixed $raw Untrusted input value.
 	 * @return array{sticky:bool,shrink:bool,transparent:bool,hideOnScroll:string}
 	 */
 	public static function header_settings( $raw ): array {
@@ -212,7 +255,9 @@ final class Display {
 	}
 
 	/**
-	 * @param string[] $classes
+	 * Add body classes for the active display settings.
+	 *
+	 * @param string[] $classes Classes.
 	 * @return string[]
 	 */
 	public function body_class( array $classes ): array {
@@ -226,6 +271,11 @@ final class Display {
 		return $classes;
 	}
 
+	/**
+	 * Check whether a post occurs within the selected hierarchy.
+	 *
+	 * @param string $name Registered name.
+	 */
 	private function inside( string $name ): bool {
 		return in_array( $name, $this->stack, true );
 	}
@@ -233,7 +283,7 @@ final class Display {
 	/**
 	 * Area of a template part block: from its attributes, or from the stored template part.
 	 *
-	 * @param array<string,mixed> $attrs
+	 * @param array<string,mixed> $attrs Block attributes.
 	 */
 	private function area( array $attrs ): string {
 		if ( ! empty( $attrs['area'] ) && is_string( $attrs['area'] ) ) {
