@@ -115,6 +115,22 @@ final class Renderer {
 
 			$data['data-neco-rv']      = $reveal['key'];
 			$data['data-neco-reduced'] = $reveal['effect']['reducedMotion'];
+			// Timeline (§7.2.6): page → plays on load, hero → when its slide is shown,
+			// scene → at the scroll percent of the scene. Start / end replace delay / duration.
+			$timeline = $reveal['timeline'] ?? null;
+			if ( is_array( $timeline ) ) {
+				$reveal['trigger'] = array(
+					'page'  => 'load',
+					'hero'  => 'slide',
+					'scene' => 'scene',
+				)[ $timeline['scope'] ];
+				if ( 'scene' === $timeline['scope'] ) {
+					$data['data-neco-tl'] = $timeline['start'] . ' ' . $timeline['end'];
+				} else {
+					$reveal['delay']    = $timeline['start'];
+					$reveal['duration'] = max( 50, $timeline['end'] - $timeline['start'] );
+				}
+			}
 			if ( 'inview' !== $reveal['trigger'] ) {
 				$data['data-neco-trigger'] = $reveal['trigger'];
 			}

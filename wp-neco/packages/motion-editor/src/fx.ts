@@ -19,6 +19,14 @@ export interface FxItem {
 	trigger?: string;
 	effect: string;
 	params?: Record< string, any >;
+	/** Timeline position (design §7.2.6); see timeline-model.ts. */
+	timeline?: {
+		scope: 'page' | 'hero' | 'scene';
+		start: number;
+		end: number;
+		rel?: 'none' | 'with' | 'after';
+		ref?: { block: string; fx: string };
+	};
 }
 
 export interface FxStatic {
@@ -284,7 +292,22 @@ export function computeOutput(
 			flags.push( ...def.flags );
 			out.classes.push( 'neco-rv' );
 			out.data[ 'data-neco-rv' ] = revealKey( id );
-			const p = reveal.params || {};
+			const p = { ...( reveal.params || {} ) };
+			const tl = reveal.timeline;
+			if ( tl && tl.scope !== 'scene' ) {
+				p.delay = tl.start;
+				p.duration = Math.max( 50, tl.end - tl.start );
+			}
+			if ( tl ) {
+				out.data[ 'data-neco-trigger' ] = {
+					page: 'load',
+					hero: 'slide',
+					scene: 'scene',
+				}[ tl.scope ];
+				if ( tl.scope === 'scene' ) {
+					out.data[ 'data-neco-tl' ] = `${ tl.start } ${ tl.end }`;
+				}
+			}
 			if ( typeof p.duration === 'number' ) {
 				out.style[ '--neco-rv-dur-user' ] = `${ p.duration }ms`;
 			}

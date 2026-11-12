@@ -87,6 +87,12 @@ function setup( hero: HTMLElement ): void {
 			dot.setAttribute( 'aria-current', i === next ? 'true' : 'false' )
 		);
 		current = next;
+		// Timeline (§7.2.6): effects inside the slide replay when it becomes active.
+		hero.dispatchEvent(
+			new CustomEvent( 'neco:slide', {
+				detail: { index: next, slide: slides[ next ] },
+			} )
+		);
 		// Only announce changes the visitor asked for (not every autoplay step).
 		live.textContent = announce
 			? `スライド ${ next + 1 } / ${ slides.length }`

@@ -228,15 +228,40 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
 							label={ __( '長さ（ミリ秒）', 'wp-neco' ) }
-							value={ reveal.params?.duration }
+							value={
+								reveal.timeline &&
+								reveal.timeline.scope !== 'scene'
+									? reveal.timeline.end -
+									  reveal.timeline.start
+									: reveal.params?.duration
+							}
 							initialPosition={ 800 }
 							min={ 0 }
 							max={ 5000 }
 							step={ 50 }
 							allowReset
-							onChange={ ( duration?: number ) =>
-								update( 'reveal', reveal, { duration } )
-							}
+							onChange={ ( duration?: number ) => {
+								const tl = reveal.timeline;
+								if ( tl && tl.scope !== 'scene' ) {
+									// Same attribute as the timeline panel (two-way).
+									onChange(
+										setItem( fx, 'reveal', {
+											...reveal,
+											timeline: {
+												...tl,
+												end:
+													tl.start +
+													Math.max(
+														50,
+														duration ?? 800
+													),
+											},
+										} )
+									);
+									return;
+								}
+								update( 'reveal', reveal, { duration } );
+							} }
 						/>
 						<RangeControl
 							__nextHasNoMarginBottom
@@ -245,15 +270,47 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 								'開始までの待ち時間（ミリ秒）',
 								'wp-neco'
 							) }
-							value={ reveal.params?.delay }
+							value={
+								reveal.timeline &&
+								reveal.timeline.scope !== 'scene'
+									? reveal.timeline.start
+									: reveal.params?.delay
+							}
+							help={
+								reveal.timeline
+									? __(
+											'タイムラインで管理しています。タイムラインの開始・長さと同じ値です。',
+											'wp-neco'
+									  )
+									: undefined
+							}
 							initialPosition={ 0 }
 							min={ 0 }
 							max={ 5000 }
 							step={ 50 }
 							allowReset
-							onChange={ ( delay?: number ) =>
-								update( 'reveal', reveal, { delay } )
-							}
+							onChange={ ( delay?: number ) => {
+								const tl = reveal.timeline;
+								if ( tl && tl.scope !== 'scene' ) {
+									const start = delay ?? 0;
+									onChange(
+										setItem( fx, 'reveal', {
+											...reveal,
+											timeline: {
+												...tl,
+												start,
+												end:
+													start +
+													( tl.end - tl.start ),
+												rel: 'none',
+												ref: undefined,
+											},
+										} )
+									);
+									return;
+								}
+								update( 'reveal', reveal, { delay } );
+							} }
 						/>
 						<RangeControl
 							__nextHasNoMarginBottom

@@ -5,7 +5,12 @@ import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { Fragment } from '@wordpress/element';
 import { InspectorControls } from '@wordpress/block-editor';
+import { registerPlugin } from '@wordpress/plugins';
+import { PluginMoreMenuItem } from '@wordpress/editor';
+import { useCommand } from '@wordpress/commands';
+import { __ } from '@wordpress/i18n';
 import { MotionPanel } from './panel';
+import { TimelineDock, toggleTimeline } from './timeline-panel';
 import { computeOutput, data, type FxAttr } from './fx';
 import './editor.css';
 
@@ -64,3 +69,27 @@ const withMotionPreview = createHigherOrderComponent(
 
 addFilter( 'editor.BlockEdit', 'neco/motion-panel', withMotionPanel );
 addFilter( 'editor.BlockListBlock', 'neco/motion-preview', withMotionPreview );
+
+function TimelinePlugin() {
+	useCommand( {
+		name: 'neco/timeline',
+		label: __( 'WP-NECO：タイムラインを開く・閉じる', 'wp-neco' ),
+		icon: 'clock' as any,
+		callback: ( { close }: { close: () => void } ) => {
+			close();
+			toggleTimeline();
+		},
+	} );
+	return (
+		<>
+			<PluginMoreMenuItem icon="clock" onClick={ () => toggleTimeline() }>
+				{ __( 'タイムライン（WP-NECO）', 'wp-neco' ) }
+			</PluginMoreMenuItem>
+			<TimelineDock />
+		</>
+	);
+}
+
+if ( data.canEdit ) {
+	registerPlugin( 'neco-timeline', { render: TimelinePlugin } );
+}

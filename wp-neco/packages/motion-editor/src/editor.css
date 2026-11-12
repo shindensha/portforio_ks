@@ -25,3 +25,168 @@
 .neco-motion-panel > .components-button.is-destructive {
 	margin-top: 12px;
 }
+
+/* ---------- Timeline dock (§7.2.6) ---------- */
+
+body.neco-timeline-open .interface-interface-skeleton {
+	bottom: var(--neco-timeline-h, 0px);
+}
+
+.neco-tl-host {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 100;
+	border-top: 1px solid #1e1e1e;
+	background: #fff;
+}
+
+.neco-tl {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	padding: 8px 12px;
+	font-size: 12px;
+}
+
+.neco-tl__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-bottom: 6px;
+}
+
+.neco-tl__head > :last-child {
+	margin-inline-start: auto;
+}
+
+.neco-tl__scope {
+	padding: 0 8px;
+	border-radius: 9px;
+	background: #f0f0f0;
+}
+
+.neco-tl__scrub {
+	width: 260px;
+}
+
+.neco-tl__ruler {
+	position: relative;
+	height: 18px;
+	margin-inline-start: 200px;
+	margin-inline-end: 330px;
+	border-bottom: 1px solid #ddd;
+	color: #757575;
+	font-size: 10px;
+}
+
+.neco-tl__ruler span {
+	position: absolute;
+	translate: -50% 0;
+	white-space: nowrap;
+}
+
+.neco-tl__playhead {
+	position: absolute;
+	top: 0;
+	bottom: -400px;
+	width: 1px;
+	background: #d63638;
+	pointer-events: none;
+}
+
+.neco-tl__rows {
+	flex: 1;
+	overflow: auto;
+}
+
+.neco-tl__row {
+	display: grid;
+	grid-template-columns: 200px 1fr 330px;
+	gap: 0;
+	align-items: center;
+	min-height: 32px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.neco-tl__row.has-problem .neco-tl__bar {
+	background: #d63638;
+}
+
+.neco-tl__label {
+	overflow: hidden;
+	padding: 0 8px 0 0;
+	border: 0;
+	background: none;
+	text-align: start;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.neco-tl__lane {
+	position: relative;
+	height: 22px;
+}
+
+.neco-tl__bar {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	min-width: 6px;
+	border-radius: 3px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+	cursor: grab;
+	touch-action: none;
+}
+
+.neco-tl__bar:focus-visible {
+	outline: 2px solid #1e1e1e;
+	outline-offset: 1px;
+}
+
+.neco-tl__time {
+	position: absolute;
+	inset: 0 10px;
+	overflow: hidden;
+	font-size: 10px;
+	line-height: 22px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.neco-tl__edge {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 8px;
+	cursor: ew-resize;
+}
+
+.neco-tl__edge.is-start {
+	left: 0;
+}
+
+.neco-tl__edge.is-end {
+	right: 0;
+}
+
+.neco-tl__fields {
+	display: flex;
+	gap: 4px;
+	align-items: center;
+	padding-inline-start: 8px;
+}
+
+.neco-tl__fields .components-text-control__input {
+	width: 72px;
+	min-height: 28px;
+	padding: 0 6px;
+}
+
+.neco-tl__empty {
+	color: #757575;
+}

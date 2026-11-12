@@ -254,6 +254,8 @@ function finish( el: HTMLElement ): void {
 	}
 }
 
+const finishTimers = new WeakMap< HTMLElement, number >();
+
 function play( el: HTMLElement ): void {
 	if ( el.classList.contains( 'is-neco-in' ) ) {
 		return;
@@ -264,7 +266,10 @@ function play( el: HTMLElement ): void {
 		readTime( el, '--neco-rv-dur', 800 ) +
 		readTime( el, '--neco-rv-delay', 0 ) +
 		Math.max( 0, units - 1 ) * readTime( el, '--neco-rv-stagger', 50 );
-	window.setTimeout( () => finish( el ), total + 120 );
+	finishTimers.set(
+		el,
+		window.setTimeout( () => finish( el ), total + 120 )
+	);
 }
 
 function setupReveal( el: HTMLElement ): void {
@@ -299,7 +304,18 @@ function setupReveal( el: HTMLElement ): void {
 	}
 
 	el.classList.add( 'is-neco-armed' );
-	if ( el.dataset.necoTrigger === 'load' || ! revealObserver ) {
+	if ( el.dataset.necoTrigger === 'slide' && setupSlideTimeline( el ) ) {
+		return;
+	}
+	if ( el.dataset.necoTrigger === 'scene' && setupSceneTimeline( el ) ) {
+		return;
+	}
+	if (
+		el.dataset.necoTrigger === 'load' ||
+		el.dataset.necoTrigger === 'slide' ||
+		el.dataset.necoTrigger === 'scene' ||
+		! revealObserver
+	) {
 		// Reading layout applies the armed state, so the transition starts from it.
 		// No requestAnimationFrame: content must not depend on frames being rendered.
 		void el.offsetWidth;
@@ -307,6 +323,91 @@ function setupReveal( el: HTMLElement ): void {
 		return;
 	}
 	revealObserver.observe( el );
+}
+
+/* ------------------------------------------------------------------ Timelines (§7.2.6) */
+
+/** Back to the armed (hidden) state so the entrance can play again. */
+function rearm( el: HTMLElement ): void {
+	window.clearTimeout( finishTimers.get( el ) );
+	el.classList.remove( 'is-neco-in', 'is-neco-done' );
+	el.classList.add( 'is-neco-armed' );
+	void el.offsetWidth;
+}
+
+const sceneTimers = new WeakMap< HTMLElement, number >();
+
+/**
+ * Entrances inside a hero slide play each time the slide is shown (the hero dispatches
+ * "neco:slide"). Returns false when the element is not in a carousel (then it plays on load).
+ * @param el
+ */
+function setupSlideTimeline( el: HTMLElement ): boolean {
+	const slide = el.closest< HTMLElement >( '.neco-hero-slide' );
+	const hero = slide?.closest< HTMLElement >( '.wp-block-neco-hero' );
+	if ( ! slide || ! hero ) {
+		return false;
+	}
+	const slides = Array.from(
+		hero.querySelectorAll< HTMLElement >( '.neco-hero-slide' )
+	);
+	if ( slides.length < 2 ) {
+		return false;
+	}
+	hero.addEventListener( 'neco:slide', ( event ) => {
+		const shown = ( event as CustomEvent ).detail?.slide;
+		if ( shown === slide ) {
+			rearm( el );
+			play( el );
+		} else if ( el.classList.contains( 'is-neco-in' ) ) {
+			// Ready to replay when this slide comes back.
+			window.setTimeout( () => rearm( el ), 900 );
+		}
+	} );
+	// The first slide is shown when the page loads.
+	if ( slides.indexOf( slide ) === 0 ) {
+		play( el );
+	}
+	return true;
+}
+
+/**
+ * Entrances inside a scroll scene play when the scene's progress passes their start (%) and
+ * go back when scrolling above it. --neco-tl-p (0…1 between start and end) is available for
+ * scrubbed styles. Returns false outside a scene (then it plays on load).
+ * @param el
+ */
+function setupSceneTimeline( el: HTMLElement ): boolean {
+	const scene = el.closest< HTMLElement >( '.wp-block-neco-scroll-scene' );
+	if ( ! scene ) {
+		return false;
+	}
+	const [ start, end ] = ( el.dataset.necoTl || '0 100' )
+		.split( ' ' )
+		.map( ( n ) => Number( n ) || 0 );
+	const apply = ( progress: number ) => {
+		const percent = progress * 100;
+		const local = Math.min(
+			1,
+			Math.max( 0, ( percent - start ) / Math.max( 1, end - start ) )
+		);
+		el.style.setProperty( '--neco-tl-p', local.toFixed( 3 ) );
+		if ( percent >= start && ! el.classList.contains( 'is-neco-in' ) ) {
+			window.clearTimeout( sceneTimers.get( el ) );
+			play( el );
+		} else if ( percent < start && el.classList.contains( 'is-neco-in' ) ) {
+			window.clearTimeout( sceneTimers.get( el ) );
+			sceneTimers.set(
+				el,
+				window.setTimeout( () => rearm( el ), 60 )
+			);
+		}
+	};
+	scene.addEventListener( 'neco:scene-progress', ( event ) =>
+		apply( Number( ( event as CustomEvent ).detail?.progress ) || 0 )
+	);
+	apply( Number( scene.dataset.necoProgress ?? 0 ) );
+	return true;
 }
 
 /* ------------------------------------------------------------------ Loops */

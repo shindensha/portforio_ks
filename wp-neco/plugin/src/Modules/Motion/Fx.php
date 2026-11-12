@@ -93,7 +93,7 @@ final class Fx {
 	public const PIN_ENTER  = array( 'none', 'fade', 'zoom-in', 'zoom-out', 'up', 'down', 'left', 'right', 'blur' );
 	public const PIN_MIDDLE = array( 'stay', 'zoom-in', 'zoom-out', 'up', 'down', 'left', 'right', 'rotate', 'blur' );
 
-	public const TRIGGERS_REVEAL = array( 'inview', 'load' );
+	public const TRIGGERS_REVEAL = array( 'inview', 'load', 'slide', 'scene' );
 
 	/**
 	 * Effects.
@@ -155,6 +155,34 @@ final class Fx {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Timeline of an entrance (design §7.2.6): scope page / hero in ms, scene in %.
+	 * Resolved start / end are stored by the editor; relations are kept for the editor only.
+	 *
+	 * @param mixed $raw Raw timeline.
+	 * @return array{scope:string,start:int,end:int}|null
+	 */
+	public static function timeline( $raw ): ?array {
+		if ( ! is_array( $raw ) ) {
+			return null;
+		}
+		$scope = Sanitizer::enum( $raw['scope'] ?? '', array( 'page', 'hero', 'scene' ) );
+		if ( null === $scope ) {
+			return null;
+		}
+		$max   = 'scene' === $scope ? 100 : 20000;
+		$start = (int) ( Sanitizer::number( $raw['start'] ?? 0, array( 'min' => 0, 'max' => $max, 'integer' => true ) ) ?? 0 );
+		$end   = (int) ( Sanitizer::number( $raw['end'] ?? $start, array( 'min' => 0, 'max' => $max, 'integer' => true ) ) ?? $start );
+		if ( $end <= $start ) {
+			$end = min( $max, $start + ( 'scene' === $scope ? 10 : 600 ) );
+		}
+		return array(
+			'scope' => $scope,
+			'start' => $start,
+			'end'   => $end,
+		);
 	}
 
 	/**
@@ -249,6 +277,7 @@ final class Fx {
 					) : null,
 					'easing'   => isset( $params['easing'] ) ? Sanitizer::easing( $params['easing'] ) : null,
 					'split'    => $split,
+					'timeline' => self::timeline( $item['timeline'] ?? null ),
 					'stagger'  => Sanitizer::number(
 						$params['stagger'] ?? null,
 						array(
