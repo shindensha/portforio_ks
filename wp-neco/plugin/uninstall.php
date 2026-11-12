@@ -33,6 +33,9 @@ foreach ( array( 'neco_log', 'neco_tr_jobs', 'neco_tr_items', 'neco_tr_memory' )
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time uninstall of a fixed plugin table; no result is cached.
 }
 
+// User settings of WP-NECO (agreement to send data to an AI provider).
+delete_metadata( 'user', 0, '_neco_assist_consent', '', true );
+
 // Roles added by WP-NECO.
 remove_role( 'neco_client_editor' );
 

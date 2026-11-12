@@ -1,0 +1,84 @@
+.neco-assist {
+	display: grid;
+	gap: 12px;
+}
+
+.neco-assist__log {
+	display: grid;
+	gap: 8px;
+	max-height: 420px;
+	overflow-y: auto;
+}
+
+.neco-assist__turn {
+	padding: 8px 10px;
+	border-radius: 6px;
+	white-space: pre-wrap;
+	word-break: break-word;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.neco-assist__turn.is-user {
+	background: #f0f0f1;
+	margin-left: 16px;
+}
+
+.neco-assist__turn.is-assistant {
+	background: #fff;
+	border: 1px solid #dcdcde;
+}
+
+.neco-assist__actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.neco-assist__muted {
+	color: #646970;
+	font-size: 12px;
+	margin: 0;
+}
+
+.neco-assist__local {
+	padding: 8px;
+	background: #f6f7f7;
+	border-radius: 4px;
+}
+
+.neco-assist__findings {
+	margin: 6px 0 0 16px;
+	list-style: disc;
+	font-size: 12px;
+}
+
+.neco-assist__findings .is-warn {
+	color: #b32d2e;
+}
+
+.neco-assist__modal {
+	max-width: 720px;
+}
+
+.neco-assist__preview {
+	max-height: 280px;
+	overflow: auto;
+	padding: 8px;
+	background: #f6f7f7;
+	white-space: pre-wrap;
+	word-break: break-word;
+	font-size: 12px;
+}
+
+.neco-assist__over {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.neco-assist__consent {
+	padding: 8px 12px;
+	border-left: 4px solid #2271b1;
+	background: #f0f6fc;
+	margin-bottom: 8px;
+}
