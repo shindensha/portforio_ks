@@ -16,7 +16,10 @@ const FUNCS: Record< string, ( ...args: number[] ) => number > = {
 	sqrt: Math.sqrt,
 	pow: Math.pow,
 	round: ( x: number, n = 0 ) => {
-		const k = Math.pow( 10, Math.max( 0, Math.min( 10, Math.floor( n ) ) ) );
+		const k = Math.pow(
+			10,
+			Math.max( 0, Math.min( 10, Math.floor( n ) ) )
+		);
 		return Math.round( x * k ) / k;
 	},
 	if: ( c: number, a: number, b: number ) => ( c ? a : b ),
@@ -73,7 +76,9 @@ export function compile( source: string ): Node {
 			if ( peek() === '(' ) {
 				const fn = FUNCS[ token.toLowerCase() ];
 				if ( ! fn ) {
-					throw new FormulaError( `関数「${ token }」は使えません。` );
+					throw new FormulaError(
+						`関数「${ token }」は使えません。`
+					);
 				}
 				take( '(' );
 				const args: Node[] = [];
@@ -90,7 +95,9 @@ export function compile( source: string ): Node {
 			return ( v ) => {
 				const value = v[ token ];
 				if ( typeof value !== 'number' || Number.isNaN( value ) ) {
-					throw new FormulaError( `「${ token }」という入力はありません。` );
+					throw new FormulaError(
+						`「${ token }」という入力はありません。`
+					);
 				}
 				return value;
 			};
@@ -112,12 +119,16 @@ export function compile( source: string ): Node {
 			const op = take();
 			const right = power();
 			const l = left;
-			left =
-				op === '*'
-					? ( v ) => l( v ) * right( v )
-					: op === '/'
-					? ( v ) => l( v ) / right( v )
-					: ( v ) => l( v ) % right( v );
+			switch ( op ) {
+				case '*':
+					left = ( v ) => l( v ) * right( v );
+					break;
+				case '/':
+					left = ( v ) => l( v ) / right( v );
+					break;
+				default:
+					left = ( v ) => l( v ) % right( v );
+			}
 		}
 		return left;
 	};
@@ -128,7 +139,9 @@ export function compile( source: string ): Node {
 			const right = term();
 			const l = left;
 			left =
-				op === '+' ? ( v ) => l( v ) + right( v ) : ( v ) => l( v ) - right( v );
+				op === '+'
+					? ( v ) => l( v ) + right( v )
+					: ( v ) => l( v ) - right( v );
 		}
 		return left;
 	};
@@ -162,7 +175,9 @@ export function compile( source: string ): Node {
 
 	const root = comparison();
 	if ( pos < list.length ) {
-		throw new FormulaError( `「${ list[ pos ] }」の位置が正しくありません。` );
+		throw new FormulaError(
+			`「${ list[ pos ] }」の位置が正しくありません。`
+		);
 	}
 	return root;
 }

@@ -16,7 +16,7 @@ export const MAX_TEXT = 20000;
  * @param input CSV text.
  */
 export function parseCSV( input: string ): string[][] {
-	const text = input.replace( /^﻿/, '' );
+	const text = input.replace( /^\uFEFF/, '' );
 	const rows: string[][] = [];
 	let row: string[] = [];
 	let field = '';

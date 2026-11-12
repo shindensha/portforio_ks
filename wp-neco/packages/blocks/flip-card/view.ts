@@ -14,8 +14,9 @@ interface Context {
 
 function card(): HTMLElement | null {
 	return (
-		getElement().ref?.closest< HTMLElement >( '.wp-block-neco-flip-card' ) ||
-		null
+		getElement().ref?.closest< HTMLElement >(
+			'.wp-block-neco-flip-card'
+		) || null
 	);
 }
 
@@ -26,14 +27,17 @@ function card(): HTMLElement | null {
  * @param flipped Whether the back is shown.
  */
 function focusFace( root: HTMLElement | null, flipped: boolean ): void {
-	window.requestAnimationFrame( () =>
-		root
-			?.querySelector< HTMLElement >(
-				`${
-					flipped ? '.neco-flip-card__back' : '.neco-flip-card__front'
-				} .neco-flip-card__toggle`
-			)
-			?.focus( { preventScroll: true } )
+	window.requestAnimationFrame(
+		() =>
+			root
+				?.querySelector< HTMLElement >(
+					`${
+						flipped
+							? '.neco-flip-card__back'
+							: '.neco-flip-card__front'
+					} .neco-flip-card__toggle`
+				)
+				?.focus( { preventScroll: true } )
 	);
 }
 

@@ -229,7 +229,10 @@ export function SitePresets() {
 					variant="link"
 					onClick={ () => setSaving( true ) }
 				>
-					{ __( '現在のサイトのデザインをマイプリセットに保存', 'wp-neco' ) }
+					{ __(
+						'現在のサイトのデザインをマイプリセットに保存',
+						'wp-neco'
+					) }
 				</Button>
 			) }
 			{ confirm && (
@@ -247,7 +250,10 @@ export function SitePresets() {
 							<p>
 								{ sprintf(
 									/* translators: %d: number of changed values */
-									__( '%d か所の設定が変わります。', 'wp-neco' ),
+									__(
+										'%d か所の設定が変わります。',
+										'wp-neco'
+									),
 									confirm.changes.length
 								) }
 							</p>
@@ -281,7 +287,10 @@ export function SitePresets() {
 					>
 						{ __( '適用', 'wp-neco' ) }
 					</Button>{ ' ' }
-					<Button variant="tertiary" onClick={ () => setConfirm( null ) }>
+					<Button
+						variant="tertiary"
+						onClick={ () => setConfirm( null ) }
+					>
 						{ __( 'やめる', 'wp-neco' ) }
 					</Button>
 				</Modal>

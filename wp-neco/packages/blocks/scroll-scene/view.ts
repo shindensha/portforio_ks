@@ -53,14 +53,19 @@ function bgState( scene: HTMLElement ): BgState | null {
 	return state;
 }
 
-/** Videos load when their background is about to be used (phone source on phones). */
+/**
+ * Videos load when their background is about to be used (phone source on phones).
+ * @param node
+ */
 function loadVideo( node: HTMLElement ): void {
 	const video = node.querySelector< HTMLVideoElement >( 'video[data-src]' );
 	if ( ! video || video.src ) {
 		return;
 	}
 	video.src =
-		( mobile.matches && video.dataset.srcMobile ) || video.dataset.src || '';
+		( mobile.matches && video.dataset.srcMobile ) ||
+		video.dataset.src ||
+		'';
 }
 
 function playVideo( node: HTMLElement, on: boolean ): void {
@@ -96,7 +101,8 @@ function switchBackground( scene: HTMLElement, percent: number ): void {
 		? 'none'
 		: next.dataset.transition || scene.dataset.necoBgTransition || 'fade';
 	const own = Number( next.dataset.duration );
-	next.style.animationDuration = Number.isFinite( own ) && next.dataset.duration ? `${ own }ms` : '';
+	next.style.animationDuration =
+		Number.isFinite( own ) && next.dataset.duration ? `${ own }ms` : '';
 	prev.style.animationDuration = next.style.animationDuration;
 	const token = ++state.token;
 	state.current = index;
@@ -123,9 +129,13 @@ function switchBackground( scene: HTMLElement, percent: number ): void {
 	prev.style.animationName = BG_OUT.includes( kind )
 		? `neco-bgout-${ kind }`
 		: '';
-	const fallback = parseFloat( getComputedStyle( scene ).getPropertyValue( '--neco-bg-dur' ) );
-	const duration = next.dataset.duration && Number.isFinite( own )
-		? own : Number.isFinite( fallback ) ? fallback : 800;
+	const fallback = parseFloat(
+		getComputedStyle( scene ).getPropertyValue( '--neco-bg-dur' )
+	);
+	let duration = Number.isFinite( fallback ) ? fallback : 800;
+	if ( next.dataset.duration && Number.isFinite( own ) ) {
+		duration = own;
+	}
 	window.setTimeout( () => {
 		if ( token !== state.token ) {
 			return;

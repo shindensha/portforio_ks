@@ -109,7 +109,6 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 	if ( ! target || ! view ) {
 		return 0;
 	}
-	const style = view.getComputedStyle( target );
 	switch ( spec.key ) {
 		case 'width':
 			if ( spec.unit === '%' ) {
@@ -123,11 +122,13 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 		case 'height':
 			return target.getBoundingClientRect().height;
 		case 'gap':
-			return parseFloat( style.columnGap ) || 0;
+			return parseFloat( view.getComputedStyle( target ).columnGap ) || 0;
 		default:
 			return (
 				parseFloat(
-					style.getPropertyValue( CSS_PROPERTY[ spec.key ] )
+					view
+						.getComputedStyle( target )
+						.getPropertyValue( CSS_PROPERTY[ spec.key ] )
 				) || 0
 			);
 	}
@@ -222,9 +223,9 @@ function rectOf( node: Element, offset: { x: number; y: number } ): Box {
 /**
  * Position of a handle (centre) in the parent document.
  *
- * @param element Block element.
- * @param spec    Size spec.
- * @param offset  Canvas frame offset.
+ * @param element  Block element.
+ * @param spec     Size spec.
+ * @param offset   Canvas frame offset.
  * @param offset.x
  * @param offset.y
  */
@@ -350,14 +351,7 @@ interface HandleProps {
 	tick: number;
 }
 
-function Handle( {
-	clientId,
-	spec,
-	device,
-	tokens,
-	attributes,
-	tick,
-}: HandleProps ) {
+function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 	const [ active, setActive ] = useState< string | null >( null );
 	const drag = useRef< {
 		start: number;
@@ -369,8 +363,6 @@ function Handle( {
 	const frameRect = frame?.getBoundingClientRect();
 	const offset = { x: frameRect?.left ?? 0, y: frameRect?.top ?? 0 };
 	const position = element ? handlePosition( element, spec, offset ) : null;
-	// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-	tick; // Re-render on every animation frame tick while the block is selected.
 	if ( ! element || ! position ) {
 		return null;
 	}
@@ -520,7 +512,13 @@ interface OverlayProps {
 	attributes: Record< string, any >;
 }
 
-/** Handles for the selected block, drawn above the canvas and kept in place every frame. */
+/**
+ * Handles for the selected block, drawn above the canvas and kept in place every frame.
+ * @param root0
+ * @param root0.clientId
+ * @param root0.specs
+ * @param root0.attributes
+ */
 export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 	const device = useDevice();
 	const [ rawTokens ] = useSettings( 'spacing.spacingSizes' ) as [

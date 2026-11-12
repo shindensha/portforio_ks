@@ -406,7 +406,13 @@ export function EffectGallery( {
 	}, [ shown ] );
 
 	// Put the block back when the gallery closes.
-	useEffect( () => () => stopCandidate(), [] );
+	useEffect(
+		() => () => {
+			window.clearTimeout( hoverTimer.current );
+			stopCandidate();
+		},
+		[ clientId, kind ]
+	);
 
 	const tryOn = ( effect: EffectDef | null ) => {
 		window.clearTimeout( hoverTimer.current );

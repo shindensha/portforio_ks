@@ -78,8 +78,8 @@ function read( el: HTMLElement ): Frame {
 }
 
 export interface Scrubber {
-	set( local: number ): void;
-	destroy(): void;
+	set: ( local: number ) => void;
+	destroy: () => void;
 }
 
 /**
@@ -117,13 +117,19 @@ export function createScrub( el: HTMLElement ): Scrubber | null {
 			easing: 'linear',
 		} );
 		animation.pause();
-		return { animation, offset: count > 1 ? ( i / ( count - 1 ) ) * ( 1 - share ) : 0 };
+		return {
+			animation,
+			offset: count > 1 ? ( i / ( count - 1 ) ) * ( 1 - share ) : 0,
+		};
 	} );
 
 	return {
 		set( local: number ) {
 			for ( const { animation, offset } of animations ) {
-				const t = Math.min( 1, Math.max( 0, ( local - offset ) / share ) );
+				const t = Math.min(
+					1,
+					Math.max( 0, ( local - offset ) / share )
+				);
 				animation.currentTime = t * 1000;
 			}
 		},

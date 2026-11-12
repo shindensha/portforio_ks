@@ -100,7 +100,10 @@ export function ModeSwitch() {
 	);
 }
 
-/** Phone-only values of a block (drag sizes, container ratios, hero slide position…). */
+/**
+ * Phone-only values of a block (drag sizes, container ratios, hero slide position…).
+ * @param attributes
+ */
 export function mobileOverrides( attributes: Record< string, any > ): string[] {
 	const out: string[] = [];
 	const size = attributes?.necoSize?.mobile;
@@ -215,16 +218,24 @@ function PreviewPanel() {
 		const walk = ( items: any[] ) => {
 			for ( const block of items ) {
 				const specs = specsFor( block.name, {
-					padding: Boolean( hasBlockSupport( block.name, 'spacing.padding' ) ),
-					margin: Boolean( hasBlockSupport( block.name, 'spacing.margin' ) ),
+					padding: Boolean(
+						hasBlockSupport( block.name, 'spacing.padding' )
+					),
+					margin: Boolean(
+						hasBlockSupport( block.name, 'spacing.margin' )
+					),
 				} );
-				rules.push( deviceCss( block.clientId, block.attributes, specs ) );
+				rules.push(
+					deviceCss( block.clientId, block.attributes, specs )
+				);
 				walk( block.innerBlocks || [] );
 			}
 		};
 		walk( blocks );
 		if ( selected ) {
-			rules.push( `[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}` );
+			rules.push(
+				`[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}`
+			);
 		}
 		return [ { css: rules.join( '\n' ) } ];
 	}, [ blocks, selected ] );
@@ -296,7 +307,20 @@ function PreviewPanel() {
 					onChange={ setLanguage }
 				/>
 			) }
-			<div className="neco-dual__frame" style={ { width: WIDTH } }>
+			<div
+				className="neco-dual__frame"
+				style={ { width: WIDTH } }
+				role="button"
+				tabIndex={ 0 }
+				aria-label={ __( 'スマホの値を編集', 'wp-neco' ) }
+				onClick={ () => chooseDevice( 'mobile' ) }
+				onKeyDown={ ( event ) => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						chooseDevice( 'mobile' );
+					}
+				} }
+			>
 				<BlockPreview
 					blocks={ blocks }
 					viewportWidth={ WIDTH }

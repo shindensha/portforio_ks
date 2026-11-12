@@ -16,8 +16,12 @@ export interface Issue {
  *
  * @param value CSS colour.
  */
-export function parseColor( value: string ): [ number, number, number, number ] | null {
-	const m = value.match( /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/ );
+export function parseColor(
+	value: string
+): [ number, number, number, number ] | null {
+	const m = value.match(
+		/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)/
+	);
 	if ( ! m ) {
 		return null;
 	}
@@ -31,7 +35,9 @@ export function parseColor( value: string ): [ number, number, number, number ] 
 function luminance( [ r, g, b ]: number[] ): number {
 	const c = [ r, g, b ].map( ( v ) => {
 		const s = v / 255;
-		return s <= 0.03928 ? s / 12.92 : Math.pow( ( s + 0.055 ) / 1.055, 2.4 );
+		return s <= 0.03928
+			? s / 12.92
+			: Math.pow( ( s + 0.055 ) / 1.055, 2.4 );
 	} );
 	return 0.2126 * c[ 0 ] + 0.7152 * c[ 1 ] + 0.0722 * c[ 2 ];
 }
@@ -116,7 +122,9 @@ export function headingSkips(
 				kind: 'heading',
 				level: 'warning',
 				clientId: h.clientId,
-				message: `見出しのレベルが飛んでいます（H${ previous } の次に H${ h.level }）：「${ h.text.slice( 0, 30 ) }」`,
+				message: `見出しのレベルが飛んでいます（H${ previous } の次に H${
+					h.level
+				}）：「${ h.text.slice( 0, 30 ) }」`,
 			} );
 		}
 		previous = h.level;

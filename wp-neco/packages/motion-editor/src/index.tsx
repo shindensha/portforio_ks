@@ -80,35 +80,32 @@ addFilter( 'editor.BlockEdit', 'neco/motion-panel', withMotionPanel );
  * Design bar tool "動き" (design S1 / E1): the effect gallery right under the block. In the
  * "ホバー" state the gallery opens on hover effects.
  */
-addFilter(
-	'neco.designBar.tools',
-	'neco/motion',
-	( tools: any[] ) =>
-		data.canEdit
-			? [
-					...tools,
-					{
-						name: 'motion',
-						label: __( '動き', 'wp-neco' ),
-						icon: 'controls-play',
-						order: 50,
-						wide: true,
-						render: ( ctx: any ) => (
-							<EffectGallery
-								clientId={ ctx.clientId }
-								blockName={ ctx.blockName }
-								fx={ ctx.attributes?.necoFx as FxAttr | undefined }
-								onChange={ ( necoFx?: FxAttr ) =>
-									ctx.setAttributes( { necoFx } )
-								}
-								initialKind={
-									ctx.editState === 'hover' ? 'hover' : 'reveal'
-								}
-							/>
-						),
-					},
-			  ]
-			: tools
+addFilter( 'neco.designBar.tools', 'neco/motion', ( tools: any[] ) =>
+	data.canEdit
+		? [
+				...tools,
+				{
+					name: 'motion',
+					label: __( '動き', 'wp-neco' ),
+					icon: 'controls-play',
+					order: 50,
+					wide: true,
+					render: ( ctx: any ) => (
+						<EffectGallery
+							clientId={ ctx.clientId }
+							blockName={ ctx.blockName }
+							fx={ ctx.attributes?.necoFx as FxAttr | undefined }
+							onChange={ ( necoFx?: FxAttr ) =>
+								ctx.setAttributes( { necoFx } )
+							}
+							initialKind={
+								ctx.editState === 'hover' ? 'hover' : 'reveal'
+							}
+						/>
+					),
+				},
+		  ]
+		: tools
 );
 addFilter( 'editor.BlockListBlock', 'neco/motion-preview', withMotionPreview );
 
@@ -124,7 +121,10 @@ function TimelinePlugin() {
 	} );
 	return (
 		<>
-			<PluginMoreMenuItem icon={ timelineIcon } onClick={ () => toggleTimeline() }>
+			<PluginMoreMenuItem
+				icon={ timelineIcon }
+				onClick={ () => toggleTimeline() }
+			>
 				{ __( 'タイムライン（WP-NECO）', 'wp-neco' ) }
 			</PluginMoreMenuItem>
 			<TimelineDock />

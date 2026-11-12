@@ -40,7 +40,11 @@ function summary( a: any ): string {
 		parts.push( 'ログインしていない' );
 	}
 	if ( a.roles?.length ) {
-		parts.push( `役割：${ a.roles.map( ( r: string ) => roles[ r ] || r ).join( '・' ) }` );
+		parts.push(
+			`役割：${ a.roles
+				.map( ( r: string ) => roles[ r ] || r )
+				.join( '・' ) }`
+		);
 	}
 	if ( a.languages?.length ) {
 		parts.push( `言語：${ a.languages.join( '・' ) }` );
@@ -81,22 +85,46 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						label={ __( 'ログイン', 'wp-neco' ) }
 						value={ a.login }
 						options={ [
-							{ value: 'any', label: __( '問わない', 'wp-neco' ) },
-							{ value: 'in', label: __( 'ログイン中の人だけ', 'wp-neco' ) },
-							{ value: 'out', label: __( 'ログインしていない人だけ', 'wp-neco' ) },
+							{
+								value: 'any',
+								label: __( '問わない', 'wp-neco' ),
+							},
+							{
+								value: 'in',
+								label: __( 'ログイン中の人だけ', 'wp-neco' ),
+							},
+							{
+								value: 'out',
+								label: __(
+									'ログインしていない人だけ',
+									'wp-neco'
+								),
+							},
 						] }
-						onChange={ ( login: string ) => setAttributes( { login } ) }
+						onChange={ ( login: string ) =>
+							setAttributes( { login } )
+						}
 					/>
 					<FormTokenField
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 						label={ __( '役割（空なら問わない）', 'wp-neco' ) }
-						value={ ( a.roles || [] ).map( ( r: string ) => roles[ r ] || r ) }
+						value={ ( a.roles || [] ).map(
+							( r: string ) => roles[ r ] || r
+						) }
 						suggestions={ Object.values( roles ) }
 						onChange={ ( names: any[] ) =>
 							setAttributes( {
 								roles: names
-									.map( ( n: any ) => Object.keys( roles ).find( ( k ) => roles[ k ] === ( n.value ?? n ) ) || ( n.value ?? n ) )
+									.map(
+										( n: any ) =>
+											Object.keys( roles ).find(
+												( k ) =>
+													roles[ k ] ===
+													( n.value ?? n )
+											) ||
+											( n.value ?? n )
+									)
 									.filter( Boolean ),
 							} )
 						}
@@ -108,7 +136,13 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							label={ __( '言語（空なら問わない）', 'wp-neco' ) }
 							value={ a.languages || [] }
 							suggestions={ languages.map( ( l ) => l.slug ) }
-							onChange={ ( list: any[] ) => setAttributes( { languages: list.map( ( l: any ) => l.value ?? l ) } ) }
+							onChange={ ( list: any[] ) =>
+								setAttributes( {
+									languages: list.map(
+										( l: any ) => l.value ?? l
+									),
+								} )
+							}
 						/>
 					) }
 					<TextControl
@@ -117,7 +151,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						label={ __( '表示を始める日時（任意）', 'wp-neco' ) }
 						type="datetime-local"
 						value={ a.from }
-						onChange={ ( from: string ) => setAttributes( { from } ) }
+						onChange={ ( from: string ) =>
+							setAttributes( { from } )
+						}
 					/>
 					<TextControl
 						__nextHasNoMarginBottom
@@ -125,10 +161,15 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						label={ __( '表示を終える日時（任意）', 'wp-neco' ) }
 						type="datetime-local"
 						value={ a.until }
-						onChange={ ( until: string ) => setAttributes( { until } ) }
+						onChange={ ( until: string ) =>
+							setAttributes( { until } )
+						}
 					/>
 					<p className="components-base-control__help">
-						{ __( '日時はサイトのタイムゾーンです。ページキャッシュを使っている場合は、キャッシュの更新時に切り替わります。', 'wp-neco' ) }
+						{ __(
+							'日時はサイトのタイムゾーンです。ページキャッシュを使っている場合は、キャッシュの更新時に切り替わります。',
+							'wp-neco'
+						) }
 					</p>
 					<fieldset>
 						<legend>{ __( '表示する画面', 'wp-neco' ) }</legend>
@@ -137,12 +178,20 @@ function Edit( { attributes: a, setAttributes }: any ) {
 								__nextHasNoMarginBottom
 								key={ d.value }
 								label={ d.label }
-								checked={ ( a.devices || [] ).includes( d.value ) }
+								checked={ ( a.devices || [] ).includes(
+									d.value
+								) }
 								onChange={ ( on: boolean ) =>
 									setAttributes( {
 										devices: on
-											? [ ...( a.devices || [] ), d.value ]
-											: ( a.devices || [] ).filter( ( x: string ) => x !== d.value ),
+											? [
+													...( a.devices || [] ),
+													d.value,
+											  ]
+											: ( a.devices || [] ).filter(
+													( x: string ) =>
+														x !== d.value
+											  ),
 									} )
 								}
 							/>

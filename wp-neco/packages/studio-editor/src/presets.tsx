@@ -81,7 +81,10 @@ export function deepMerge( base: any, patch: any ): any {
 	return out;
 }
 
-/** Effect group, mirroring the Motion editor (one effect per group). */
+/**
+ * Effect group, mirroring the Motion editor (one effect per group).
+ * @param effect
+ */
 export function groupOf( effect: string ): string {
 	if ( effect === 'text.count-up' ) {
 		return 'count';
@@ -119,7 +122,11 @@ const GROUP_IDS: Record< string, string > = {
 	count: 'ct',
 };
 
-/** necoFx with the preset's effects merged in (same group replaced). */
+/**
+ * necoFx with the preset's effects merged in (same group replaced).
+ * @param fx
+ * @param effects
+ */
 export function mergeFx( fx: any, effects: Preset[ 'effects' ] ): any {
 	if ( ! effects ) {
 		return fx;
@@ -143,7 +150,11 @@ export function mergeFx( fx: any, effects: Preset[ 'effects' ] ): any {
 	return next;
 }
 
-/** Attribute changes for a preset (content is never touched). */
+/**
+ * Attribute changes for a preset (content is never touched).
+ * @param attributes
+ * @param preset
+ */
 export function changesFor(
 	attributes: Record< string, any >,
 	preset: Preset
@@ -196,7 +207,10 @@ export function appliedBlock( block: any, preset: Preset ): any {
 		...block.attributes,
 		...changesFor( block.attributes, preset ),
 	};
-	if ( ! preset.parts.includes( 'structure' ) || ! preset.structure?.length ) {
+	if (
+		! preset.parts.includes( 'structure' ) ||
+		! preset.structure?.length
+	) {
 		return { ...block, attributes };
 	}
 	const inner = build(
@@ -224,7 +238,10 @@ function effectLabel( id: string ): string {
 	return effects.find( ( effect ) => effect.id === id )?.label || id;
 }
 
-/** Human-readable list of what applying changes. */
+/**
+ * Human-readable list of what applying changes.
+ * @param preset
+ */
 export function describeChanges( preset: Preset ): string[] {
 	const out: string[] = [];
 	const has = ( path: string ) =>
@@ -264,7 +281,10 @@ export function describeChanges( preset: Preset ): string[] {
 	}
 	if ( preset.parts.includes( 'structure' ) && preset.structure?.length ) {
 		out.push(
-			__( '中のブロックの構成（文章・画像・ボタンは移し替え）', 'wp-neco' )
+			__(
+				'中のブロックの構成（文章・画像・ボタンは移し替え）',
+				'wp-neco'
+			)
 		);
 	}
 	return out;
@@ -319,9 +339,14 @@ function Swatch( { preset }: { preset: Preset } ) {
 			aria-hidden="true"
 		>
 			{ preset.structure?.length
-				? preset.structure.slice( 0, 4 ).map( ( node, i ) => (
-						<i key={ i } className={ `is-role-${ node.role || 'box' }` } />
-				  ) )
+				? preset.structure
+						.slice( 0, 4 )
+						.map( ( node, i ) => (
+							<i
+								key={ i }
+								className={ `is-role-${ node.role || 'box' }` }
+							/>
+						) )
 				: null }
 			{ ! preset.structure?.length && preset.attrs?.ratios?.base
 				? preset.attrs.ratios.base.map( ( r: number, i: number ) => (
@@ -616,7 +641,10 @@ export function PresetPanel( {
 		if ( ! block ) {
 			return;
 		}
-		if ( preset.parts.includes( 'structure' ) && preset.structure?.length ) {
+		if (
+			preset.parts.includes( 'structure' ) &&
+			preset.structure?.length
+		) {
 			// One replace = one undo step; the content moves into the new arrangement.
 			( dispatch( 'core/block-editor' ) as any ).replaceBlock(
 				clientId,
@@ -633,6 +661,7 @@ export function PresetPanel( {
 	const remove = async ( preset: Preset ) => {
 		if (
 			! preset.postId ||
+			// eslint-disable-next-line no-alert -- Confirm intentional deletion of a saved preset; never used for normal editing.
 			! window.confirm(
 				sprintf(
 					/* translators: %s: preset name */ __(

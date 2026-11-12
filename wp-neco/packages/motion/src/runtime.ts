@@ -342,7 +342,10 @@ function setupReveal( el: HTMLElement ): void {
 
 /* ------------------------------------------------------------------ Timelines (§7.2.6) */
 
-/** Back to the armed (hidden) state so the entrance can play again. */
+/**
+ * Back to the armed (hidden) state so the entrance can play again.
+ * @param el
+ */
 function rearm( el: HTMLElement ): void {
 	window.clearTimeout( finishTimers.get( el ) );
 	el.classList.remove( 'is-neco-in', 'is-neco-done' );
@@ -871,7 +874,10 @@ function setupRipple( el: HTMLElement ): void {
 	} );
 }
 
-/** Lightbox on the images of a block (the image link, if any, still works with modifiers). */
+/**
+ * Lightbox on the images of a block (the image link, if any, still works with modifiers).
+ * @param el
+ */
 function setupLightbox( el: HTMLElement ): void {
 	if ( ! el.classList.contains( 'neco-ck-lightbox' ) ) {
 		return;
@@ -919,7 +925,10 @@ function setupLightbox( el: HTMLElement ): void {
 	} );
 }
 
-/** Numbers count up from 0 when the block comes into view (the final text is in the HTML). */
+/**
+ * Numbers count up from 0 when the block comes into view (the final text is in the HTML).
+ * @param el
+ */
 function setupCountUp( el: HTMLElement ): void {
 	if ( ! el.dataset.necoCount ) {
 		return;
@@ -1009,7 +1018,10 @@ function setupCountUp( el: HTMLElement ): void {
 	}, duration + 2000 );
 }
 
-/** Touch screens: a tap shows the tooltip, a tap elsewhere hides it. */
+/**
+ * Touch screens: a tap shows the tooltip, a tap elsewhere hides it.
+ * @param el
+ */
 function setupTooltip( el: HTMLElement ): void {
 	if ( ! el.dataset.necoTooltip ) {
 		return;
@@ -1027,7 +1039,7 @@ function setupTooltip( el: HTMLElement ): void {
 	el.addEventListener( 'keydown', ( event ) => {
 		if ( event.key === 'Escape' ) {
 			el.classList.remove( 'is-neco-tip' );
-			( document.activeElement as HTMLElement | null )?.blur?.();
+			( el.ownerDocument.activeElement as HTMLElement | null )?.blur?.();
 		}
 	} );
 }

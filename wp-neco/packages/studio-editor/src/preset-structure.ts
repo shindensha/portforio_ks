@@ -23,7 +23,15 @@ export interface BlockLike {
 
 /** Content attributes moved for each role. */
 export const ROLE_CONTENT: Record< Role, string[] > = {
-	image: [ 'id', 'url', 'alt', 'caption', 'href', 'linkDestination', 'sizeSlug' ],
+	image: [
+		'id',
+		'url',
+		'alt',
+		'caption',
+		'href',
+		'linkDestination',
+		'sizeSlug',
+	],
 	heading: [ 'content' ],
 	body: [ 'content', 'values', 'citation' ],
 	button: [ 'text', 'url', 'linkTarget', 'rel' ],
@@ -35,13 +43,21 @@ export const ROLE_CONTENT: Record< Role, string[] > = {
  * @param name Block name.
  */
 export function roleOf( name: string ): Role | null {
-	if ( name === 'core/image' || name === 'core/cover' || name === 'core/media-text' ) {
+	if (
+		name === 'core/image' ||
+		name === 'core/cover' ||
+		name === 'core/media-text'
+	) {
 		return 'image';
 	}
 	if ( name === 'core/heading' || name === 'neco/heading' ) {
 		return 'heading';
 	}
-	if ( name === 'core/paragraph' || name === 'core/list' || name === 'core/quote' ) {
+	if (
+		name === 'core/paragraph' ||
+		name === 'core/list' ||
+		name === 'core/quote'
+	) {
 		return 'body';
 	}
 	if ( name === 'core/button' ) {
@@ -57,7 +73,11 @@ export type Pools = Record< Role, BlockLike[] > & {
 
 // Only layout wrappers may be dismantled. Other blocks keep their complete subtree.
 const CONTAINERS = new Set( [
-	'core/group', 'core/columns', 'core/column', 'core/buttons', 'neco/section',
+	'core/group',
+	'core/columns',
+	'core/column',
+	'core/buttons',
+	'neco/section',
 ] );
 
 /**
@@ -66,7 +86,14 @@ const CONTAINERS = new Set( [
  * @param blocks Blocks.
  */
 export function collect( blocks: BlockLike[] ): Pools {
-	const pools: Pools = { image: [], heading: [], body: [], button: [], other: [], order: [] };
+	const pools: Pools = {
+		image: [],
+		heading: [],
+		body: [],
+		button: [],
+		other: [],
+		order: [],
+	};
 	const walk = ( list: BlockLike[] ) => {
 		for ( const block of list ) {
 			const role = roleOf( block.name );
@@ -95,27 +122,34 @@ export function toStructure( blocks: BlockLike[], depth = 0 ): StructureNode[] {
 	if ( depth > 4 ) {
 		return [];
 	}
-	return blocks.slice( 0, 30 ).filter( ( block ) =>
-		roleOf( block.name ) || CONTAINERS.has( block.name ) ||
-		[ 'core/spacer', 'core/separator', 'neco/shape' ].includes( block.name )
-	).map( ( block ) => {
-		const role = roleOf( block.name );
-		const attrs: Record< string, any > = { ...block.attributes };
-		delete attrs.necoId;
-		if ( role ) {
-			for ( const key of ROLE_CONTENT[ role ] ) {
-				delete attrs[ key ];
+	return blocks
+		.slice( 0, 30 )
+		.filter(
+			( block ) =>
+				roleOf( block.name ) ||
+				CONTAINERS.has( block.name ) ||
+				[ 'core/spacer', 'core/separator', 'neco/shape' ].includes(
+					block.name
+				)
+		)
+		.map( ( block ) => {
+			const role = roleOf( block.name );
+			const attrs: Record< string, any > = { ...block.attributes };
+			delete attrs.necoId;
+			if ( role ) {
+				for ( const key of ROLE_CONTENT[ role ] ) {
+					delete attrs[ key ];
+				}
 			}
-		}
-		const node: StructureNode = { name: block.name, attrs };
-		if ( role ) {
-			node.role = role;
-		}
-		if ( ! role && block.innerBlocks?.length ) {
-			node.inner = toStructure( block.innerBlocks, depth + 1 );
-		}
-		return node;
-	} );
+			const node: StructureNode = { name: block.name, attrs };
+			if ( role ) {
+				node.role = role;
+			}
+			if ( ! role && block.innerBlocks?.length ) {
+				node.inner = toStructure( block.innerBlocks, depth + 1 );
+			}
+			return node;
+		} );
 }
 
 type Create = (
@@ -132,10 +166,17 @@ type Create = (
  * @param pools  Content by role (consumed).
  * @param create Block factory (createBlock).
  */
-export function build( nodes: StructureNode[], pools: Pools, create: Create ): any[] {
-	const clone = ( source: BlockLike ): any => create(
-		source.name, { ...source.attributes }, ( source.innerBlocks || [] ).map( clone )
-	);
+export function build(
+	nodes: StructureNode[],
+	pools: Pools,
+	create: Create
+): any[] {
+	const clone = ( source: BlockLike ): any =>
+		create(
+			source.name,
+			{ ...source.attributes },
+			( source.innerBlocks || [] ).map( clone )
+		);
 	const make = ( list: StructureNode[] ): any[] =>
 		list.map( ( node ) => {
 			let attrs = { ...( node.attrs || {} ) };
@@ -160,12 +201,20 @@ export function build( nodes: StructureNode[], pools: Pools, create: Create ): a
 		} );
 	const out = make( nodes );
 	// Leftovers retain their tree, settings and original reading order.
-	const left = new Set( [ ...pools.heading, ...pools.body, ...pools.image, ...pools.button, ...pools.other ] );
+	const left = new Set( [
+		...pools.heading,
+		...pools.body,
+		...pools.image,
+		...pools.button,
+		...pools.other,
+	] );
 	for ( const source of pools.order ) {
 		if ( left.has( source ) ) {
-			out.push( source.name === 'core/button'
-				? create( 'core/buttons', {}, [ clone( source ) ] )
-				: clone( source ) );
+			out.push(
+				source.name === 'core/button'
+					? create( 'core/buttons', {}, [ clone( source ) ] )
+					: clone( source )
+			);
 		}
 	}
 	return out;

@@ -46,7 +46,13 @@ const SHOW_HIDE = [
 	{ value: 'hide', label: __( '表示しない', 'wp-neco' ) },
 ];
 
-/** This page's own header / footer part (conditional header, design §7.8.5). */
+/**
+ * This page's own header / footer part (conditional header, design §7.8.5).
+ * @param root0
+ * @param root0.area
+ * @param root0.value
+ * @param root0.onChange
+ */
 function PartPicker( {
 	area,
 	value,
@@ -59,9 +65,13 @@ function PartPicker( {
 	const parts = useSelect(
 		( select: any ) =>
 			(
-				select( 'core' ).getEntityRecords( 'postType', 'wp_template_part', {
-					per_page: -1,
-				} ) || []
+				select( 'core' ).getEntityRecords(
+					'postType',
+					'wp_template_part',
+					{
+						per_page: -1,
+					}
+				) || []
 			).filter( ( p: any ) => p.area === area ),
 		[ area ]
 	);
@@ -213,12 +223,16 @@ function PageDisplayPanel() {
 			<PartPicker
 				area="header"
 				value={ meta._neco_header_part || '' }
-				onChange={ ( v ) => setMeta( { ...meta, _neco_header_part: v } ) }
+				onChange={ ( v ) =>
+					setMeta( { ...meta, _neco_header_part: v } )
+				}
 			/>
 			<PartPicker
 				area="footer"
 				value={ meta._neco_footer_part || '' }
-				onChange={ ( v ) => setMeta( { ...meta, _neco_footer_part: v } ) }
+				onChange={ ( v ) =>
+					setMeta( { ...meta, _neco_footer_part: v } )
+				}
 			/>
 			{ headerHidden && (
 				<p className="description">

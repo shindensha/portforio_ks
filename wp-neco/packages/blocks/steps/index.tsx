@@ -7,7 +7,6 @@ import { registerBlockType } from '@wordpress/blocks';
 import {
 	InnerBlocks,
 	InspectorControls,
-	RichText,
 	useBlockProps,
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
@@ -50,7 +49,10 @@ function StepsEdit( { attributes: a, setAttributes, clientId }: any ) {
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( '進み具合（手順の一覧）を表示', 'wp-neco' ) }
+						label={ __(
+							'進み具合（手順の一覧）を表示',
+							'wp-neco'
+						) }
 						checked={ a.showProgress }
 						onChange={ ( showProgress: boolean ) =>
 							setAttributes( { showProgress } )
@@ -136,7 +138,11 @@ function StepsSave( { attributes: a }: any ) {
 					</template>
 				</ol>
 			) }
-			<div { ...useInnerBlocksProps.save( { className: 'neco-steps__list' } ) } />
+			<div
+				{ ...useInnerBlocksProps.save( {
+					className: 'neco-steps__list',
+				} ) }
+			/>
 			<div
 				className="neco-steps__nav"
 				hidden
