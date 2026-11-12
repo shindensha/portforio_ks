@@ -29,7 +29,7 @@ foreach ( $neco_options as $neco_option ) {
 }
 
 // Custom tables (fixed names).
-foreach ( array( 'neco_log' ) as $neco_table ) {
+foreach ( array( 'neco_log', 'neco_tr_jobs', 'neco_tr_items', 'neco_tr_memory' ) as $neco_table ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time uninstall of a fixed plugin table; no result is cached.
 }
 

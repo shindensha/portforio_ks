@@ -2,7 +2,7 @@
 	"id": "translate",
 	"name": "Translate",
 	"label": "翻訳",
-	"description": "PLaMo 3 による翻訳下書きの作成。言語の管理には Polylang が必要です。",
+	"description": "PLaMo 3 Translate による翻訳下書きの作成（ブラウザー内の 0.8B、任意で PC の 8B）。言語・URL は Polylang が管理します。モデルは利用者のブラウザーが公式の配布元から取得し、文章は外部に送りません。",
 	"version": "0.1.0",
 	"schema": 1,
 	"stage": "M2",
@@ -18,8 +18,18 @@
 		"neco_translate",
 		"neco_translate_bulk"
 	],
-	"rest": [],
+	"rest": [
+		"translate/prepare",
+		"translate/drafts",
+		"translate/memory",
+		"translate/jobs",
+		"translate/items",
+		"translate/glossary"
+	],
 	"cron": [],
-	"externalHosts": [],
+	"externalHosts": [
+		"huggingface.co（モデルの取得、編集者のブラウザーのみ）",
+		"127.0.0.1（高品質モード、編集者のブラウザーのみ）"
+	],
 	"settings": ""
 }

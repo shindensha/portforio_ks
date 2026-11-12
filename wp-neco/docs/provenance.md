@@ -37,3 +37,10 @@
 | （M2） | wllama | 取得元URL、版、ハッシュ、ライセンス |
 | （M2） | HTML-NE の `app.asar` | 依存関係の一覧 |
 | （RC） | 配布ZIP | 同梱物とライセンスの最終確認 |
+
+## 第三者ライブラリ（M2 で追加）
+
+| ライブラリ | 場所 | ライセンス | 用途・扱い |
+| --- | --- | --- | --- |
+| wllama（3.12.0 開発ビルド、PLaMo 3 対応）＋ llama.cpp（WebAssembly） | `plugin/modules/translate/vendor/wllama/` | MIT（`LICENSE-wllama.txt`、`LICENSE-llama.cpp.txt`） | ブラウザー内での翻訳推論（設計書 §7.5.1、D-11）。ライブラリとして改変せずに同梱し、WP-NECO 側のコードは新規に書いた（旧「PLaMo 3 Translation Drafts」のプラグインコードは流用していない）。配布物に含める場合は二つのライセンス文を同梱する。 |
+| PLaMo 3 Translate（0.8B / 8B） | 同梱しない | PLaMo Community License | モデルは利用者のブラウザー（0.8B）または PC（8B）が公式の配布元から取得する。初回に利用条件の確認画面を表示する。 |

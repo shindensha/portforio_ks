@@ -1,0 +1,59 @@
+.neco-tr-lang {
+	margin-bottom: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.neco-tr-conflict {
+	margin: 6px 0;
+	padding: 8px;
+	border-left: 3px solid #f0b849;
+	background: #fcf9e8;
+	font-size: 12px;
+}
+
+.neco-tr-actions {
+	display: flex;
+	gap: 8px;
+	margin: 12px 0;
+}
+
+.neco-tr-status {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.neco-tr-license {
+	margin: 12px 0;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+}
+
+.neco-tr-bulk {
+	max-width: 960px;
+}
+
+.neco-tr-bulk__card {
+	margin: 16px 0;
+	padding: 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.neco-tr-bulk__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.neco-tr-bulk__log {
+	max-height: 240px;
+	overflow: auto;
+	padding: 8px;
+	background: #f6f7f7;
+	font-family: monospace;
+	font-size: 12px;
+}

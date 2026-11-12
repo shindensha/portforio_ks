@@ -20,7 +20,9 @@ import {
 } from '@wordpress/element';
 import { dispatch, useSelect } from '@wordpress/data';
 import { BlockPreview } from '@wordpress/block-editor';
-import { Button, ButtonGroup } from '@wordpress/components';
+import { parse } from '@wordpress/blocks';
+import apiFetch from '@wordpress/api-fetch';
+import { Button, ButtonGroup, SelectControl } from '@wordpress/components';
 
 export type Mode = 'dual' | 'mobile' | 'off';
 const STORAGE_KEY = 'neco-dual-preview';
@@ -138,8 +140,61 @@ function useDebouncedBlocks(): any[] {
 	return shown;
 }
 
+/**
+ * Translations of the post for the preview's language switch (I18N-07), when the Translate
+ * module is on. Language slug → translated post content.
+ */
+function useTranslations(): Record<
+	string,
+	{ name: string; content: string }
+> {
+	const postId = useSelect(
+		( s: any ) => Number( s( 'core/editor' )?.getCurrentPostId?.() ) || 0,
+		[]
+	);
+	const [ list, setList ] = useState<
+		Record< string, { name: string; content: string } >
+	>( {} );
+	useEffect( () => {
+		if ( ! postId || ! ( window as any ).necoTranslate?.available ) {
+			return;
+		}
+		apiFetch( { path: `/neco/v1/translate/prepare/${ postId }` } )
+			.then( ( data: any ) => {
+				const out: Record< string, { name: string; content: string } > =
+					{};
+				for ( const [ slug, item ] of Object.entries< any >(
+					data?.translations || {}
+				) ) {
+					if ( item?.content ) {
+						out[ slug ] = {
+							name:
+								data.languages?.find(
+									( l: any ) => l.slug === slug
+								)?.name || slug,
+							content: item.content,
+						};
+					}
+				}
+				setList( out );
+			} )
+			.catch( () => setList( {} ) );
+	}, [ postId ] );
+	return list;
+}
+
 function PreviewPanel() {
-	const blocks = useDebouncedBlocks();
+	const edited = useDebouncedBlocks();
+	const translations = useTranslations();
+	const [ language, setLanguage ] = useState( '' );
+	const translated = useMemo(
+		() =>
+			language && translations[ language ]
+				? parse( translations[ language ].content )
+				: null,
+		[ language, translations ]
+	);
+	const blocks = translated || edited;
 	const { selected, attributes } = useSelect( ( select: any ) => {
 		const editor = select( 'core/block-editor' );
 		const id = editor.getSelectedBlockClientId();
@@ -187,6 +242,31 @@ function PreviewPanel() {
 					onClick={ () => setMode( 'off' ) }
 				/>
 			</div>
+			{ Object.keys( translations ).length > 0 && (
+				<SelectControl
+					__nextHasNoMarginBottom
+					size="compact"
+					label={ __( 'プレビューの言語', 'wp-neco' ) }
+					value={ language }
+					options={ [
+						{
+							value: '',
+							label: __( 'この記事（編集中）', 'wp-neco' ),
+						},
+						...Object.entries( translations ).map(
+							( [ slug, item ] ) => ( {
+								value: slug,
+								label: sprintf(
+									/* translators: %s: language */
+									__( '翻訳：%s（保存済み）', 'wp-neco' ),
+									item.name
+								),
+							} )
+						),
+					] }
+					onChange={ setLanguage }
+				/>
+			) }
 			<div className="neco-dual__frame" style={ { width: WIDTH } }>
 				<BlockPreview
 					blocks={ blocks }
