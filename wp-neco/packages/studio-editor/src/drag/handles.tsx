@@ -399,6 +399,7 @@ function Handle( {
 			last: null,
 		};
 		( event.target as HTMLElement ).setPointerCapture( event.pointerId );
+		document.body.classList.add( 'neco-dragging' );
 	};
 	const onPointerMove = (
 		event: React.PointerEvent< HTMLButtonElement >
@@ -426,6 +427,7 @@ function Handle( {
 	const onPointerUp = () => {
 		const last = drag.current?.last;
 		drag.current = null;
+		document.body.classList.remove( 'neco-dragging' );
 		setActive( null );
 		if ( last ) {
 			commit( clientId, spec, device, last.value );

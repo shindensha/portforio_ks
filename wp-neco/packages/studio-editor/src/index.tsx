@@ -19,6 +19,7 @@ import { search } from './search';
 import { startQuickInserter } from './quick-inserter';
 import { startDragAdjust } from './drag';
 import { selectFromUrl } from './select-from-url';
+import { DualPreview, ModeSwitch } from './dual-preview';
 import './editor.css';
 
 function openSidebar( query: string ): void {
@@ -55,6 +56,7 @@ function StudioPlugin() {
 	useCommandLoader( { name: 'neco/settings', hook: useSettingsCommands } );
 	return (
 		<>
+			<DualPreview />
 			<PluginSidebarMoreMenuItem
 				target="neco-settings-search"
 				icon={ searchIcon }
@@ -66,6 +68,12 @@ function StudioPlugin() {
 				title={ __( '設定を探す（WP-NECO）', 'wp-neco' ) }
 				icon={ searchIcon }
 			>
+				<div className="neco-dual-setting">
+					<p className="neco-dual-setting__label">
+						{ __( 'デュアルプレビュー', 'wp-neco' ) }
+					</p>
+					<ModeSwitch />
+				</div>
 				<SearchPanel />
 			</PluginSidebar>
 		</>
