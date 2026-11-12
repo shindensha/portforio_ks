@@ -35,6 +35,7 @@ final class Module extends BaseModule {
 		add_action( 'init', array( self::class, 'register_guide_meta' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
 		( new Presets() )->hooks();
+		( new DesignStudio( $this->plugin ) )->hooks();
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
 		}
@@ -189,6 +190,7 @@ final class Module extends BaseModule {
 			'canEditDesign' => current_user_can( 'neco_edit_site_design' ),
 			'theme'         => get_stylesheet(),
 			'siteEditorUrl' => admin_url( 'site-editor.php' ),
+			'designStudioUrl' => current_user_can( 'neco_edit_site_design' ) ? admin_url( 'admin.php?page=' . DesignStudio::PAGE ) : '',
 			'guides'        => self::guides(),
 			'quickInserter' => array(
 				'enabled' => (bool) ( $site['studio.quickInserter.enabled']['value'] ?? true ),

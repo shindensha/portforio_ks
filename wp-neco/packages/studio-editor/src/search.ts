@@ -21,6 +21,8 @@ export interface SettingDef {
 	search: { synonyms: string[]; cssNames: string[] };
 	help: string;
 	module: string;
+	/** Place in the design studio (S2). */
+	studio?: { section: string; control: string; order: number } | null;
 }
 
 export function normalize( text: string ): string {

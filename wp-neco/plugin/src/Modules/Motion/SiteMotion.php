@@ -309,6 +309,14 @@ final class SiteMotion {
 			),
 		);
 		echo '<div class="wrap"><h1>' . esc_html__( '動きの設定', 'wp-neco' ) . '</h1>';
+		if ( current_user_can( 'neco_edit_site_design' ) && class_exists( \WPNeco\Modules\Studio\DesignStudio::class ) ) {
+			printf(
+				'<div class="notice notice-info inline"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html__( 'カーソル・読み込み表示・ページの切り替えは、デザインスタジオでもプレビューを見ながら変更できます。', 'wp-neco' ),
+				esc_url( admin_url( 'admin.php?page=' . \WPNeco\Modules\Studio\DesignStudio::PAGE . '#field=studio.site.cursor' ) ),
+				esc_html__( 'デザインスタジオを開く', 'wp-neco' )
+			);
+		}
 		if ( isset( $_GET['neco_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( '保存しました。', 'wp-neco' ) . '</p></div>';
 		}

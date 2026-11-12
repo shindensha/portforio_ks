@@ -152,6 +152,7 @@ function Result( {
 			) }
 			{ target.kind === 'site-inline' && <SiteControl def={ def } /> }
 			{ ( target.kind === 'global-styles' ||
+				target.kind === 'studio' ||
 				target.kind === 'header' ) && (
 				<Button
 					variant="secondary"

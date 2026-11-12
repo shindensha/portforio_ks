@@ -1,0 +1,1780 @@
+{
+	"schema": 1,
+	"settings": [
+		{
+			"id": "studio.palette.base",
+			"label": "色：背景（基本）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 1,
+				"slug": "base",
+				"css": {
+					"var": "--wp--preset--color--base"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"背景（基本） 色",
+					"配色",
+					"テーマカラー",
+					"base"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#ffffff",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.base-2",
+			"label": "色：背景（薄い）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 2,
+				"slug": "base-2",
+				"css": {
+					"var": "--wp--preset--color--base-2"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"背景（薄い） 色",
+					"配色",
+					"テーマカラー",
+					"base-2"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#f7f5f1",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.base-3",
+			"label": "色：背景（やや濃い）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 3,
+				"slug": "base-3",
+				"css": {
+					"var": "--wp--preset--color--base-3"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"背景（やや濃い） 色",
+					"配色",
+					"テーマカラー",
+					"base-3"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#ece7df",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.contrast",
+			"label": "色：文字（基本）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 4,
+				"slug": "contrast",
+				"css": {
+					"var": "--wp--preset--color--contrast"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"文字（基本） 色",
+					"配色",
+					"テーマカラー",
+					"contrast"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#1f1d1a",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.contrast-2",
+			"label": "色：文字（補助）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 5,
+				"slug": "contrast-2",
+				"css": {
+					"var": "--wp--preset--color--contrast-2"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"文字（補助） 色",
+					"配色",
+					"テーマカラー",
+					"contrast-2"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#5a554d",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.contrast-3",
+			"label": "色：文字（薄い）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 6,
+				"slug": "contrast-3",
+				"css": {
+					"var": "--wp--preset--color--contrast-3"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"文字（薄い） 色",
+					"配色",
+					"テーマカラー",
+					"contrast-3"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#8f887d",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.accent-1",
+			"label": "色：アクセント1（メイン）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 7,
+				"slug": "accent-1",
+				"css": {
+					"var": "--wp--preset--color--accent-1"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"アクセント1（メイン） 色",
+					"配色",
+					"テーマカラー",
+					"accent-1"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#0f6b5c",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.accent-2",
+			"label": "色：アクセント2",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 8,
+				"slug": "accent-2",
+				"css": {
+					"var": "--wp--preset--color--accent-2"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"アクセント2 色",
+					"配色",
+					"テーマカラー",
+					"accent-2"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#c45a12",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.accent-3",
+			"label": "色：アクセント3",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 9,
+				"slug": "accent-3",
+				"css": {
+					"var": "--wp--preset--color--accent-3"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"アクセント3 色",
+					"配色",
+					"テーマカラー",
+					"accent-3"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#1d3a5f",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.border",
+			"label": "色：枠線",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 10,
+				"slug": "border",
+				"css": {
+					"var": "--wp--preset--color--border"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"枠線 色",
+					"配色",
+					"テーマカラー",
+					"border"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#d9d3c8",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.success",
+			"label": "色：成功",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 11,
+				"slug": "success",
+				"css": {
+					"var": "--wp--preset--color--success"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"成功 色",
+					"配色",
+					"テーマカラー",
+					"success"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#1a7f4b",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.warning",
+			"label": "色：注意",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 12,
+				"slug": "warning",
+				"css": {
+					"var": "--wp--preset--color--warning"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"注意 色",
+					"配色",
+					"テーマカラー",
+					"warning"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#a85a00",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.danger",
+			"label": "色：エラー",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 13,
+				"slug": "danger",
+				"css": {
+					"var": "--wp--preset--color--danger"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"エラー 色",
+					"配色",
+					"テーマカラー",
+					"danger"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#b42318",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.palette.info",
+			"label": "色：お知らせ",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.color.palette.theme"
+			},
+			"studio": {
+				"section": "color",
+				"control": "palette-color",
+				"order": 14,
+				"slug": "info",
+				"css": {
+					"var": "--wp--preset--color--info"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"お知らせ 色",
+					"配色",
+					"テーマカラー",
+					"info"
+				],
+				"cssNames": [
+					"color",
+					"background-color"
+				]
+			},
+			"default": "#1d5fa8",
+			"description": "サイト全体で使う色です。この色を使っているブロックやボタンがまとめて変わります。"
+		},
+		{
+			"id": "studio.color.background",
+			"label": "ページの背景色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.color.background"
+			},
+			"studio": {
+				"section": "color",
+				"control": "color",
+				"order": 50,
+				"css": {
+					"selector": "body",
+					"property": "background-color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"背景色",
+					"ページの色",
+					"bg"
+				],
+				"cssNames": [
+					"background-color"
+				]
+			}
+		},
+		{
+			"id": "studio.color.text",
+			"label": "本文の文字色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.color.text"
+			},
+			"studio": {
+				"section": "color",
+				"control": "color",
+				"order": 51,
+				"css": {
+					"selector": "body",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"文字色",
+					"テキストの色"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.color.link",
+			"label": "リンクの色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.link.color.text"
+			},
+			"studio": {
+				"section": "color",
+				"control": "color",
+				"order": 52,
+				"css": {
+					"selector": "a:where(:not(.wp-element-button))",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"リンク 色",
+					"下線 色"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.color.heading",
+			"label": "見出しの色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.heading.color.text"
+			},
+			"studio": {
+				"section": "color",
+				"control": "color",
+				"order": 53,
+				"css": {
+					"selector": "h1, h2, h3, h4, h5, h6",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し 色",
+					"タイトル 色"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.type.bodyFont",
+			"label": "本文の書体",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.typography.fontFamily"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-family",
+				"order": 1,
+				"css": {
+					"selector": "body",
+					"property": "font-family"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"フォント",
+					"書体",
+					"ゴシック",
+					"明朝"
+				],
+				"cssNames": [
+					"font-family"
+				]
+			}
+		},
+		{
+			"id": "studio.type.headingFont",
+			"label": "見出しの書体",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.heading.typography.fontFamily"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-family",
+				"order": 2,
+				"css": {
+					"selector": "h1, h2, h3, h4, h5, h6",
+					"property": "font-family"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し フォント",
+					"タイトル 書体"
+				],
+				"cssNames": [
+					"font-family"
+				]
+			}
+		},
+		{
+			"id": "studio.type.bodySize",
+			"label": "本文の文字の大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 3,
+				"css": {
+					"selector": "body",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"文字サイズ",
+					"文字の大きさ",
+					"フォントサイズ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.lineHeight",
+			"label": "本文の行の高さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "number",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.typography.lineHeight"
+			},
+			"studio": {
+				"section": "type",
+				"control": "number",
+				"order": 4,
+				"css": {
+					"selector": "body",
+					"property": "line-height"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"行間",
+					"行の高さ",
+					"行送り"
+				],
+				"cssNames": [
+					"line-height"
+				]
+			},
+			"min": 1.2,
+			"max": 2.6
+		},
+		{
+			"id": "studio.type.letterSpacing",
+			"label": "本文の文字間隔",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.typography.letterSpacing"
+			},
+			"studio": {
+				"section": "type",
+				"control": "length",
+				"order": 5,
+				"css": {
+					"selector": "body",
+					"property": "letter-spacing"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"字間",
+					"文字間隔",
+					"トラッキング"
+				],
+				"cssNames": [
+					"letter-spacing"
+				]
+			},
+			"units": [
+				"em"
+			],
+			"min": -0.05,
+			"max": 0.3
+		},
+		{
+			"id": "studio.type.headingWeight",
+			"label": "見出しの太さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.heading.typography.fontWeight"
+			},
+			"studio": {
+				"section": "type",
+				"control": "enum",
+				"order": 6,
+				"css": {
+					"selector": "h1, h2, h3, h4, h5, h6",
+					"property": "font-weight"
+				},
+				"labels": {
+					"400": "標準",
+					"500": "やや太",
+					"600": "中太",
+					"700": "太字",
+					"800": "極太",
+					"900": "最も太い"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し 太さ",
+					"ボールド"
+				],
+				"cssNames": [
+					"font-weight"
+				]
+			},
+			"options": [
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			]
+		},
+		{
+			"id": "studio.type.headingLineHeight",
+			"label": "見出しの行の高さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "number",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.heading.typography.lineHeight"
+			},
+			"studio": {
+				"section": "type",
+				"control": "number",
+				"order": 7,
+				"css": {
+					"selector": "h1, h2, h3, h4, h5, h6",
+					"property": "line-height"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し 行間"
+				],
+				"cssNames": [
+					"line-height"
+				]
+			},
+			"min": 1,
+			"max": 2
+		},
+		{
+			"id": "studio.type.h1Size",
+			"label": "H1 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h1.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 10,
+				"css": {
+					"selector": "h1",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h1 大きさ",
+					"見出し1 サイズ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.h2Size",
+			"label": "H2 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h2.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 11,
+				"css": {
+					"selector": "h2",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h2 大きさ",
+					"見出し2 サイズ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.h3Size",
+			"label": "H3 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h3.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 12,
+				"css": {
+					"selector": "h3",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h3 大きさ",
+					"見出し3 サイズ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.shape.radius-s",
+			"label": "角丸（小）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.radius.s"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 1,
+				"css": {
+					"var": "--wp--custom--radius--s"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"角丸",
+					"角の丸み",
+					"radius"
+				],
+				"cssNames": [
+					"border-radius"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 0,
+			"max": 64
+		},
+		{
+			"id": "studio.shape.radius-m",
+			"label": "角丸（中）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.radius.m"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 2,
+				"css": {
+					"var": "--wp--custom--radius--m"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"角丸",
+					"角の丸み",
+					"radius"
+				],
+				"cssNames": [
+					"border-radius"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 0,
+			"max": 64
+		},
+		{
+			"id": "studio.shape.radius-l",
+			"label": "角丸（大）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.radius.l"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 3,
+				"css": {
+					"var": "--wp--custom--radius--l"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"角丸",
+					"角の丸み",
+					"radius"
+				],
+				"cssNames": [
+					"border-radius"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 0,
+			"max": 64
+		},
+		{
+			"id": "studio.layout.contentSize",
+			"label": "本文の幅",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.layout.contentSize"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 10,
+				"css": {
+					"var": "--wp--style--global--content-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"本文 幅",
+					"記事の幅",
+					"コンテンツ幅"
+				],
+				"cssNames": [
+					"max-width"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 480,
+			"max": 1200
+		},
+		{
+			"id": "studio.layout.wideSize",
+			"label": "幅広の幅",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.layout.wideSize"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 11,
+				"css": {
+					"var": "--wp--style--global--wide-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"幅広",
+					"ワイド幅"
+				],
+				"cssNames": [
+					"max-width"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 800,
+			"max": 1920
+		},
+		{
+			"id": "studio.layout.gutter",
+			"label": "画面の左右の余白",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.layout.gutter"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 12,
+				"css": {
+					"var": "--wp--custom--layout--gutter"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"左右の余白",
+					"端の余白",
+					"ガター"
+				],
+				"cssNames": [
+					"padding-left",
+					"padding-right"
+				]
+			},
+			"units": [
+				"px",
+				"rem",
+				"vw"
+			],
+			"min": 0,
+			"max": 120
+		},
+		{
+			"id": "studio.layout.blockGap",
+			"label": "ブロックの間隔",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.spacing.blockGap"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "spacing",
+				"order": 13,
+				"css": {
+					"var": "--wp--style--block-gap"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ブロック 間隔",
+					"段落の間",
+					"余白 縦"
+				],
+				"cssNames": [
+					"margin-top",
+					"gap"
+				]
+			}
+		},
+		{
+			"id": "studio.button.background",
+			"label": "ボタンの色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.color.background"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 1,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "background-color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 色",
+					"ボタン 背景"
+				],
+				"cssNames": [
+					"background-color"
+				]
+			}
+		},
+		{
+			"id": "studio.button.text",
+			"label": "ボタンの文字色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.color.text"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 2,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 文字色"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.button.hoverBackground",
+			"label": "ボタンの色（マウスを重ねたとき）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.:hover.color.background"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 3,
+				"css": {
+					"selector": ".wp-element-button:hover, .wp-block-button__link:hover",
+					"property": "background-color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン ホバー",
+					"ボタン マウスオーバー"
+				],
+				"cssNames": [
+					"background-color"
+				]
+			}
+		},
+		{
+			"id": "studio.button.radius",
+			"label": "ボタンの角の丸み",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.border.radius"
+			},
+			"studio": {
+				"section": "button",
+				"control": "radius-token",
+				"order": 4,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "border-radius"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 角丸",
+					"ボタン 丸く"
+				],
+				"cssNames": [
+					"border-radius"
+				]
+			}
+		},
+		{
+			"id": "studio.button.weight",
+			"label": "ボタンの文字の太さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.typography.fontWeight"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 5,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "font-weight"
+				},
+				"labels": {
+					"400": "標準",
+					"500": "やや太",
+					"700": "太字",
+					"900": "最も太い"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 太さ"
+				],
+				"cssNames": [
+					"font-weight"
+				]
+			},
+			"options": [
+				"400",
+				"500",
+				"700",
+				"900"
+			]
+		},
+		{
+			"id": "studio.button.size",
+			"label": "ボタンの文字の大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.typography.fontSize"
+			},
+			"studio": {
+				"section": "button",
+				"control": "font-size",
+				"order": 6,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 大きさ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.caption.color",
+			"label": "画像の説明（キャプション）の色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.caption.color.text"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 10,
+				"css": {
+					"selector": "figcaption, .wp-element-caption",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"キャプション 色"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.header.shrinkHeight",
+			"label": "ヘッダーの高さ（縮んだとき）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.header.shrinkHeight"
+			},
+			"studio": {
+				"section": "header",
+				"control": "length",
+				"order": 3,
+				"css": {
+					"var": "--wp--custom--header--shrink-height"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ヘッダー 縮む",
+					"スクロール ヘッダー 高さ"
+				],
+				"cssNames": [
+					"min-height"
+				]
+			},
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 32,
+			"max": 160
+		},
+		{
+			"id": "studio.motion.durationSlow",
+			"label": "動きの長さ（ゆっくり）",
+			"group": "studio",
+			"level": "basic",
+			"type": "ms",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.motion.duration.slow"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "ms",
+				"order": 2,
+				"css": {
+					"var": "--wp--custom--motion--duration--slow"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"アニメーション 時間",
+					"動き 速さ"
+				],
+				"cssNames": [
+					"transition-duration"
+				]
+			},
+			"min": 100,
+			"max": 3000
+		},
+		{
+			"id": "studio.motion.revealDistance",
+			"label": "登場するときの移動距離",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.motion.reveal.distance"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "length",
+				"order": 3,
+				"css": {
+					"var": "--wp--custom--motion--reveal--distance"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"フェードイン 距離",
+					"登場 距離"
+				],
+				"cssNames": [
+					"translate"
+				]
+			},
+			"units": [
+				"px"
+			],
+			"min": 0,
+			"max": 200
+		},
+		{
+			"id": "studio.site.cursor",
+			"label": "カーソルの形（F03）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.cursor"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 10,
+				"labels": {
+					"off": "使わない",
+					"dot": "点",
+					"ring": "輪",
+					"dot-ring": "点と輪",
+					"blend": "反転する丸"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"カーソル",
+					"マウスポインター"
+				],
+				"cssNames": [
+					"cursor"
+				]
+			},
+			"options": [
+				"off",
+				"dot",
+				"ring",
+				"dot-ring",
+				"blend"
+			],
+			"default": "off"
+		},
+		{
+			"id": "studio.site.cursorColor",
+			"label": "カーソルの色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.cursorColor"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "color",
+				"order": 11
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"カーソル 色"
+				],
+				"cssNames": []
+			}
+		},
+		{
+			"id": "studio.site.loader",
+			"label": "ページを開くときの読み込み表示（F04）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.loader"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 12,
+				"labels": {
+					"off": "なし",
+					"logo": "ロゴ",
+					"spinner": "回転するインジケーター",
+					"bar": "上部のバー",
+					"dots": "3つの点",
+					"ring": "二重リング",
+					"gradient": "グラデーションの輪"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ローディング",
+					"読み込み中",
+					"スピナー"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"off",
+				"logo",
+				"spinner",
+				"bar",
+				"dots",
+				"ring",
+				"gradient"
+			],
+			"default": "off"
+		},
+		{
+			"id": "studio.site.loaderColor",
+			"label": "読み込み表示の色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.loaderColor"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "color",
+				"order": 13
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ローディング 色"
+				],
+				"cssNames": []
+			}
+		},
+		{
+			"id": "studio.site.transition",
+			"label": "ページを移動するときの切り替え",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.transition"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 14,
+				"labels": {
+					"off": "なし",
+					"fade": "フェード",
+					"slide": "スライド",
+					"zoom": "ズーム"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ページ遷移",
+					"画面切り替え",
+					"トランジション"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"off",
+				"fade",
+				"slide",
+				"zoom"
+			],
+			"default": "off"
+		}
+	]
+}

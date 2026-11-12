@@ -36,7 +36,17 @@
 				]
 			},
 			"module": "layout",
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 12,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "page.display.nav",
@@ -73,7 +83,17 @@
 				]
 			},
 			"module": "layout",
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 13,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "page.display.title",
@@ -110,7 +130,17 @@
 				]
 			},
 			"module": "layout",
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 14,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "page.display.transparentHeader",
@@ -147,7 +177,17 @@
 				]
 			},
 			"module": "layout",
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 15,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "header.sticky",

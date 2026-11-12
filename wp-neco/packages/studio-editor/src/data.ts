@@ -9,6 +9,8 @@ export interface StudioData {
 	canEditDesign: boolean;
 	theme: string;
 	siteEditorUrl: string;
+	/** Design studio screen (S2), empty without the capability. */
+	designStudioUrl?: string;
 	quickInserter: { enabled: boolean; fixed: string[]; presets?: boolean };
 }
 
@@ -28,7 +30,7 @@ export const SIDEBAR = 'neco-studio/neco-settings-search';
 
 /** What "開く" does for a setting, depending on where its value is stored. */
 export interface Target {
-	kind: 'page' | 'site-inline' | 'global-styles' | 'header' | 'none';
+	kind: 'page' | 'site-inline' | 'global-styles' | 'studio' | 'header' | 'none';
 	label: string;
 	url?: string;
 }
@@ -49,6 +51,15 @@ export function targetOf( def: SettingDef, postType: string | null ): Target {
 		data.canManageSite
 	) {
 		return { kind: 'site-inline', label: '' };
+	}
+	if ( def.studio && data.designStudioUrl ) {
+		return {
+			kind: 'studio',
+			label: 'デザインスタジオで開く',
+			url: `${ data.designStudioUrl }#field=${ encodeURIComponent(
+				def.id
+			) }`,
+		};
 	}
 	if ( storage.site?.startsWith( 'globalStyles:' ) ) {
 		return {

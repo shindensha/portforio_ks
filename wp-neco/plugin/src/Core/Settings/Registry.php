@@ -122,8 +122,46 @@ final class Registry {
 			'help'        => isset( $definition['help'] ) && is_string( $definition['help'] ) ? $definition['help'] : '',
 			'since'       => isset( $definition['since'] ) && is_string( $definition['since'] ) ? $definition['since'] : '',
 			'module'      => isset( $definition['module'] ) && is_string( $definition['module'] ) ? $definition['module'] : 'core',
+			'studio'      => self::studio_meta( $definition['studio'] ?? null ),
 		);
 		return true;
+	}
+
+	/**
+	 * Where a setting appears in the design studio (design S2 / C6), or null.
+	 *
+	 * @param mixed $raw Raw "studio" member of a definition.
+	 * @return array<string,mixed>|null
+	 */
+	private static function studio_meta( $raw ): ?array {
+		if ( ! is_array( $raw ) || empty( $raw['section'] ) || ! is_string( $raw['section'] ) ) {
+			return null;
+		}
+		$out = array(
+			'section' => sanitize_key( $raw['section'] ),
+			'control' => isset( $raw['control'] ) && is_string( $raw['control'] ) ? sanitize_key( $raw['control'] ) : 'text',
+			'order'   => isset( $raw['order'] ) ? (int) $raw['order'] : 0,
+		);
+		if ( isset( $raw['slug'] ) && is_string( $raw['slug'] ) ) {
+			$out['slug'] = sanitize_key( $raw['slug'] );
+		}
+		if ( isset( $raw['labels'] ) && is_array( $raw['labels'] ) ) {
+			$out['labels'] = array_filter( $raw['labels'], 'is_string' );
+		}
+		if ( isset( $raw['css'] ) && is_array( $raw['css'] ) ) {
+			$css = array();
+			if ( isset( $raw['css']['var'] ) && is_string( $raw['css']['var'] ) && preg_match( '/^--[a-z0-9-]+$/', $raw['css']['var'] ) ) {
+				$css['var'] = $raw['css']['var'];
+			}
+			if ( isset( $raw['css']['selector'], $raw['css']['property'] ) && is_string( $raw['css']['selector'] ) && is_string( $raw['css']['property'] ) ) {
+				$css['selector'] = $raw['css']['selector'];
+				$css['property'] = $raw['css']['property'];
+			}
+			if ( $css ) {
+				$out['css'] = $css;
+			}
+		}
+		return $out;
 	}
 
 	/**

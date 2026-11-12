@@ -19,5 +19,5 @@
 	"rest": [],
 	"cron": [],
 	"externalHosts": [],
-	"settings": ""
+	"settings": "data/registry/studio.json"
 }

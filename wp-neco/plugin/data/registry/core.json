@@ -57,7 +57,15 @@
 				]
 			},
 			"help": "manual/header#height",
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "length",
+				"order": 1,
+				"css": {
+					"var": "--wp--custom--header--height"
+				}
+			}
 		},
 		{
 			"id": "header.heightMobile",
@@ -107,7 +115,15 @@
 					"min-height"
 				]
 			},
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "length",
+				"order": 2,
+				"css": {
+					"var": "--wp--custom--header--height-mobile"
+				}
+			}
 		},
 		{
 			"id": "page.display.header",
@@ -144,7 +160,17 @@
 					"display"
 				]
 			},
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 10,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "page.display.footer",
@@ -180,7 +206,17 @@
 					"display"
 				]
 			},
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "header",
+				"control": "enum",
+				"order": 11,
+				"labels": {
+					"inherit": "テンプレートに合わせる",
+					"show": "表示する",
+					"hide": "表示しない"
+				}
+			}
 		},
 		{
 			"id": "motion.duration.base",
@@ -218,7 +254,15 @@
 					"transition-duration"
 				]
 			},
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "motion",
+				"control": "ms",
+				"order": 1,
+				"css": {
+					"var": "--wp--custom--motion--duration--base"
+				}
+			}
 		},
 		{
 			"id": "motion.reduceOnMobile",
@@ -243,7 +287,12 @@
 				],
 				"cssNames": []
 			},
-			"since": "0.1.0"
+			"since": "0.1.0",
+			"studio": {
+				"section": "motion",
+				"control": "boolean",
+				"order": 4
+			}
 		},
 		{
 			"id": "studio.quickInserter.enabled",
