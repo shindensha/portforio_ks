@@ -137,6 +137,9 @@ try {
 	t.ok( 'header: shown again when scrolling up', await vpage.$eval( '.neco-header', ( el ) => ! el.classList.contains( 'is-neco-hidden' ) ) );
 	await visitor.close();
 	await context.close();
+} catch ( error ) {
+	t.ok( 'suite completed without exception', false );
+	throw error;
 } finally {
 	for ( const id of cleanup ) {
 		try {

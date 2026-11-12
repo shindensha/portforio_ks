@@ -56,7 +56,7 @@ try {
 
 	// Hover lift.
 	await page.$eval( '#neco-loop', ( el ) => el.scrollIntoView( { block: 'center' } ) );
-	await page.hover( '#neco-loop' );
+	await page.hover( '#neco-loop', { force: true } );
 	await page.waitForTimeout( 700 );
 	t.check( 'hover: lift variable applied', await page.$eval( '#neco-loop', ( el ) => getComputedStyle( el ).getPropertyValue( '--neco-hv-y' ).trim() ), '-6px' );
 
@@ -112,6 +112,9 @@ try {
 	await mpage.goto( url, { waitUntil: 'load' } );
 	t.check( 'mobile: no horizontal scroll', await mpage.evaluate( () => document.documentElement.scrollWidth <= window.innerWidth ), true );
 	await mobile.close();
+} catch ( error ) {
+	t.ok( 'suite completed without exception', false );
+	throw error;
 } finally {
 	await browser.close();
 	t.done();

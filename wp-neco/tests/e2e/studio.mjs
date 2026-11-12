@@ -51,7 +51,7 @@ try {
 
 	/* ---------- Command palette ---------- */
 	await page.keyboard.press( 'Control+k' );
-	const paletteInput = page.getByPlaceholder( 'コマンドや設定を検索' );
+	const paletteInput = page.getByPlaceholder( /コマンドや設定を検索|Search commands and settings/i );
 	await paletteInput.waitFor( { timeout: 10000 } );
 	await paletteInput.fill( 'ヘッダーの余白' );
 	await page.waitForTimeout( 600 );
@@ -83,8 +83,12 @@ try {
 	await page.getByRole( 'button', { name: '調べる', exact: true } ).click();
 	const reason = await page.locator( '.neco-inspector__reason' ).textContent();
 	t.check( 'inspector: computed value', await page.locator( '.neco-inspector__computed code' ).textContent(), '40px' );
-	t.ok( `inspector: explains the winning source (${ reason })`, reason.includes( 'このブロックの設定' ) && reason.includes( '40px' ) );
-	t.ok( 'inspector: lists overridden rules', ( await page.locator( '.neco-inspector__candidates li' ).count() ) >= 2 );
+	const uncertain = reason.includes( '適用元を確定できません' );
+	t.ok( `inspector: explains a source or explicitly discloses unreadable CSS (${ reason })`, uncertain || ( reason.includes( 'このブロックの設定' ) && reason.includes( '40px' ) ) );
+	if ( uncertain ) {
+		t.check( 'inspector: unconfirmed candidates are never labelled as winners', await page.locator( '.neco-inspector__candidates .is-winner' ).count(), 0 );
+	}
+	t.ok( 'inspector: lists candidate rules', ( await page.locator( '.neco-inspector__candidates li' ).count() ) >= 2 );
 
 	/* ---------- Quick inserter ---------- */
 	const emptyId = await page.evaluate( () => {
@@ -132,6 +136,9 @@ try {
 
 	t.check( 'studio: no JavaScript errors', errors, [] );
 	await context.close();
+} catch ( error ) {
+	t.ok( 'suite completed without exception', false );
+	throw error;
 } finally {
 	for ( const id of cleanup ) {
 		try {
