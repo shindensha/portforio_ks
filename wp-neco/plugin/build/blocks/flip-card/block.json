@@ -35,6 +35,7 @@
 		}
 	},
 	"supports": {
+		"interactivity": true,
 		"anchor": true,
 		"html": false,
 		"align": [ "wide", "full" ],

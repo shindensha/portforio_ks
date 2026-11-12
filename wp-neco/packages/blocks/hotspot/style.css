@@ -131,3 +131,8 @@
 		translate: none;
 	}
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-hotspot [hidden] {
+	display: none !important;
+}

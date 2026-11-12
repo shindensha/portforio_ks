@@ -1,83 +1,86 @@
 /**
- * Flip / expand cards: a button on each face toggles the card. The face that is not shown is
- * made inert so keyboard and screen reader users only meet the visible one.
+ * Flip / expand cards (Interactivity API): a button on each face toggles the card. The face
+ * that is not shown is inert so keyboard and screen reader users only meet the visible one.
+ * Hover cards turn on mouse hover; the buttons still work for touch and keyboard users.
  */
-document
-	.querySelectorAll< HTMLElement >( '.wp-block-neco-flip-card' )
-	.forEach( ( card ) => {
-		const front = card.querySelector< HTMLElement >(
-			'.neco-flip-card__front'
-		);
-		const back = card.querySelector< HTMLElement >(
-			'.neco-flip-card__back'
-		);
-		if ( ! front || ! back ) {
-			return;
-		}
-		const expand = card.classList.contains( 'is-mode-expand' );
-		const label = card.dataset.necoToggleLabel || '詳しく見る';
-		const make = ( text: string ) => {
-			const button = document.createElement( 'button' );
-			button.type = 'button';
-			button.className = 'neco-flip-card__toggle';
-			button.textContent = text;
-			return button;
-		};
-		const open = make( label );
-		const close = expand ? null : make( '表に戻る' );
-		const set = ( flipped: boolean ) => {
-			card.classList.toggle( 'is-flipped', flipped );
-			if ( expand ) {
-				open.setAttribute(
-					'aria-expanded',
-					flipped ? 'true' : 'false'
-				);
-			} else {
-				front.toggleAttribute( 'inert', flipped );
-				back.toggleAttribute( 'inert', ! flipped );
-				( flipped ? close : open )?.focus( { preventScroll: true } );
-			}
-		};
-		if ( expand ) {
-			back.id =
-				back.id ||
-				`neco-flip-${ Math.random().toString( 36 ).slice( 2, 8 ) }`;
-			open.setAttribute( 'aria-controls', back.id );
-			open.addEventListener( 'click', () =>
-				set( ! card.classList.contains( 'is-flipped' ) )
-			);
-			front.appendChild( open );
-		} else {
-			open.addEventListener( 'click', () => set( true ) );
-			close?.addEventListener( 'click', () => set( false ) );
-			front.appendChild( open );
-			if ( close ) {
-				back.appendChild( close );
-			}
-			// Hover cards turn on hover; the buttons still work for touch and keyboard users.
-			back.setAttribute( 'inert', '' );
-			if ( card.classList.contains( 'is-trigger-hover' ) ) {
-				card.addEventListener( 'pointerenter', ( event ) => {
-					if ( event.pointerType === 'mouse' ) {
-						front.setAttribute( 'inert', '' );
-						back.removeAttribute( 'inert' );
-					}
-				} );
-				card.addEventListener( 'pointerleave', ( event ) => {
-					if (
-						event.pointerType === 'mouse' &&
-						! card.classList.contains( 'is-flipped' )
-					) {
-						front.removeAttribute( 'inert' );
-						back.setAttribute( 'inert', '' );
-					}
-				} );
-			}
-		}
-		card.classList.add( 'is-neco-ready' );
-		if ( expand ) {
-			set( false );
-		}
-	} );
+import { getContext, getElement, store } from '@wordpress/interactivity';
 
-export {};
+interface Context {
+	flipped: boolean;
+	hover: boolean;
+	expand: boolean;
+	ready: boolean;
+}
+
+function card(): HTMLElement | null {
+	return (
+		getElement().ref?.closest< HTMLElement >( '.wp-block-neco-flip-card' ) ||
+		null
+	);
+}
+
+/**
+ * Move focus to the toggle of the face that is shown after the change.
+ *
+ * @param root    Card.
+ * @param flipped Whether the back is shown.
+ */
+function focusFace( root: HTMLElement | null, flipped: boolean ): void {
+	window.requestAnimationFrame( () =>
+		root
+			?.querySelector< HTMLElement >(
+				`${
+					flipped ? '.neco-flip-card__back' : '.neco-flip-card__front'
+				} .neco-flip-card__toggle`
+			)
+			?.focus( { preventScroll: true } )
+	);
+}
+
+store( 'neco/flip-card', {
+	state: {
+		get frontInert(): boolean {
+			const c = getContext< Context >();
+			return c.ready && ! c.expand && ( c.flipped || c.hover );
+		},
+		get backInert(): boolean {
+			const c = getContext< Context >();
+			return c.ready && ! c.expand && ! c.flipped && ! c.hover;
+		},
+	},
+	actions: {
+		open() {
+			const c = getContext< Context >();
+			if ( c.expand ) {
+				c.flipped = ! c.flipped;
+				return;
+			}
+			c.flipped = true;
+			focusFace( card(), true );
+		},
+		close() {
+			const c = getContext< Context >();
+			c.flipped = false;
+			focusFace( card(), false );
+		},
+		hoverOn( event: PointerEvent ) {
+			const c = getContext< Context >();
+			if (
+				event.pointerType === 'mouse' &&
+				card()?.classList.contains( 'is-trigger-hover' )
+			) {
+				c.hover = true;
+			}
+		},
+		hoverOff( event: PointerEvent ) {
+			if ( event.pointerType === 'mouse' ) {
+				getContext< Context >().hover = false;
+			}
+		},
+	},
+	callbacks: {
+		init() {
+			getContext< Context >().ready = true;
+		},
+	},
+} );

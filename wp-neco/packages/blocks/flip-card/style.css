@@ -95,3 +95,8 @@
 		transition: none;
 	}
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-flip-card [hidden] {
+	display: none !important;
+}

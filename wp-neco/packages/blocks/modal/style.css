@@ -109,3 +109,8 @@ dialog.neco-modal__dialog::backdrop {
 		translate: 0 12px;
 	}
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-modal [hidden] {
+	display: none !important;
+}

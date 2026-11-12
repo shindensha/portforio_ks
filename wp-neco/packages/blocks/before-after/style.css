@@ -120,3 +120,8 @@
 	outline: 3px solid var(--wp--preset--color--accent-1, #0f6b5c);
 	outline-offset: 2px;
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-before-after [hidden] {
+	display: none !important;
+}

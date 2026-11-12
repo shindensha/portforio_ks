@@ -124,6 +124,7 @@ final class Module extends BaseModule {
 	 */
 	public function boot(): void {
 		add_action( 'init', array( ScenePatterns::class, 'register' ), 20 );
+		Interactive::hooks();
 		add_action(
 			'rest_api_init',
 			function (): void {

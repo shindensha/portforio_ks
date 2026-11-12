@@ -74,3 +74,8 @@
 	aspect-ratio: var(--neco-gallery-ratio, auto);
 	object-fit: cover;
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-gallery [hidden] {
+	display: none !important;
+}

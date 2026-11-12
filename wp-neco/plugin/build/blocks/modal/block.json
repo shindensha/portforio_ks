@@ -41,6 +41,7 @@
 		}
 	},
 	"supports": {
+		"interactivity": true,
 		"anchor": true,
 		"html": false,
 		"align": [ "left", "center", "right" ],

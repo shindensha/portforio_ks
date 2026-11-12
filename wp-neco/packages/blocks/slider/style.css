@@ -102,3 +102,8 @@
 		scroll-behavior: auto;
 	}
 }
+
+/* Controls added for the Interactivity API stay hidden until the block is ready. */
+.wp-block-neco-slider [hidden] {
+	display: none !important;
+}
