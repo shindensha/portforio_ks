@@ -1,0 +1,89 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/post-cards",
+	"version": "0.1.0",
+	"title": "WP-NECO 投稿カード",
+	"category": "neco",
+	"icon": "grid-view",
+	"description": "最新の投稿をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
+	"keywords": [ "posts", "latest posts", "投稿", "記事", "カード", "新着" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"count": {
+			"type": "number",
+			"default": 6
+		},
+		"category": {
+			"type": "number",
+			"default": 0
+		},
+		"order": {
+			"type": "string",
+			"enum": [
+				"date-desc",
+				"date-asc",
+				"title-asc",
+				"modified-desc",
+				"random"
+			],
+			"default": "date-desc"
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"columnsMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"showImage": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCategory": {
+			"type": "boolean",
+			"default": true
+		},
+		"showExcerpt": {
+			"type": "boolean",
+			"default": true
+		},
+		"excerptLength": {
+			"type": "number",
+			"default": 60
+		},
+		"excludeCurrent": {
+			"type": "boolean",
+			"default": true
+		},
+		"headingLevel": {
+			"type": "number",
+			"default": 3
+		},
+		"emptyText": {
+			"type": "string",
+			"default": "投稿はまだありません。"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

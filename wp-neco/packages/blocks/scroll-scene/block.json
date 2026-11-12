@@ -1,0 +1,63 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/scroll-scene",
+	"version": "0.1.0",
+	"title": "WP-NECO スクロールシーン",
+	"category": "neco",
+	"icon": "image-filter",
+	"description": "スクロールの進み具合（0〜100%）に合わせて、中のブロックの動きを再生する場面です。中のブロックは通常のブロックなので、翻訳や再編集もそのままできます。",
+	"keywords": [
+		"scroll scene",
+		"parallax",
+		"スクロール",
+		"シーン",
+		"パララックス",
+		"演出"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"length": {
+			"type": "number",
+			"default": 300
+		},
+		"lengthMobile": {
+			"type": "number",
+			"default": 0
+		},
+		"stageAlign": {
+			"type": "string",
+			"enum": [ "top", "center" ],
+			"default": "top"
+		},
+		"stageHeight": {
+			"type": "string",
+			"default": "100svh"
+		},
+		"simplifyMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"showProgress": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

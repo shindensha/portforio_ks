@@ -1,0 +1,62 @@
+/* WP-NECO スクロールシーン. The stage is sticky only when the scene runs (view.ts). */
+.wp-block-neco-scroll-scene {
+	position: relative;
+	--neco-scene-progress: 1;
+}
+
+.wp-block-neco-scroll-scene .neco-scene__stage {
+	box-sizing: border-box;
+}
+
+.wp-block-neco-scroll-scene.is-neco-running {
+	height: var(--neco-scene-length, 300vh);
+}
+
+.wp-block-neco-scroll-scene.is-neco-running .neco-scene__stage {
+	position: sticky;
+	top: var(--neco-header-offset, 0px);
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	height: var(--neco-scene-stage, 100svh);
+	overflow: hidden;
+}
+
+.wp-block-neco-scroll-scene.is-stage-center.is-neco-running .neco-scene__stage {
+	justify-content: center;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-scroll-scene.is-neco-running {
+		height: var(--neco-scene-length-mobile, var(--neco-scene-length, 300vh));
+	}
+}
+
+.wp-block-neco-scroll-scene .neco-scene__progress {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 3;
+	display: none;
+	height: 3px;
+	width: 100%;
+	background: var(--wp--preset--color--accent-1, #0f6b5c);
+	transform-origin: left;
+	scale: var(--neco-scene-progress) 1;
+}
+
+.wp-block-neco-scroll-scene.is-neco-running .neco-scene__progress {
+	position: fixed;
+	display: block;
+}
+
+.wp-block-neco-scroll-scene.is-editing {
+	outline: 1px dashed rgba(56, 88, 233, 0.4);
+	outline-offset: -1px;
+}
+
+.neco-scene__editor-label {
+	margin: 0 0 0.5rem;
+	color: #757575;
+	font-size: 11px;
+}

@@ -1,0 +1,50 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/timeline",
+	"version": "0.1.0",
+	"title": "WP-NECO タイムライン",
+	"category": "neco",
+	"icon": "list-view",
+	"description": "年表や沿革を縦の線でつないで並べます。各項目に日付・見出し・本文を置けます。",
+	"keywords": [
+		"timeline",
+		"history",
+		"年表",
+		"沿革",
+		"タイムライン",
+		"歴史"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [ "left", "alternate" ],
+			"default": "left"
+		},
+		"lineColor": {
+			"type": "string",
+			"default": "var:preset|color|accent-1"
+		},
+		"markerStyle": {
+			"type": "string",
+			"enum": [ "dot", "ring", "number" ],
+			"default": "dot"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

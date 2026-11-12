@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/compare",
+	"version": "0.1.0",
+	"title": "WP-NECO 比較表",
+	"category": "neco",
+	"icon": "columns",
+	"description": "商品や料金プランを列で並べて比較します。おすすめの列を強調できます。",
+	"keywords": [ "compare", "pricing", "比較", "料金表", "プラン" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"columnsMobile": {
+			"type": "string",
+			"enum": [ "stack", "scroll" ],
+			"default": "stack"
+		},
+		"equalHeight": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

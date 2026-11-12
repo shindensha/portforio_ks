@@ -1,0 +1,92 @@
+<?php
+/**
+ * WP-NECO 投稿カード — server render.
+ *
+ * @package WPNeco
+ *
+ * @var array<string,mixed> $attributes
+ * @var string              $content
+ * @var WP_Block            $block
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+$neco_orders = array(
+	'date-desc'     => array( 'date', 'DESC' ),
+	'date-asc'      => array( 'date', 'ASC' ),
+	'title-asc'     => array( 'title', 'ASC' ),
+	'modified-desc' => array( 'modified', 'DESC' ),
+	'random'        => array( 'rand', 'ASC' ),
+);
+$neco_order   = $neco_orders[ (string) ( $attributes['order'] ?? 'date-desc' ) ] ?? $neco_orders['date-desc'];
+$neco_count   = max( 1, min( 24, (int) ( $attributes['count'] ?? 6 ) ) );
+$neco_args    = array(
+	'post_type'           => 'post',
+	'post_status'         => 'publish',
+	'posts_per_page'      => $neco_count,
+	'orderby'             => $neco_order[0],
+	'order'               => $neco_order[1],
+	'ignore_sticky_posts' => true,
+	'no_found_rows'       => true,
+);
+if ( ! empty( $attributes['category'] ) ) {
+	$neco_args['cat'] = (int) $attributes['category'];
+}
+if ( ! empty( $attributes['excludeCurrent'] ) && is_singular( 'post' ) ) {
+	$neco_args['post__not_in'] = array( (int) get_queried_object_id() );
+}
+$neco_query   = new WP_Query( $neco_args );
+$neco_level   = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
+$neco_columns = max( 1, min( 6, (int) ( $attributes['columns'] ?? 3 ) ) );
+$neco_mobile  = max( 1, min( 3, (int) ( $attributes['columnsMobile'] ?? 1 ) ) );
+$neco_length  = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
+
+$neco_wrapper = get_block_wrapper_attributes(
+	array(
+		'style' => sprintf( '--neco-post-cards-columns:%d;--neco-post-cards-columns-mobile:%d', $neco_columns, $neco_mobile ),
+	)
+);
+
+if ( ! $neco_query->have_posts() ) {
+	printf( '<div %1$s><p class="neco-post-cards__empty">%2$s</p></div>', $neco_wrapper, esc_html( (string) ( $attributes['emptyText'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() is escaped.
+	return;
+}
+
+echo '<div ' . $neco_wrapper . '><ul class="neco-post-cards__list">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by core.
+while ( $neco_query->have_posts() ) {
+	$neco_query->the_post();
+	$neco_id    = get_the_ID();
+	$neco_link  = get_permalink( $neco_id );
+	$neco_title = get_the_title( $neco_id );
+	echo '<li class="neco-post-cards__item"><article class="neco-post-card">';
+	if ( ! empty( $attributes['showImage'] ) && has_post_thumbnail( $neco_id ) ) {
+		echo '<div class="neco-post-card__media">' . get_the_post_thumbnail( $neco_id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+	}
+	echo '<div class="neco-post-card__body">';
+	$neco_meta = array();
+	if ( ! empty( $attributes['showDate'] ) ) {
+		$neco_meta[] = sprintf( '<time datetime="%1$s">%2$s</time>', esc_attr( get_the_date( 'c', $neco_id ) ), esc_html( get_the_date( '', $neco_id ) ) );
+	}
+	if ( ! empty( $attributes['showCategory'] ) ) {
+		$neco_terms = get_the_category( $neco_id );
+		if ( $neco_terms ) {
+			$neco_meta[] = '<span class="neco-post-card__category">' . esc_html( $neco_terms[0]->name ) . '</span>';
+		}
+	}
+	if ( $neco_meta ) {
+		echo '<p class="neco-post-card__meta">' . implode( '', $neco_meta ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
+	printf(
+		'<h%1$d class="neco-post-card__title"><a href="%2$s">%3$s</a></h%1$d>',
+		(int) $neco_level,
+		esc_url( (string) $neco_link ),
+		esc_html( '' !== $neco_title ? $neco_title : __( '（無題）', 'wp-neco' ) )
+	);
+	if ( ! empty( $attributes['showExcerpt'] ) ) {
+		$neco_excerpt = wp_strip_all_tags( get_the_excerpt( $neco_id ) );
+		echo '<p class="neco-post-card__excerpt">' . esc_html( mb_strimwidth( $neco_excerpt, 0, $neco_length * 2, '…' ) ) . '</p>';
+	}
+	echo '</div></article></li>';
+}
+echo '</ul></div>';
+wp_reset_postdata();

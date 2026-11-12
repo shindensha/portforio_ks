@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/compare-column",
+	"version": "0.1.0",
+	"title": "WP-NECO 比較表の列",
+	"category": "neco",
+	"icon": "column",
+	"description": "比較表の1列（1プラン）。",
+	"keywords": [ "compare column" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"highlight": {
+			"type": "boolean",
+			"default": false
+		},
+		"badge": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"anchor": false,
+		"html": false,
+		"reusable": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"width": true,
+			"color": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"parent": [ "neco/compare" ]
+}

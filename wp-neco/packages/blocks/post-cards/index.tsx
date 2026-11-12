@@ -1,0 +1,189 @@
+/**
+ * WP-NECO 投稿カード (neco/post-cards) — dynamic cards of recent posts.
+ */
+import { __ } from '@wordpress/i18n';
+import { registerBlockType } from '@wordpress/blocks';
+import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import {
+	PanelBody,
+	RangeControl,
+	SelectControl,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
+import ServerSideRender from '@wordpress/server-side-render';
+import metadata from './block.json';
+import './style.css';
+
+function Edit( { attributes: a, setAttributes }: any ) {
+	const categories = useSelect(
+		( select: any ) =>
+			select( 'core' ).getEntityRecords( 'taxonomy', 'category', {
+				per_page: 100,
+			} ) || [],
+		[]
+	);
+	const toggle = ( key: string, label: string ) => (
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ label }
+			checked={ Boolean( a[ key ] ) }
+			onChange={ ( value: boolean ) =>
+				setAttributes( { [ key ]: value } )
+			}
+		/>
+	);
+	return (
+		<>
+			<InspectorControls>
+				<PanelBody title={ __( '表示する投稿', 'wp-neco' ) }>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '件数', 'wp-neco' ) }
+						min={ 1 }
+						max={ 24 }
+						value={ a.count }
+						onChange={ ( count?: number ) =>
+							setAttributes( { count: count ?? 6 } )
+						}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'カテゴリー', 'wp-neco' ) }
+						value={ String( a.category ) }
+						options={ [
+							{ value: '0', label: __( 'すべて', 'wp-neco' ) },
+							...categories.map( ( term: any ) => ( {
+								value: String( term.id ),
+								label: term.name,
+							} ) ),
+						] }
+						onChange={ ( value: string ) =>
+							setAttributes( { category: Number( value ) } )
+						}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '並び順', 'wp-neco' ) }
+						value={ a.order }
+						options={ [
+							{
+								value: 'date-desc',
+								label: __( '新しい順', 'wp-neco' ),
+							},
+							{
+								value: 'date-asc',
+								label: __( '古い順', 'wp-neco' ),
+							},
+							{
+								value: 'title-asc',
+								label: __( 'タイトル順', 'wp-neco' ),
+							},
+							{
+								value: 'modified-desc',
+								label: __( '更新日の新しい順', 'wp-neco' ),
+							},
+							{
+								value: 'random',
+								label: __( 'ランダム', 'wp-neco' ),
+							},
+						] }
+						onChange={ ( order: string ) =>
+							setAttributes( { order } )
+						}
+					/>
+					{ toggle(
+						'excludeCurrent',
+						__( '表示中の投稿を除く', 'wp-neco' )
+					) }
+					<TextControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '0件のときの文', 'wp-neco' ) }
+						value={ a.emptyText }
+						onChange={ ( emptyText: string ) =>
+							setAttributes( { emptyText } )
+						}
+					/>
+				</PanelBody>
+				<PanelBody title={ __( 'カード', 'wp-neco' ) }>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '列数（PC）', 'wp-neco' ) }
+						min={ 1 }
+						max={ 6 }
+						value={ a.columns }
+						onChange={ ( columns?: number ) =>
+							setAttributes( { columns: columns ?? 3 } )
+						}
+					/>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '列数（スマホ）', 'wp-neco' ) }
+						min={ 1 }
+						max={ 3 }
+						value={ a.columnsMobile }
+						onChange={ ( columnsMobile?: number ) =>
+							setAttributes( {
+								columnsMobile: columnsMobile ?? 1,
+							} )
+						}
+					/>
+					{ toggle(
+						'showImage',
+						__( 'アイキャッチ画像', 'wp-neco' )
+					) }
+					{ toggle( 'showDate', __( '日付', 'wp-neco' ) ) }
+					{ toggle( 'showCategory', __( 'カテゴリー', 'wp-neco' ) ) }
+					{ toggle( 'showExcerpt', __( '抜粋', 'wp-neco' ) ) }
+					{ a.showExcerpt && (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'抜粋の長さ（全角文字数）',
+								'wp-neco'
+							) }
+							min={ 10 }
+							max={ 300 }
+							value={ a.excerptLength }
+							onChange={ ( excerptLength?: number ) =>
+								setAttributes( {
+									excerptLength: excerptLength ?? 60,
+								} )
+							}
+						/>
+					) }
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'タイトルの見出しレベル', 'wp-neco' ) }
+						value={ String( a.headingLevel ) }
+						options={ [ 2, 3, 4, 5, 6 ].map( ( level ) => ( {
+							value: String( level ),
+							label: `H${ level }`,
+						} ) ) }
+						onChange={ ( value: string ) =>
+							setAttributes( { headingLevel: Number( value ) } )
+						}
+					/>
+				</PanelBody>
+			</InspectorControls>
+			<div { ...useBlockProps() }>
+				<ServerSideRender
+					block="neco/post-cards"
+					attributes={ a }
+					skipBlockSupportAttributes
+				/>
+			</div>
+		</>
+	);
+}
+
+registerBlockType( metadata as any, { edit: Edit, save: () => null } );

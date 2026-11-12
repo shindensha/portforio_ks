@@ -1,0 +1,113 @@
+/* WP-NECO タイムライン */
+.wp-block-neco-timeline {
+	--line: var(--neco-timeline-color, #0f6b5c);
+	position: relative;
+	margin-inline: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: neco-timeline;
+}
+
+.wp-block-neco-timeline > .neco-timeline__item {
+	position: relative;
+	margin: 0;
+	padding: 0 0 var(--wp--preset--spacing--l, 2rem) 2.5rem;
+	counter-increment: neco-timeline;
+}
+
+.wp-block-neco-timeline > .neco-timeline__item::before {
+	content: "";
+	position: absolute;
+	top: 0.4em;
+	bottom: -0.4em;
+	left: calc(0.75rem - 1px);
+	width: 2px;
+	background: color-mix(in srgb, var(--line) 35%, transparent);
+}
+
+.wp-block-neco-timeline > .neco-timeline__item:last-child::before {
+	display: none;
+}
+
+.wp-block-neco-timeline > .neco-timeline__item::after {
+	content: "";
+	position: absolute;
+	top: 0.3em;
+	left: calc(0.75rem - 7px);
+	box-sizing: border-box;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--line);
+}
+
+.wp-block-neco-timeline.is-marker-ring > .neco-timeline__item::after {
+	border: 3px solid var(--line);
+	background: var(--wp--preset--color--base, #fff);
+}
+
+.wp-block-neco-timeline.is-marker-number > .neco-timeline__item::after {
+	content: counter(neco-timeline);
+	top: 0;
+	left: calc(0.75rem - 13px);
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	color: var(--wp--preset--color--base, #fff);
+	font-size: 0.75rem;
+	font-weight: 700;
+}
+
+.wp-block-neco-timeline .neco-timeline__date {
+	margin: 0 0 0.25em;
+	color: var(--line);
+	font-size: 0.875em;
+	font-weight: 700;
+}
+
+.wp-block-neco-timeline .neco-timeline__body > :first-child {
+	margin-top: 0;
+}
+
+@media (min-width: 782px) {
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item {
+		width: 50%;
+		box-sizing: border-box;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(odd) {
+		padding: 0 2.5rem var(--wp--preset--spacing--l, 2rem) 0;
+		text-align: end;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(odd)::before {
+		left: auto;
+		right: -1px;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(odd)::after {
+		left: auto;
+		right: -7px;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate.is-marker-number > .neco-timeline__item:nth-child(odd)::after {
+		right: -13px;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(even) {
+		margin-left: 50%;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(even)::before {
+		left: -1px;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate > .neco-timeline__item:nth-child(even)::after {
+		left: -7px;
+	}
+
+	.wp-block-neco-timeline.is-layout-alternate.is-marker-number > .neco-timeline__item:nth-child(even)::after {
+		left: -13px;
+	}
+}
