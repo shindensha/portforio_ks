@@ -28,6 +28,7 @@ import { selectFromUrl } from './select-from-url';
 import { DualPreview, ModeSwitch } from './dual-preview';
 import { QualityPanel } from './quality-panel';
 import { GuideLayer } from './guide';
+import { DesignBarHost, startDesignBar } from './design-bar';
 import './editor.css';
 
 function openSidebar( query: string ): void {
@@ -65,6 +66,7 @@ function StudioPlugin() {
 	return (
 		<>
 			<DualPreview />
+			<DesignBarHost />
 			<GuideLayer />
 			<PluginPrePublishPanel
 				title={ __( '公開前チェック（WP-NECO）', 'wp-neco' ) }
@@ -139,6 +141,7 @@ const withBlockPanel = createHigherOrderComponent(
 addFilter( 'editor.BlockEdit', 'neco/studio-block-panel', withBlockPanel );
 
 startDragAdjust();
+startDesignBar();
 
 domReady( startQuickInserter );
 domReady( selectFromUrl );

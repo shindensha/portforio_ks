@@ -901,6 +901,20 @@ final class Fx {
 			);
 		}
 
+		// Colours while hovered / focused (design bar "ホバー" state).
+		if ( isset( $raw['hover'] ) && is_array( $raw['hover'] ) ) {
+			$hover = array();
+			foreach ( array( 'text', 'background', 'border' ) as $part ) {
+				$color = isset( $raw['hover'][ $part ] ) ? Sanitizer::color( $raw['hover'][ $part ] ) : null;
+				if ( null !== $color ) {
+					$hover[ $part ] = $color;
+				}
+			}
+			if ( $hover ) {
+				$out['hover'] = $hover;
+			}
+		}
+
 		if ( isset( $raw['grain'] ) && is_array( $raw['grain'] ) ) {
 			$out['grain'] = (float) ( Sanitizer::number(
 				$raw['grain']['opacity'] ?? 0.18,

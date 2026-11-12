@@ -24,6 +24,10 @@ import { parse, hasBlockSupport } from '@wordpress/blocks';
 import { deviceCss, specsFor } from './drag/model';
 import apiFetch from '@wordpress/api-fetch';
 import { Button, ButtonGroup, SelectControl } from '@wordpress/components';
+import {
+	chooseDevice,
+	useEditDevice,
+} from '../../editor-core/src/editing-context';
 
 export type Mode = 'dual' | 'mobile' | 'off';
 const STORAGE_KEY = 'neco-dual-preview';
@@ -205,6 +209,7 @@ function PreviewPanel() {
 		};
 	}, [] );
 	const overrides = attributes ? mobileOverrides( attributes ) : [];
+	const editing = useEditDevice();
 	const styles = useMemo( () => {
 		const rules: string[] = [];
 		const walk = ( items: any[] ) => {
@@ -243,6 +248,22 @@ function PreviewPanel() {
 						{ __( '選択中のブロックはPCと同じ設定', 'wp-neco' ) }
 					</span>
 				) }
+				<Button
+					size="small"
+					variant={ editing === 'mobile' ? 'primary' : 'secondary' }
+					isPressed={ editing === 'mobile' }
+					onClick={ () =>
+						chooseDevice( editing === 'mobile' ? 'base' : 'mobile' )
+					}
+					title={ __(
+						'デザインバーとサイドバーで、スマホだけの値を編集します。',
+						'wp-neco'
+					) }
+				>
+					{ editing === 'mobile'
+						? __( 'スマホを編集中', 'wp-neco' )
+						: __( 'スマホを編集', 'wp-neco' ) }
+				</Button>
 				<Button
 					size="small"
 					icon="no-alt"

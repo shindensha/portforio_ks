@@ -9,12 +9,14 @@
  *   value is committed once on release, so one drag is one undo step.
  * - Keyboard: focus a handle and use the arrow keys (next / previous token; Shift: 10;
  *   Alt: 1). Delete or Backspace removes the value for the current device.
- * - With the editor preview set to Tablet or Mobile, values are stored for that device.
+ * - Values are stored for the device being edited (editor preview or the design bar's
+ *   "PC｜スマホ" switch, both kept in the shared editing target).
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { createPortal, useEffect, useRef, useState } from '@wordpress/element';
 import { useSelect, dispatch, select } from '@wordpress/data';
 import { useSettings } from '@wordpress/block-editor';
+import { useEditDevice } from '../../../editor-core/src/editing-context';
 import {
 	changesFor,
 	cssValue,
@@ -28,24 +30,18 @@ import {
 	type Token,
 } from './model';
 
-const DEVICE_OF: Record< string, Device > = {
-	Desktop: 'base',
-	Tablet: 'tablet',
-	Mobile: 'mobile',
-};
-
 export const DEVICE_LABEL: Record< Device, string > = {
 	base: 'PC',
 	tablet: 'タブレット',
 	mobile: 'スマホ',
 };
 
+/**
+ * Device being edited: the shared editing target (design S1), which follows the editor
+ * preview and the design bar's "PC｜スマホ" switch.
+ */
 export function useDevice(): Device {
-	const deviceType = useSelect(
-		( s: any ) => s( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
-		[]
-	);
-	return DEVICE_OF[ deviceType ] ?? 'base';
+	return useEditDevice();
 }
 
 /** Editor canvas document and its frame (the editor may also render without an iframe). */

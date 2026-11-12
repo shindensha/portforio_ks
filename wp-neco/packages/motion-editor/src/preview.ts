@@ -2,6 +2,8 @@
  * Plays effects inside the editor canvas on request. The canvas stays still otherwise
  * (design §7.2.6: "編集キャンバスは通常静止し、再生ボタンでプレビュー").
  */
+import { forceHover } from '../../editor-core/src/hover-mirror';
+import type { Output } from './fx';
 
 function canvasElement( clientId: string ): HTMLElement | null {
 	const iframe = document.querySelector< HTMLIFrameElement >(
@@ -44,4 +46,91 @@ export function previewReveal( clientId: string, totalMs: number ): void {
 export function previewLoop( clientId: string, on: boolean ): void {
 	const el = canvasElement( clientId );
 	el?.classList.toggle( 'is-neco-visible', on );
+}
+
+/* ---------------------------------------------------------------- candidate preview */
+
+/** Data attributes that need the public runtime and are left out of a quick preview. */
+const SKIP_DATA = [ 'data-neco-split', 'data-neco-tl', 'data-neco-trigger' ];
+
+let restoreCandidate: ( () => void ) | null = null;
+
+/**
+ * Show an effect on the block for a moment without changing the block (effect gallery:
+ * point at a tile to try it on the block, click to keep it). The block's own classes,
+ * data attributes and inline style are restored by stopCandidate().
+ *
+ * @param clientId Block client id.
+ * @param output   Output of computeOutput() for the block's effects with the candidate.
+ * @param kind     What to play: entrance, loop or hover look.
+ */
+export function previewCandidate(
+	clientId: string,
+	output: Output,
+	kind: 'reveal' | 'loop' | 'hover'
+): void {
+	stopCandidate();
+	const el = canvasElement( clientId );
+	if ( ! el ) {
+		return;
+	}
+	const className = el.className;
+	const style = el.getAttribute( 'style' );
+	const saved: Array< [ string, string ] > = [];
+	for ( const attr of Array.from( el.attributes ) ) {
+		if ( attr.name.startsWith( 'data-neco-' ) ) {
+			saved.push( [ attr.name, attr.value ] );
+		}
+	}
+	for ( const [ name ] of saved ) {
+		el.removeAttribute( name );
+	}
+	for ( const name of Array.from( el.classList ) ) {
+		if ( /^(neco-(rv|lp|hv|fx|st|sp)|is-neco-)/.test( name ) ) {
+			el.classList.remove( name );
+		}
+	}
+	el.classList.add( ...output.classes );
+	for ( const [ name, value ] of Object.entries( output.data ) ) {
+		if ( ! SKIP_DATA.includes( name ) ) {
+			el.setAttribute( name, String( value ) );
+		}
+	}
+	for ( const [ name, value ] of Object.entries( output.style ) ) {
+		el.style.setProperty( name, String( value ) );
+	}
+	let timer = 0;
+	if ( kind === 'reveal' ) {
+		el.classList.add( 'is-neco-armed' );
+		void el.offsetWidth;
+		timer = window.setTimeout( () => el.classList.add( 'is-neco-in' ), 60 );
+	} else if ( kind === 'loop' ) {
+		el.classList.add( 'is-neco-visible' );
+	} else {
+		forceHover( el, true );
+	}
+	restoreCandidate = () => {
+		window.clearTimeout( timer );
+		forceHover( el, false );
+		el.className = className;
+		if ( style === null ) {
+			el.removeAttribute( 'style' );
+		} else {
+			el.setAttribute( 'style', style );
+		}
+		for ( const attr of Array.from( el.attributes ) ) {
+			if ( attr.name.startsWith( 'data-neco-' ) ) {
+				el.removeAttribute( attr.name );
+			}
+		}
+		for ( const [ name, value ] of saved ) {
+			el.setAttribute( name, value );
+		}
+	};
+}
+
+/** Put the block back as it was before previewCandidate(). */
+export function stopCandidate(): void {
+	restoreCandidate?.();
+	restoreCandidate = null;
 }

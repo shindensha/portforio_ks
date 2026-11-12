@@ -727,3 +727,183 @@
 	color: #6b4f00;
 	font-size: 12px;
 }
+
+/* ---------- Design bar (design S1 / E1) ---------- */
+
+.neco-bar {
+	position: fixed;
+	z-index: 29; /* Below editor popovers (1000000) and modals, above the canvas. */
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	padding: 4px 6px;
+	border: 1px solid #1e1e1e;
+	border-radius: 6px;
+	background: #fff;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+	font-size: 12px;
+	transition: opacity 0.12s ease;
+}
+
+.neco-bar.is-hover {
+	border-color: #b26200;
+	box-shadow: 0 0 0 2px rgba(178, 98, 0, 0.25), 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.neco-dragging .neco-bar {
+	opacity: 0;
+	pointer-events: none;
+}
+
+.neco-bar__tools,
+.neco-bar__target {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px;
+}
+
+.neco-bar__target {
+	gap: 6px;
+	margin-left: auto;
+}
+
+.neco-bar__tools .components-button.has-icon.has-text {
+	gap: 4px;
+	padding-inline: 6px;
+}
+
+.neco-bar__tools .components-button[aria-disabled="true"] {
+	opacity: 0.4;
+}
+
+.neco-bar__segmented {
+	display: inline-flex;
+	border: 1px solid #949494;
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.neco-bar__segmented button {
+	padding: 3px 8px;
+	border: 0;
+	background: #fff;
+	color: #1e1e1e;
+	font-size: 12px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.neco-bar__segmented button + button {
+	border-left: 1px solid #949494;
+}
+
+.neco-bar__segmented button.is-selected {
+	background: #1e1e1e;
+	color: #fff;
+}
+
+.neco-bar.is-hover .neco-bar__segmented button.is-selected:last-child {
+	background: #b26200;
+}
+
+.neco-bar__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: #fcf0e3;
+	color: #8a4b00;
+	white-space: nowrap;
+}
+
+.neco-bar-popover .components-popover__content {
+	width: 320px;
+	max-height: min(70vh, 560px);
+	overflow: auto;
+	padding: 12px;
+}
+
+.neco-bar-popover.is-wide .components-popover__content {
+	width: min(560px, 92vw);
+}
+
+.neco-bar-popover__title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 8px;
+	font-weight: 600;
+}
+
+.neco-bar-popover__target {
+	padding: 0 6px;
+	border-radius: 999px;
+	background: #f0f0f0;
+	font-weight: 400;
+	font-size: 11px;
+}
+
+.neco-bar-tool {
+	display: grid;
+	gap: 12px;
+}
+
+.neco-bar-field {
+	display: grid;
+	gap: 6px;
+}
+
+.neco-bar-field__label {
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: none;
+	color: #1e1e1e;
+}
+
+.neco-bar-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.neco-bar-chip {
+	min-width: 36px;
+	padding: 3px 8px;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	background: #fff;
+	font-size: 12px;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+.neco-bar-chip:hover,
+.neco-bar-chip:focus-visible {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	outline: none;
+}
+
+.neco-bar-chip.is-selected {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+}
+
+.neco-bar-note {
+	margin: 0;
+	color: #757575;
+	font-size: 12px;
+}
+
+.neco-preset-panel.is-embedded {
+	padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-bar {
+		transition: none;
+	}
+}

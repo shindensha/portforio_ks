@@ -229,3 +229,33 @@
 		display: none;
 	}
 }
+
+/*
+ * Hover colours (design bar "ホバー"): text, background and border while the block is hovered
+ * or focused. Buttons colour their link, the visible part of the button.
+ * !important is needed over the colour preset classes, which use it themselves.
+ */
+:is(.neco-hl-text, .neco-hl-background, .neco-hl-border),
+:is(.neco-hl-text, .neco-hl-background, .neco-hl-border) > .wp-block-button__link {
+	transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.neco-hl-text:is(:hover, :focus-within):not(.wp-block-button),
+.neco-hl-text.wp-block-button:is(:hover, :focus-within) > .wp-block-button__link,
+.neco-hl-text:not(.wp-block-button):is(:hover, :focus-within) a {
+	color: var(--neco-hl-text) !important;
+}
+.neco-hl-background:is(:hover, :focus-within):not(.wp-block-button),
+.neco-hl-background.wp-block-button:is(:hover, :focus-within) > .wp-block-button__link {
+	background-color: var(--neco-hl-background) !important;
+	background-image: none !important;
+}
+.neco-hl-border:is(:hover, :focus-within):not(.wp-block-button),
+.neco-hl-border.wp-block-button:is(:hover, :focus-within) > .wp-block-button__link {
+	border-color: var(--neco-hl-border) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+	:is(.neco-hl-text, .neco-hl-background, .neco-hl-border),
+	:is(.neco-hl-text, .neco-hl-background, .neco-hl-border) > .wp-block-button__link {
+		transition: none;
+	}
+}

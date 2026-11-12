@@ -197,6 +197,14 @@ final class Module extends BaseModule {
 		}
 		wp_set_script_translations( self::EDITOR_HANDLE, 'wp-neco', NECO_DIR . 'languages' );
 
+		// The effect gallery draws live samples in the editor screen itself (outside the canvas).
+		$base = $this->url() . 'assets/';
+		wp_enqueue_style( 'neco-motion-ui-base', $base . 'core.css', array(), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-ui-reveal', $base . 'reveal.css', array( 'neco-motion-ui-base' ), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-ui-loop', $base . 'loop.css', array( 'neco-motion-ui-base' ), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-ui-interact', $base . 'interact.css', array( 'neco-motion-ui-base' ), NECO_VERSION );
+		wp_enqueue_style( 'neco-motion-ui-static', $base . 'static.css', array(), NECO_VERSION );
+
 		$effects = array();
 		foreach ( $this->effects()->all() as $effect ) {
 			if ( 'ready' !== $effect['status'] ) {
@@ -208,6 +216,7 @@ final class Module extends BaseModule {
 				'category'      => $effect['category'],
 				'targets'       => $effect['targets'],
 				'flags'         => $effect['flags'] ?? array(),
+				'cost'          => (int) ( $effect['cost'] ?? 1 ),
 				'reducedMotion' => $effect['reducedMotion'],
 				'params'        => $effect['params'],
 			);
@@ -238,6 +247,8 @@ final class Module extends BaseModule {
 		wp_enqueue_style( 'neco-motion-reveal', $base . 'reveal.css', array( 'neco-motion-base' ), NECO_VERSION );
 		wp_enqueue_style( 'neco-motion-loop', $base . 'loop.css', array( 'neco-motion-base' ), NECO_VERSION );
 		wp_enqueue_style( 'neco-motion-static', $base . 'static.css', array(), NECO_VERSION );
+		// Hover looks, so "ホバー" in the design bar and the effect gallery preview show them in the canvas.
+		wp_enqueue_style( 'neco-motion-interact', $base . 'interact.css', array( 'neco-motion-base' ), NECO_VERSION );
 	}
 
 	/**

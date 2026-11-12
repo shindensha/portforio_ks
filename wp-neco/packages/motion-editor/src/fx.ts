@@ -65,6 +65,8 @@ export interface FxStatic {
 	mask?: { shape?: string };
 	textMask?: { gradient?: string };
 	glass?: { blur?: number; alpha?: number; edge?: boolean };
+	/** Colours while hovered (design bar "ホバー"). */
+	hover?: { text?: string; background?: string; border?: string };
 	grain?: { opacity?: number };
 	layered?: { offset?: number; color?: string; blend?: string };
 	pattern?: { kind?: string; a?: string; b?: string; size?: number };
@@ -91,6 +93,8 @@ export interface EffectDef {
 	category: string;
 	targets: string[];
 	flags: string[];
+	/** Relative weight (1 light … 3 heavy). */
+	cost?: number;
 	reducedMotion: string;
 	params: Record< string, any >;
 }
@@ -532,6 +536,15 @@ export function computeOutput(
 	if ( st.filter && FILTER_CSS[ st.filter ] ) {
 		out.classes.push( 'neco-st-filter' );
 		out.style[ '--neco-st-filter' ] = FILTER_CSS[ st.filter ];
+	}
+	if ( st.hover ) {
+		for ( const part of [ 'text', 'background', 'border' ] as const ) {
+			const color = st.hover[ part ];
+			if ( color ) {
+				out.classes.push( `neco-hl-${ part }` );
+				out.style[ `--neco-hl-${ part }` ] = presetToCss( color );
+			}
+		}
 	}
 	if ( st.glow?.size ) {
 		out.classes.push( 'neco-st-glow' );

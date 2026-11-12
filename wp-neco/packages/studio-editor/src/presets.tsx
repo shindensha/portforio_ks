@@ -532,12 +532,27 @@ function SaveModal( {
 
 /* ------------------------------------------------------------------ Panel */
 
+function EmbeddedFrame( {
+	className,
+	children,
+}: {
+	title?: string;
+	initialOpen?: boolean;
+	className?: string;
+	children?: any;
+} ) {
+	return <div className={ `${ className } is-embedded` }>{ children }</div>;
+}
+
 export function PresetPanel( {
 	clientId,
 	name,
+	embedded = false,
 }: {
 	clientId: string;
 	name: string;
+	/** Inside the design bar: no panel frame, opened. */
+	embedded?: boolean;
 } ) {
 	const [ data, setData ] = useState< {
 		canManage: boolean;
@@ -637,8 +652,9 @@ export function PresetPanel( {
 		reload( true );
 	};
 
+	const Frame = embedded ? EmbeddedFrame : PanelBody;
 	return (
-		<PanelBody
+		<Frame
 			title={ __( 'プリセット（WP-NECO）', 'wp-neco' ) }
 			initialOpen={ false }
 			className="neco-preset-panel"
@@ -767,6 +783,6 @@ export function PresetPanel( {
 					onSaved={ () => reload( true ) }
 				/>
 			) }
-		</PanelBody>
+		</Frame>
 	);
 }

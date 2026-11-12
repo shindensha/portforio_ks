@@ -1,0 +1,672 @@
+/**
+ * Built-in tools of the design bar (design S1 / E1): colour, spacing, text and shape.
+ *
+ * Every tool writes the same block attributes as the sidebar controls (core `style.*`,
+ * preset slugs, `necoSize` for tablet / phone values), so the sidebar, the drag handles and
+ * the bar always agree. Values picked from the theme stay token references.
+ */
+import { __, sprintf } from '@wordpress/i18n';
+import { Button, ColorPalette } from '@wordpress/components';
+import { useSettings } from '@wordpress/block-editor';
+import { getBlockSupport, getBlockType } from '@wordpress/blocks';
+import { dispatch, select } from '@wordpress/data';
+import {
+	changesFor,
+	put,
+	specsFor,
+	storedValue,
+	type SizeKey,
+	type Spec,
+} from '../drag/model';
+import type {
+	EditDevice,
+	EditState,
+} from '../../../editor-core/src/editing-context';
+
+export interface ToolContext {
+	clientId: string;
+	blockName: string;
+	attributes: Record< string, any >;
+	setAttributes: ( changes: Record< string, unknown > ) => void;
+	device: EditDevice;
+	editState: EditState;
+}
+
+export interface DesignTool {
+	name: string;
+	label: string;
+	icon: any;
+	order: number;
+	/** Wider popover (galleries). */
+	wide?: boolean;
+	/** Tools usable in the "ホバー" state. */
+	hover?: boolean;
+	available?: ( ctx: ToolContext ) => boolean;
+	render: ( ctx: ToolContext ) => any;
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+function Chips( {
+	options,
+	value,
+	onChange,
+	label,
+}: {
+	options: Array< { value: string | undefined; label: string } >;
+	value: string | undefined;
+	onChange: ( value: string | undefined ) => void;
+	label: string;
+} ) {
+	return (
+		<div className="neco-bar-field">
+			<span className="neco-bar-field__label">{ label }</span>
+			<div className="neco-bar-chips" role="group" aria-label={ label }>
+				{ options.map( ( option ) => (
+					<button
+						key={ option.value ?? '' }
+						type="button"
+						className={
+							'neco-bar-chip' +
+							( option.value === value ? ' is-selected' : '' )
+						}
+						aria-pressed={ option.value === value }
+						onClick={ () => onChange( option.value ) }
+					>
+						{ option.label }
+					</button>
+				) ) }
+			</div>
+		</div>
+	);
+}
+
+function Note( { children }: { children: any } ) {
+	return <p className="neco-bar-note">{ children }</p>;
+}
+
+function presetValues( raw: any ): any[] {
+	if ( Array.isArray( raw ) ) {
+		return raw;
+	}
+	if ( raw && typeof raw === 'object' ) {
+		return [
+			...( raw.custom || [] ),
+			...( raw.theme || [] ),
+			...( raw.default || [] ),
+		];
+	}
+	return [];
+}
+
+/**
+ * `var:preset|color|slug` → the palette colour, so ColorPalette can mark it.
+ * @param value
+ * @param palette
+ */
+function colorValue( value: string | undefined, palette: any[] ): string {
+	const match = /^var:preset\|color\|(.+)$/.exec( value || '' );
+	if ( match ) {
+		return (
+			palette.find( ( item ) => item.slug === match[ 1 ] )?.color ?? ''
+		);
+	}
+	return value || '';
+}
+
+function colorSupport( name: string ): { text: boolean; background: boolean } {
+	const support = getBlockSupport( name, 'color' ) as any;
+	if ( ! support ) {
+		return { text: false, background: false };
+	}
+	return {
+		text: support === true || support.text !== false,
+		background: support === true || support.background !== false,
+	};
+}
+
+/* ------------------------------------------------------------------ colour */
+
+function ColorTool( ctx: ToolContext ) {
+	const [ rawPalette ] = useSettings( 'color.palette' ) as [ any ];
+	const palette = presetValues( rawPalette );
+	const { attributes, setAttributes, editState, blockName } = ctx;
+	const support = colorSupport( blockName );
+
+	if ( editState === 'hover' ) {
+		const fx = attributes.necoFx || {};
+		const hover = fx.static?.hover || {};
+		const setHover = ( part: string, color?: string ) => {
+			const slug = palette.find( ( item ) => item.color === color )?.slug;
+			let stored: string | undefined = color || undefined;
+			if ( color && slug ) {
+				stored = `var:preset|color|${ slug }`;
+			}
+			const next = put( fx, [ 'static', 'hover', part ], stored );
+			const keys = Object.keys( next ).filter( ( key ) => key !== 'v' );
+			setAttributes( {
+				necoFx: keys.length ? { ...next, v: 1 } : undefined,
+			} );
+		};
+		const parts: Array< [ string, string ] > = [
+			[ 'text', __( '文字の色（ホバー時）', 'wp-neco' ) ],
+			[ 'background', __( '背景の色（ホバー時）', 'wp-neco' ) ],
+			[ 'border', __( '枠線の色（ホバー時）', 'wp-neco' ) ],
+		];
+		return (
+			<div className="neco-bar-tool">
+				{ parts.map( ( [ part, label ] ) => (
+					<div key={ part } className="neco-bar-field">
+						<span className="neco-bar-field__label">{ label }</span>
+						<ColorPalette
+							colors={ palette }
+							value={ colorValue( hover[ part ], palette ) }
+							onChange={ ( color?: string ) =>
+								setHover( part, color )
+							}
+						/>
+					</div>
+				) ) }
+				<Note>
+					{ __(
+						'マウスを重ねたときとキーボードで選んだときの色です。キャンバスはホバーした見た目で表示しています。',
+						'wp-neco'
+					) }
+				</Note>
+			</div>
+		);
+	}
+
+	const style = attributes.style || {};
+	const setColor = (
+		attr: 'textColor' | 'backgroundColor',
+		path: string[],
+		color?: string
+	) => {
+		const slug = palette.find( ( item ) => item.color === color )?.slug;
+		const nextStyle = put(
+			style,
+			path,
+			slug || ! color ? undefined : color
+		);
+		setAttributes( {
+			[ attr ]: slug || undefined,
+			style: Object.keys( nextStyle ).length ? nextStyle : undefined,
+		} );
+	};
+	const current = ( attr: string, path: string[] ) => {
+		const slug = attributes[ attr ];
+		if ( slug ) {
+			return palette.find( ( item ) => item.slug === slug )?.color ?? '';
+		}
+		return colorValue(
+			path.reduce( ( v: any, k ) => v?.[ k ], style ),
+			palette
+		);
+	};
+	return (
+		<div className="neco-bar-tool">
+			{ support.text && (
+				<div className="neco-bar-field">
+					<span className="neco-bar-field__label">
+						{ __( '文字の色', 'wp-neco' ) }
+					</span>
+					<ColorPalette
+						colors={ palette }
+						value={ current( 'textColor', [ 'color', 'text' ] ) }
+						onChange={ ( color?: string ) =>
+							setColor( 'textColor', [ 'color', 'text' ], color )
+						}
+					/>
+				</div>
+			) }
+			{ support.background && (
+				<div className="neco-bar-field">
+					<span className="neco-bar-field__label">
+						{ __( '背景の色', 'wp-neco' ) }
+					</span>
+					<ColorPalette
+						colors={ palette }
+						value={ current( 'backgroundColor', [
+							'color',
+							'background',
+						] ) }
+						onChange={ ( color?: string ) =>
+							setColor(
+								'backgroundColor',
+								[ 'color', 'background' ],
+								color
+							)
+						}
+					/>
+				</div>
+			) }
+			{ ctx.device !== 'base' && (
+				<Note>
+					{ __(
+						'色はすべての画面で共通です。スマホだけの値は「余白」で設定できます。',
+						'wp-neco'
+					) }
+				</Note>
+			) }
+		</div>
+	);
+}
+
+/* ------------------------------------------------------------------ spacing */
+
+const SPACING_ROWS: Array< { label: string; keys: SizeKey[] } > = [
+	{ label: '内側の余白（上下）', keys: [ 'paddingTop', 'paddingBottom' ] },
+	{ label: '内側の余白（左右）', keys: [ 'paddingLeft', 'paddingRight' ] },
+	{ label: '外側の余白（上下）', keys: [ 'marginTop', 'marginBottom' ] },
+	{ label: '列の間隔', keys: [ 'gap' ] },
+];
+
+function specsOf( name: string ): Spec[] {
+	const support = ( path: string ) =>
+		Boolean( getBlockSupport( name, path ) );
+	return specsFor( name, {
+		padding: support( 'spacing.padding' ),
+		margin: support( 'spacing.margin' ),
+	} );
+}
+
+/**
+ * Store one value for several sizes as a single undo step.
+ *
+ * @param clientId Block.
+ * @param specs    Sizes.
+ * @param device   Device.
+ * @param value    Value (undefined removes it).
+ */
+function commitMany(
+	clientId: string,
+	specs: Spec[],
+	device: EditDevice,
+	value: string | undefined
+): void {
+	const editor = select( 'core/block-editor' ) as any;
+	let attributes = { ...( editor.getBlockAttributes( clientId ) || {} ) };
+	const changes: Record< string, unknown > = {};
+	for ( const spec of specs ) {
+		const next = changesFor( attributes, spec, device, value );
+		Object.assign( changes, next );
+		attributes = { ...attributes, ...next };
+	}
+	const neco = ( window as any ).neco;
+	if (
+		device !== 'base' &&
+		! neco?.isValidNecoId?.( attributes.necoId ) &&
+		neco?.generateNecoId
+	) {
+		changes.necoId = neco.generateNecoId();
+	}
+	( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
+		clientId,
+		changes
+	);
+}
+
+function SpacingTool( ctx: ToolContext ) {
+	const [ rawSizes ] = useSettings( 'spacing.spacingSizes' ) as [ any ];
+	const sizes = presetValues( rawSizes ).filter( ( item ) => item?.slug );
+	const specs = specsOf( ctx.blockName );
+	const options = [
+		{ value: undefined, label: __( 'なし', 'wp-neco' ) },
+		...sizes.map( ( item ) => ( {
+			value: `var:preset|spacing|${ item.slug }`,
+			label: String( item.name || item.slug ),
+		} ) ),
+	];
+	const rows = SPACING_ROWS.map( ( row ) => ( {
+		...row,
+		specs: specs.filter( ( spec ) => row.keys.includes( spec.key ) ),
+	} ) ).filter( ( row ) => row.specs.length );
+	if ( ! rows.length ) {
+		return (
+			<div className="neco-bar-tool">
+				<Note>
+					{ __(
+						'このブロックには余白の設定がありません。',
+						'wp-neco'
+					) }
+				</Note>
+			</div>
+		);
+	}
+	return (
+		<div className="neco-bar-tool">
+			{ rows.map( ( row ) => {
+				const values = row.specs.map( ( spec ) =>
+					storedValue( ctx.attributes, spec, ctx.device )
+				);
+				const same = values.every( ( value ) => value === values[ 0 ] );
+				return (
+					<Chips
+						key={ row.label }
+						label={ row.label }
+						options={ options }
+						value={ same ? values[ 0 ] : '__mixed' }
+						onChange={ ( value ) =>
+							commitMany(
+								ctx.clientId,
+								row.specs,
+								ctx.device,
+								value
+							)
+						}
+					/>
+				);
+			} ) }
+			{ ctx.device !== 'base' && (
+				<Note>
+					{ sprintf(
+						/* translators: %s: device */
+						__(
+							'%sだけの値です。「なし」を選ぶとPCの値に戻ります。',
+							'wp-neco'
+						),
+						ctx.device === 'mobile'
+							? __( 'スマホ', 'wp-neco' )
+							: __( 'タブレット', 'wp-neco' )
+					) }
+				</Note>
+			) }
+			<Note>
+				{ __(
+					'細かい値は、キャンバスのハンドルをドラッグして調整できます。',
+					'wp-neco'
+				) }
+			</Note>
+		</div>
+	);
+}
+
+/* ------------------------------------------------------------------ text */
+
+function TypeTool( ctx: ToolContext ) {
+	const [ rawSizes ] = useSettings( 'typography.fontSizes' ) as [ any ];
+	const sizes = presetValues( rawSizes ).filter( ( item ) => item?.slug );
+	const { attributes, setAttributes, blockName } = ctx;
+	const style = attributes.style || {};
+	const typography = getBlockSupport( blockName, 'typography' ) as any;
+	const canSize = Boolean( typography?.fontSize );
+	const canLine = Boolean( typography?.lineHeight );
+	const canWeight = Boolean( typography?.__experimentalFontWeight );
+	const hasAlignAttr = Boolean(
+		( getBlockType( blockName ) as any )?.attributes?.textAlign
+	);
+	const canAlign = hasAlignAttr || Boolean( typography?.textAlign );
+	const setStyle = ( path: string[], value: string | undefined ) => {
+		const next = put( style, path, value );
+		setAttributes( {
+			style: Object.keys( next ).length ? next : undefined,
+		} );
+	};
+	if ( ! canSize && ! canLine && ! canWeight && ! canAlign ) {
+		return (
+			<div className="neco-bar-tool">
+				<Note>
+					{ __(
+						'このブロックには文字の設定がありません。',
+						'wp-neco'
+					) }
+				</Note>
+			</div>
+		);
+	}
+	return (
+		<div className="neco-bar-tool">
+			{ canSize && sizes.length > 0 && (
+				<Chips
+					label={ __( '文字の大きさ', 'wp-neco' ) }
+					value={ attributes.fontSize }
+					options={ [
+						{ value: undefined, label: __( '標準', 'wp-neco' ) },
+						...sizes.map( ( item ) => ( {
+							value: String( item.slug ),
+							label: String( item.name || item.slug ),
+						} ) ),
+					] }
+					onChange={ ( slug ) => {
+						const next = put(
+							style,
+							[ 'typography', 'fontSize' ],
+							undefined
+						);
+						setAttributes( {
+							fontSize: slug,
+							style: Object.keys( next ).length
+								? next
+								: undefined,
+						} );
+					} }
+				/>
+			) }
+			{ canWeight && (
+				<Chips
+					label={ __( '太さ', 'wp-neco' ) }
+					value={ style.typography?.fontWeight }
+					options={ [
+						{ value: undefined, label: __( '標準', 'wp-neco' ) },
+						{ value: '300', label: __( '細め', 'wp-neco' ) },
+						{ value: '500', label: __( 'やや太', 'wp-neco' ) },
+						{ value: '700', label: __( '太字', 'wp-neco' ) },
+					] }
+					onChange={ ( value ) =>
+						setStyle( [ 'typography', 'fontWeight' ], value )
+					}
+				/>
+			) }
+			{ canLine && (
+				<Chips
+					label={ __( '行の間隔', 'wp-neco' ) }
+					value={ style.typography?.lineHeight }
+					options={ [
+						{ value: undefined, label: __( '標準', 'wp-neco' ) },
+						{ value: '1.3', label: __( '詰める', 'wp-neco' ) },
+						{ value: '1.6', label: __( 'ふつう', 'wp-neco' ) },
+						{ value: '2', label: __( 'ゆったり', 'wp-neco' ) },
+					] }
+					onChange={ ( value ) =>
+						setStyle( [ 'typography', 'lineHeight' ], value )
+					}
+				/>
+			) }
+			{ canAlign && (
+				<Chips
+					label={ __( '揃え', 'wp-neco' ) }
+					value={
+						hasAlignAttr
+							? attributes.textAlign
+							: style.typography?.textAlign
+					}
+					options={ [
+						{ value: undefined, label: __( '標準', 'wp-neco' ) },
+						{ value: 'left', label: __( '左', 'wp-neco' ) },
+						{ value: 'center', label: __( '中央', 'wp-neco' ) },
+						{ value: 'right', label: __( '右', 'wp-neco' ) },
+					] }
+					onChange={ ( value ) =>
+						hasAlignAttr
+							? setAttributes( { textAlign: value } )
+							: setStyle( [ 'typography', 'textAlign' ], value )
+					}
+				/>
+			) }
+			{ ctx.device !== 'base' && (
+				<Note>
+					{ __(
+						'文字の設定はすべての画面で共通です（文字の大きさは画面幅に合わせて自動で調整されます）。',
+						'wp-neco'
+					) }
+				</Note>
+			) }
+		</div>
+	);
+}
+
+/* ------------------------------------------------------------------ shape */
+
+function ShapeTool( ctx: ToolContext ) {
+	const [ rawShadows ] = useSettings( 'shadow.presets' ) as [ any ];
+	const shadows = presetValues( rawShadows ).filter( ( item ) => item?.slug );
+	const { attributes, setAttributes, blockName } = ctx;
+	const style = attributes.style || {};
+	const border =
+		( getBlockSupport( blockName, '__experimentalBorder' ) as any ) ||
+		( getBlockSupport( blockName, 'border' ) as any );
+	const canRadius = Boolean( border?.radius );
+	const canShadow = Boolean( getBlockSupport( blockName, 'shadow' ) );
+	const setStyle = ( path: string[], value: string | undefined ) => {
+		const next = put( style, path, value );
+		setAttributes( {
+			style: Object.keys( next ).length ? next : undefined,
+		} );
+	};
+	if ( ! canRadius && ! canShadow ) {
+		return (
+			<div className="neco-bar-tool">
+				<Note>
+					{ __(
+						'このブロックには角丸・影の設定がありません。グループで囲むと設定できます。',
+						'wp-neco'
+					) }
+				</Note>
+			</div>
+		);
+	}
+	const radius =
+		typeof style.border?.radius === 'string'
+			? style.border.radius
+			: undefined;
+	return (
+		<div className="neco-bar-tool">
+			{ canRadius && (
+				<Chips
+					label={ __( '角の丸み', 'wp-neco' ) }
+					value={ radius }
+					options={ [
+						{ value: undefined, label: __( 'なし', 'wp-neco' ) },
+						{ value: '4px', label: __( '小', 'wp-neco' ) },
+						{ value: '8px', label: __( '中', 'wp-neco' ) },
+						{ value: '16px', label: __( '大', 'wp-neco' ) },
+						{ value: '24px', label: __( '特大', 'wp-neco' ) },
+						{ value: '9999px', label: __( '丸', 'wp-neco' ) },
+					] }
+					onChange={ ( value ) =>
+						setStyle( [ 'border', 'radius' ], value )
+					}
+				/>
+			) }
+			{ canShadow && shadows.length > 0 && (
+				<Chips
+					label={ __( '影', 'wp-neco' ) }
+					value={ style.shadow }
+					options={ [
+						{ value: undefined, label: __( 'なし', 'wp-neco' ) },
+						...shadows.map( ( item ) => ( {
+							value: `var:preset|shadow|${ item.slug }`,
+							label: String( item.name || item.slug ),
+						} ) ),
+					] }
+					onChange={ ( value ) => setStyle( [ 'shadow' ], value ) }
+				/>
+			) }
+		</div>
+	);
+}
+
+/* ------------------------------------------------------------------ list */
+
+export const BUILT_IN_TOOLS: DesignTool[] = [
+	{
+		name: 'color',
+		label: __( '色', 'wp-neco' ),
+		icon: 'art',
+		order: 10,
+		hover: true,
+		available: ( ctx ) => {
+			const support = colorSupport( ctx.blockName );
+			return (
+				support.text ||
+				support.background ||
+				( ctx.editState === 'hover' &&
+					Boolean( ( window as any ).necoMotion ) )
+			);
+		},
+		render: ( ctx ) => <ColorTool { ...ctx } />,
+	},
+	{
+		name: 'spacing',
+		label: __( '余白', 'wp-neco' ),
+		icon: 'image-flip-vertical',
+		order: 20,
+		available: ( ctx ) => specsOf( ctx.blockName ).length > 0,
+		render: ( ctx ) => <SpacingTool { ...ctx } />,
+	},
+	{
+		name: 'type',
+		label: __( '文字', 'wp-neco' ),
+		icon: 'editor-textcolor',
+		order: 30,
+		available: ( ctx ) =>
+			Boolean( getBlockSupport( ctx.blockName, 'typography' ) ),
+		render: ( ctx ) => <TypeTool { ...ctx } />,
+	},
+	{
+		name: 'shape',
+		label: __( '形', 'wp-neco' ),
+		icon: 'marker',
+		order: 40,
+		available: ( ctx ) => {
+			const border =
+				( getBlockSupport(
+					ctx.blockName,
+					'__experimentalBorder'
+				) as any ) ||
+				( getBlockSupport( ctx.blockName, 'border' ) as any );
+			return (
+				Boolean( border?.radius ) ||
+				Boolean( getBlockSupport( ctx.blockName, 'shadow' ) )
+			);
+		},
+		render: ( ctx ) => <ShapeTool { ...ctx } />,
+	},
+];
+
+/**
+ * A spacing value is stored for the phone or tablet (badge "スマホで上書き中").
+ * @param attributes
+ * @param device
+ */
+export function hasDeviceOverride(
+	attributes: Record< string, any >,
+	device: EditDevice
+): boolean {
+	return (
+		device !== 'base' &&
+		Boolean(
+			attributes.necoSize?.[ device ] &&
+				Object.keys( attributes.necoSize[ device ] ).length
+		)
+	);
+}
+
+export function ClearOverride( { ctx }: { ctx: ToolContext } ) {
+	return (
+		<Button
+			variant="link"
+			size="small"
+			onClick={ () => {
+				const next = { ...( ctx.attributes.necoSize || {} ) };
+				delete next[ ctx.device ];
+				ctx.setAttributes( {
+					necoSize: Object.keys( next ).length ? next : undefined,
+				} );
+			} }
+		>
+			{ __( '上書きを外す', 'wp-neco' ) }
+		</Button>
+	);
+}
