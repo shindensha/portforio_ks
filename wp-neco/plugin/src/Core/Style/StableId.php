@@ -2,7 +2,7 @@
 /**
  * Persistent block ids (necoId) — design §6.4.
  *
- * clientId only lives for one editor session, so blocks that carry WP-NECO settings get
+ * The editor clientId only lives for one editor session, so blocks that carry WP-NECO settings get
  * a short stable id. The editor issues it and resolves duplicates; the server validates it,
  * exposes the attribute to every block type and adds the matching class when rendering.
  *
@@ -16,11 +16,17 @@ use WP_HTML_Tag_Processor;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Persistent block ids (necoId) — design §6.4.
+ */
 final class StableId {
 
 	public const ATTRIBUTE    = 'necoId';
 	public const CLASS_PREFIX = 'neco-b-';
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'register_block_type_args', array( $this, 'add_attribute' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'add_class' ), 9, 2 );
@@ -29,7 +35,7 @@ final class StableId {
 	/**
 	 * Declare the attribute on the server so dynamic blocks and ServerSideRender accept it.
 	 *
-	 * @param array<string,mixed> $args
+	 * @param array<string,mixed> $args Arguments for this operation.
 	 * @param string              $name Block name.
 	 * @return array<string,mixed>
 	 */
@@ -59,7 +65,7 @@ final class StableId {
 	/**
 	 * Add "neco-b-{id}" to the block's outermost element. Saved markup is never changed.
 	 *
-	 * @param string              $html  Rendered block.
+	 * @param string              $html Rendered block.
 	 * @param array<string,mixed> $block Parsed block.
 	 */
 	public function add_class( string $html, array $block ): string {
@@ -76,7 +82,9 @@ final class StableId {
 	}
 
 	/**
-	 * @param mixed $attrs
+	 * Read and validate a stable identifier from block attributes.
+	 *
+	 * @param mixed $attrs Block attributes.
 	 */
 	public static function from_attrs( $attrs ): string {
 		if ( ! is_array( $attrs ) || ! isset( $attrs[ self::ATTRIBUTE ] ) ) {
@@ -85,15 +93,27 @@ final class StableId {
 		return (string) ( Sanitizer::id( $attrs[ self::ATTRIBUTE ] ) ?? '' );
 	}
 
+	/**
+	 * Build the CSS class for a stable block identifier.
+	 *
+	 * @param string $id Identifier to look up.
+	 */
 	public static function class_name( string $id ): string {
 		return self::CLASS_PREFIX . $id;
 	}
 
+	/**
+	 * Build the CSS selector for a stable block identifier.
+	 *
+	 * @param string $id Identifier to look up.
+	 */
 	public static function selector( string $id ): string {
 		return '.' . self::class_name( $id );
 	}
 
-	/** New id: 8 characters, lowercase letters and digits, starting with a letter. */
+	/**
+	 * New id: 8 characters, lowercase letters and digits, starting with a letter.
+	 */
 	public static function generate(): string {
 		$alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
 		$id       = $alphabet[ random_int( 0, 25 ) ];

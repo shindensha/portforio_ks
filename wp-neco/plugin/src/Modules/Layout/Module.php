@@ -13,12 +13,23 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Provides page display switches, header behaviour and post list management.
+ */
 final class Module extends BaseModule {
 
 	public const EDITOR_HANDLE = 'neco-layout-editor';
 
+	/**
+	 * Display.
+	 *
+	 * @var Display|null
+	 */
 	private ?Display $display = null;
 
+	/**
+	 * Return the display condition evaluator.
+	 */
 	public function display(): Display {
 		if ( null === $this->display ) {
 			$this->display = new Display( $this->plugin->resolver(), $this->plugin->assets() );
@@ -26,6 +37,9 @@ final class Module extends BaseModule {
 		return $this->display;
 	}
 
+	/**
+	 * Register the module’s features.
+	 */
 	public function register(): void {
 		$this->plugin->assets()->register_feature(
 			'layout:post-grid',
@@ -44,6 +58,9 @@ final class Module extends BaseModule {
 		);
 	}
 
+	/**
+	 * Attach the module’s runtime hooks.
+	 */
 	public function boot(): void {
 		$this->display()->hooks();
 		add_action( 'pre_get_posts', array( PostListArchive::class, 'pre_get_posts' ) );
@@ -59,8 +76,8 @@ final class Module extends BaseModule {
 	 * Fixed tablet / mobile column counts of a post list (F07): load their small stylesheet
 	 * only on pages that use them.
 	 *
-	 * @param string              $html
-	 * @param array<string,mixed> $block
+	 * @param string              $html Rendered HTML.
+	 * @param array<string,mixed> $block Block being processed.
 	 */
 	public function post_grid( $html, array $block ): string {
 		$class = (string) ( $block['attrs']['className'] ?? '' );
@@ -70,6 +87,9 @@ final class Module extends BaseModule {
 		return (string) $html;
 	}
 
+	/**
+	 * Enqueue the block editor assets.
+	 */
 	public function enqueue_editor(): void {
 		$asset_file = NECO_DIR . 'build/layout-editor.asset.php';
 		if ( ! is_readable( $asset_file ) ) {
@@ -90,7 +110,9 @@ final class Module extends BaseModule {
 		);
 	}
 
-	/** Header and post grid styles inside the editor canvas. */
+	/**
+	 * Header and post grid styles inside the editor canvas.
+	 */
 	public function enqueue_canvas_styles(): void {
 		if ( is_admin() ) {
 			wp_enqueue_style( 'neco-layout-header', $this->url() . 'assets/header.css', array(), NECO_VERSION );

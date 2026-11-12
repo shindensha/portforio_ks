@@ -15,6 +15,9 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Blocks module — WP-NECO blocks (design §7.3).
+ */
 final class Module extends BaseModule {
 
 	/** Block folder => module that registers it (when not this one). */
@@ -22,6 +25,9 @@ final class Module extends BaseModule {
 		'table' => 'table',
 	);
 
+	/**
+	 * Register the module’s features.
+	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_filter( 'block_categories_all', array( self::class, 'category' ) );
@@ -39,6 +45,9 @@ final class Module extends BaseModule {
 		}
 	}
 
+	/**
+	 * Attach the module’s runtime hooks.
+	 */
 	public function boot(): void {
 		add_action(
 			'rest_api_init',
@@ -48,6 +57,9 @@ final class Module extends BaseModule {
 		);
 	}
 
+	/**
+	 * Register the server-rendered content blocks.
+	 */
 	public function register_blocks(): void {
 		foreach ( self::folders() as $folder ) {
 			if ( isset( self::OWNERS[ $folder ] ) ) {
@@ -57,7 +69,11 @@ final class Module extends BaseModule {
 		}
 	}
 
-	/** @return string[] Built block folders. */
+	/**
+	 * Return the supported content block directories.
+	 *
+	 * @return string[] Built block folders.
+	 */
 	public static function folders(): array {
 		$dirs = glob( NECO_DIR . 'build/blocks/*/block.json' );
 		return array_map( static fn( string $file ): string => basename( dirname( $file ) ), is_array( $dirs ) ? $dirs : array() );
@@ -66,7 +82,7 @@ final class Module extends BaseModule {
 	/**
 	 * A "WP-NECO" category at the top of the inserter.
 	 *
-	 * @param array<int,array<string,mixed>> $categories
+	 * @param array<int,array<string,mixed>> $categories Categories.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function category( array $categories ): array {

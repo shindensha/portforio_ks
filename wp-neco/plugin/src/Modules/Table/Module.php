@@ -16,14 +16,23 @@ use WPNeco\Modules\Blocks\Module as Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Table module — WP-NECO テーブル (neco/table, design §7.4).
+ */
 final class Module extends BaseModule {
 
+	/**
+	 * Register the module’s features.
+	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_block' ) );
 		// The WP-NECO inserter category, also when the Blocks module is off.
 		add_filter( 'block_categories_all', array( Blocks::class, 'category' ) );
 	}
 
+	/**
+	 * Register the server-rendered table block.
+	 */
 	public function register_block(): void {
 		$dir = NECO_DIR . 'build/blocks/table';
 		if ( file_exists( $dir . '/block.json' ) && ! \WP_Block_Type_Registry::get_instance()->is_registered( 'neco/table' ) ) {

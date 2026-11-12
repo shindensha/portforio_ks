@@ -15,22 +15,41 @@ use WPNeco\Plugin;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * "WP-NECO" admin menu: module list with on/off switches and a status overview.
+ */
 final class AdminPage {
 
 	public const SLUG   = 'wp-neco';
 	public const ACTION = 'neco_toggle_module';
 
+	/**
+	 * Plugin.
+	 *
+	 * @var Plugin
+	 */
 	private Plugin $plugin;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Plugin $plugin Shared plugin services.
+	 */
 	public function __construct( Plugin $plugin ) {
 		$this->plugin = $plugin;
 	}
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ) );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle_toggle' ) );
 	}
 
+	/**
+	 * Register the administration menu.
+	 */
 	public function menu(): void {
 		add_menu_page(
 			'WP-NECO',
@@ -44,6 +63,9 @@ final class AdminPage {
 		add_submenu_page( self::SLUG, __( 'モジュール', 'wp-neco' ), __( 'モジュール', 'wp-neco' ), 'manage_options', self::SLUG, array( $this, 'render' ) );
 	}
 
+	/**
+	 * Validate and persist a module activation change.
+	 */
 	public function handle_toggle(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
@@ -65,6 +87,9 @@ final class AdminPage {
 		exit;
 	}
 
+	/**
+	 * Render the requested content.
+	 */
 	public function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -171,16 +196,19 @@ final class AdminPage {
 		echo '</div>';
 	}
 
+	/**
+	 * Render the runtime and migration status.
+	 */
 	private function render_status(): void {
 		$secrets = $this->plugin->secrets();
 		$theme   = ThemeCompat::status();
 
 		$rows = array(
-			__( 'プラグイン', 'wp-neco' )   => 'WP-NECO ' . NECO_VERSION,
-			__( 'テーマ', 'wp-neco' )       => $theme['theme_active']
+			__( 'プラグイン', 'wp-neco' )    => 'WP-NECO ' . NECO_VERSION,
+			__( 'テーマ', 'wp-neco' )      => $theme['theme_active']
 				? 'WP-NECO ' . $theme['theme_version']
 				: __( 'WP-NECO テーマは有効ではありません（テーマ専用の機能は使えません）', 'wp-neco' ),
-			'WordPress / PHP'               => get_bloginfo( 'version' ) . ' / ' . PHP_VERSION,
+			'WordPress / PHP'           => get_bloginfo( 'version' ) . ' / ' . PHP_VERSION,
 			__( '秘密情報の暗号化', 'wp-neco' ) => $secrets->available()
 				? ( $secrets->uses_dedicated_key()
 					? __( '利用可能（wp-config.php の NECO_SECRET_KEY を使用）', 'wp-neco' )

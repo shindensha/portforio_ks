@@ -11,22 +11,60 @@ use WPNeco\Core\Security\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Where a setting is being resolved: which page, block and device.
+ */
 final class Context {
 
+	/**
+	 * Post id.
+	 *
+	 * @var int
+	 */
 	public int $post_id;
+	/**
+	 * Device.
+	 *
+	 * @var string
+	 */
 	public string $device;
+	/**
+	 * Neco id.
+	 *
+	 * @var string
+	 */
 	public string $neco_id;
+	/**
+	 * Block name.
+	 *
+	 * @var string
+	 */
 	public string $block_name;
 
-	/** @var array<string,mixed> Attributes of the block being resolved. */
+	/**
+	 * Block attrs.
+	 *
+	 * @var array<string,mixed> Attributes of the block being resolved.
+	 */
 	public array $block_attrs;
 
-	/** @var array<string,mixed> Attributes of the enclosing template part's top-level block, when known. */
+	/**
+	 * Template attrs.
+	 *
+	 * @var array<string,mixed> Attributes of the enclosing template part's top-level block, when known.
+	 */
 	public array $template_attrs;
 
+	/**
+	 * Template id.
+	 *
+	 * @var string
+	 */
 	public string $template_id;
 
 	/**
+	 * Initialize the dependencies and stored context.
+	 *
 	 * @param array<string,mixed> $args post_id, device, neco_id, block_name, block_attrs, template_attrs, template_id.
 	 */
 	public function __construct( array $args = array() ) {

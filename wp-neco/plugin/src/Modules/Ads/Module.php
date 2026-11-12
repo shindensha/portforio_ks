@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Ads module — 広告.
+ */
 final class Module extends BaseModule {
 }

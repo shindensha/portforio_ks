@@ -16,20 +16,43 @@ use WPNeco\Core\Security\Sanitizer;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Resolves the effective value of a setting and where it came from (design §6.2).
+ */
 final class Resolver {
 
 	/** Highest priority first. */
 	private const LAYERS = array( 'block', 'page', 'template', 'site' );
 
+	/**
+	 * Registry.
+	 *
+	 * @var Registry
+	 */
 	private Registry $registry;
+	/**
+	 * Store.
+	 *
+	 * @var Store
+	 */
 	private Store $store;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Registry $registry Settings registry.
+	 * @param Store    $store Settings storage.
+	 */
 	public function __construct( Registry $registry, Store $store ) {
 		$this->registry = $registry;
 		$this->store    = $store;
 	}
 
 	/**
+	 * Resolve a setting through its configured inheritance layers.
+	 *
+	 * @param string       $id Identifier to look up.
+	 * @param Context|null $context Setting resolution context.
 	 * @return array{value:mixed,layer:string,device:string,source:array<string,mixed>,overridden:array<int,array{layer:string,device:string,value:mixed}>}|null
 	 *         Null when the setting is unknown.
 	 */
@@ -60,8 +83,8 @@ final class Resolver {
 		}
 		// The theme layer always provides the final fallback: theme.json when the setting maps to it,
 		// otherwise the default from the definition.
-		$theme_value = $this->store->read_theme( $id );
-		$theme_value = null === $theme_value ? null : Sanitizer::sanitize( $definition['type'], $theme_value, $definition['spec'] );
+		$theme_value  = $this->store->read_theme( $id );
+		$theme_value  = null === $theme_value ? null : Sanitizer::sanitize( $definition['type'], $theme_value, $definition['spec'] );
 		$candidates[] = array(
 			'layer'  => 'theme',
 			'device' => 'base',
@@ -86,7 +109,11 @@ final class Resolver {
 	}
 
 	/**
-	 * @param array<string,mixed> $definition
+	 * Read one setting from the requested inheritance layer.
+	 *
+	 * @param array<string,mixed> $definition Setting definition.
+	 * @param string              $layer Settings inheritance layer.
+	 * @param Context             $context Setting resolution context.
 	 * @return mixed|null
 	 */
 	private function read_layer( array $definition, string $layer, Context $context ) {
@@ -105,8 +132,11 @@ final class Resolver {
 	}
 
 	/**
-	 * @param array<string,mixed> $definition
-	 * @param mixed               $raw
+	 * Select a device override with the base value as fallback.
+	 *
+	 * @param array<string,mixed> $definition Setting definition.
+	 * @param mixed               $raw Untrusted input value.
+	 * @param string              $device Device breakpoint.
 	 * @return array{device:string,value:mixed}|null
 	 */
 	private function pick_device( array $definition, $raw, string $device ): ?array {

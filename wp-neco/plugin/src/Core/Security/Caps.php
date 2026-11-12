@@ -9,6 +9,9 @@ namespace WPNeco\Core\Security;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * WP-NECO capabilities and their default role assignment (design §10.2).
+ */
 final class Caps {
 
 	public const OPTION_GRANTED = 'neco_caps_version';
@@ -39,6 +42,8 @@ final class Caps {
 	}
 
 	/**
+	 * Return translated labels for the custom capabilities.
+	 *
 	 * @return array<string,string> Capability => Japanese label.
 	 */
 	public static function labels(): array {
@@ -60,18 +65,26 @@ final class Caps {
 		);
 	}
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'map_meta_cap', array( $this, 'map_meta_cap' ), 10, 3 );
 		add_action( 'admin_init', array( $this, 'maybe_grant' ) );
 	}
 
-	/** Grant defaults once per capability-set version (new capabilities added by updates). */
+	/**
+	 * Grant defaults once per capability-set version (new capabilities added by updates).
+	 */
 	public function maybe_grant(): void {
 		if ( (int) get_option( self::OPTION_GRANTED, 0 ) < self::VERSION ) {
 			$this->grant_defaults();
 		}
 	}
 
+	/**
+	 * Assign the declared default capabilities to existing roles.
+	 */
 	public function grant_defaults(): void {
 		foreach ( self::defaults() as $cap => $roles ) {
 			foreach ( $roles as $role_name ) {
@@ -88,8 +101,8 @@ final class Caps {
 	 * Registering ad code ships script to every visitor, so it additionally requires unfiltered_html
 	 * (on multisite that means super admins only).
 	 *
-	 * @param string[] $caps    Primitive capabilities required.
-	 * @param string   $cap     Capability being checked.
+	 * @param string[] $caps Primitive capabilities required.
+	 * @param string   $cap Capability being checked.
 	 * @param int      $user_id User id.
 	 * @return string[]
 	 */
@@ -103,6 +116,12 @@ final class Caps {
 		return $caps;
 	}
 
+	/**
+	 * Check the current user’s capability with optional object arguments.
+	 *
+	 * @param string $cap Cap.
+	 * @param mixed  ...$args Arguments for this operation.
+	 */
 	public static function can( string $cap, ...$args ): bool {
 		return current_user_can( $cap, ...$args );
 	}

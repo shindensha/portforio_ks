@@ -20,12 +20,17 @@ namespace WPNeco\Modules\Blocks;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Stored oEmbed markup for WP-NECO 埋め込み (F02, design §7.3.4).
+ */
 final class OEmbedHtml {
 
 	public const MAX_LENGTH = 20000;
 
 	/**
-	 * oEmbed endpoint of the provider WordPress knows for a URL. Pattern match only, no request.
+	 * OEmbed endpoint of the provider WordPress knows for a URL. Pattern match only, no request.
+	 *
+	 * @param string $url URL to process.
 	 */
 	public static function endpoint( string $url ): string {
 		if ( ! function_exists( '_wp_oembed_get_object' ) ) {
@@ -38,6 +43,7 @@ final class OEmbedHtml {
 	/**
 	 * Hosts allowed as iframe sources for a URL: its own site and its provider's endpoint site.
 	 *
+	 * @param string $url URL to process.
 	 * @return string[] Registrable domains ("example.com").
 	 */
 	public static function allowed_sites( string $url ): array {
@@ -54,6 +60,8 @@ final class OEmbedHtml {
 	/**
 	 * Registrable part of a host name (last two labels; three for common second-level
 	 * country domains such as co.jp).
+	 *
+	 * @param string $host Destination host.
 	 */
 	public static function site( string $host ): string {
 		$labels = explode( '.', strtolower( trim( $host, '.' ) ) );
@@ -67,6 +75,9 @@ final class OEmbedHtml {
 
 	/**
 	 * Clean oEmbed markup for storage and output. Returns "" when nothing displayable is left.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @param string $url URL to process.
 	 */
 	public static function sanitize( string $html, string $url ): string {
 		if ( '' === trim( $html ) || strlen( $html ) > self::MAX_LENGTH ) {
@@ -161,7 +172,8 @@ final class OEmbedHtml {
 	/**
 	 * Markup from an oEmbed response object (WP_oEmbed::get_data()).
 	 *
-	 * @param object $data
+	 * @param object $data Data to process.
+	 * @param string $url URL to process.
 	 */
 	public static function from_data( $data, string $url ): string {
 		if ( ! is_object( $data ) || empty( $data->type ) ) {
@@ -185,6 +197,9 @@ final class OEmbedHtml {
 
 	/**
 	 * Closest supported aspect ratio for a video's width and height.
+	 *
+	 * @param int $width Width.
+	 * @param int $height Height.
 	 */
 	public static function ratio( int $width, int $height ): string {
 		if ( $width <= 0 || $height <= 0 ) {
@@ -193,7 +208,13 @@ final class OEmbedHtml {
 		$value   = $width / $height;
 		$best    = '16/9';
 		$closest = PHP_FLOAT_MAX;
-		foreach ( array( '16/9' => 16 / 9, '4/3' => 4 / 3, '1/1' => 1.0, '9/16' => 9 / 16, '21/9' => 21 / 9 ) as $label => $ratio ) {
+		foreach ( array(
+			'16/9' => 16 / 9,
+			'4/3'  => 4 / 3,
+			'1/1'  => 1.0,
+			'9/16' => 9 / 16,
+			'21/9' => 21 / 9,
+		) as $label => $ratio ) {
 			if ( abs( $ratio - $value ) < $closest ) {
 				$closest = abs( $ratio - $value );
 				$best    = $label;

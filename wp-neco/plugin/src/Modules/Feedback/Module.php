@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Feedback module — サポート.
+ */
 final class Module extends BaseModule {
 }

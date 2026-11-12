@@ -15,6 +15,9 @@ use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Reads and writes setting values at the site and page layers.
+ */
 final class Store {
 
 	public const SITE_OPTION = 'neco_site';
@@ -24,19 +27,38 @@ final class Store {
 	/** Template slugs as WordPress stores them (e.g. "page", "single-post", "page-landing"). */
 	public const TEMPLATE_SLUG = '/^[a-z0-9][a-z0-9_-]{0,99}$/';
 
+	/**
+	 * Registry.
+	 *
+	 * @var Registry
+	 */
 	private Registry $registry;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Registry $registry Settings registry.
+	 */
 	public function __construct( Registry $registry ) {
 		$this->registry = $registry;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * Return site-level settings.
+	 *
+	 * @return array<string,mixed>
+	 */
 	public function site(): array {
 		$stored = get_option( self::SITE_OPTION, array() );
 		return is_array( $stored ) ? $stored : array();
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * Return page-level settings.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array<string,mixed>
+	 */
 	public function page( int $post_id ): array {
 		$stored = get_post_meta( $post_id, self::PAGE_META, true );
 		return is_array( $stored ) ? $stored : array();
@@ -48,6 +70,9 @@ final class Store {
 	 * Template-scope values kept in an option are stored per template slug:
 	 * option[ slug ][ ...path ] (design §6.2, §7.8.3).
 	 *
+	 * @param string $id Identifier to look up.
+	 * @param string $scope Settings scope.
+	 * @param int    $post_id Post ID.
 	 * @param string $template Template id ("theme//slug") or slug, for the template scope.
 	 * @return mixed|null
 	 */
@@ -80,6 +105,7 @@ final class Store {
 	/**
 	 * Value the active theme (theme.json and the active style variation) provides for a setting.
 	 *
+	 * @param string $id Identifier to look up.
 	 * @return mixed|null
 	 */
 	public function read_theme( string $id ) {
@@ -97,7 +123,9 @@ final class Store {
 	}
 
 	/**
-	 * @param string[] $path   Path starting with "settings" or "styles".
+	 * Read merged global style data for the active theme.
+	 *
+	 * @param string[] $path Path starting with "settings" or "styles".
 	 * @param string   $origin "user" (Global Styles changes) or "theme" (theme.json).
 	 * @return mixed|null
 	 */
@@ -114,6 +142,8 @@ final class Store {
 
 	/**
 	 * Slug part of a template id: "wp-neco//page" → "page". Empty when invalid.
+	 *
+	 * @param string $template Template.
 	 */
 	public static function template_slug( string $template ): string {
 		$slug = false !== strpos( $template, '//' ) ? substr( $template, (int) strpos( $template, '//' ) + 2 ) : $template;
@@ -123,6 +153,7 @@ final class Store {
 	/**
 	 * Values stored for one template at the template scope, by setting id.
 	 *
+	 * @param string $template Template.
 	 * @return array<string,mixed>
 	 */
 	public function template_values( string $template ): array {
@@ -142,7 +173,10 @@ final class Store {
 	/**
 	 * Validate and store a value. Pass null to remove the override at that scope.
 	 *
-	 * @param mixed  $value
+	 * @param string $id Identifier to look up.
+	 * @param string $scope Settings scope.
+	 * @param mixed  $value Value to process.
+	 * @param int    $post_id Post ID.
 	 * @param string $template Template id or slug, for the template scope.
 	 * @return true|WP_Error
 	 */
@@ -182,9 +216,9 @@ final class Store {
 				}
 				array_unshift( $path, $slug );
 			}
-			$data = get_option( $location->target, array() );
-			$data = is_array( $data ) ? $data : array();
-			$data = Location::put( $data, $path, $value );
+			$data           = get_option( $location->target, array() );
+			$data           = is_array( $data ) ? $data : array();
+			$data           = Location::put( $data, $path, $value );
 			$data['schema'] = self::SCHEMA;
 			update_option( $location->target, $data, self::SITE_OPTION === $location->target );
 			return true;

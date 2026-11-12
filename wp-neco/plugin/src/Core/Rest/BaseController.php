@@ -2,7 +2,7 @@
 /**
  * Base for every WP-NECO REST controller (design §10.1 common rules).
  *
- * route() refuses to register a route without a real permission callback or without an
+ * The route() method refuses to register a route without a real permission callback or without an
  * argument schema for write methods, and every response is passed through the secret filter.
  *
  * @package WPNeco
@@ -18,18 +18,31 @@ use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Base for every WP-NECO REST controller (design §10.1 common rules).
+ */
 abstract class BaseController {
 
+	/**
+	 * Namespace.
+	 *
+	 * @var string
+	 */
 	protected string $namespace = NECO_REST_NAMESPACE;
 
+	/**
+	 * Register this controller’s REST routes.
+	 */
 	abstract public function register_routes(): void;
 
 	/**
-	 * @param string              $route      Route pattern starting with "/".
-	 * @param string              $methods    WP_REST_Server::READABLE etc.
-	 * @param callable            $callback   Handler returning data, WP_REST_Response or WP_Error.
+	 * Register a REST route after validating its permissions and write schema.
+	 *
+	 * @param string              $route Route pattern starting with "/".
+	 * @param string              $methods WP_REST_Server::READABLE etc.
+	 * @param callable            $callback Handler returning data, WP_REST_Response or WP_Error.
 	 * @param callable            $permission Permission callback. Must not be __return_true.
-	 * @param array<string,mixed> $args       Argument schema.
+	 * @param array<string,mixed> $args Argument schema.
 	 */
 	protected function route( string $route, string $methods, callable $callback, callable $permission, array $args = array() ): void {
 		if ( '__return_true' === $permission || ( is_array( $permission ) && '__return_true' === $permission[1] ) ) {
@@ -76,6 +89,7 @@ abstract class BaseController {
 	/**
 	 * Permission callback factory for a single capability.
 	 *
+	 * @param string $capability Capability.
 	 * @return callable():(bool|WP_Error)
 	 */
 	protected function require_cap( string $capability ): callable {

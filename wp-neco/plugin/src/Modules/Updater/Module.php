@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Updater module — 公式更新.
+ */
 final class Module extends BaseModule {
 }

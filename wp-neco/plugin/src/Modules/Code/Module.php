@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Code module — CSSツール.
+ */
 final class Module extends BaseModule {
 }

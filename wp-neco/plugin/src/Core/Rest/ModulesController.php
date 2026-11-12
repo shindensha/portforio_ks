@@ -14,14 +14,30 @@ use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * GET/POST neco/v1/modules — list modules and switch them on or off.
+ */
 final class ModulesController extends BaseController {
 
+	/**
+	 * Modules.
+	 *
+	 * @var ModuleManager
+	 */
 	private ModuleManager $modules;
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param ModuleManager $modules Module manager.
+	 */
 	public function __construct( ModuleManager $modules ) {
 		$this->modules = $modules;
 	}
 
+	/**
+	 * Register this controller’s REST routes.
+	 */
 	public function register_routes(): void {
 		$this->route( '/modules', WP_REST_Server::READABLE, array( $this, 'index' ), $this->require_cap( 'manage_options' ) );
 		$this->route(
@@ -44,6 +60,8 @@ final class ModulesController extends BaseController {
 	}
 
 	/**
+	 * Return module manifests and runtime states.
+	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function index(): array {
@@ -51,6 +69,9 @@ final class ModulesController extends BaseController {
 	}
 
 	/**
+	 * Validate and persist a module enablement change.
+	 *
+	 * @param WP_REST_Request $request REST request.
 	 * @return array<int,array<string,mixed>>|\WP_Error
 	 */
 	public function update( WP_REST_Request $request ) {
@@ -62,6 +83,9 @@ final class ModulesController extends BaseController {
 	}
 
 	/**
+	 * Build the public module metadata and runtime status.
+	 *
+	 * @param ModuleManager $modules Module manager.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function describe( ModuleManager $modules ): array {

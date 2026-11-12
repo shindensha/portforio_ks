@@ -2,6 +2,8 @@
 /**
  * Parses storage locations used in setting definitions.
  *
+ * Supported location examples:
+ *
  *   option:neco_site.header.height
  *   globalStyles:settings.custom.header.height
  *   postMeta:_neco_page.display.header
@@ -14,18 +16,38 @@ namespace WPNeco\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Parses storage locations used in setting definitions.
+ */
 final class Location {
 
+	/**
+	 * Kind.
+	 *
+	 * @var string
+	 */
 	public string $kind;
 
-	/** Option name, meta key or block name. Empty for globalStyles. */
+	/**
+	 * Option name, meta key or block name. Empty for globalStyles.
+	 *
+	 * @var string
+	 */
 	public string $target;
 
-	/** @var string[] Path inside the stored array. */
+	/**
+	 * Path.
+	 *
+	 * @var string[] Path inside the stored array.
+	 */
 	public array $path;
 
 	/**
-	 * @param string[] $path
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param string   $kind Kind.
+	 * @param string   $target Target element or scope.
+	 * @param string[] $path Path to the requested value.
 	 */
 	private function __construct( string $kind, string $target, array $path ) {
 		$this->kind   = $kind;
@@ -33,6 +55,11 @@ final class Location {
 		$this->path   = $path;
 	}
 
+	/**
+	 * Parse a setting location identifier.
+	 *
+	 * @param string $location Location.
+	 */
 	public static function parse( string $location ): ?Location {
 		if ( ! preg_match( '/^(option|globalStyles|postMeta|blockAttr):(.+)$/', $location, $m ) ) {
 			return null;
@@ -64,8 +91,10 @@ final class Location {
 	}
 
 	/**
-	 * @param mixed    $data
-	 * @param string[] $path
+	 * Read a value at a nested array path.
+	 *
+	 * @param mixed    $data Data to process.
+	 * @param string[] $path Path to the requested value.
 	 * @return mixed|null
 	 */
 	public static function dig( $data, array $path ) {
@@ -79,8 +108,10 @@ final class Location {
 	}
 
 	/**
-	 * @param array<string,mixed> $data
-	 * @param string[]            $path
+	 * Set or remove a value at a nested array path.
+	 *
+	 * @param array<string,mixed> $data Data to process.
+	 * @param string[]            $path Path to the requested value.
 	 * @param mixed               $value Null removes the key.
 	 * @return array<string,mixed>
 	 */
@@ -97,8 +128,8 @@ final class Location {
 			}
 			return $data;
 		}
-		$child        = isset( $data[ $key ] ) && is_array( $data[ $key ] ) ? $data[ $key ] : array();
-		$child        = self::put( $child, $path, $value );
+		$child = isset( $data[ $key ] ) && is_array( $data[ $key ] ) ? $data[ $key ] : array();
+		$child = self::put( $child, $path, $value );
 		if ( array() === $child && null === $value ) {
 			unset( $data[ $key ] );
 		} else {

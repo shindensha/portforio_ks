@@ -12,10 +12,16 @@ namespace WPNeco\Core\Compat;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Checks that the WP-NECO theme and plugin versions fit together (design §4.8, §13.5).
+ */
 final class ThemeCompat {
 
 	public const THEME_SLUG = 'wp-neco';
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_filter( 'extra_theme_headers', array( $this, 'theme_headers' ) );
 		add_filter( 'extra_plugin_headers', array( $this, 'plugin_headers' ) );
@@ -23,7 +29,9 @@ final class ThemeCompat {
 	}
 
 	/**
-	 * @param string[] $headers
+	 * Register the theme header declaring its core requirement.
+	 *
+	 * @param string[] $headers Registered metadata header names.
 	 * @return string[]
 	 */
 	public function theme_headers( array $headers ): array {
@@ -32,7 +40,9 @@ final class ThemeCompat {
 	}
 
 	/**
-	 * @param string[] $headers
+	 * Register the plugin header declaring its theme requirement.
+	 *
+	 * @param string[] $headers Registered metadata header names.
 	 * @return string[]
 	 */
 	public function plugin_headers( array $headers ): array {
@@ -40,12 +50,16 @@ final class ThemeCompat {
 		return $headers;
 	}
 
-	/** Whether the active theme (or its parent) is WP-NECO. */
+	/**
+	 * Whether the active theme (or its parent) is WP-NECO.
+	 */
 	public static function is_neco_theme(): bool {
 		return self::THEME_SLUG === get_template();
 	}
 
 	/**
+	 * Report active theme compatibility and version requirements.
+	 *
 	 * @return array{theme_active:bool,theme_version:string,theme_requires_core:string,core_requires_theme:string,problems:string[]}
 	 */
 	public static function status(): array {
@@ -89,6 +103,9 @@ final class ThemeCompat {
 		);
 	}
 
+	/**
+	 * Render active theme compatibility notices.
+	 */
 	public function notices(): void {
 		if ( ! current_user_can( 'update_plugins' ) && ! current_user_can( 'update_themes' ) ) {
 			return;

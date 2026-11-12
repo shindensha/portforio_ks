@@ -17,30 +17,58 @@ use Throwable;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Schema versions and step-by-step migrations per component.
+ */
 final class Migrator {
 
 	public const OPTION = 'neco_schema_versions';
 
+	/**
+	 * Lock.
+	 *
+	 * @var Lock
+	 */
 	private Lock $lock;
+	/**
+	 * Logger.
+	 *
+	 * @var Logger
+	 */
 	private Logger $logger;
 
-	/** @var array<string,array<int,callable>> component => version => step */
+	/**
+	 * Steps.
+	 *
+	 * @var array<string,array<int,callable>> component => version => step
+	 */
 	private array $steps = array();
 
+	/**
+	 * Initialize the dependencies and stored context.
+	 *
+	 * @param Lock   $lock Lock.
+	 * @param Logger $logger Audit logger.
+	 */
 	public function __construct( Lock $lock, Logger $logger ) {
 		$this->lock   = $lock;
 		$this->logger = $logger;
 	}
 
 	/**
+	 * Register a versioned migration step for a component.
+	 *
 	 * @param string   $component "core" or a module id.
-	 * @param int      $version   Schema version this step upgrades to (1, 2, 3 ...).
-	 * @param callable $step      Returns void; throw to signal failure.
+	 * @param int      $version Schema version this step upgrades to (1, 2, 3 ...).
+	 * @param callable $step Returns void; throw to signal failure.
 	 */
 	public function add( string $component, int $version, callable $step ): void {
 		$this->steps[ $component ][ $version ] = $step;
 	}
 
+	/**
+	 * Register the core schema migrations.
+	 */
 	public function register_core(): void {
 		if ( isset( $this->steps['core'][1] ) ) {
 			return;
@@ -48,17 +76,28 @@ final class Migrator {
 		$this->add( 'core', 1, array( $this, 'core_1_create_log_table' ) );
 	}
 
-	/** @return array<string,int> */
+	/**
+	 * Return the applied component migration versions.
+	 *
+	 * @return array<string,int>
+	 */
 	public function versions(): array {
 		$stored = get_option( self::OPTION, array() );
 		return is_array( $stored ) ? array_map( 'intval', $stored ) : array();
 	}
 
-	/** Highest registered version for a component. */
+	/**
+	 * Highest registered version for a component.
+	 *
+	 * @param string $component Component.
+	 */
 	public function target( string $component ): int {
 		return empty( $this->steps[ $component ] ) ? 0 : max( array_keys( $this->steps[ $component ] ) );
 	}
 
+	/**
+	 * Return migrations newer than the stored versions.
+	 */
 	public function pending(): bool {
 		$versions = $this->versions();
 		foreach ( array_keys( $this->steps ) as $component ) {
@@ -85,6 +124,9 @@ final class Migrator {
 		$this->lock->with( 'migrate', 120, array( $this, 'run' ) );
 	}
 
+	/**
+	 * Run pending migrations and persist successful versions.
+	 */
 	public function run(): void {
 		$versions = $this->versions();
 		foreach ( $this->steps as $component => $steps ) {
@@ -119,6 +161,11 @@ final class Migrator {
 		}
 	}
 
+	/**
+	 * Create and verify the audit log table.
+	 *
+	 * @throws \RuntimeException When the audit log table could not be created.
+	 */
 	public function core_1_create_log_table(): void {
 		global $wpdb;
 
@@ -141,6 +188,7 @@ final class Migrator {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) !== $table ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Reports a failed migration; this statement does not change the schema.
 			throw new \RuntimeException( 'Could not create the log table.' );
 		}
 	}

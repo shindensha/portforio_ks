@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Assist module — AIアシスト.
+ */
 final class Module extends BaseModule {
 }

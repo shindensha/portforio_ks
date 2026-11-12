@@ -19,6 +19,9 @@ use WPNeco\Core\Style\StableId;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * F07: create and update a post-list page (design §7.8.4).
+ */
 final class PostList {
 
 	public const ACTION = 'neco_post_list';
@@ -32,50 +35,88 @@ final class PostList {
 	);
 
 	/**
+	 * Return the default post list options.
+	 *
 	 * @return array<string,mixed>
 	 */
 	public static function defaults(): array {
 		return array(
-			'title'     => __( '記事一覧', 'wp-neco' ),
-			'columns'   => 3,
+			'title'         => __( '記事一覧', 'wp-neco' ),
+			'columns'       => 3,
 			// Tablet / mobile columns. 0 = automatic (columns shrink to fit the screen).
 			'columnsTablet' => 0,
 			'columnsMobile' => 0,
-			'perPage'   => 9,
-			'order'     => 'date-desc',
-			'category'  => 0,
-			'thumbnail' => true,
-			'terms'     => true,
-			'date'      => true,
-			'excerpt'   => true,
-			'empty'     => __( '該当する記事はまだありません。', 'wp-neco' ),
+			'perPage'       => 9,
+			'order'         => 'date-desc',
+			'category'      => 0,
+			'thumbnail'     => true,
+			'terms'         => true,
+			'date'          => true,
+			'excerpt'       => true,
+			'empty'         => __( '該当する記事はまだありません。', 'wp-neco' ),
 		);
 	}
 
 	/**
-	 * @param mixed $raw
+	 * Validate post list options and apply defaults.
+	 *
+	 * @param mixed $raw Untrusted input value.
 	 * @return array<string,mixed>
 	 */
 	public static function sanitize_options( $raw ): array {
 		$raw      = is_array( $raw ) ? $raw : array();
 		$defaults = self::defaults();
+		$title    = isset( $raw['title'] ) ? Sanitizer::text( $raw['title'], array( 'maxLength' => 120 ) ) : null;
+		$empty    = isset( $raw['empty'] ) ? Sanitizer::text( $raw['empty'], array( 'maxLength' => 200 ) ) : null;
 		return array(
-			'title'     => isset( $raw['title'] ) ? ( Sanitizer::text( $raw['title'], array( 'maxLength' => 120 ) ) ?: $defaults['title'] ) : $defaults['title'],
-			'columns'   => (int) ( Sanitizer::number( $raw['columns'] ?? $defaults['columns'], array( 'min' => 1, 'max' => 4, 'integer' => true ) ) ?? 3 ),
-			'columnsTablet' => (int) ( Sanitizer::number( $raw['columnsTablet'] ?? 0, array( 'min' => 0, 'max' => 4, 'integer' => true ) ) ?? 0 ),
-			'columnsMobile' => (int) ( Sanitizer::number( $raw['columnsMobile'] ?? 0, array( 'min' => 0, 'max' => 2, 'integer' => true ) ) ?? 0 ),
-			'perPage'   => (int) ( Sanitizer::number( $raw['perPage'] ?? $defaults['perPage'], array( 'min' => 1, 'max' => 50, 'integer' => true ) ) ?? 9 ),
-			'order'     => Sanitizer::enum( $raw['order'] ?? '', array_keys( self::ORDERS ) ) ?? $defaults['order'],
-			'category'  => max( 0, (int) ( $raw['category'] ?? 0 ) ),
-			'thumbnail' => ! empty( $raw['thumbnail'] ),
-			'terms'     => ! empty( $raw['terms'] ),
-			'date'      => ! empty( $raw['date'] ),
-			'excerpt'   => ! empty( $raw['excerpt'] ),
-			'empty'     => isset( $raw['empty'] ) ? ( Sanitizer::text( $raw['empty'], array( 'maxLength' => 200 ) ) ?: $defaults['empty'] ) : $defaults['empty'],
+			'title'         => $title ? $title : $defaults['title'],
+			'columns'       => (int) ( Sanitizer::number(
+				$raw['columns'] ?? $defaults['columns'],
+				array(
+					'min'     => 1,
+					'max'     => 4,
+					'integer' => true,
+				)
+			) ?? 3 ),
+			'columnsTablet' => (int) ( Sanitizer::number(
+				$raw['columnsTablet'] ?? 0,
+				array(
+					'min'     => 0,
+					'max'     => 4,
+					'integer' => true,
+				)
+			) ?? 0 ),
+			'columnsMobile' => (int) ( Sanitizer::number(
+				$raw['columnsMobile'] ?? 0,
+				array(
+					'min'     => 0,
+					'max'     => 2,
+					'integer' => true,
+				)
+			) ?? 0 ),
+			'perPage'       => (int) ( Sanitizer::number(
+				$raw['perPage'] ?? $defaults['perPage'],
+				array(
+					'min'     => 1,
+					'max'     => 50,
+					'integer' => true,
+				)
+			) ?? 9 ),
+			'order'         => Sanitizer::enum( $raw['order'] ?? '', array_keys( self::ORDERS ) ) ?? $defaults['order'],
+			'category'      => max( 0, (int) ( $raw['category'] ?? 0 ) ),
+			'thumbnail'     => ! empty( $raw['thumbnail'] ),
+			'terms'         => ! empty( $raw['terms'] ),
+			'date'          => ! empty( $raw['date'] ),
+			'excerpt'       => ! empty( $raw['excerpt'] ),
+			'empty'         => $empty ? $empty : $defaults['empty'],
 		);
 	}
 
-	/** @return array{pageId:int,necoId:string,options:array<string,mixed>} */
+	/**
+	 * Return the stored post list management state.
+	 *
+	 * @return array{pageId:int,necoId:string,options:array<string,mixed>}
+	 */
 	public static function state(): array {
 		$site  = get_option( 'neco_site', array() );
 		$state = is_array( $site ) && isset( $site['layout']['postList'] ) && is_array( $site['layout']['postList'] ) ? $site['layout']['postList'] : array();
@@ -87,14 +128,16 @@ final class PostList {
 	}
 
 	/**
-	 * @param array{pageId:int,necoId:string,options:array<string,mixed>} $state
+	 * Persist the post list management state.
+	 *
+	 * @param array{pageId:int,necoId:string,options:array<string,mixed>} $state Stored state.
 	 */
 	private static function save_state( array $state ): void {
-		$site                         = get_option( 'neco_site', array() );
-		$site                         = is_array( $site ) ? $site : array();
-		$site['layout']               = isset( $site['layout'] ) && is_array( $site['layout'] ) ? $site['layout'] : array();
-		$site['layout']['postList']   = $state;
-		$site['schema']               = 1;
+		$site                       = get_option( 'neco_site', array() );
+		$site                       = is_array( $site ) ? $site : array();
+		$site['layout']             = isset( $site['layout'] ) && is_array( $site['layout'] ) ? $site['layout'] : array();
+		$site['layout']['postList'] = $state;
+		$site['schema']             = 1;
 		update_option( 'neco_site', $site, true );
 	}
 
@@ -104,9 +147,8 @@ final class PostList {
 	 * The managed Query Loop as a parsed block.
 	 *
 	 * @param array<string,mixed> $options Sanitized options.
-	 * @param bool                $inherit True for post archives (home.html / archive.html): the
-	 *                                     loop shows the main query (order and count are applied
-	 *                                     to the main query by PostListArchive).
+	 * @param string              $neco_id Stable block identifier.
+	 * @param bool                $inherit True for post archives (home.html / archive.html): the loop shows the main query (order and count are applied to the main query by PostListArchive).
 	 * @return array<string,mixed>
 	 */
 	public static function build_block( array $options, string $neco_id, bool $inherit = false ): array {
@@ -127,24 +169,46 @@ final class PostList {
 
 		$card_inner = array();
 		if ( $options['thumbnail'] ) {
-			$card_inner[] = self::block( 'core/post-featured-image', array( 'isLink' => true, 'aspectRatio' => '16/9' ) );
+			$card_inner[] = self::block(
+				'core/post-featured-image',
+				array(
+					'isLink'      => true,
+					'aspectRatio' => '16/9',
+				)
+			);
 		}
 		$body = array();
 		if ( $options['date'] ) {
 			$body[] = self::block( 'core/post-date' );
 		}
-		$body[] = self::block( 'core/post-title', array( 'level' => 2, 'isLink' => true, 'fontSize' => 'l' ) );
+		$body[] = self::block(
+			'core/post-title',
+			array(
+				'level'    => 2,
+				'isLink'   => true,
+				'fontSize' => 'l',
+			)
+		);
 		if ( $options['terms'] ) {
 			$body[] = self::block( 'core/post-terms', array( 'term' => 'category' ) );
 		}
 		if ( $options['excerpt'] ) {
-			$body[] = self::block( 'core/post-excerpt', array( 'excerptLength' => 40, 'fontSize' => 's' ) );
+			$body[] = self::block(
+				'core/post-excerpt',
+				array(
+					'excerptLength' => 40,
+					'fontSize'      => 's',
+				)
+			);
 		}
 		$card_inner[] = self::container(
 			'core/group',
 			array(
 				'className' => 'neco-post-card__body',
-				'layout'    => array( 'type' => 'flex', 'orientation' => 'vertical' ),
+				'layout'    => array(
+					'type'        => 'flex',
+					'orientation' => 'vertical',
+				),
 			),
 			'<div class="wp-block-group neco-post-card__body">',
 			'</div>',
@@ -155,7 +219,11 @@ final class PostList {
 			'core/group',
 			array(
 				'className' => 'neco-post-card',
-				'layout'    => array( 'type' => 'flex', 'orientation' => 'vertical', 'justifyContent' => 'stretch' ),
+				'layout'    => array(
+					'type'           => 'flex',
+					'orientation'    => 'vertical',
+					'justifyContent' => 'stretch',
+				),
 			),
 			'<div class="wp-block-group neco-post-card">',
 			'</div>',
@@ -184,7 +252,10 @@ final class PostList {
 			'core/query-pagination',
 			array(
 				'paginationArrow' => 'arrow',
-				'layout'          => array( 'type' => 'flex', 'justifyContent' => 'center' ),
+				'layout'          => array(
+					'type'           => 'flex',
+					'justifyContent' => 'center',
+				),
 			),
 			'',
 			'',
@@ -222,7 +293,10 @@ final class PostList {
 	}
 
 	/**
-	 * @param array<string,mixed> $attrs
+	 * Build a parsed block without inner blocks.
+	 *
+	 * @param string              $name Registered name.
+	 * @param array<string,mixed> $attrs Block attributes.
 	 * @return array<string,mixed>
 	 */
 	private static function block( string $name, array $attrs = array() ): array {
@@ -236,8 +310,13 @@ final class PostList {
 	}
 
 	/**
-	 * @param array<string,mixed>            $attrs
-	 * @param array<int,array<string,mixed>> $inner
+	 * Build a parsed container block and its inner content.
+	 *
+	 * @param string                         $name Registered name.
+	 * @param array<string,mixed>            $attrs Block attributes.
+	 * @param string                         $open Open.
+	 * @param string                         $close Close.
+	 * @param array<int,array<string,mixed>> $inner Inner.
 	 * @return array<string,mixed>
 	 */
 	private static function container( string $name, array $attrs, string $open, string $close, array $inner ): array {
@@ -258,7 +337,11 @@ final class PostList {
 	}
 
 	/**
-	 * @param array<int,array<string,mixed>> $blocks
+	 * Replace the matching managed block in a block tree.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 * @param string                         $neco_id Stable block identifier.
+	 * @param array                          $replacement Replacement.
 	 * @return array{0:array<int,array<string,mixed>>,1:bool} Blocks with the managed block replaced, whether it was found.
 	 */
 	public static function replace_managed( array $blocks, string $neco_id, array $replacement ): array {
@@ -281,7 +364,10 @@ final class PostList {
 	}
 
 	/**
-	 * @param array<int,array<string,mixed>> $blocks
+	 * Find the matching managed block in a block tree.
+	 *
+	 * @param array<int,array<string,mixed>> $blocks Parsed blocks.
+	 * @param string                         $neco_id Stable block identifier.
 	 * @return array<string,mixed>|null
 	 */
 	public static function find_managed( array $blocks, string $neco_id ): ?array {
@@ -310,25 +396,40 @@ final class PostList {
 	public static function status(): array {
 		$state = self::state();
 		if ( $state['pageId'] <= 0 ) {
-			return array( 'status' => 'none', 'page' => null );
+			return array(
+				'status' => 'none',
+				'page'   => null,
+			);
 		}
 		$page = get_post( $state['pageId'] );
 		if ( ! $page || 'page' !== $page->post_type ) {
-			return array( 'status' => 'missing-page', 'page' => null );
+			return array(
+				'status' => 'missing-page',
+				'page'   => null,
+			);
 		}
 		if ( 'trash' === $page->post_status ) {
-			return array( 'status' => 'trashed', 'page' => $page );
+			return array(
+				'status' => 'trashed',
+				'page'   => $page,
+			);
 		}
 		if ( null === self::find_managed( parse_blocks( $page->post_content ), $state['necoId'] ) ) {
-			return array( 'status' => 'missing-block', 'page' => $page );
+			return array(
+				'status' => 'missing-block',
+				'page'   => $page,
+			);
 		}
-		return array( 'status' => 'ok', 'page' => $page );
+		return array(
+			'status' => 'ok',
+			'page'   => $page,
+		);
 	}
 
 	/**
 	 * Create a new draft page with the managed Query Loop.
 	 *
-	 * @param array<string,mixed> $options
+	 * @param array<string,mixed> $options Configuration options.
 	 * @return int|\WP_Error Page id.
 	 */
 	public static function create( array $options ) {
@@ -359,7 +460,7 @@ final class PostList {
 	/**
 	 * Replace only the managed Query Loop on the existing page.
 	 *
-	 * @param array<string,mixed> $options
+	 * @param array<string,mixed> $options Configuration options.
 	 * @return true|\WP_Error
 	 */
 	public static function apply( array $options ) {
@@ -391,7 +492,7 @@ final class PostList {
 	/**
 	 * Append a fresh managed Query Loop to the existing page (after the user removed it).
 	 *
-	 * @param array<string,mixed> $options
+	 * @param array<string,mixed> $options Configuration options.
 	 * @return true|\WP_Error
 	 */
 	public static function reinsert( array $options ) {
@@ -428,24 +529,24 @@ final class PostList {
 	/**
 	 * Differences between the stored options and new ones, for the confirmation screen.
 	 *
-	 * @param array<string,mixed> $current
-	 * @param array<string,mixed> $next
+	 * @param array<string,mixed> $current Current.
+	 * @param array<string,mixed> $next Next.
 	 * @param string[]            $skip Option keys left out (e.g. category for archives).
 	 * @return array<int,array{label:string,from:string,to:string}>
 	 */
 	public static function diff( array $current, array $next, array $skip = array() ): array {
 		$labels = array(
-			'columns'   => __( '列数', 'wp-neco' ),
+			'columns'       => __( '列数', 'wp-neco' ),
 			'columnsTablet' => __( '列数（タブレット）', 'wp-neco' ),
 			'columnsMobile' => __( '列数（スマホ）', 'wp-neco' ),
-			'perPage'   => __( '1ページの件数', 'wp-neco' ),
-			'order'     => __( '並び順', 'wp-neco' ),
-			'category'  => __( 'カテゴリー', 'wp-neco' ),
-			'thumbnail' => __( 'アイキャッチ画像', 'wp-neco' ),
-			'terms'     => __( 'カテゴリー表示', 'wp-neco' ),
-			'date'      => __( '日付', 'wp-neco' ),
-			'excerpt'   => __( '抜粋', 'wp-neco' ),
-			'empty'     => __( '0件のときの文', 'wp-neco' ),
+			'perPage'       => __( '1ページの件数', 'wp-neco' ),
+			'order'         => __( '並び順', 'wp-neco' ),
+			'category'      => __( 'カテゴリー', 'wp-neco' ),
+			'thumbnail'     => __( 'アイキャッチ画像', 'wp-neco' ),
+			'terms'         => __( 'カテゴリー表示', 'wp-neco' ),
+			'date'          => __( '日付', 'wp-neco' ),
+			'excerpt'       => __( '抜粋', 'wp-neco' ),
+			'empty'         => __( '0件のときの文', 'wp-neco' ),
 		);
 		$format = static function ( string $key, $value ): string {
 			if ( is_bool( $value ) ) {
@@ -463,7 +564,7 @@ final class PostList {
 			}
 			return (string) $value;
 		};
-		$out = array();
+		$out    = array();
 		foreach ( array_diff_key( $labels, array_flip( $skip ) ) as $key => $label ) {
 			if ( ( $current[ $key ] ?? null ) !== ( $next[ $key ] ?? null ) ) {
 				$out[] = array(
@@ -476,7 +577,11 @@ final class PostList {
 		return $out;
 	}
 
-	/** @return array<string,string> */
+	/**
+	 * Return the translated post order labels.
+	 *
+	 * @return array<string,string>
+	 */
 	public static function order_labels(): array {
 		return array(
 			'date-desc'     => __( '新しい順', 'wp-neco' ),

@@ -18,14 +18,30 @@ use WPNeco\Core\Settings\Context;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Motion module — 動き・エフェクト.
+ */
 final class Module extends BaseModule {
 
 	public const EDITOR_HANDLE = 'neco-motion-editor';
 	public const RUNTIME_ID    = '@neco/motion/runtime';
 
+	/**
+	 * Effects.
+	 *
+	 * @var EffectRegistry|null
+	 */
 	private ?EffectRegistry $effects = null;
-	private ?Fx $fx                  = null;
+	/**
+	 * Fx.
+	 *
+	 * @var Fx|null
+	 */
+	private ?Fx $fx = null;
 
+	/**
+	 * Return the motion effect registry.
+	 */
 	public function effects(): EffectRegistry {
 		if ( null === $this->effects ) {
 			$this->effects = new EffectRegistry( NECO_DIR . 'data/effects/' );
@@ -33,6 +49,9 @@ final class Module extends BaseModule {
 		return $this->effects;
 	}
 
+	/**
+	 * Return the motion attribute normalizer.
+	 */
 	public function fx(): Fx {
 		if ( null === $this->fx ) {
 			$this->fx = new Fx( $this->effects() );
@@ -40,12 +59,21 @@ final class Module extends BaseModule {
 		return $this->fx;
 	}
 
+	/**
+	 * Register the module’s features.
+	 */
 	public function register(): void {
 		$assets  = $this->plugin->assets();
 		$base    = $this->url() . 'assets/';
 		$version = NECO_VERSION;
 
-		$assets->register_feature( 'motion:base', array( 'style' => $base . 'core.css', 'version' => $version ) );
+		$assets->register_feature(
+			'motion:base',
+			array(
+				'style'   => $base . 'core.css',
+				'version' => $version,
+			)
+		);
 		$assets->register_feature(
 			'motion:runtime',
 			array(
@@ -53,12 +81,41 @@ final class Module extends BaseModule {
 				'version' => $this->runtime_version(),
 			)
 		);
-		$assets->register_feature( 'motion:reveal', array( 'style' => $base . 'reveal.css', 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
-		$assets->register_feature( 'motion:loop', array( 'style' => $base . 'loop.css', 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
-		$assets->register_feature( 'motion:scroll', array( 'deps' => array( 'motion:base', 'motion:runtime' ), 'version' => $version ) );
-		$assets->register_feature( 'motion:static', array( 'style' => $base . 'static.css', 'version' => $version ) );
+		$assets->register_feature(
+			'motion:reveal',
+			array(
+				'style'   => $base . 'reveal.css',
+				'deps'    => array( 'motion:base', 'motion:runtime' ),
+				'version' => $version,
+			)
+		);
+		$assets->register_feature(
+			'motion:loop',
+			array(
+				'style'   => $base . 'loop.css',
+				'deps'    => array( 'motion:base', 'motion:runtime' ),
+				'version' => $version,
+			)
+		);
+		$assets->register_feature(
+			'motion:scroll',
+			array(
+				'deps'    => array( 'motion:base', 'motion:runtime' ),
+				'version' => $version,
+			)
+		);
+		$assets->register_feature(
+			'motion:static',
+			array(
+				'style'   => $base . 'static.css',
+				'version' => $version,
+			)
+		);
 	}
 
+	/**
+	 * Attach the module’s runtime hooks.
+	 */
 	public function boot(): void {
 		( new Renderer( $this->fx(), $this->plugin->assets() ) )->hooks();
 
@@ -77,17 +134,20 @@ final class Module extends BaseModule {
 	/**
 	 * Settings the runtime needs. Printed as JSON next to the module, only when it is used.
 	 *
-	 * @param array<string,mixed> $data
+	 * @param array<string,mixed> $data Data to process.
 	 * @return array<string,mixed>
 	 */
 	public function runtime_data( array $data ): array {
-		$resolved                = $this->plugin->resolver()->resolve( 'motion.reduceOnMobile', new Context() );
-		$data['simplifyMobile']  = ! empty( $resolved['value'] );
-		$data['mobileMax']       = 781;
-		$data['revealStart']     = 85;
+		$resolved               = $this->plugin->resolver()->resolve( 'motion.reduceOnMobile', new Context() );
+		$data['simplifyMobile'] = ! empty( $resolved['value'] );
+		$data['mobileMax']      = 781;
+		$data['revealStart']    = 85;
 		return $data;
 	}
 
+	/**
+	 * Return the motion runtime cache version.
+	 */
 	private function runtime_version(): string {
 		$asset = NECO_DIR . 'build/motion-runtime.asset.php';
 		if ( is_readable( $asset ) ) {
@@ -99,7 +159,9 @@ final class Module extends BaseModule {
 		return NECO_VERSION;
 	}
 
-	/** Editor panel and the dictionary it needs. */
+	/**
+	 * Editor panel and the dictionary it needs.
+	 */
 	public function enqueue_editor(): void {
 		$asset_file = NECO_DIR . 'build/motion-editor.asset.php';
 		if ( ! is_readable( $asset_file ) ) {
@@ -161,6 +223,8 @@ final class Module extends BaseModule {
 	}
 
 	/**
+	 * Return the motion asset usage collector.
+	 *
 	 * @return array<string,int>
 	 */
 	public function usage(): array {

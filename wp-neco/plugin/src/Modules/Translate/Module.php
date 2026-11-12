@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Translate module — 翻訳.
+ */
 final class Module extends BaseModule {
 }

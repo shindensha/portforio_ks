@@ -16,7 +16,8 @@ if ( ! get_option( 'neco_delete_data_on_uninstall' ) ) {
 
 global $wpdb;
 
-// Options owned by WP-NECO.
+// Options owned by WP-NECO. A one-time uninstall needs an uncached prefix lookup.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- No option API lists names by prefix; delete_option() handles cache invalidation below.
 $neco_options = $wpdb->get_col(
 	$wpdb->prepare(
 		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
@@ -29,7 +30,7 @@ foreach ( $neco_options as $neco_option ) {
 
 // Custom tables (fixed names).
 foreach ( array( 'neco_log' ) as $neco_table ) {
-	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time uninstall of a fixed plugin table; no result is cached.
 }
 
 // Capabilities.

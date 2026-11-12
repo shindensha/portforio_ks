@@ -36,7 +36,7 @@ if ( $neco_counted ) {
 	$neco_classes[] = 'is-counted';
 }
 
-$neco_color = static function ( $value ): string {
+$neco_color  = static function ( $value ): string {
 	$value = is_string( $value ) ? trim( $value ) : '';
 	if ( preg_match( '/^var:preset\|color\|([a-z0-9-]+)$/', $value, $match ) ) {
 		return 'var(--wp--preset--color--' . $match[1] . ')';
@@ -44,7 +44,7 @@ $neco_color = static function ( $value ): string {
 	$hex = sanitize_hex_color( $value );
 	return is_string( $hex ) ? $hex : '';
 };
-$neco_style = array();
+$neco_style  = array();
 $neco_accent = $neco_color( $attributes['accentColor'] ?? '' );
 $neco_sub    = $neco_color( $attributes['subColor'] ?? '' );
 if ( '' !== $neco_accent ) {

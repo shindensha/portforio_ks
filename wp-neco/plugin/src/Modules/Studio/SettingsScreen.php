@@ -13,16 +13,25 @@ use WP_Block_Type_Registry;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * "WP-NECO → 編集の設定": quick inserter switch and the four fixed blocks of its top row.
+ */
 final class SettingsScreen {
 
 	public const PAGE   = 'wp-neco-editing';
 	public const ACTION = 'neco_editing_settings';
 
+	/**
+	 * Attach WordPress hooks.
+	 */
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'save' ) );
 	}
 
+	/**
+	 * Register the administration menu.
+	 */
 	public function menu(): void {
 		add_submenu_page( AdminPage::SLUG, __( '編集の設定', 'wp-neco' ), __( '編集の設定', 'wp-neco' ), 'neco_manage_settings', self::PAGE, array( $this, 'render' ) );
 	}
@@ -47,6 +56,9 @@ final class SettingsScreen {
 		return $out;
 	}
 
+	/**
+	 * Validate and persist the submitted settings.
+	 */
 	public function save(): void {
 		if ( ! current_user_can( 'neco_manage_settings' ) ) {
 			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
@@ -67,16 +79,27 @@ final class SettingsScreen {
 		$store = Plugin::instance()->store();
 		$store->write( 'studio.quickInserter.enabled', 'site', ! empty( $_POST['enabled'] ) );
 
-		$site                                       = get_option( 'neco_site', array() );
-		$site                                       = is_array( $site ) ? $site : array();
-		$site['studio']['quickInserter']['fixed']   = $fixed;
-		$site['schema']                             = 1;
+		$site                                     = get_option( 'neco_site', array() );
+		$site                                     = is_array( $site ) ? $site : array();
+		$site['studio']['quickInserter']['fixed'] = $fixed;
+		$site['schema']                           = 1;
 		update_option( 'neco_site', $site, true );
 
-		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, 'neco_saved' => '1' ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'       => self::PAGE,
+					'neco_saved' => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
+	/**
+	 * Render the requested content.
+	 */
 	public function render(): void {
 		if ( ! current_user_can( 'neco_manage_settings' ) ) {
 			return;

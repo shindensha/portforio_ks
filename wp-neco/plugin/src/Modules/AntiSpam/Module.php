@@ -14,5 +14,8 @@ use WPNeco\Core\Module as BaseModule;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * AntiSpam module — スパム対策.
+ */
 final class Module extends BaseModule {
 }
