@@ -40,11 +40,7 @@ import {
 } from './timeline-model';
 import { effectById, getItem, setItem, type FxAttr } from './fx';
 import { previewReveal } from './preview';
-import {
-	createScrub,
-	sceneLocal,
-	type Scrubber,
-} from '../../motion/src/scrub';
+import { createScrub, sceneLocal, type Scrubber } from '../../motion/src/scrub';
 import { BackgroundMarkers } from './bg-markers';
 
 const HEIGHT = 280;
@@ -75,7 +71,10 @@ interface ScopeInfo {
 
 const editor = () => select( 'core/block-editor' ) as any;
 
-/** Scope of the selected block: the closest hero slide or scroll scene, else the page. */
+/**
+ * Scope of the selected block: the closest hero slide or scroll scene, else the page.
+ * @param clientId
+ */
 function scopeOf( clientId: string | null ): ScopeInfo {
 	if ( clientId ) {
 		const chain = [
@@ -107,7 +106,10 @@ function scopeOf( clientId: string | null ): ScopeInfo {
 	};
 }
 
-/** Blocks that belong to a scope (descendants of the root, outside nested scopes). */
+/**
+ * Blocks that belong to a scope (descendants of the root, outside nested scopes).
+ * @param info
+ */
 function blocksIn( info: ScopeInfo ): any[] {
 	const out: any[] = [];
 	const walk = ( blocks: any[] ) => {
@@ -156,7 +158,10 @@ function tracksIn( info: ScopeInfo ): Array< Track & { clientId: string } > {
 		.filter( Boolean ) as Array< Track & { clientId: string } >;
 }
 
-/** Write timelines of several blocks in one update (one undo step). */
+/**
+ * Write timelines of several blocks in one update (one undo step).
+ * @param changes
+ */
 function writeAll(
 	changes: Array< { clientId: string; timeline: TimelineValue | null } >
 ): void {
@@ -191,7 +196,12 @@ function writeAll(
 	);
 }
 
-/** Apply a change to one track, re-resolve the timeline and write every track that moved. */
+/**
+ * Apply a change to one track, re-resolve the timeline and write every track that moved.
+ * @param tracks
+ * @param key
+ * @param value
+ */
 function commit(
 	tracks: Array< Track & { clientId: string } >,
 	key: string,
@@ -508,16 +518,10 @@ function Panel() {
 		[]
 	);
 	// Re-read tracks whenever blocks change.
-	const blocksVersion = useSelect(
-		( s: any ) => s( 'core/block-editor' ).getBlocks(),
-		[]
-	);
+	useSelect( ( s: any ) => s( 'core/block-editor' ).getBlocks(), [] );
 	const [ pinned, setPinned ] = useState< ScopeInfo | null >( null );
 	const info = pinned || scopeOf( selected );
-	const tracks = useMemo(
-		() => tracksIn( info ),
-		[ info.root, info.scope, blocksVersion ]
-	); // eslint-disable-line react-hooks/exhaustive-deps
+	const tracks = tracksIn( info );
 	const { problems } = useMemo( () => resolve( tracks ), [ tracks ] );
 	const [ unit, setUnit ] = useState< 'ms' | 's' >( 's' );
 	const [ progress, setProgress ] = useState( 0 );
@@ -594,10 +598,11 @@ function Panel() {
 					'iframe[name="editor-canvas"]'
 				);
 				const doc = frame?.contentDocument || document;
-				tracks.forEach( ( track ) =>
-					doc
-						.getElementById( `block-${ track.clientId }` )
-						?.classList.remove( 'is-neco-armed', 'is-neco-in' )
+				tracks.forEach(
+					( track ) =>
+						doc
+							.getElementById( `block-${ track.clientId }` )
+							?.classList.remove( 'is-neco-armed', 'is-neco-in' )
 				);
 			}
 			return;

@@ -1,3 +1,4 @@
+import { useId } from '@wordpress/element';
 /**
  * Scene backgrounds (design §8.5 "backgrounds → シーン背景"): several colors, gradients,
  * images or videos that switch at scroll positions, with a transition (28 kinds), an overlay
@@ -72,12 +73,12 @@ export function BackgroundLayers( {
 					data-start={ bg.start }
 					style={
 						{
-							background:
-								bg.kind === 'gradient'
-									? bg.gradient
-									: bg.kind === 'color'
-									? bg.color
-									: undefined,
+							background: {
+								gradient: bg.gradient,
+								color: bg.color,
+								image: undefined,
+								video: undefined,
+							}[ bg.kind ],
 						} as any
 					}
 				>
@@ -123,8 +124,9 @@ function MediaField( {
 	onSelect: ( media: { id: number; url: string } ) => void;
 	onClear: () => void;
 } ) {
+	const id = useId();
 	return (
-		<BaseControl __nextHasNoMarginBottom label={ label }>
+		<BaseControl __nextHasNoMarginBottom label={ label } id={ id }>
 			<MediaUploadCheck>
 				<MediaUpload
 					allowedTypes={ [ type ] }
@@ -136,7 +138,12 @@ function MediaField( {
 							{ url && type === 'image' && (
 								<img src={ url } alt="" />
 							) }
-							<Button variant="secondary" size="compact" onClick={ open }>
+							<Button
+								id={ id }
+								variant="secondary"
+								size="compact"
+								onClick={ open }
+							>
 								{ url
 									? __( '変更', 'wp-neco' )
 									: __( '選ぶ', 'wp-neco' ) }
@@ -250,17 +257,25 @@ export function BackgroundsPanel( {
 						<SelectControl
 							__nextHasNoMarginBottom
 							__next40pxDefaultSize
-							label={ __( 'この背景に切り替わるときの演出', 'wp-neco' ) }
+							label={ __(
+								'この背景に切り替わるときの演出',
+								'wp-neco'
+							) }
 							value={ bg.transition || '' }
 							options={ [
 								{
 									value: '',
-									label: __( 'シーンの設定に従う', 'wp-neco' ),
+									label: __(
+										'シーンの設定に従う',
+										'wp-neco'
+									),
 								},
-								...BG_TRANSITIONS.map( ( [ value, label ] ) => ( {
-									value,
-									label,
-								} ) ),
+								...BG_TRANSITIONS.map(
+									( [ value, label ] ) => ( {
+										value,
+										label,
+									} )
+								),
 							] }
 							onChange={ ( transition: string ) =>
 								update( index, { transition } )

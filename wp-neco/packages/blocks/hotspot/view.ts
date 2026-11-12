@@ -25,7 +25,8 @@ store( 'neco/hotspot', {
 	actions: {
 		toggle() {
 			const context = getContext< Context >();
-			context.open = context.open === context.i ? -1 : ( context.i as number );
+			context.open =
+				context.open === context.i ? -1 : ( context.i as number );
 		},
 		keydown( event: KeyboardEvent ) {
 			const context = getContext< Context >();

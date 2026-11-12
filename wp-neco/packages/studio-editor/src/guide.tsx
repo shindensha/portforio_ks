@@ -37,7 +37,12 @@ interface State {
 	tasks?: string[];
 }
 
-const guides = ( data as any ).guides || { tour: { steps: [] }, tasks: [], help: {}, state: {} };
+const guides = ( data as any ).guides || {
+	tour: { steps: [] },
+	tasks: [],
+	help: {},
+	state: {},
+};
 let state: State = { cat: true, ...( guides.state || {} ) };
 const listeners = new Set< () => void >();
 
@@ -72,7 +77,12 @@ export function startTour(): void {
 }
 
 function get( obj: any, path: string ): any {
-	return path.split( '.' ).reduce( ( v, k ) => ( v == null ? v : v[ k ] ), obj );
+	return path
+		.split( '.' )
+		.reduce(
+			( v, k ) => ( v === null || v === undefined ? v : v[ k ] ),
+			obj
+		);
 }
 
 /**
@@ -85,13 +95,20 @@ export function isDone( done: Done, clientId?: string | null ): boolean {
 	const be = select( 'core/block-editor' ) as any;
 	switch ( done.type ) {
 		case 'inserter':
-			return Boolean( ( select( 'core/editor' ) as any ).isInserterOpened?.() );
+			return Boolean(
+				( select( 'core/editor' ) as any ).isInserterOpened?.()
+			);
 		case 'select':
 			return Boolean( be.getSelectedBlockClientId() );
 		case 'device':
-			return ( select( 'core/editor' ) as any ).getDeviceType?.() === done.value;
+			return (
+				( select( 'core/editor' ) as any ).getDeviceType?.() ===
+				done.value
+			);
 		case 'inner':
-			return clientId ? be.getBlockCount( clientId ) >= ( done.min || 1 ) : false;
+			return clientId
+				? be.getBlockCount( clientId ) >= ( done.min || 1 )
+				: false;
 		case 'next':
 			return false;
 	}
@@ -101,9 +118,17 @@ export function isDone( done: Done, clientId?: string | null ): boolean {
 			case 'eq':
 				return value === done.value;
 			case 'min':
-				return Array.isArray( value ) && value.length >= Number( done.value );
+				return (
+					Array.isArray( value ) &&
+					value.length >= Number( done.value )
+				);
 			default:
-				return value !== undefined && value !== null && value !== '' && ! ( Array.isArray( value ) && ! value.length );
+				return (
+					value !== undefined &&
+					value !== null &&
+					value !== '' &&
+					! ( Array.isArray( value ) && ! value.length )
+				);
 		}
 	}
 	return false;
@@ -112,11 +137,29 @@ export function isDone( done: Done, clientId?: string | null ): boolean {
 function Cat( { mood = 'happy' }: { mood?: 'happy' | 'cheer' } ) {
 	return (
 		<svg className="neco-cat" viewBox="0 0 64 64" aria-hidden="true">
-			<path d="M10 26 L14 6 L26 18 Z M54 26 L50 6 L38 18 Z" fill="#3a3a3a" />
+			<path
+				d="M10 26 L14 6 L26 18 Z M54 26 L50 6 L38 18 Z"
+				fill="#3a3a3a"
+			/>
 			<ellipse cx="32" cy="36" rx="24" ry="21" fill="#3a3a3a" />
-			<path d="M15 9 L18 20 L24 17 Z M49 9 L46 20 L40 17 Z" fill="#f2a6b0" />
-			<ellipse cx="23" cy="34" rx="4" ry={ mood === 'cheer' ? 1.6 : 4.6 } fill="#f6d55c" />
-			<ellipse cx="41" cy="34" rx="4" ry={ mood === 'cheer' ? 1.6 : 4.6 } fill="#f6d55c" />
+			<path
+				d="M15 9 L18 20 L24 17 Z M49 9 L46 20 L40 17 Z"
+				fill="#f2a6b0"
+			/>
+			<ellipse
+				cx="23"
+				cy="34"
+				rx="4"
+				ry={ mood === 'cheer' ? 1.6 : 4.6 }
+				fill="#f6d55c"
+			/>
+			<ellipse
+				cx="41"
+				cy="34"
+				rx="4"
+				ry={ mood === 'cheer' ? 1.6 : 4.6 }
+				fill="#f6d55c"
+			/>
 			{ mood !== 'cheer' && (
 				<>
 					<ellipse cx="23" cy="34.5" rx="1.6" ry="3.6" fill="#222" />
@@ -124,13 +167,27 @@ function Cat( { mood = 'happy' }: { mood?: 'happy' | 'cheer' } ) {
 				</>
 			) }
 			<path d="M30 41 h4 l-2 2.4 Z" fill="#f2a6b0" />
-			<path d="M32 43.5 q-3 3 -6 1 M32 43.5 q3 3 6 1" stroke="#ddd" strokeWidth="1.2" fill="none" strokeLinecap="round" />
-			<path d="M8 38 h10 M8 42 h10 M46 38 h10 M46 42 h10" stroke="#bbb" strokeWidth="1" />
+			<path
+				d="M32 43.5 q-3 3 -6 1 M32 43.5 q3 3 6 1"
+				stroke="#ddd"
+				strokeWidth="1.2"
+				fill="none"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M8 38 h10 M8 42 h10 M46 38 h10 M46 42 h10"
+				stroke="#bbb"
+				strokeWidth="1"
+			/>
 		</svg>
 	);
 }
 
-/** Highlight ring around the step's target in the editor UI. */
+/**
+ * Highlight ring around the step's target in the editor UI.
+ * @param root0
+ * @param root0.selector
+ */
 function Highlight( { selector }: { selector?: string } ) {
 	const [ rect, setRect ] = useState< DOMRect | null >( null );
 	useEffect( () => {
@@ -152,7 +209,12 @@ function Highlight( { selector }: { selector?: string } ) {
 	return createPortal(
 		<div
 			className="neco-guide__ring"
-			style={ { top: rect.top - 4, left: rect.left - 4, width: rect.width + 8, height: rect.height + 8 } }
+			style={ {
+				top: rect.top - 4,
+				left: rect.left - 4,
+				width: rect.width + 8,
+				height: rect.height + 8,
+			} }
 		/>,
 		document.body
 	);
@@ -172,7 +234,10 @@ function Tour( { onClose }: { onClose: () => void } ) {
 	const met = step ? isDone( step.done ) : false;
 	useEffect( () => {
 		if ( met && index < steps.length - 1 ) {
-			const t = window.setTimeout( () => setIndex( ( i ) => i + 1 ), 900 );
+			const t = window.setTimeout(
+				() => setIndex( ( i ) => i + 1 ),
+				900
+			);
 			return () => window.clearTimeout( t );
 		}
 	}, [ met, index, tick ] ); // eslint-disable-line react-hooks/exhaustive-deps
@@ -187,26 +252,48 @@ function Tour( { onClose }: { onClose: () => void } ) {
 	return (
 		<>
 			<Highlight selector={ step.target } />
-			<div className="neco-guide__bubble" role="dialog" aria-label={ __( 'WP-NECO ガイド', 'wp-neco' ) }>
+			<div
+				className="neco-guide__bubble"
+				role="dialog"
+				aria-label={ __( 'WP-NECO ガイド', 'wp-neco' ) }
+			>
 				<p className="neco-guide__progress">
 					{ sprintf( '%1$d / %2$d', index + 1, steps.length ) }
 				</p>
 				<strong>{ step.title }</strong>
 				<p>{ step.text }</p>
-				{ met && ! last && <p className="neco-guide__ok">{ __( 'できました！', 'wp-neco' ) }</p> }
+				{ met && ! last && (
+					<p className="neco-guide__ok">
+						{ __( 'できました！', 'wp-neco' ) }
+					</p>
+				) }
 				<div className="neco-guide__actions">
 					{ index > 0 && (
-						<Button variant="tertiary" size="small" onClick={ () => setIndex( index - 1 ) }>
+						<Button
+							variant="tertiary"
+							size="small"
+							onClick={ () => setIndex( index - 1 ) }
+						>
 							{ __( '戻る', 'wp-neco' ) }
 						</Button>
 					) }
 					{ last ? (
-						<Button variant="primary" size="small" onClick={ finish }>
+						<Button
+							variant="primary"
+							size="small"
+							onClick={ finish }
+						>
 							{ __( '始める', 'wp-neco' ) }
 						</Button>
 					) : (
-						<Button variant="primary" size="small" onClick={ () => setIndex( index + 1 ) }>
-							{ met ? __( '次へ', 'wp-neco' ) : __( 'とばす', 'wp-neco' ) }
+						<Button
+							variant="primary"
+							size="small"
+							onClick={ () => setIndex( index + 1 ) }
+						>
+							{ met
+								? __( '次へ', 'wp-neco' )
+								: __( 'とばす', 'wp-neco' ) }
 						</Button>
 					) }
 					<Button variant="link" size="small" onClick={ finish }>
@@ -223,10 +310,21 @@ function Tasks() {
 	const selected = useSelect( ( sel: any ) => {
 		const be = sel( 'core/block-editor' );
 		const id = be.getSelectedBlockClientId();
-		return id ? { id, name: be.getBlockName( id ), attrs: be.getBlockAttributes( id ), count: be.getBlockCount( id ), device: sel( 'core/editor' ).getDeviceType?.() } : null;
+		return id
+			? {
+					id,
+					name: be.getBlockName( id ),
+					attrs: be.getBlockAttributes( id ),
+					count: be.getBlockCount( id ),
+					device: sel( 'core/editor' ).getDeviceType?.(),
+			  }
+			: null;
 	}, [] );
 	const task: Task | undefined = useMemo(
-		() => ( guides.tasks || [] ).find( ( t: Task ) => t.block === selected?.name ),
+		() =>
+			( guides.tasks || [] ).find(
+				( t: Task ) => t.block === selected?.name
+			),
 		[ selected?.name ]
 	);
 	const [ open, setOpen ] = useState( false );
@@ -240,24 +338,39 @@ function Tasks() {
 	}
 	const key = task.block.replace( /[^a-z0-9]/g, '-' );
 	const finished = ( s.tasks || [] ).includes( key );
-	const states = task.steps.map( ( step, i ) => manual[ i ] || isDone( step.done, selected.id ) );
+	const states = task.steps.map(
+		( step, i ) => manual[ i ] || isDone( step.done, selected.id )
+	);
 	const all = states.every( Boolean );
 	if ( all && ! finished ) {
 		save( { tasks: [ ...( s.tasks || [] ), key ] } );
 	}
 	return (
 		<div className="neco-guide__task">
-			<Button variant="link" onClick={ () => setOpen( ! open ) } aria-expanded={ open }>
-				{ finished ? __( '✓ ', 'wp-neco' ) : '' }
+			<Button
+				variant="link"
+				onClick={ () => setOpen( ! open ) }
+				aria-expanded={ open }
+			>
+				{ finished ? __( '✓', 'wp-neco' ) : '' }
 				{ task.title }
 			</Button>
 			{ open && (
 				<ol>
 					{ task.steps.map( ( step, i ) => (
-						<li key={ i } className={ states[ i ] ? 'is-done' : '' }>
+						<li
+							key={ i }
+							className={ states[ i ] ? 'is-done' : '' }
+						>
 							{ step.text }
 							{ step.done.type === 'next' && ! states[ i ] && (
-								<Button variant="link" size="small" onClick={ () => setManual( { ...manual, [ i ]: true } ) }>
+								<Button
+									variant="link"
+									size="small"
+									onClick={ () =>
+										setManual( { ...manual, [ i ]: true } )
+									}
+								>
 									{ __( 'できた', 'wp-neco' ) }
 								</Button>
 							) }
@@ -265,7 +378,11 @@ function Tasks() {
 					) ) }
 				</ol>
 			) }
-			{ all && open && <p className="neco-guide__ok">{ __( 'よくできました！', 'wp-neco' ) }</p> }
+			{ all && open && (
+				<p className="neco-guide__ok">
+					{ __( 'よくできました！', 'wp-neco' ) }
+				</p>
+			) }
 		</div>
 	);
 }
@@ -290,8 +407,13 @@ export function GuideLayer() {
 			<PluginMoreMenuItem icon="pets" onClick={ startTour }>
 				{ __( 'ガイドを見る（WP-NECO）', 'wp-neco' ) }
 			</PluginMoreMenuItem>
-			<PluginMoreMenuItem icon="hidden" onClick={ () => save( { cat: ! state.cat } ) }>
-				{ s.cat === false ? __( '猫ナビを表示', 'wp-neco' ) : __( '猫ナビを隠す', 'wp-neco' ) }
+			<PluginMoreMenuItem
+				icon="hidden"
+				onClick={ () => save( { cat: ! state.cat } ) }
+			>
+				{ s.cat === false
+					? __( '猫ナビを表示', 'wp-neco' )
+					: __( '猫ナビを隠す', 'wp-neco' ) }
 			</PluginMoreMenuItem>
 		</>
 	);
@@ -303,7 +425,11 @@ export function GuideLayer() {
 			{ menu }
 			{ createPortal(
 				<div className="neco-guide">
-					{ touring ? <Tour onClose={ () => setTouring( false ) } /> : <Tasks /> }
+					{ touring ? (
+						<Tour onClose={ () => setTouring( false ) } />
+					) : (
+						<Tasks />
+					) }
 					<button
 						type="button"
 						className="neco-guide__cat"
@@ -319,7 +445,10 @@ export function GuideLayer() {
 	);
 }
 
-/** Help text of a setting (shared with the settings search and Assist). */
+/**
+ * Help text of a setting (shared with the settings search and Assist).
+ * @param id
+ */
 export function helpFor( id: string ): string {
 	return ( guides.help || {} )[ id ] || '';
 }

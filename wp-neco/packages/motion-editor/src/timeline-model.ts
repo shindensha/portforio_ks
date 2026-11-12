@@ -176,7 +176,11 @@ export function snapValue( value: number, scope: Scope, big = false ): number {
 	return Math.round( value / step ) * step;
 }
 
-/** Total length shown on the ruler. */
+/**
+ * Total length shown on the ruler.
+ * @param tracks
+ * @param scope
+ */
 export function rulerMax( tracks: Track[], scope: Scope ): number {
 	if ( scope === 'scene' ) {
 		return 100;

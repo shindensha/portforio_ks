@@ -2,6 +2,8 @@
 
 方針は [`editor-customizer-roadmap-2026-11-12.md`](editor-customizer-roadmap-2026-11-12.md) の S1。確認したのは型チェック（tsc）、ESLint（WordPress の設定、新しく書いたファイルだけ）、webpack ビルド、`php -l` まで。ブラウザーでの動作確認とテストは、これまでどおり検査（ChatGPT）に任せる。
 
+検査・修正結果と方針書との差分は [`s1-audit-2026-11-12.md`](s1-audit-2026-11-12.md) を参照。
+
 ## 1. 動きパネルの部品化（土台）
 
 | 変更 | 内容 |
@@ -80,3 +82,5 @@
 ## 7. 補足：Lint について
 
 これまで使っていた `wp-scripts lint-js` の実行方法では、ESLint の設定が読み込まれず、実際には何も検査していなかった。今回からは `node node_modules/eslint/bin/eslint.js --no-eslintrc -c node_modules/@wordpress/scripts/config/.eslintrc.js <files>` で検査する。今回新しく書いたファイルは、指摘が0件になるまで直した。既存のファイルには、整形（prettier）と JSDoc の指摘が多く残っているので、別の機会にまとめて直す。
+
+追記（検査修正後）：`npm run lint:js` 自体を上記の実行方式へ変更し、既存ファイルを含む `packages` 全151ファイルの指摘も解消した。詳細は検査記録を参照。

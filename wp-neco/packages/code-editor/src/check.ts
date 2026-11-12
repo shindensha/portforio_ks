@@ -33,7 +33,11 @@ export function urls( css: string ): string[] {
 		let depth = 1;
 		let quote = '';
 		let text = '';
-		for ( let i = ( set.index || 0 ) + set[ 0 ].length; i < css.length && depth > 0; i++ ) {
+		for (
+			let i = ( set.index || 0 ) + set[ 0 ].length;
+			i < css.length && depth > 0;
+			i++
+		) {
 			const character = css[ i ];
 			if ( quote ) {
 				if ( character === quote ) {

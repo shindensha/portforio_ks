@@ -38,13 +38,29 @@ const HEADER_ROWS = [
 const SLOTS = [ '左', '中央', '右' ];
 const SLOT_IDS = [ 'left', 'center', 'right' ];
 
-const PALETTE: Array< { name: string; label: string; attributes?: Record< string, any > } > = [
+const PALETTE: Array< {
+	name: string;
+	label: string;
+	attributes?: Record< string, any >;
+} > = [
 	{ name: 'core/site-logo', label: 'ロゴ', attributes: { width: 40 } },
 	{ name: 'core/site-title', label: 'サイト名', attributes: { level: 0 } },
 	{ name: 'core/site-tagline', label: 'キャッチフレーズ' },
-	{ name: 'core/navigation', label: 'メニュー', attributes: { overlayMenu: 'mobile' } },
+	{
+		name: 'core/navigation',
+		label: 'メニュー',
+		attributes: { overlayMenu: 'mobile' },
+	},
 	{ name: 'neco/mega-menu', label: 'メガメニュー' },
-	{ name: 'core/search', label: '検索', attributes: { buttonPosition: 'button-only', buttonUseIcon: true, showLabel: false } },
+	{
+		name: 'core/search',
+		label: '検索',
+		attributes: {
+			buttonPosition: 'button-only',
+			buttonUseIcon: true,
+			showLabel: false,
+		},
+	},
 	{ name: 'core/buttons', label: 'ボタン（お問い合わせなど）' },
 	{ name: 'core/social-links', label: 'SNS アイコン' },
 	{ name: 'neco/language-switcher', label: '言語切替' },
@@ -60,19 +76,32 @@ function labelOf( name: string ): string {
 }
 
 function classes( attrs: Record< string, any > | undefined ): string[] {
-	return String( attrs?.className || '' ).split( /\s+/ ).filter( Boolean );
+	return String( attrs?.className || '' )
+		.split( /\s+/ )
+		.filter( Boolean );
 }
 
-/** A group that only arranges its children (no own look) is opened up into its children. */
+/**
+ * A group that only arranges its children (no own look) is opened up into its children.
+ * @param block
+ */
 function isWrapper( block: any ): boolean {
 	if ( block.name !== 'core/group' ) {
 		return false;
 	}
 	const own = classes( block.attributes ).filter(
-		( c ) => ! /^neco-(hrow|hslot|fcols|fcol|hrow--|hslot--)/.test( c ) && c !== 'is-no-center'
+		( c ) =>
+			! /^neco-(hrow|hslot|fcols|fcol|hrow--|hslot--)/.test( c ) &&
+			c !== 'is-no-center'
 	);
 	const style = block.attributes?.style || {};
-	return ! own.length && ! style.color && ! style.border && ! block.attributes?.backgroundColor && ! block.attributes?.gradient;
+	return (
+		! own.length &&
+		! style.color &&
+		! style.border &&
+		! block.attributes?.backgroundColor &&
+		! block.attributes?.gradient
+	);
 }
 
 /**
@@ -81,7 +110,10 @@ function isWrapper( block: any ): boolean {
  * @param rootId Root group.
  * @param kind   Header or footer.
  */
-export function readItems( rootId: string, kind: Kind ): { items: Item[]; columns: number } {
+export function readItems(
+	rootId: string,
+	kind: Kind
+): { items: Item[]; columns: number } {
 	const be = select( 'core/block-editor' ) as any;
 	const items: Item[] = [];
 	let columns = 3;
@@ -107,12 +139,20 @@ export function readItems( rootId: string, kind: Kind ): { items: Item[]; column
 			}
 			if ( cls.includes( 'neco-fcols' ) ) {
 				columns = block.innerBlocks.length || columns;
-				block.innerBlocks.forEach( ( col: any, i: number ) => walk( col.innerBlocks, 'cols', i ) );
+				block.innerBlocks.forEach( ( col: any, i: number ) =>
+					walk( col.innerBlocks, 'cols', i )
+				);
 				continue;
 			}
-			const slotClass = cls.find( ( c ) => c.startsWith( 'neco-hslot--' ) );
+			const slotClass = cls.find( ( c ) =>
+				c.startsWith( 'neco-hslot--' )
+			);
 			if ( slotClass ) {
-				walk( block.innerBlocks, row, SLOT_IDS.indexOf( slotClass.slice( 12 ) ) );
+				walk(
+					block.innerBlocks,
+					row,
+					SLOT_IDS.indexOf( slotClass.slice( 12 ) )
+				);
 				continue;
 			}
 			if ( isWrapper( block ) && block.innerBlocks.length ) {
@@ -125,10 +165,26 @@ export function readItems( rootId: string, kind: Kind ): { items: Item[]; column
 			if ( r === null ) {
 				if ( kind === 'header' ) {
 					r = 'main';
-					s = [ 'core/site-logo', 'core/site-title', 'core/site-tagline' ].includes( block.name ) ? 0 : 2;
+					s = [
+						'core/site-logo',
+						'core/site-title',
+						'core/site-tagline',
+					].includes( block.name )
+						? 0
+						: 2;
 				} else {
-					r = block.name === 'core/paragraph' && items.length > 1 ? 'bottom' : 'cols';
-					s = r === 'cols' ? Math.min( 2, items.filter( ( i ) => i.row === 'cols' ).length ) : 1;
+					r =
+						block.name === 'core/paragraph' && items.length > 1
+							? 'bottom'
+							: 'cols';
+					s =
+						r === 'cols'
+							? Math.min(
+									2,
+									items.filter( ( i ) => i.row === 'cols' )
+										.length
+							  )
+							: 1;
 				}
 			}
 			add( block, r, s ?? 0 );
@@ -145,7 +201,11 @@ export function readItems( rootId: string, kind: Kind ): { items: Item[]; column
  * @param items   Items.
  * @param columns Footer columns.
  */
-export function buildBlocks( kind: Kind, items: Item[], columns: number ): any[] {
+export function buildBlocks(
+	kind: Kind,
+	items: Item[],
+	columns: number
+): any[] {
 	const be = select( 'core/block-editor' ) as any;
 	const blockOf = ( item: Item ) => {
 		const source = item.clientId ? be.getBlock( item.clientId ) : null;
@@ -161,7 +221,10 @@ export function buildBlocks( kind: Kind, items: Item[], columns: number ): any[]
 		if ( item.hideDesktop ) {
 			cls.push( 'neco-hide-desktop' );
 		}
-		base.attributes = { ...base.attributes, className: cls.join( ' ' ) || undefined };
+		base.attributes = {
+			...base.attributes,
+			className: cls.join( ' ' ) || undefined,
+		};
 		return base;
 	};
 	const row = ( id: string ) => {
@@ -174,7 +237,9 @@ export function buildBlocks( kind: Kind, items: Item[], columns: number ): any[]
 			'core/group',
 			{
 				align: 'wide',
-				className: `neco-hrow neco-hrow--${ id }${ center ? '' : ' is-no-center' }`,
+				className: `neco-hrow neco-hrow--${ id }${
+					center ? '' : ' is-no-center'
+				}`,
 				layout: { type: 'default' },
 			},
 			SLOT_IDS.map( ( slotId, slot ) =>
@@ -185,7 +250,8 @@ export function buildBlocks( kind: Kind, items: Item[], columns: number ): any[]
 						layout: {
 							type: 'flex',
 							flexWrap: 'nowrap',
-							justifyContent: slot === 0 ? 'left' : slot === 1 ? 'center' : 'right',
+							justifyContent:
+								[ 'left', 'center' ][ slot ] || 'right',
 						},
 					},
 					inRow.filter( ( i ) => i.slot === slot ).map( blockOf )
@@ -207,8 +273,13 @@ export function buildBlocks( kind: Kind, items: Item[], columns: number ): any[]
 		Array.from( { length: columns }, ( _, i ) =>
 			createBlock(
 				'core/group',
-				{ className: 'neco-fcol', layout: { type: 'flex', orientation: 'vertical' } },
-				items.filter( ( it ) => it.row === 'cols' && it.slot === i ).map( blockOf )
+				{
+					className: 'neco-fcol',
+					layout: { type: 'flex', orientation: 'vertical' },
+				},
+				items
+					.filter( ( it ) => it.row === 'cols' && it.slot === i )
+					.map( blockOf )
 			)
 		)
 	);
@@ -228,38 +299,84 @@ function Chip( {
 } ) {
 	return (
 		<li
-			className={ `neco-builder__chip${ item.hideMobile ? ' is-hide-mobile' : '' }${ item.hideDesktop ? ' is-hide-desktop' : '' }` }
+			className={ `neco-builder__chip${
+				item.hideMobile ? ' is-hide-mobile' : ''
+			}${ item.hideDesktop ? ' is-hide-desktop' : '' }` }
 			draggable
-			onDragStart={ ( e ) => e.dataTransfer.setData( 'text/neco-item', item.key ) }
+			onDragStart={ ( e ) =>
+				e.dataTransfer.setData( 'text/neco-item', item.key )
+			}
 		>
 			<span className="neco-builder__name">{ labelOf( item.name ) }</span>
 			<span className="neco-builder__tools">
-				<Button size="small" icon="arrow-left-alt2" label={ __( '左へ', 'wp-neco' ) } onClick={ () => onMove( 0, -1 ) } />
-				<Button size="small" icon="arrow-right-alt2" label={ __( '右へ', 'wp-neco' ) } onClick={ () => onMove( 0, 1 ) } />
-				<Button size="small" icon="arrow-up-alt2" label={ __( '上の段へ', 'wp-neco' ) } onClick={ () => onMove( -1, 0 ) } />
-				<Button size="small" icon="arrow-down-alt2" label={ __( '下の段へ', 'wp-neco' ) } onClick={ () => onMove( 1, 0 ) } />
+				<Button
+					size="small"
+					icon="arrow-left-alt2"
+					label={ __( '左へ', 'wp-neco' ) }
+					onClick={ () => onMove( 0, -1 ) }
+				/>
+				<Button
+					size="small"
+					icon="arrow-right-alt2"
+					label={ __( '右へ', 'wp-neco' ) }
+					onClick={ () => onMove( 0, 1 ) }
+				/>
+				<Button
+					size="small"
+					icon="arrow-up-alt2"
+					label={ __( '上の段へ', 'wp-neco' ) }
+					onClick={ () => onMove( -1, 0 ) }
+				/>
+				<Button
+					size="small"
+					icon="arrow-down-alt2"
+					label={ __( '下の段へ', 'wp-neco' ) }
+					onClick={ () => onMove( 1, 0 ) }
+				/>
 				<Button
 					size="small"
 					icon="smartphone"
 					isPressed={ item.hideMobile }
-					label={ item.hideMobile ? __( 'スマホで表示する', 'wp-neco' ) : __( 'スマホでは隠す', 'wp-neco' ) }
+					label={
+						item.hideMobile
+							? __( 'スマホで表示する', 'wp-neco' )
+							: __( 'スマホでは隠す', 'wp-neco' )
+					}
 					onClick={ () => onToggle( 'hideMobile' ) }
 				/>
 				<Button
 					size="small"
 					icon="desktop"
 					isPressed={ item.hideDesktop }
-					label={ item.hideDesktop ? __( 'PC で表示する', 'wp-neco' ) : __( 'PC では隠す', 'wp-neco' ) }
+					label={
+						item.hideDesktop
+							? __( 'PC で表示する', 'wp-neco' )
+							: __( 'PC では隠す', 'wp-neco' )
+					}
 					onClick={ () => onToggle( 'hideDesktop' ) }
 				/>
-				<Button size="small" icon="no-alt" label={ __( '取り除く', 'wp-neco' ) } onClick={ onRemove } />
+				<Button
+					size="small"
+					icon="no-alt"
+					label={ __( '取り除く', 'wp-neco' ) }
+					onClick={ onRemove }
+				/>
 			</span>
 		</li>
 	);
 }
 
-export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind } ) {
-	const initial = useMemo( () => readItems( clientId, kind ), [ clientId, kind ] );
+export function BuilderPanel( {
+	clientId,
+	kind,
+}: {
+	clientId: string;
+	kind: Kind;
+} ) {
+	const initial = useMemo(
+		() => readItems( clientId, kind ),
+		[ clientId, kind ]
+	);
 	const [ items, setItems ] = useState< Item[] >( initial.items );
 	const [ columns, setColumns ] = useState( initial.columns );
 	const [ dirty, setDirty ] = useState( false );
@@ -267,14 +384,25 @@ export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind
 
 	const rows =
 		kind === 'header'
-			? HEADER_ROWS.map( ( r ) => ( { id: r.id, label: r.label, slots: SLOTS } ) )
+			? HEADER_ROWS.map( ( r ) => ( {
+					id: r.id,
+					label: r.label,
+					slots: SLOTS,
+			  } ) )
 			: [
 					{
 						id: 'cols',
 						label: 'フッターの列',
-						slots: Array.from( { length: columns }, ( _, i ) => `${ i + 1 }列目` ),
+						slots: Array.from(
+							{ length: columns },
+							( _, i ) => `${ i + 1 }列目`
+						),
 					},
-					{ id: 'bottom', label: '最下段（コピーライトなど）', slots: SLOTS },
+					{
+						id: 'bottom',
+						label: '最下段（コピーライトなど）',
+						slots: SLOTS,
+					},
 			  ];
 
 	const update = ( next: Item[] ) => {
@@ -282,12 +410,18 @@ export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind
 		setDirty( true );
 	};
 	const moveTo = ( key: string, row: string, slot: number ) =>
-		update( items.map( ( i ) => ( i.key === key ? { ...i, row, slot } : i ) ) );
+		update(
+			items.map( ( i ) => ( i.key === key ? { ...i, row, slot } : i ) )
+		);
 	const nudge = ( item: Item, dRow: number, dSlot: number ) => {
 		const r = rows.findIndex( ( x ) => x.id === item.row );
 		const nr = Math.max( 0, Math.min( rows.length - 1, r + dRow ) );
 		const slots = rows[ nr ].slots.length;
-		moveTo( item.key, rows[ nr ].id, Math.max( 0, Math.min( slots - 1, item.slot + dSlot ) ) );
+		moveTo(
+			item.key,
+			rows[ nr ].id,
+			Math.max( 0, Math.min( slots - 1, item.slot + dSlot ) )
+		);
 	};
 	const apply = () => {
 		( dispatch( 'core/block-editor' ) as any ).replaceInnerBlocks(
@@ -317,14 +451,25 @@ export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind
 					onChange={ ( n?: number ) => {
 						const c = n ?? 3;
 						setColumns( c );
-						update( items.map( ( i ) => ( i.row === 'cols' && i.slot >= c ? { ...i, slot: c - 1 } : i ) ) );
+						update(
+							items.map( ( i ) =>
+								i.row === 'cols' && i.slot >= c
+									? { ...i, slot: c - 1 }
+									: i
+							)
+						);
 					} }
 				/>
 			) }
 			{ rows.map( ( row ) => (
 				<div className="neco-builder__row" key={ row.id }>
 					<p className="neco-builder__row-label">{ row.label }</p>
-					<div className="neco-builder__slots" style={ { gridTemplateColumns: `repeat(${ row.slots.length }, 1fr)` } }>
+					<div
+						className="neco-builder__slots"
+						style={ {
+							gridTemplateColumns: `repeat(${ row.slots.length }, 1fr)`,
+						} }
+					>
 						{ row.slots.map( ( slotLabel, slot ) => (
 							<ul
 								key={ slot }
@@ -333,24 +478,55 @@ export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind
 								onDragOver={ ( e ) => e.preventDefault() }
 								onDrop={ ( e ) => {
 									e.preventDefault();
-									const key = e.dataTransfer.getData( 'text/neco-item' );
+									const key =
+										e.dataTransfer.getData(
+											'text/neco-item'
+										);
 									if ( key ) {
 										moveTo( key, row.id, slot );
 									}
 								} }
 							>
-								<li className="neco-builder__slot-label" aria-hidden="true">
+								<li
+									className="neco-builder__slot-label"
+									aria-hidden="true"
+								>
 									{ slotLabel }
 								</li>
 								{ items
-									.filter( ( i ) => i.row === row.id && i.slot === slot )
+									.filter(
+										( i ) =>
+											i.row === row.id && i.slot === slot
+									)
 									.map( ( item ) => (
 										<Chip
 											key={ item.key }
 											item={ item }
-											onMove={ ( dr, ds ) => nudge( item, dr, ds ) }
-											onToggle={ ( k ) => update( items.map( ( i ) => ( i.key === item.key ? { ...i, [ k ]: ! i[ k ] } : i ) ) ) }
-											onRemove={ () => update( items.filter( ( i ) => i.key !== item.key ) ) }
+											onMove={ ( dr, ds ) =>
+												nudge( item, dr, ds )
+											}
+											onToggle={ ( k ) =>
+												update(
+													items.map( ( i ) =>
+														i.key === item.key
+															? {
+																	...i,
+																	[ k ]: ! i[
+																		k
+																	],
+															  }
+															: i
+													)
+												)
+											}
+											onRemove={ () =>
+												update(
+													items.filter(
+														( i ) =>
+															i.key !== item.key
+													)
+												)
+											}
 										/>
 									) ) }
 							</ul>
@@ -366,7 +542,11 @@ export function BuilderPanel( { clientId, kind }: { clientId: string; kind: Kind
 					value={ adding }
 					options={ [
 						{ value: '', label: __( '（選択）', 'wp-neco' ) },
-						...PALETTE.filter( ( p ) => ( select( 'core/blocks' ) as any ).getBlockType( p.name ) ).map( ( p ) => ( {
+						...PALETTE.filter( ( p ) =>
+							( select( 'core/blocks' ) as any ).getBlockType(
+								p.name
+							)
+						).map( ( p ) => ( {
 							value: p.name,
 							label: p.label,
 						} ) ),

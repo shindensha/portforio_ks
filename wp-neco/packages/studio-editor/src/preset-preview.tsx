@@ -19,7 +19,11 @@ export function demoKeyframes( effect: string ): Keyframe[] | null {
 	const [ group ] = effect.split( '.' );
 	if ( group === 'loop' ) {
 		if ( /float|bob/.test( id ) ) {
-			return [ { translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' } ];
+			return [
+				{ translate: '0 0' },
+				{ translate: '0 -6px' },
+				{ translate: '0 0' },
+			];
 		}
 		if ( /spin|rotate/.test( id ) ) {
 			return [ { rotate: '0deg' }, { rotate: '360deg' } ];
@@ -28,7 +32,11 @@ export function demoKeyframes( effect: string ): Keyframe[] | null {
 			return [ { scale: 1 }, { scale: 1.12 }, { scale: 1 } ];
 		}
 		if ( /swing|pendulum/.test( id ) ) {
-			return [ { rotate: '-8deg' }, { rotate: '8deg' }, { rotate: '-8deg' } ];
+			return [
+				{ rotate: '-8deg' },
+				{ rotate: '8deg' },
+				{ rotate: '-8deg' },
+			];
 		}
 		return [ { opacity: 1 }, { opacity: 0.5 }, { opacity: 1 } ];
 	}
@@ -62,7 +70,17 @@ export function demoKeyframes( effect: string ): Keyframe[] | null {
 	if ( /tracking/.test( id ) ) {
 		from.letterSpacing = '0.4em';
 	}
-	return [ from, { opacity: 1, translate: '0 0', scale: 1, transform: 'none', filter: 'none', letterSpacing: 'normal' } ];
+	return [
+		from,
+		{
+			opacity: 1,
+			translate: '0 0',
+			scale: 1,
+			transform: 'none',
+			filter: 'none',
+			letterSpacing: 'normal',
+		},
+	];
 }
 
 /**
@@ -80,7 +98,10 @@ export function MotionDemo( { effect }: { effect: string } ) {
 	}
 	const loop = /^loop\./.test( effect );
 	const play = () => {
-		if ( ! box.current?.animate || window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+		if (
+			! box.current?.animate ||
+			window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+		) {
 			return;
 		}
 		animation.current?.cancel();
@@ -126,7 +147,9 @@ export function PresetCompare( {
 } ) {
 	const [ device, setDevice ] = useState< 'desktop' | 'mobile' >( 'desktop' );
 	const blocks = useMemo( () => {
-		const block = ( select( 'core/block-editor' ) as any ).getBlock( clientId );
+		const block = ( select( 'core/block-editor' ) as any ).getBlock(
+			clientId
+		);
 		if ( ! block ) {
 			return null;
 		}
@@ -162,13 +185,19 @@ export function PresetCompare( {
 				<figure>
 					<figcaption>{ __( '適用前', 'wp-neco' ) }</figcaption>
 					<div className="neco-preset__compare-frame">
-						<BlockPreview blocks={ blocks.before } viewportWidth={ width } />
+						<BlockPreview
+							blocks={ blocks.before }
+							viewportWidth={ width }
+						/>
 					</div>
 				</figure>
 				<figure>
 					<figcaption>{ __( '適用後', 'wp-neco' ) }</figcaption>
 					<div className="neco-preset__compare-frame">
-						<BlockPreview blocks={ blocks.after } viewportWidth={ width } />
+						<BlockPreview
+							blocks={ blocks.after }
+							viewportWidth={ width }
+						/>
 					</div>
 				</figure>
 			</div>

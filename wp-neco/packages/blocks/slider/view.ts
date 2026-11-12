@@ -32,8 +32,9 @@ function sliderOf( el: Element | null | undefined ): HTMLElement | null {
 
 function trackOf( slider: HTMLElement | null ): HTMLElement | null {
 	return (
-		slider?.querySelector< HTMLElement >( ':scope > .neco-slider__track' ) ||
-		null
+		slider?.querySelector< HTMLElement >(
+			':scope > .neco-slider__track'
+		) || null
 	);
 }
 
@@ -46,7 +47,9 @@ function perView( track: HTMLElement ): number {
 	const width = track.clientWidth || 1;
 	return Math.max(
 		1,
-		Math.round( width / ( slides[ 0 ]?.getBoundingClientRect().width || width ) )
+		Math.round(
+			width / ( slides[ 0 ]?.getBoundingClientRect().width || width )
+		)
 	);
 }
 
@@ -71,7 +74,8 @@ function measure( track: HTMLElement ): { page: number; count: number } {
 
 function scrollToPage( track: HTMLElement, page: number ): void {
 	const slides = slidesOf( track );
-	const slide = slides[ Math.min( slides.length - 1, page * perView( track ) ) ];
+	const slide =
+		slides[ Math.min( slides.length - 1, page * perView( track ) ) ];
 	if ( slide ) {
 		track.scrollTo( {
 			left: slide.offsetLeft - track.offsetLeft,
@@ -203,17 +207,20 @@ store( 'neco/slider', {
 	},
 	callbacks: {
 		init() {
-			const c = getContext< Context >();
 			const slider = getElement().ref as HTMLElement | null;
 			const track = trackOf( slider );
 			const slides = slidesOf( track );
 			if ( ! track || slides.length < 2 ) {
 				return;
 			}
+			const c = getContext< Context >();
 			slides.forEach( ( slide, i ) => {
 				slide.setAttribute( 'role', 'group' );
 				slide.setAttribute( 'aria-roledescription', 'slide' );
-				slide.setAttribute( 'aria-label', `${ i + 1 } / ${ slides.length }` );
+				slide.setAttribute(
+					'aria-label',
+					`${ i + 1 } / ${ slides.length }`
+				);
 			} );
 			if ( reduce ) {
 				c.paused = true;
@@ -239,8 +246,16 @@ store( 'neco/slider', {
 			const c = getContext< Context >();
 			const slider = getElement().ref as HTMLElement | null;
 			// Read the reactive values so the watch re-runs when they change.
-			const { autoplay, paused, hold, page, interval, ready, visible } = c;
-			if ( ! slider || ! autoplay || paused || hold || ! ready || ! visible ) {
+			const { autoplay, paused, hold, page, interval, ready, visible } =
+				c;
+			if (
+				! slider ||
+				! autoplay ||
+				paused ||
+				hold ||
+				! ready ||
+				! visible
+			) {
 				return;
 			}
 			const track = trackOf( slider );

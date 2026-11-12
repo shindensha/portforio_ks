@@ -62,7 +62,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				<PanelBody title={ __( 'コマ（連番画像）', 'wp-neco' ) }>
 					<MediaList
 						items={ frames }
-						onChange={ ( next ) => setAttributes( { frames: next } ) }
+						onChange={ ( next ) =>
+							setAttributes( { frames: next } )
+						}
 					/>
 					<TextControl
 						__nextHasNoMarginBottom
@@ -98,11 +100,16 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						__nextHasNoMarginBottom
 						label={ __( '繰り返す', 'wp-neco' ) }
 						checked={ a.loop }
-						onChange={ ( loop: boolean ) => setAttributes( { loop } ) }
+						onChange={ ( loop: boolean ) =>
+							setAttributes( { loop } )
+						}
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( '往復する（最後まで行ったら戻る）', 'wp-neco' ) }
+						label={ __(
+							'往復する（最後まで行ったら戻る）',
+							'wp-neco'
+						) }
 						checked={ a.pingPong }
 						onChange={ ( pingPong: boolean ) =>
 							setAttributes( { pingPong } )
@@ -114,7 +121,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				{ frames.length ? (
 					<img
 						className="neco-frames__img"
-						src={ frames[ Math.min( index, frames.length - 1 ) ].url }
+						src={
+							frames[ Math.min( index, frames.length - 1 ) ].url
+						}
 						alt={ a.alt }
 					/>
 				) : (
@@ -141,6 +150,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 
 function Save( { attributes: a }: any ) {
 	const frames: ImageItem[] = a.frames || [];
+	if ( ! frames.length ) {
+		return null;
+	}
 	const blockProps = useBlockProps.save( {
 		className: `is-trigger-${ a.trigger }`,
 		'data-wp-interactive': 'neco/frames',
@@ -150,9 +162,6 @@ function Save( { attributes: a }: any ) {
 		'data-wp-on--mouseleave': 'actions.hoverOff',
 		'data-neco-frames': JSON.stringify( frames.map( ( f ) => f.url ) ),
 	} );
-	if ( ! frames.length ) {
-		return null;
-	}
 	return (
 		<figure { ...blockProps }>
 			<img

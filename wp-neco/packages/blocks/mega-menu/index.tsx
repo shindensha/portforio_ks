@@ -22,8 +22,28 @@ const TEMPLATE: any[] = [
 		'core/columns',
 		{},
 		[
-			[ 'core/column', {}, [ [ 'core/heading', { level: 3, placeholder: __( '見出し', 'wp-neco' ) } ], [ 'core/list', {} ] ] ],
-			[ 'core/column', {}, [ [ 'core/heading', { level: 3, placeholder: __( '見出し', 'wp-neco' ) } ], [ 'core/list', {} ] ] ],
+			[
+				'core/column',
+				{},
+				[
+					[
+						'core/heading',
+						{ level: 3, placeholder: __( '見出し', 'wp-neco' ) },
+					],
+					[ 'core/list', {} ],
+				],
+			],
+			[
+				'core/column',
+				{},
+				[
+					[
+						'core/heading',
+						{ level: 3, placeholder: __( '見出し', 'wp-neco' ) },
+					],
+					[ 'core/list', {} ],
+				],
+			],
 			[ 'core/column', {}, [ [ 'core/image', {} ] ] ],
 		],
 	],
@@ -33,11 +53,15 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 	const [ preview, setPreview ] = useState( true );
 	useEffect( () => {
 		if ( ! a.panelId ) {
-			setAttributes( { panelId: `neco-mega-${ clientId.slice( 0, 8 ) }` } );
+			setAttributes( {
+				panelId: `neco-mega-${ clientId.slice( 0, 8 ) }`,
+			} );
 		}
 	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 	const blockProps = useBlockProps( {
-		className: `is-width-${ a.width } is-editing${ preview || isSelected ? ' is-open' : '' }`,
+		className: `is-width-${ a.width } is-editing${
+			preview || isSelected ? ' is-open' : ''
+		}`,
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'neco-mega__panel' },
@@ -53,10 +77,21 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 						label={ __( '開き方', 'wp-neco' ) }
 						value={ a.trigger }
 						options={ [
-							{ value: 'hover', label: __( 'マウスを重ねる（クリックでも開く）', 'wp-neco' ) },
-							{ value: 'click', label: __( 'クリックしたとき', 'wp-neco' ) },
+							{
+								value: 'hover',
+								label: __(
+									'マウスを重ねる（クリックでも開く）',
+									'wp-neco'
+								),
+							},
+							{
+								value: 'click',
+								label: __( 'クリックしたとき', 'wp-neco' ),
+							},
 						] }
-						onChange={ ( trigger: string ) => setAttributes( { trigger } ) }
+						onChange={ ( trigger: string ) =>
+							setAttributes( { trigger } )
+						}
 					/>
 					<SelectControl
 						__nextHasNoMarginBottom
@@ -64,14 +99,28 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 						label={ __( 'パネルの幅', 'wp-neco' ) }
 						value={ a.width }
 						options={ [
-							{ value: 'full', label: __( 'ヘッダーの幅いっぱい', 'wp-neco' ) },
-							{ value: 'auto', label: __( '中身に合わせる（ボタンの下）', 'wp-neco' ) },
+							{
+								value: 'full',
+								label: __( 'ヘッダーの幅いっぱい', 'wp-neco' ),
+							},
+							{
+								value: 'auto',
+								label: __(
+									'中身に合わせる（ボタンの下）',
+									'wp-neco'
+								),
+							},
 						] }
-						onChange={ ( width: string ) => setAttributes( { width } ) }
+						onChange={ ( width: string ) =>
+							setAttributes( { width } )
+						}
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'エディターでパネルを開いて表示', 'wp-neco' ) }
+						label={ __(
+							'エディターでパネルを開いて表示',
+							'wp-neco'
+						) }
 						checked={ preview }
 						onChange={ setPreview }
 					/>
@@ -84,9 +133,13 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 						value={ a.label }
 						placeholder={ __( 'メニュー名', 'wp-neco' ) }
 						allowedFormats={ [] }
-						onChange={ ( label: string ) => setAttributes( { label } ) }
+						onChange={ ( label: string ) =>
+							setAttributes( { label } )
+						}
 					/>
-					<span className="neco-mega__caret" aria-hidden="true">▾</span>
+					<span className="neco-mega__caret" aria-hidden="true">
+						▾
+					</span>
 				</span>
 				<div { ...innerBlocksProps } />
 			</div>

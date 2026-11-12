@@ -45,7 +45,11 @@ function StepSave( { attributes: a }: any ) {
 				className="neco-step__title"
 				value={ a.title }
 			/>
-			<div { ...useInnerBlocksProps.save( { className: 'neco-step__body' } ) } />
+			<div
+				{ ...useInnerBlocksProps.save( {
+					className: 'neco-step__body',
+				} ) }
+			/>
 		</section>
 	);
 }

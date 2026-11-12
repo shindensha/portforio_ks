@@ -452,7 +452,8 @@ export function computeOutput(
 		const p = special.params || {};
 		out.classes.push( `neco-sp-${ key }` );
 		if ( key === 'line-draw' ) {
-			out.data[ 'data-neco-draw' ] = p.mode === 'scroll' ? 'scroll' : 'inview';
+			out.data[ 'data-neco-draw' ] =
+				p.mode === 'scroll' ? 'scroll' : 'inview';
 			out.style[ '--neco-draw-dur' ] = `${ p.duration ?? 1800 }ms`;
 		} else if ( key === 'marquee' ) {
 			out.data[ 'data-neco-marquee' ] = String( p.speed ?? 80 );
@@ -503,11 +504,16 @@ export function computeOutput(
 			: 'currentColor';
 	}
 	if ( st.pattern?.kind ) {
-		out.classes.push( 'neco-st-pattern', `is-pattern-${ st.pattern.kind }` );
+		out.classes.push(
+			'neco-st-pattern',
+			`is-pattern-${ st.pattern.kind }`
+		);
 		out.style[ '--neco-pat-a' ] = presetToCss(
 			st.pattern.a || 'rgba(0,0,0,0.08)'
 		);
-		out.style[ '--neco-pat-b' ] = presetToCss( st.pattern.b || 'transparent' );
+		out.style[ '--neco-pat-b' ] = presetToCss(
+			st.pattern.b || 'transparent'
+		);
 		out.style[ '--neco-pat-size' ] = `${ st.pattern.size ?? 24 }px`;
 	}
 	if ( st.divider?.shape && data.dividers?.[ st.divider.shape ] ) {

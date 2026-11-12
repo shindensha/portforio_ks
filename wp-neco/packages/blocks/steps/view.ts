@@ -26,16 +26,22 @@ function rootOf( el: Element | null | undefined ): HTMLElement | null {
 	return el?.closest< HTMLElement >( '.wp-block-neco-steps' ) || null;
 }
 
-function show( root: HTMLElement | null, c: Context, index: number, focus = true ) {
+function show(
+	root: HTMLElement | null,
+	c: Context,
+	index: number,
+	focus = true
+) {
 	const list = steps( root );
 	c.current = Math.max( 0, Math.min( list.length - 1, index ) );
 	list.forEach( ( step, i ) => {
 		step.hidden = i !== c.current;
 	} );
 	if ( focus ) {
-		const title = list[ c.current ]?.querySelector< HTMLElement >(
-			'.neco-step__title'
-		);
+		const title =
+			list[ c.current ]?.querySelector< HTMLElement >(
+				'.neco-step__title'
+			);
 		if ( title ) {
 			title.tabIndex = -1;
 			title.focus( { preventScroll: true } );
@@ -86,18 +92,19 @@ store( 'neco/steps', {
 	},
 	callbacks: {
 		init() {
-			const c = getContext< Context >();
 			const root = getElement().ref as HTMLElement;
 			const list = steps( root );
 			if ( list.length < 2 ) {
 				return;
 			}
+			const c = getContext< Context >();
 			c.total = list.length;
 			c.titles = list.map( ( step, index ) => ( {
 				index,
 				title:
-					step.querySelector( '.neco-step__title' )?.textContent?.trim() ||
-					`${ index + 1 }`,
+					step
+						.querySelector( '.neco-step__title' )
+						?.textContent?.trim() || `${ index + 1 }`,
 			} ) );
 			show( root, c, 0, false );
 			c.ready = true;
