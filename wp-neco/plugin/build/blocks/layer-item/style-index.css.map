@@ -1,0 +1,1 @@
+{"version":3,"file":"blocks/layer-item/style-index.css","mappings":"AAAA,oDAAoD;AACpD;CACC,sBAAsB;AACvB","sources":["webpack://wp-neco/./packages/blocks/layer-item/style.css"],"sourcesContent":["/* Placement rules live in the WP-NECO レイヤー style. */\n.wp-block-neco-layer-item {\n\tbox-sizing: border-box;\n}\n"],"names":[],"sourceRoot":""}

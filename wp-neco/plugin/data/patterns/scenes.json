@@ -1,0 +1,42 @@
+{
+	"schema": 1,
+	"category": "neco-scenes",
+	"patterns": [
+		{
+			"slug": "parallax-initial",
+			"title": "スクロールシーン：初期シーン（旧 Parallax Studio の再現）",
+			"description": "旧 Parallax Studio の新規シーンと同じ構成。グラデーション背景2枚（50% で円形に切替）、タイトルの字間アニメーション・ふわふわ・パララックス、文字ごとのサブテキスト。",
+			"file": "parallax-initial.html",
+			"keywords": [
+				"scroll",
+				"parallax",
+				"スクロール",
+				"シーン"
+			]
+		},
+		{
+			"slug": "scene-story",
+			"title": "スクロールシーン：3場面のストーリー",
+			"description": "3つの場面を同じ位置で入れ替える代表シーン。背景はスライド・ワイプ・カーテンで切替。",
+			"file": "scene-story.html",
+			"keywords": [
+				"scroll",
+				"parallax",
+				"スクロール",
+				"シーン"
+			]
+		},
+		{
+			"slug": "scene-chapters",
+			"title": "スクロールシーン：章タイトル（時間で再生）",
+			"description": "スクロール位置を過ぎると時間で再生する登場。背景はブラインド、黒を挟んだフェードで切替。",
+			"file": "scene-chapters.html",
+			"keywords": [
+				"scroll",
+				"parallax",
+				"スクロール",
+				"シーン"
+			]
+		}
+	]
+}

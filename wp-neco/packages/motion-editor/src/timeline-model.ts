@@ -19,6 +19,10 @@ export interface TimelineValue {
 	end: number;
 	rel?: Relation;
 	ref?: { block: string; fx: string };
+	/** Scene only: follow the scroll ("scrub", default) or play over time ("time"). */
+	mode?: 'scrub' | 'time';
+	/** Scene only: scroll percent where the exit (reverse) starts. */
+	out?: number | null;
 }
 
 export interface Track {
@@ -195,4 +199,21 @@ export function format(
 	return unit === 's'
 		? `${ ( value / 1000 ).toFixed( 2 ) }s`
 		: `${ Math.round( value ) }ms`;
+}
+
+/**
+ * data-neco-tl of a scene entrance: "start end mode [out]" (mode "s" scrub / "t" time).
+ *
+ * @param value Timeline value (scope "scene").
+ */
+export function sceneData( value: TimelineValue ): string {
+	const parts = [
+		value.start,
+		value.end,
+		value.mode === 'time' ? 't' : 's',
+	].map( String );
+	if ( typeof value.out === 'number' && value.out >= value.end ) {
+		parts.push( String( Math.min( 100, value.out ) ) );
+	}
+	return parts.join( ' ' );
 }

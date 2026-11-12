@@ -3,6 +3,7 @@
  * The output mirrors WPNeco\Modules\Motion\Renderer::output() so the editor shows what the
  * public page will render.
  */
+import { sceneData } from './timeline-model';
 
 export type Group =
 	| 'reveal'
@@ -28,6 +29,8 @@ export interface FxItem {
 		end: number;
 		rel?: 'none' | 'with' | 'after';
 		ref?: { block: string; fx: string };
+		mode?: 'scrub' | 'time';
+		out?: number | null;
 	};
 }
 
@@ -322,7 +325,7 @@ export function computeOutput(
 					scene: 'scene',
 				}[ tl.scope ];
 				if ( tl.scope === 'scene' ) {
-					out.data[ 'data-neco-tl' ] = `${ tl.start } ${ tl.end }`;
+					out.data[ 'data-neco-tl' ] = sceneData( tl );
 				}
 			}
 			if ( typeof p.duration === 'number' ) {

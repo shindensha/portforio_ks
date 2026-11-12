@@ -143,7 +143,7 @@ final class Renderer {
 					'scene' => 'scene',
 				)[ $timeline['scope'] ];
 				if ( 'scene' === $timeline['scope'] ) {
-					$data['data-neco-tl'] = $timeline['start'] . ' ' . $timeline['end'];
+					$data['data-neco-tl'] = $timeline['start'] . ' ' . $timeline['end'] . ' ' . ( 'time' === ( $timeline['mode'] ?? 'scrub' ) ? 't' : 's' ) . ( isset( $timeline['out'] ) ? ' ' . (int) $timeline['out'] : '' );
 				} else {
 					$reveal['delay']    = $timeline['start'];
 					$reveal['duration'] = max( 50, $timeline['end'] - $timeline['start'] );

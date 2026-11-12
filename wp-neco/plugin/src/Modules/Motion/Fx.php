@@ -194,11 +194,18 @@ final class Fx {
 		if ( $end <= $start ) {
 			$end = min( $max, $start + ( 'scene' === $scope ? 10 : 600 ) );
 		}
-		return array(
+		$out = array(
 			'scope' => $scope,
 			'start' => $start,
 			'end'   => $end,
 		);
+		if ( 'scene' === $scope ) {
+			// Scroll-linked (default) or played over time; optional exit percent.
+			$out['mode'] = 'time' === ( $raw['mode'] ?? '' ) ? 'time' : 'scrub';
+			$exit        = isset( $raw['out'] ) && is_numeric( $raw['out'] ) ? (int) $raw['out'] : null;
+			$out['out']  = null !== $exit && $exit >= $end ? min( 100, $exit ) : null;
+		}
+		return $out;
 	}
 
 	/**

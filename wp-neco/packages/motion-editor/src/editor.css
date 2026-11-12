@@ -190,3 +190,54 @@ body.neco-timeline-open .interface-interface-skeleton {
 .neco-tl__empty {
 	color: #757575;
 }
+
+/* Background markers of a scroll scene. */
+.neco-tl__bgs {
+	position: relative;
+	height: 22px;
+	margin-inline-start: 200px;
+	margin-inline-end: 330px;
+	border-bottom: 1px dashed #ddd;
+}
+
+.neco-tl__bgs-label {
+	position: absolute;
+	right: 100%;
+	margin-inline-end: 8px;
+	color: #757575;
+	font-size: 11px;
+	line-height: 22px;
+	white-space: nowrap;
+}
+
+.neco-tl__bg-marker {
+	position: absolute;
+	top: 2px;
+	translate: -50% 0;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: 0;
+	border-radius: 50% 50% 50% 0;
+	rotate: -45deg;
+	background: #0f6b5c;
+	color: #fff;
+	font-size: 10px;
+	cursor: ew-resize;
+}
+
+.neco-tl__bg-marker span {
+	display: inline-block;
+	rotate: 45deg;
+}
+
+.neco-tl__bg-marker:focus-visible {
+	outline: 2px solid #3858e9;
+	outline-offset: 2px;
+}
+
+.neco-tl__bg-empty {
+	margin: 4px 0 0 200px;
+	color: #757575;
+	font-size: 11px;
+}

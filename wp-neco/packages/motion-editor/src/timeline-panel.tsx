@@ -40,6 +40,12 @@ import {
 } from './timeline-model';
 import { effectById, getItem, setItem, type FxAttr } from './fx';
 import { previewReveal } from './preview';
+import {
+	createScrub,
+	sceneLocal,
+	type Scrubber,
+} from '../../motion/src/scrub';
+import { BackgroundMarkers } from './bg-markers';
 
 const HEIGHT = 280;
 const listeners = new Set< ( open: boolean ) => void >();
@@ -424,6 +430,64 @@ function Row( {
 						} )
 					}
 				/>
+				{ value.scope === 'scene' && (
+					<>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize={ false }
+							size="compact"
+							label={ __( '動き方', 'wp-neco' ) }
+							hideLabelFromVision
+							value={ value.mode === 'time' ? 'time' : 'scrub' }
+							options={ [
+								{
+									value: 'scrub',
+									label: __(
+										'スクロール連動（戻すと逆再生）',
+										'wp-neco'
+									),
+								},
+								{
+									value: 'time',
+									label: __( '時間で再生', 'wp-neco' ),
+								},
+							] }
+							onChange={ ( mode: string ) =>
+								onChange( {
+									...value,
+									mode: mode === 'time' ? 'time' : 'scrub',
+								} )
+							}
+						/>
+						<TextControl
+							__nextHasNoMarginBottom
+							label={ __( '退出（%）', 'wp-neco' ) }
+							hideLabelFromVision
+							type="number"
+							placeholder={ __( '退出なし', 'wp-neco' ) }
+							value={
+								typeof value.out === 'number'
+									? String( value.out )
+									: ''
+							}
+							onChange={ ( text: string ) =>
+								onChange( {
+									...value,
+									out:
+										text === ''
+											? null
+											: Math.min(
+													100,
+													Math.max(
+														value.end,
+														Number( text ) || 0
+													)
+											  ),
+								} )
+							}
+						/>
+					</>
+				) }
 				<Button
 					size="small"
 					icon="no-alt"
@@ -518,9 +582,24 @@ function Panel() {
 		window.requestAnimationFrame( tick );
 	};
 
-	// Scene preview: show tracks whose start is passed at the chosen progress.
+	// Scene preview: entrances at the chosen scroll position (scrubbed like the public page).
+	const scrubbers = useRef( new Map< string, Scrubber | null >() );
 	useEffect( () => {
-		if ( info.scope !== 'scene' ) {
+		const map = scrubbers.current;
+		if ( info.scope !== 'scene' || progress <= 0 ) {
+			map.forEach( ( s ) => s?.destroy() );
+			map.clear();
+			if ( info.scope === 'scene' ) {
+				const frame = document.querySelector< HTMLIFrameElement >(
+					'iframe[name="editor-canvas"]'
+				);
+				const doc = frame?.contentDocument || document;
+				tracks.forEach( ( track ) =>
+					doc
+						.getElementById( `block-${ track.clientId }` )
+						?.classList.remove( 'is-neco-armed', 'is-neco-in' )
+				);
+			}
 			return;
 		}
 		const frame = document.querySelector< HTMLIFrameElement >(
@@ -532,11 +611,38 @@ function Panel() {
 			if ( ! el ) {
 				return;
 			}
-			const on = progress * 100 >= track.timeline.start;
-			el.classList.toggle( 'is-neco-armed', ! on && progress > 0 );
-			el.classList.toggle( 'is-neco-in', on && progress > 0 );
+			const tl = {
+				start: track.timeline.start,
+				end: track.timeline.end,
+				mode: track.timeline.mode === 'time' ? 'time' : 'scrub',
+				out:
+					typeof track.timeline.out === 'number'
+						? track.timeline.out
+						: null,
+			} as const;
+			const local = sceneLocal( progress * 100, tl );
+			if ( tl.mode === 'scrub' ) {
+				if ( ! map.has( track.key ) ) {
+					map.set( track.key, createScrub( el ) );
+				}
+				const scrub = map.get( track.key );
+				if ( scrub ) {
+					scrub.set( local );
+					return;
+				}
+			}
+			const on = local > 0;
+			el.classList.toggle( 'is-neco-armed', ! on );
+			el.classList.toggle( 'is-neco-in', on );
 		} );
 	}, [ progress, tracks, info.scope ] );
+	useEffect(
+		() => () => {
+			scrubbers.current.forEach( ( s ) => s?.destroy() );
+			scrubbers.current.clear();
+		},
+		[ tracks ]
+	);
 
 	const problemText = ( key: string ) => {
 		const found = problems.find( ( p ) => p.key === key );
@@ -642,6 +748,12 @@ function Panel() {
 					style={ { left: `${ progress * 100 }%` } }
 				/>
 			</div>
+			{ info.scope === 'scene' && info.root && (
+				<BackgroundMarkers
+					sceneId={ info.root }
+					progress={ progress }
+				/>
+			) }
 			<div className="neco-tl__rows">
 				{ ! tracks.length && (
 					<p className="neco-tl__empty">

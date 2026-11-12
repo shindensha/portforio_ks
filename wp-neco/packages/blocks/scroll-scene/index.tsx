@@ -19,10 +19,13 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import metadata from './block.json';
+import { BackgroundLayers, BackgroundsPanel } from './backgrounds';
 import './style.css';
 
 function Edit( { attributes: a, setAttributes }: any ) {
-	const blockProps = useBlockProps( { className: 'is-editing' } );
+	const blockProps = useBlockProps( {
+		className: `is-editing${ a.stack ? ' is-stacked' : '' }`,
+	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'neco-scene__stage' },
 		{
@@ -119,6 +122,18 @@ function Edit( { attributes: a, setAttributes }: any ) {
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
+						label={ __( '中のブロックを重ねて表示', 'wp-neco' ) }
+						help={ __(
+							'場面ごとの文章を同じ位置に重ね、タイムラインの範囲で入れ替えます。演出がない環境では縦に並びます。',
+							'wp-neco'
+						) }
+						checked={ !! a.stack }
+						onChange={ ( stack: boolean ) =>
+							setAttributes( { stack } )
+						}
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
 						label={ __( '進み具合のバーを表示', 'wp-neco' ) }
 						checked={ a.showProgress }
 						onChange={ ( showProgress: boolean ) =>
@@ -126,12 +141,19 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						}
 					/>
 				</PanelBody>
+				<BackgroundsPanel
+					attributes={ a }
+					setAttributes={ setAttributes }
+				/>
 			</InspectorControls>
 			<section { ...blockProps }>
 				<p className="neco-scene__editor-label">
 					{ __( 'スクロールシーン', 'wp-neco' ) } · { a.length }vh
 				</p>
-				<div { ...innerBlocksProps } />
+				<div className="neco-scene__frame">
+					<BackgroundLayers backgrounds={ a.backgrounds || [] } />
+					<div { ...innerBlocksProps } />
+				</div>
 			</section>
 		</>
 	);

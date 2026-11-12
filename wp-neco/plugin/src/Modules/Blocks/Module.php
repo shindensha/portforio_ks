@@ -123,6 +123,7 @@ final class Module extends BaseModule {
 	 * Attach the module’s runtime hooks.
 	 */
 	public function boot(): void {
+		add_action( 'init', array( ScenePatterns::class, 'register' ), 20 );
 		add_action(
 			'rest_api_init',
 			function (): void {

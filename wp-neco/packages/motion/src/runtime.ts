@@ -10,6 +10,12 @@
  */
 
 import { openLightbox } from '../../blocks/shared/lightbox';
+import {
+	createScrub,
+	parseSceneTimeline,
+	sceneLocal,
+	type Scrubber,
+} from './scrub';
 
 interface Config {
 	simplifyMobile?: boolean;
@@ -374,9 +380,13 @@ function setupSlideTimeline( el: HTMLElement ): boolean {
 }
 
 /**
- * Entrances inside a scroll scene play when the scene's progress passes their start (%) and
- * go back when scrolling above it. --neco-tl-p (0…1 between start and end) is available for
- * scrubbed styles. Returns false outside a scene (then it plays on load).
+ * Entrances inside a scroll scene (data-neco-tl "start end mode out", percent of the scene):
+ * - "scrub" (default): the entrance follows the scroll between start and end and runs
+ *   backwards when scrolling back; with an exit percent it runs backwards again from there.
+ * - "time": plays over time when the start is passed, goes back above it (and after the exit).
+ * --neco-tl-p (0…1) is set in both modes for scrubbed styles. When the scene does not run
+ * (no JavaScript, reduced motion, simplified on phones) the element stays shown.
+ * Returns false outside a scene (then it plays on load).
  * @param el
  */
 function setupSceneTimeline( el: HTMLElement ): boolean {
@@ -384,20 +394,35 @@ function setupSceneTimeline( el: HTMLElement ): boolean {
 	if ( ! scene ) {
 		return false;
 	}
-	const [ start, end ] = ( el.dataset.necoTl || '0 100' )
-		.split( ' ' )
-		.map( ( n ) => Number( n ) || 0 );
+	const tl = parseSceneTimeline( el.dataset.necoTl );
+	let scrubber: Scrubber | null = null;
 	const apply = ( progress: number ) => {
+		const running = scene.classList.contains( 'is-neco-running' );
 		const percent = progress * 100;
-		const local = Math.min(
-			1,
-			Math.max( 0, ( percent - start ) / Math.max( 1, end - start ) )
-		);
+		const local = running ? sceneLocal( percent, tl ) : 1;
 		el.style.setProperty( '--neco-tl-p', local.toFixed( 3 ) );
-		if ( percent >= start && ! el.classList.contains( 'is-neco-in' ) ) {
+		if ( tl.mode === 'scrub' && running ) {
+			if ( ! scrubber ) {
+				window.clearTimeout( finishTimers.get( el ) );
+				scrubber = createScrub( el );
+			}
+			if ( scrubber ) {
+				scrubber.set( local );
+				return;
+			}
+		} else if ( scrubber ) {
+			scrubber.destroy();
+			scrubber = null;
+			el.classList.add( 'is-neco-in', 'is-neco-done' );
+			el.classList.remove( 'is-neco-armed' );
+		}
+		const shown = running
+			? percent >= tl.start && ( tl.out === null || percent < tl.out )
+			: true;
+		if ( shown && ! el.classList.contains( 'is-neco-in' ) ) {
 			window.clearTimeout( sceneTimers.get( el ) );
 			play( el );
-		} else if ( percent < start && el.classList.contains( 'is-neco-in' ) ) {
+		} else if ( ! shown && el.classList.contains( 'is-neco-in' ) ) {
 			window.clearTimeout( sceneTimers.get( el ) );
 			sceneTimers.set(
 				el,
