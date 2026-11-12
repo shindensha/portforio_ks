@@ -44,6 +44,44 @@ final class BulkScreen {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_post_neco_translate_settings', array( $this, 'save_settings' ) );
+		add_action( 'admin_post_neco_translate_local_tool', array( $this, 'download_tool' ) );
+	}
+
+	/**
+	 * Download the 8B setup tool (plugin/modules/translate/local-8b) as a ZIP file.
+	 * The ZIP contains only the scripts and the guide; the runtime and the model are fetched by
+	 * the tool from their official sources on the editor's PC.
+	 */
+	public function download_tool(): void {
+		if ( ! current_user_can( 'neco_translate_bulk' ) ) {
+			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
+		}
+		check_admin_referer( 'neco_translate_local_tool' );
+		$dir = NECO_DIR . 'modules/translate/local-8b/';
+		if ( ! class_exists( 'ZipArchive' ) || ! is_dir( $dir ) ) {
+			wp_die( esc_html__( 'このサーバーでは ZIP を作成できません。プラグインの modules/translate/local-8b フォルダーを直接コピーしてください。', 'wp-neco' ) );
+		}
+		$tmp = wp_tempnam( 'wp-neco-8b' );
+		$zip = new \ZipArchive();
+		if ( true !== $zip->open( $tmp, \ZipArchive::OVERWRITE ) ) {
+			wp_die( esc_html__( 'ZIP を作成できませんでした。', 'wp-neco' ) );
+		}
+		foreach ( (array) glob( $dir . '*' ) as $file ) {
+			if ( is_string( $file ) && is_file( $file ) ) {
+				$zip->addFile( $file, 'wp-neco-plamo3-8b/' . basename( $file ) );
+				if ( preg_match( '/\.sh$/', $file ) ) {
+					$zip->setExternalAttributesName( 'wp-neco-plamo3-8b/' . basename( $file ), \ZipArchive::OPSYS_UNIX, 0100755 << 16 );
+				}
+			}
+		}
+		$zip->close();
+		nocache_headers();
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="wp-neco-plamo3-8b.zip"' );
+		header( 'Content-Length: ' . (string) filesize( $tmp ) );
+		readfile( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a temporary file.
+		wp_delete_file( $tmp );
+		exit;
 	}
 
 	/**
@@ -150,6 +188,16 @@ final class BulkScreen {
 
 		echo '<h2 id="settings">' . esc_html__( '高品質モード（PC の 8B モデル）', 'wp-neco' ) . '</h2>';
 		echo '<p>' . esc_html__( 'PLaMo 3 Translate 8B を編集者の PC で起動している場合、ブラウザーから直接そのサーバーに接続して翻訳できます。サーバーの CORS 設定に、この管理画面のオリジンを指定してください。', 'wp-neco' ) . '</p>';
+		echo '<ol>';
+		printf(
+			'<li>%1$s <a class="button" href="%2$s">%3$s</a></li>',
+			esc_html__( '導入ツールをダウンロードし、PC の任意の場所に展開します。', 'wp-neco' ),
+			esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=neco_translate_local_tool' ), 'neco_translate_local_tool' ) ),
+			esc_html__( '導入ツール（ZIP）', 'wp-neco' )
+		);
+		echo '<li>' . esc_html__( 'Windows は setup-windows.ps1、macOS / Linux は setup-unix.sh を実行します。llama.cpp の公式リリースと、Hugging Face の公式配布元からモデルを取得します（モデルの利用条件 PLaMo Community License への同意が必要です）。途中で聞かれたら、下のオリジンを入力してください。', 'wp-neco' ) . '</li>';
+		echo '<li>' . esc_html__( 'start-windows.cmd（macOS / Linux は start-unix.sh）でサーバーを起動し、下の「使う」を有効にします。詳しくは ZIP 内の README.md を参照してください。', 'wp-neco' ) . '</li>';
+		echo '</ol>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'neco_translate_settings' );
 		echo '<input type="hidden" name="action" value="neco_translate_settings">';

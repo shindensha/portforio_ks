@@ -21,7 +21,7 @@
 | quick-inserter-3dan | 見つからず | 外部URLなし | 対応不要 |
 | midashi-designs | 見つからず | 外部URLなし | 対応不要 |
 | plamo3-drafts | **第三者コードあり（表示あり）** | `assets/wllama.mjs`（約329KB、圧縮済み）と `assets/wllama.wasm`（約9.2MB）。先頭コメントに「MIT-licensed wllama 3.12.0 library segment from the PLaMo 3 Translate WebGPU demo」とあり、`LICENSE-wllama.txt`（MIT、© 2024 Xuan Son NGUYEN）と `LICENSE-llama.cpp.txt` を同梱。モデルは Hugging Face の公式配布元の固定リビジョンを参照 | **M2 で公式リリース版に置き換える。** 現在のファイルは「公開デモから取り出した一部」で、公式リリースと同一かを確認できない。wllama の公式配布物（npm）から取得し、版・取得元・ハッシュをここに記録、ライセンス全文を `plugin/licenses/` に置く → **2026-11-12 対応済み**（下の「wllama の取得記録」） |
-| plamo3-local-8b | モデルのライセンスのみ | `LICENSE-ja.txt`／`LICENSE-en.txt`（PLaMo Community License）、チャットテンプレート。実行ファイルとモデルは無い | 高品質モード（D-37）では llama.cpp 公式リリースの `llama-server` を利用者が取得する手順にする。チャットテンプレートはモデル配布物の一部のため、モデルと一緒に取得させる |
+| plamo3-local-8b | モデルのライセンスのみ | `LICENSE-ja.txt`／`LICENSE-en.txt`（PLaMo Community License）、チャットテンプレート。実行ファイルとモデルは無い | 高品質モード（D-37）では llama.cpp 公式リリースの `llama-server` を利用者が取得する手順にする。チャットテンプレートはモデル配布物の一部のため、モデルと一緒に取得させる → **2026-11-12 導入ツールを作成**（`plugin/modules/translate/local-8b/`）。llama.cpp は GitHub の最新リリース、モデルは Hugging Face の公式配布元から利用者の PC が取得し、配布元が公表する SHA-256 と照合する。チャットテンプレートは配布元にあればそれを使い、なければ旧フォルダーの llama.cpp 用テンプレート（利用者作成）を予備として使う。製品にはモデル・実行ファイルを含めない |
 | html-ne | 対象外（製品に含めない） | 同梱：Electron、Chromium、Monaco Editor、jQuery（各ライセンス文書あり）。元ソースなし | 仕様だけを参考にして WP 用に新規に書く（D-09）。`app.asar` 内の依存関係の確認は、機能を移植する M2 の前に行う |
 
 ### 判断が必要な点
