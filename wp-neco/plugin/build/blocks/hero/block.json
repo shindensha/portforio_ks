@@ -35,7 +35,12 @@
 			"type": "string",
 			"enum": [
 				"fade",
-				"slide"
+				"slide",
+				"zoom-in",
+				"zoom-out",
+				"blur",
+				"wipe",
+				"circle"
 			],
 			"default": "fade"
 		},

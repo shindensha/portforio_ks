@@ -85,6 +85,8 @@ final class Fx {
 		'hover'      => 'hv',
 		'blurReveal' => 'sr',
 		'pin'        => 'pn',
+		'click'      => 'ck',
+		'count'      => 'ct',
 	);
 
 	/** Entrances whose CSS lives in a block style (text and decoration or image and text move separately). */
@@ -221,7 +223,25 @@ final class Fx {
 			$prefix = 'reveal';
 		}
 
+		if ( 'text.count-up' === $effect_id ) {
+			return array(
+				'group'    => 'count',
+				'id'       => Sanitizer::id( $item['id'] ?? '' ) ?? 'ct',
+				'key'      => 'count-up',
+				'effect'   => $effect,
+				'duration' => (int) ( Sanitizer::number( $params['duration'] ?? 1600, array( 'min' => 200, 'max' => 10000, 'integer' => true ) ) ?? 1600 ),
+			);
+		}
+
 		switch ( $prefix ) {
+			case 'click':
+				return array(
+					'group'  => 'click',
+					'id'     => $id,
+					'key'    => $key,
+					'effect' => $effect,
+				);
+
 			case 'reveal':
 				$trigger = Sanitizer::enum( $item['trigger'] ?? 'inview', self::TRIGGERS_REVEAL ) ?? 'inview';
 				$split   = Sanitizer::enum( $params['split'] ?? 'none', array( 'none', 'chars', 'words' ) ) ?? 'none';
@@ -321,6 +341,23 @@ final class Fx {
 				);
 
 			case 'scroll':
+				if ( 'zoom' === $key ) {
+					// Scroll zoom is a parallax that only scales: from 100% to "to" while passing.
+					$to = (float) ( Sanitizer::number( $params['to'] ?? 1.2, array( 'min' => 0.5, 'max' => 3 ) ) ?? 1.2 );
+					return array(
+						'group'  => 'parallax',
+						'id'     => $id,
+						'key'    => 'parallax',
+						'effect' => $effect,
+						'values' => array(
+							'x'       => 0.0,
+							'y'       => 0.0,
+							'rotate'  => 0.0,
+							'scale'   => round( ( $to - 1 ) * 100, 2 ),
+							'opacity' => 'none',
+						),
+					);
+				}
 				if ( 'parallax' === $key ) {
 					$values = array();
 					foreach ( array(
@@ -471,6 +508,49 @@ final class Fx {
 						) ?? 10 ),
 					);
 				}
+				if ( 'tilt' === $key ) {
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'tilt'   => (float) ( Sanitizer::number( $params['max'] ?? 10, array( 'min' => 1, 'max' => 30 ) ) ?? 10 ),
+					);
+				}
+				if ( 'swap' === $key ) {
+					$url = Sanitizer::url( $params['url'] ?? '' );
+					if ( null === $url || '' === $url ) {
+						return null;
+					}
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'url'    => $url,
+						'alt'    => (string) ( Sanitizer::text( $params['alt'] ?? '', array( 'maxLength' => 200 ) ) ?? '' ),
+					);
+				}
+				if ( 'tooltip' === $key ) {
+					$text = (string) ( Sanitizer::text( $params['text'] ?? '', array( 'maxLength' => 200 ) ) ?? '' );
+					if ( '' === $text ) {
+						return null;
+					}
+					return array(
+						'group'    => 'hover',
+						'id'       => $id,
+						'key'      => $key,
+						'effect'   => $effect,
+						'scale'    => null,
+						'lift'     => null,
+						'text'     => $text,
+						'position' => Sanitizer::enum( $params['position'] ?? 'top', array( 'top', 'bottom' ) ) ?? 'top',
+					);
+				}
 				if ( ! isset( $defaults[ $key ] ) ) {
 					return null;
 				}
@@ -514,6 +594,8 @@ final class Fx {
 				return 'loop';
 			case 'hover':
 				return 'hover';
+			case 'click':
+				return 'click';
 			case 'scroll':
 				$map = array(
 					'bg-parallax' => 'bgParallax',
@@ -587,6 +669,32 @@ final class Fx {
 					) ?? 0.5 ),
 				);
 			}
+		}
+
+		if ( isset( $raw['textMask'] ) && is_array( $raw['textMask'] ) ) {
+			$gradient = Sanitizer::gradient( $raw['textMask']['gradient'] ?? '' );
+			if ( null !== $gradient && '' !== $gradient ) {
+				$out['textMask'] = $gradient;
+			}
+		}
+
+		if ( isset( $raw['glass'] ) && is_array( $raw['glass'] ) ) {
+			$out['glass'] = array(
+				'blur'  => (int) ( Sanitizer::number( $raw['glass']['blur'] ?? 12, array( 'min' => 0, 'max' => 40, 'integer' => true ) ) ?? 12 ),
+				'alpha' => (float) ( Sanitizer::number( $raw['glass']['alpha'] ?? 0.35, array( 'min' => 0, 'max' => 1 ) ) ?? 0.35 ),
+			);
+		}
+
+		if ( isset( $raw['grain'] ) && is_array( $raw['grain'] ) ) {
+			$out['grain'] = (float) ( Sanitizer::number( $raw['grain']['opacity'] ?? 0.18, array( 'min' => 0.02, 'max' => 0.8 ) ) ?? 0.18 );
+		}
+
+		if ( isset( $raw['layered'] ) && is_array( $raw['layered'] ) ) {
+			$out['layered'] = array(
+				'offset' => (int) ( Sanitizer::number( $raw['layered']['offset'] ?? 16, array( 'min' => -80, 'max' => 80, 'integer' => true ) ) ?? 16 ),
+				'color'  => isset( $raw['layered']['color'] ) ? ( Sanitizer::color( $raw['layered']['color'] ) ?? 'currentColor' ) : 'currentColor',
+				'blend'  => Sanitizer::enum( $raw['layered']['blend'] ?? 'normal', self::BLEND ) ?? 'normal',
+			);
 		}
 
 		if ( isset( $raw['mask'] ) && is_array( $raw['mask'] ) ) {

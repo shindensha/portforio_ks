@@ -163,6 +163,32 @@ video.neco-hero-slide__media {
 	translate: -100% 0;
 }
 
+/* More transitions: the incoming slide animates in over the outgoing one. */
+.wp-block-neco-hero.is-neco-carousel:is(.is-transition-zoom-in, .is-transition-zoom-out, .is-transition-blur, .is-transition-wipe, .is-transition-circle) .neco-hero-slide.is-leaving {
+	visibility: visible;
+	opacity: 1;
+	z-index: 0;
+}
+
+.wp-block-neco-hero.is-neco-carousel:is(.is-transition-zoom-in, .is-transition-zoom-out, .is-transition-blur, .is-transition-wipe, .is-transition-circle) .neco-hero-slide.is-active {
+	z-index: 1;
+	visibility: visible;
+	opacity: 1;
+	animation: 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wp-block-neco-hero.is-transition-zoom-in .neco-hero-slide.is-active { animation-name: neco-hero-zoom-in; }
+.wp-block-neco-hero.is-transition-zoom-out .neco-hero-slide.is-active { animation-name: neco-hero-zoom-out; }
+.wp-block-neco-hero.is-transition-blur .neco-hero-slide.is-active { animation-name: neco-hero-blur; }
+.wp-block-neco-hero.is-transition-wipe .neco-hero-slide.is-active { animation-name: neco-hero-wipe; }
+.wp-block-neco-hero.is-transition-circle .neco-hero-slide.is-active { animation-name: neco-hero-circle; }
+
+@keyframes neco-hero-zoom-in { from { opacity: 0; scale: 1.12; } }
+@keyframes neco-hero-zoom-out { from { opacity: 0; scale: 0.9; } }
+@keyframes neco-hero-blur { from { opacity: 0; filter: blur(18px); } }
+@keyframes neco-hero-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes neco-hero-circle { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+
 /* Controls */
 
 .neco-hero__controls {
@@ -233,6 +259,7 @@ video.neco-hero-slide__media {
 	.wp-block-neco-hero.is-neco-carousel .neco-hero-slide.is-active {
 		transition: none;
 		translate: none;
+		animation: none;
 	}
 }
 

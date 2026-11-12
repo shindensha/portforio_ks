@@ -101,7 +101,7 @@
 			"source": "new:26"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"core/heading",
 				"core/paragraph",
@@ -121,8 +121,8 @@
 				"duration": {
 					"type": "ms",
 					"default": 1600,
-					"min": 100,
-					"max": 20000
+					"min": 200,
+					"max": 10000
 				}
 			},
 			"reducedMotion": "static",

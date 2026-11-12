@@ -11,9 +11,14 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useSettings } from '@wordpress/block-editor';
+import {
+	MediaUpload,
+	MediaUploadCheck,
+	useSettings,
+} from '@wordpress/block-editor';
 import { useState } from '@wordpress/element';
 import {
 	data,
@@ -607,6 +612,145 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 						}
 					/>
 				) }
+				{ hover?.effect === 'hover.tilt' && (
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '傾きの最大（度）', 'wp-neco' ) }
+						value={ hover.params?.max }
+						initialPosition={ 10 }
+						min={ 1 }
+						max={ 30 }
+						allowReset
+						onChange={ ( max?: number ) =>
+							update( 'hover', hover, { max } )
+						}
+					/>
+				) }
+				{ hover?.effect === 'hover.swap' && (
+					<MediaUploadCheck>
+						<MediaUpload
+							allowedTypes={ [ 'image' ] }
+							onSelect={ ( media: any ) =>
+								update( 'hover', hover, {
+									url: media.url,
+									alt: media.alt || '',
+								} )
+							}
+							render={ ( { open }: any ) => (
+								<div className="neco-motion-panel__swap">
+									{ hover.params?.url && (
+										<img src={ hover.params.url } alt="" />
+									) }
+									<Button
+										variant="secondary"
+										onClick={ open }
+									>
+										{ hover.params?.url
+											? __(
+													'切り替える画像を変更',
+													'wp-neco'
+											  )
+											: __(
+													'切り替える画像を選ぶ',
+													'wp-neco'
+											  ) }
+									</Button>
+								</div>
+							) }
+						/>
+					</MediaUploadCheck>
+				) }
+				{ hover?.effect === 'hover.tooltip' && (
+					<>
+						<TextControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'ツールチップの文', 'wp-neco' ) }
+							value={ hover.params?.text ?? '' }
+							onChange={ ( text: string ) =>
+								update( 'hover', hover, { text } )
+							}
+						/>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '表示位置', 'wp-neco' ) }
+							value={ hover.params?.position ?? 'top' }
+							options={ [
+								{ value: 'top', label: __( '上', 'wp-neco' ) },
+								{
+									value: 'bottom',
+									label: __( '下', 'wp-neco' ),
+								},
+							] }
+							onChange={ ( position: string ) =>
+								update( 'hover', hover, { position } )
+							}
+						/>
+					</>
+				) }
+			</div>
+
+			{ /* ---------- Click ---------- */ }
+			<div className="neco-motion-panel__section">
+				<h3 className="neco-motion-panel__heading">
+					{ __( 'クリックしたとき・数値', 'wp-neco' ) }
+				</h3>
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( 'クリックの動き', 'wp-neco' ) }
+					value={ getItem( fx, 'click' )?.effect ?? '' }
+					options={ [
+						{ value: '', label: __( 'なし', 'wp-neco' ) },
+						...effectOptions( 'click.', blockName ),
+					] }
+					onChange={ ( value: string ) =>
+						onChange(
+							setItem(
+								fx,
+								'click',
+								value
+									? {
+											effect: value,
+											trigger: 'click',
+											params: {},
+									  }
+									: null
+							)
+						)
+					}
+				/>
+				{ effectsFor( 'text.count-up', blockName ).length > 0 && (
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'数値をカウントアップ（表示されたとき）',
+							'wp-neco'
+						) }
+						help={ __(
+							'文中の数字が 0 から増えて表示されます。読み上げは最終的な数字です。',
+							'wp-neco'
+						) }
+						checked={ Boolean( getItem( fx, 'count' ) ) }
+						onChange={ ( on: boolean ) =>
+							onChange(
+								setItem(
+									fx,
+									'count',
+									on
+										? {
+												effect: 'text.count-up',
+												trigger: 'inview',
+												params: {},
+										  }
+										: null
+								)
+							)
+						}
+					/>
+				) }
 			</div>
 
 			{ /* ---------- Scroll ---------- */ }
@@ -621,7 +765,7 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 						'プラスはページより速く、マイナスはゆっくり動きます。',
 						'wp-neco'
 					) }
-					checked={ Boolean( parallax ) }
+					checked={ parallax?.effect === 'scroll.parallax' }
 					onChange={ ( on: boolean ) =>
 						onChange(
 							setItem(
@@ -638,6 +782,46 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 						)
 					}
 				/>
+				{ effectsFor( 'scroll.zoom', blockName ).length > 0 && (
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'スクロールで拡大（ズーム）', 'wp-neco' ) }
+						help={ __(
+							'パララックスと同時には使えません（切り替わります）。',
+							'wp-neco'
+						) }
+						checked={ parallax?.effect === 'scroll.zoom' }
+						onChange={ ( on: boolean ) =>
+							onChange(
+								setItem(
+									fx,
+									'parallax',
+									on
+										? {
+												effect: 'scroll.zoom',
+												trigger: 'scroll',
+												params: { to: 1.2 },
+										  }
+										: null
+								)
+							)
+						}
+					/>
+				) }
+				{ parallax?.effect === 'scroll.zoom' && (
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '通り過ぎるまでの拡大率', 'wp-neco' ) }
+						value={ parallax.params?.to ?? 1.2 }
+						min={ 0.5 }
+						max={ 3 }
+						step={ 0.05 }
+						onChange={ ( to?: number ) =>
+							update( 'parallax', parallax, { to: to ?? 1.2 } )
+						}
+					/>
+				) }
 				{ parallax && (
 					<>
 						{ (
@@ -909,6 +1093,167 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 									setStatic( fx, {
 										glow: {
 											...look.glow,
+											color: slug
+												? `var:preset|color|${ slug }`
+												: color,
+										},
+									} )
+								);
+							} }
+						/>
+					</>
+				) }
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __(
+						'文字をグラデーションで塗る（テキストマスク）',
+						'wp-neco'
+					) }
+					value={ look.textMask?.gradient ?? '' }
+					options={ [
+						{ value: '', label: __( 'なし', 'wp-neco' ) },
+						...( gradients || [] ).map( ( item: any ) => ( {
+							value: item.gradient,
+							label: item.name,
+						} ) ),
+					] }
+					onChange={ ( gradient: string ) =>
+						onChange(
+							setStatic( fx, {
+								textMask: gradient ? { gradient } : undefined,
+							} )
+						)
+					}
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'すりガラス（背景をぼかす）', 'wp-neco' ) }
+					checked={ Boolean( look.glass ) }
+					onChange={ ( on: boolean ) =>
+						onChange(
+							setStatic( fx, {
+								glass: on
+									? { blur: 12, alpha: 0.35 }
+									: undefined,
+							} )
+						)
+					}
+				/>
+				{ look.glass && (
+					<>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'ぼかしの強さ（px）', 'wp-neco' ) }
+							value={ look.glass.blur ?? 12 }
+							min={ 0 }
+							max={ 40 }
+							onChange={ ( blur?: number ) =>
+								onChange(
+									setStatic( fx, {
+										glass: {
+											...look.glass,
+											blur: blur ?? 12,
+										},
+									} )
+								)
+							}
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '白の濃さ', 'wp-neco' ) }
+							value={ look.glass.alpha ?? 0.35 }
+							min={ 0 }
+							max={ 1 }
+							step={ 0.05 }
+							onChange={ ( alpha?: number ) =>
+								onChange(
+									setStatic( fx, {
+										glass: {
+											...look.glass,
+											alpha: alpha ?? 0.35,
+										},
+									} )
+								)
+							}
+						/>
+					</>
+				) }
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'ざらつき（グレイン）', 'wp-neco' ) }
+					checked={ Boolean( look.grain ) }
+					onChange={ ( on: boolean ) =>
+						onChange(
+							setStatic( fx, {
+								grain: on ? { opacity: 0.18 } : undefined,
+							} )
+						)
+					}
+				/>
+				{ look.grain && (
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'ざらつきの濃さ', 'wp-neco' ) }
+						value={ look.grain.opacity ?? 0.18 }
+						min={ 0.02 }
+						max={ 0.8 }
+						step={ 0.02 }
+						onChange={ ( opacity?: number ) =>
+							onChange(
+								setStatic( fx, {
+									grain: { opacity: opacity ?? 0.18 },
+								} )
+							)
+						}
+					/>
+				) }
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( '色をずらして重ねる', 'wp-neco' ) }
+					checked={ Boolean( look.layered ) }
+					onChange={ ( on: boolean ) =>
+						onChange(
+							setStatic( fx, {
+								layered: on ? { offset: 16 } : undefined,
+							} )
+						)
+					}
+				/>
+				{ look.layered && (
+					<>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'ずらす量（px）', 'wp-neco' ) }
+							value={ look.layered.offset ?? 16 }
+							min={ -80 }
+							max={ 80 }
+							onChange={ ( offset?: number ) =>
+								onChange(
+									setStatic( fx, {
+										layered: {
+											...look.layered,
+											offset: offset ?? 16,
+										},
+									} )
+								)
+							}
+						/>
+						<ColorPalette
+							colors={ palette ?? [] }
+							value={ look.layered.color }
+							onChange={ ( color?: string ) => {
+								const slug = palette?.find(
+									( item: any ) => item.color === color
+								)?.slug;
+								onChange(
+									setStatic( fx, {
+										layered: {
+											...look.layered,
 											color: slug
 												? `var:preset|color|${ slug }`
 												: color,

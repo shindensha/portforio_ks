@@ -9,6 +9,8 @@
  * - prefers-reduced-motion, mobile switches and history restores are respected.
  */
 
+import { openLightbox } from '../../blocks/shared/lightbox';
+
 interface Config {
 	simplifyMobile?: boolean;
 	mobileMax?: number;
@@ -793,6 +795,211 @@ function stopScrollEffects(): void {
 	window.removeEventListener( 'resize', requestUpdate );
 }
 
+/* ------------------------------------------------------------------ Interactions */
+
+function setupTilt( el: HTMLElement ): void {
+	const max = Number( el.dataset.necoTilt ) || 0;
+	if (
+		! max ||
+		reduceQuery.matches ||
+		! window.matchMedia( '(hover: hover)' ).matches
+	) {
+		return;
+	}
+	el.addEventListener( 'pointermove', ( event ) => {
+		const rect = el.getBoundingClientRect();
+		const dx = ( event.clientX - rect.left ) / rect.width - 0.5;
+		const dy = ( event.clientY - rect.top ) / rect.height - 0.5;
+		const length = Math.hypot( dx, dy ) || 1;
+		el.style.setProperty( '--neco-tilt-ax', ( -dy / length ).toFixed( 3 ) );
+		el.style.setProperty( '--neco-tilt-ay', ( dx / length ).toFixed( 3 ) );
+		el.style.setProperty(
+			'--neco-tilt-deg',
+			`${ ( Math.min( 1, length * 1.4 ) * max ).toFixed( 2 ) }deg`
+		);
+	} );
+	el.addEventListener( 'pointerleave', () =>
+		el.style.setProperty( '--neco-tilt-deg', '0deg' )
+	);
+}
+
+function setupRipple( el: HTMLElement ): void {
+	if ( ! el.classList.contains( 'neco-ck-ripple' ) || reduceQuery.matches ) {
+		return;
+	}
+	el.addEventListener( 'pointerdown', ( event ) => {
+		const rect = el.getBoundingClientRect();
+		const dot = document.createElement( 'span' );
+		dot.className = 'neco-ripple';
+		dot.setAttribute( 'aria-hidden', 'true' );
+		dot.style.left = `${ event.clientX - rect.left }px`;
+		dot.style.top = `${ event.clientY - rect.top }px`;
+		el.appendChild( dot );
+		window.setTimeout( () => dot.remove(), 700 );
+	} );
+}
+
+/** Lightbox on the images of a block (the image link, if any, still works with modifiers). */
+function setupLightbox( el: HTMLElement ): void {
+	if ( ! el.classList.contains( 'neco-ck-lightbox' ) ) {
+		return;
+	}
+	const images = Array.from(
+		el.querySelectorAll< HTMLImageElement >( 'img:not(.neco-hv-swap__alt)' )
+	);
+	const items = images.map( ( img ) => ( {
+		src: img
+			.closest( 'a' )
+			?.getAttribute( 'href' )
+			?.match( /\.(jpe?g|png|gif|webp|avif)(\?|$)/i )
+			? ( img.closest( 'a' ) as HTMLAnchorElement ).href
+			: img.currentSrc || img.src,
+		alt: img.alt,
+		caption:
+			img.closest( 'figure' )?.querySelector( 'figcaption' )
+				?.textContent || '',
+	} ) );
+	images.forEach( ( img, index ) => {
+		const link = img.closest( 'a' );
+		const opener = link || img;
+		if ( ! link ) {
+			img.tabIndex = 0;
+			img.setAttribute( 'role', 'button' );
+			img.setAttribute(
+				'aria-label',
+				`${ img.alt || '画像' }を拡大表示`
+			);
+			img.addEventListener( 'keydown', ( event ) => {
+				if ( event.key === 'Enter' || event.key === ' ' ) {
+					event.preventDefault();
+					openLightbox( items, index, img );
+				}
+			} );
+		}
+		opener.addEventListener( 'click', ( event ) => {
+			const mouse = event as MouseEvent;
+			if ( mouse.metaKey || mouse.ctrlKey || mouse.shiftKey ) {
+				return;
+			}
+			event.preventDefault();
+			openLightbox( items, index, opener as HTMLElement );
+		} );
+	} );
+}
+
+/** Numbers count up from 0 when the block comes into view (the final text is in the HTML). */
+function setupCountUp( el: HTMLElement ): void {
+	if ( ! el.dataset.necoCount ) {
+		return;
+	}
+	const duration = Number( el.dataset.necoCount ) || 1600;
+	const walker = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+	const targets: Array< {
+		node: Text;
+		parts: string[];
+		values: number[];
+		decimals: number[];
+	} > = [];
+	let node: Node | null;
+	while ( ( node = walker.nextNode() ) ) {
+		const text = node.textContent || '';
+		const re = /\d[\d,]*(\.\d+)?/g;
+		if ( ! re.test( text ) ) {
+			continue;
+		}
+		const parts = text.split( /(\d[\d,]*(?:\.\d+)?)/ );
+		const values: number[] = [];
+		const decimals: number[] = [];
+		parts.forEach( ( part, i ) => {
+			if ( i % 2 === 1 ) {
+				values.push( parseFloat( part.replace( /,/g, '' ) ) );
+				decimals.push( ( part.split( '.' )[ 1 ] || '' ).length );
+			}
+		} );
+		targets.push( { node: node as Text, parts, values, decimals } );
+	}
+	if ( ! targets.length || reduceQuery.matches || restoredFromHistory ) {
+		return;
+	}
+	// Screen readers read the final text; the counting copy is only visual.
+	el.setAttribute( 'aria-label', el.textContent?.trim() || '' );
+	const format = ( value: number, decimals: number ) =>
+		value.toLocaleString( undefined, {
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+		} );
+	const render = ( t: number ) => {
+		for ( const target of targets ) {
+			let index = 0;
+			target.node.textContent = target.parts
+				.map( ( part, i ) => {
+					if ( i % 2 === 0 ) {
+						return part;
+					}
+					const value = target.values[ index ] * t;
+					const out = format( value, target.decimals[ index ] );
+					index++;
+					return out;
+				} )
+				.join( '' );
+		}
+	};
+	const run = () => {
+		const start = performance.now();
+		const step = ( now: number ) => {
+			const t = Math.min( 1, ( now - start ) / duration );
+			render( 1 - Math.pow( 1 - t, 3 ) );
+			if ( t < 1 ) {
+				window.requestAnimationFrame( step );
+			} else {
+				render( 1 );
+			}
+		};
+		window.requestAnimationFrame( step );
+	};
+	render( 0 );
+	if ( ! ( 'IntersectionObserver' in window ) ) {
+		render( 1 );
+		return;
+	}
+	const observer = new IntersectionObserver( ( entries ) => {
+		if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
+			observer.disconnect();
+			run();
+		}
+	} );
+	observer.observe( el );
+	// Never stay at 0: if no frame runs (hidden tab), show the real numbers.
+	window.setTimeout( () => {
+		if ( document.hidden ) {
+			render( 1 );
+		}
+	}, duration + 2000 );
+}
+
+/** Touch screens: a tap shows the tooltip, a tap elsewhere hides it. */
+function setupTooltip( el: HTMLElement ): void {
+	if ( ! el.dataset.necoTooltip ) {
+		return;
+	}
+	el.addEventListener( 'pointerup', ( event ) => {
+		if ( event.pointerType !== 'mouse' ) {
+			el.classList.toggle( 'is-neco-tip' );
+		}
+	} );
+	document.addEventListener( 'pointerdown', ( event ) => {
+		if ( ! el.contains( event.target as Node ) ) {
+			el.classList.remove( 'is-neco-tip' );
+		}
+	} );
+	el.addEventListener( 'keydown', ( event ) => {
+		if ( event.key === 'Escape' ) {
+			el.classList.remove( 'is-neco-tip' );
+			( document.activeElement as HTMLElement | null )?.blur?.();
+		}
+	} );
+}
+
 /* ------------------------------------------------------------------ Start */
 
 function init(): void {
@@ -803,6 +1010,11 @@ function init(): void {
 			setupLoop( el );
 			setupParallax( el );
 			setupScrollScenes( el );
+			setupTilt( el );
+			setupRipple( el );
+			setupLightbox( el );
+			setupCountUp( el );
+			setupTooltip( el );
 		} catch {
 			// Never leave content hidden because of an error.
 			finish( el );

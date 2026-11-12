@@ -87,7 +87,25 @@ final class Renderer {
 		foreach ( $output['features'] as $feature ) {
 			$this->assets->use( $feature );
 		}
-		return $processor->get_updated_html();
+		$html = $processor->get_updated_html();
+		$hover = $groups['hover'] ?? null;
+		if ( is_array( $hover ) && isset( $hover['url'] ) ) {
+			// Hover image swap: a second image right after the first one, shown on hover / focus.
+			$html = (string) preg_replace(
+				'/(<img\b[^>]*>)/i',
+				'$1<img class="neco-hv-swap__alt" src="' . esc_url( $hover['url'] ) . '" alt="' . esc_attr( $hover['alt'] ) . '" loading="lazy" decoding="async" aria-hidden="' . ( '' === $hover['alt'] ? 'true' : 'false' ) . '">',
+				$html,
+				1
+			);
+		}
+		if ( is_array( $hover ) && isset( $hover['text'] ) ) {
+			// Tooltip text is also available to screen readers (the bubble itself is CSS).
+			$position = strrpos( $html, '</' );
+			if ( false !== $position ) {
+				$html = substr( $html, 0, $position ) . '<span class="screen-reader-text">（' . esc_html( $hover['text'] ) . '）</span>' . substr( $html, $position );
+			}
+		}
+		return $html;
 	}
 
 	/**
@@ -268,6 +286,29 @@ final class Renderer {
 			if ( null !== $hover['lift'] ) {
 				$style[] = '--neco-hv-lift:' . self::number( $hover['lift'] ) . 'px';
 			}
+			if ( isset( $hover['tilt'] ) ) {
+				$data['data-neco-tilt'] = self::number( $hover['tilt'] );
+				$features[]             = 'motion:interact';
+			}
+			if ( isset( $hover['url'] ) || isset( $hover['text'] ) ) {
+				$features[] = 'motion:interact';
+			}
+			if ( isset( $hover['text'] ) ) {
+				$data['data-neco-tooltip']     = $hover['text'];
+				$data['data-neco-tooltip-pos'] = $hover['position'];
+			}
+		}
+
+		if ( isset( $groups['click'] ) ) {
+			$classes[]  = 'neco-ck-' . $groups['click']['key'];
+			$features[] = 'motion:interact';
+			$motion     = $motion || 'ripple' === $groups['click']['key'];
+		}
+
+		if ( isset( $groups['count'] ) ) {
+			$classes[]                    = 'neco-ct';
+			$data['data-neco-count']      = (string) $groups['count']['duration'];
+			$features[]                   = 'motion:interact';
 		}
 
 		if ( isset( $groups['static'] ) ) {
@@ -294,6 +335,25 @@ final class Renderer {
 			if ( isset( $static['mask'] ) ) {
 				$classes[] = 'neco-st-mask';
 				$style[]   = '--neco-mask:' . $static['mask'];
+			}
+			if ( isset( $static['textMask'] ) ) {
+				$classes[] = 'neco-st-textmask';
+				$style[]   = '--neco-textmask:' . $static['textMask'];
+			}
+			if ( isset( $static['glass'] ) ) {
+				$classes[] = 'neco-st-glass';
+				$style[]   = '--neco-glass-blur:' . $static['glass']['blur'] . 'px';
+				$style[]   = '--neco-glass-alpha:' . self::number( $static['glass']['alpha'] );
+			}
+			if ( isset( $static['grain'] ) ) {
+				$classes[] = 'neco-st-grain';
+				$style[]   = '--neco-grain-o:' . self::number( $static['grain'] );
+			}
+			if ( isset( $static['layered'] ) ) {
+				$classes[] = 'neco-st-layered';
+				$style[]   = '--neco-layer-offset:' . $static['layered']['offset'] . 'px';
+				$style[]   = '--neco-layer-color:' . $static['layered']['color'];
+				$style[]   = '--neco-layer-blend:' . $static['layered']['blend'];
 			}
 		}
 

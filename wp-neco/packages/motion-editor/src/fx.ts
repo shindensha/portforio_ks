@@ -12,7 +12,9 @@ export type Group =
 	| 'sticky'
 	| 'hover'
 	| 'blurReveal'
-	| 'pin';
+	| 'pin'
+	| 'click'
+	| 'count';
 
 export interface FxItem {
 	id: string;
@@ -35,6 +37,10 @@ export interface FxStatic {
 	glow?: { size?: number; color?: string };
 	overlay?: { gradient?: string; opacity?: number };
 	mask?: { shape?: string };
+	textMask?: { gradient?: string };
+	glass?: { blur?: number; alpha?: number };
+	grain?: { opacity?: number };
+	layered?: { offset?: number; color?: string; blend?: string };
 }
 
 export interface FxAttr {
@@ -84,12 +90,23 @@ export const GROUP_IDS: Record< Group, string > = {
 	hover: 'hv',
 	blurReveal: 'sr',
 	pin: 'pn',
+	click: 'ck',
+	count: 'ct',
 };
 
 /** Entrances whose CSS is in a block style (see Fx::BLOCK_REVEALS). */
 export const BLOCK_REVEALS = [ 'heading', 'cover' ];
 
 export function groupOf( effect: string ): Group | null {
+	if ( effect === 'text.count-up' ) {
+		return 'count';
+	}
+	if ( effect.startsWith( 'click.' ) ) {
+		return 'click';
+	}
+	if ( effect === 'scroll.zoom' ) {
+		return 'parallax';
+	}
 	if (
 		effect.startsWith( 'reveal.' ) ||
 		effect.startsWith( 'text.' ) ||
@@ -365,9 +382,42 @@ export function computeOutput(
 		if ( key === 'blur-reveal' ) {
 			out.style[ '--neco-hv-blur' ] = `${ p.blur ?? 10 }px`;
 		}
+		if ( key === 'tooltip' && p.text ) {
+			out.data[ 'data-neco-tooltip' ] = String( p.text );
+			out.data[ 'data-neco-tooltip-pos' ] =
+				p.position === 'bottom' ? 'bottom' : 'top';
+		}
+	}
+
+	const click = getItem( fx, 'click' );
+	if ( click ) {
+		out.classes.push( `neco-ck-${ click.effect.slice( 6 ) }` );
+	}
+	if ( getItem( fx, 'count' ) ) {
+		out.classes.push( 'neco-ct' );
 	}
 
 	const st = fx.static || {};
+	if ( st.textMask?.gradient ) {
+		out.classes.push( 'neco-st-textmask' );
+		out.style[ '--neco-textmask' ] = st.textMask.gradient;
+	}
+	if ( st.glass ) {
+		out.classes.push( 'neco-st-glass' );
+		out.style[ '--neco-glass-blur' ] = `${ st.glass.blur ?? 12 }px`;
+		out.style[ '--neco-glass-alpha' ] = String( st.glass.alpha ?? 0.35 );
+	}
+	if ( st.grain ) {
+		out.classes.push( 'neco-st-grain' );
+		out.style[ '--neco-grain-o' ] = String( st.grain.opacity ?? 0.18 );
+	}
+	if ( st.layered ) {
+		out.classes.push( 'neco-st-layered' );
+		out.style[ '--neco-layer-offset' ] = `${ st.layered.offset ?? 16 }px`;
+		out.style[ '--neco-layer-color' ] = st.layered.color
+			? presetToCss( st.layered.color )
+			: 'currentColor';
+	}
 	if ( st.blend && st.blend !== 'normal' ) {
 		out.classes.push( 'neco-st-blend' );
 		out.style[ '--neco-blend' ] = st.blend;

@@ -1,0 +1,220 @@
+/*
+ * WP-NECO Motion — interactions (design §7.2.1 interact layer): hover image swap, 3D tilt,
+ * tooltip, click ripple, lightbox and count-up. Hover styles live inside (hover: hover) and have
+ * a :focus-visible / :focus-within equivalent.
+ */
+
+/* Hover image swap */
+.neco-hv-swap {
+	position: relative;
+}
+
+.neco-hv-swap :is(img:not(.neco-hv-swap__alt)) {
+	transition: opacity 0.35s ease;
+}
+
+.neco-hv-swap .neco-hv-swap__alt {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+	transition: opacity 0.35s ease;
+	pointer-events: none;
+}
+
+.neco-hv-swap.wp-block-image {
+	display: block;
+}
+
+@media (hover: hover) {
+	.neco-hv-swap:hover .neco-hv-swap__alt {
+		opacity: 1;
+	}
+}
+
+.neco-hv-swap:focus-within .neco-hv-swap__alt {
+	opacity: 1;
+}
+
+/* 3D tilt (runtime writes --neco-tilt-*) */
+.neco-hv-tilt {
+	transition: rotate 0.2s ease-out;
+	rotate: var(--neco-tilt-ax, 0) var(--neco-tilt-ay, 1) 0 var(--neco-tilt-deg, 0deg);
+	transform-style: preserve-3d;
+}
+
+/* Tooltip */
+[data-neco-tooltip] {
+	position: relative;
+}
+
+[data-neco-tooltip]::after {
+	content: attr(data-neco-tooltip);
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	z-index: 20;
+	width: max-content;
+	max-width: min(280px, 80vw);
+	padding: 6px 10px;
+	border-radius: 4px;
+	background: #1e1e1e;
+	color: #fff;
+	font-size: 0.8125rem;
+	font-weight: 400;
+	line-height: 1.5;
+	text-align: start;
+	white-space: normal;
+	opacity: 0;
+	translate: -50% 4px;
+	transition: opacity 0.15s, translate 0.15s;
+	pointer-events: none;
+}
+
+[data-neco-tooltip-pos="bottom"]::after {
+	top: calc(100% + 8px);
+	bottom: auto;
+	translate: -50% -4px;
+}
+
+@media (hover: hover) {
+	[data-neco-tooltip]:hover::after {
+		opacity: 1;
+		translate: -50% 0;
+	}
+}
+
+[data-neco-tooltip]:focus-within::after,
+[data-neco-tooltip].is-neco-tip::after {
+	opacity: 1;
+	translate: -50% 0;
+}
+
+/* Click ripple */
+.neco-ck-ripple {
+	position: relative;
+	overflow: hidden;
+}
+
+.neco-ripple {
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	margin: -10px 0 0 -10px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.3;
+	scale: 0;
+	animation: neco-ripple 0.6s ease-out forwards;
+	pointer-events: none;
+}
+
+@keyframes neco-ripple {
+	to {
+		opacity: 0;
+		scale: 18;
+	}
+}
+
+/* Lightbox opener */
+.neco-ck-lightbox img {
+	cursor: zoom-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-hv-tilt,
+	.neco-hv-swap .neco-hv-swap__alt,
+	[data-neco-tooltip]::after {
+		transition: none;
+	}
+
+	.neco-ripple {
+		display: none;
+	}
+}
+
+/* WP-NECO lightbox (shared). */
+.neco-lightbox {
+	width: min(96vw, 1400px);
+	max-width: none;
+	height: min(92vh, 1000px);
+	max-height: none;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	overflow: visible;
+}
+
+.neco-lightbox::backdrop {
+	background: rgba(0, 0, 0, 0.88);
+}
+
+.neco-lightbox__figure {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	margin: 0;
+}
+
+.neco-lightbox__figure img {
+	max-width: 100%;
+	max-height: calc(100% - 3rem);
+	object-fit: contain;
+}
+
+.neco-lightbox__figure figcaption {
+	margin-top: 0.75rem;
+	font-size: 0.9rem;
+	text-align: center;
+}
+
+.neco-lightbox__count {
+	position: absolute;
+	top: 8px;
+	left: 12px;
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+.neco-lightbox__nav,
+.neco-lightbox__close {
+	position: absolute;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.6);
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.5);
+	color: #fff;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.neco-lightbox__nav {
+	top: 50%;
+	translate: 0 -50%;
+}
+
+.neco-lightbox__nav.is-prev {
+	left: 8px;
+}
+
+.neco-lightbox__nav.is-next {
+	right: 8px;
+}
+
+.neco-lightbox__close {
+	top: 4px;
+	right: 4px;
+}
+
+.neco-lightbox :focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}

@@ -300,6 +300,10 @@ const ready = new Set( [
 	...HEADING,
 	// Cover-type blocks (CSS in the block styles and core.css, pin and scroll reveal in the runtime).
 	'cover.side-in', 'scroll.pin', 'scroll.blur-reveal', 'hover.blur-reveal',
+	// M2: static.css / interact.css and the runtime; F01 is the page timeline.
+	'static.text-mask', 'static.glass', 'static.grain', 'static.layered',
+	'hover.swap', 'hover.tilt', 'hover.tooltip', 'click.lightbox', 'click.ripple',
+	'scroll.zoom', 'text.count-up', 'page.load-sequence',
 ] );
 let count = 0;
 for ( const file of fs.readdirSync( dictDir ) ) {

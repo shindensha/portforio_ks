@@ -2,7 +2,7 @@
 	"schema": 1,
 	"effects": [
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -17,7 +17,8 @@
 			],
 			"params": {},
 			"reducedMotion": "static",
-			"source": "new:F01"
+			"source": "new:F01",
+			"notes": "タイムライン（scope: page）で実装。登場効果を読み込み時に指定順で再生する。"
 		},
 		{
 			"status": "planned",

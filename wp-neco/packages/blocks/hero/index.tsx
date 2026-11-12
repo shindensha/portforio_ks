@@ -94,6 +94,26 @@ function Edit( { attributes, setAttributes }: any ) {
 								value: 'slide',
 								label: __( 'スライド', 'wp-neco' ),
 							},
+							{
+								value: 'zoom-in',
+								label: __( 'ズームイン', 'wp-neco' ),
+							},
+							{
+								value: 'zoom-out',
+								label: __( 'ズームアウト', 'wp-neco' ),
+							},
+							{
+								value: 'blur',
+								label: __( 'ぼかし', 'wp-neco' ),
+							},
+							{
+								value: 'wipe',
+								label: __( 'ワイプ（左から）', 'wp-neco' ),
+							},
+							{
+								value: 'circle',
+								label: __( '円形に広がる', 'wp-neco' ),
+							},
 						] }
 						onChange={ ( transition: string ) =>
 							setAttributes( { transition } )

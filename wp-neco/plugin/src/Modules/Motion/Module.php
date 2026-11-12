@@ -105,6 +105,14 @@ final class Module extends BaseModule {
 			)
 		);
 		$assets->register_feature(
+			'motion:interact',
+			array(
+				'style'   => $this->url() . 'assets/interact.css',
+				'deps'    => array( 'motion:base', 'motion:runtime' ),
+				'version' => NECO_VERSION,
+			)
+		);
+		$assets->register_feature(
 			'motion:static',
 			array(
 				'style'   => $base . 'static.css',

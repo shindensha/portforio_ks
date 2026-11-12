@@ -68,3 +68,71 @@
 .neco-st-mask.wp-block-image img {
 	object-fit: cover;
 }
+
+/* Text mask: the text is filled with a gradient. */
+.neco-st-textmask,
+.neco-st-textmask :is(a, strong, em, mark) {
+	background-image: var(--neco-textmask);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent !important;
+	-webkit-text-fill-color: transparent;
+}
+
+@media (forced-colors: active) {
+	.neco-st-textmask,
+	.neco-st-textmask :is(a, strong, em, mark) {
+		background: none;
+		color: CanvasText !important;
+		-webkit-text-fill-color: currentColor;
+	}
+}
+
+/* Glass: frosted background behind the block's content. */
+.neco-st-glass {
+	background-color: color-mix(in srgb, var(--wp--preset--color--base, #fff) calc(var(--neco-glass-alpha, 0.35) * 100%), transparent);
+	-webkit-backdrop-filter: blur(var(--neco-glass-blur, 12px)) saturate(1.2);
+	backdrop-filter: blur(var(--neco-glass-blur, 12px)) saturate(1.2);
+	border: 1px solid color-mix(in srgb, #fff 40%, transparent);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+	.neco-st-glass {
+		background-color: color-mix(in srgb, var(--wp--preset--color--base, #fff) 85%, transparent);
+	}
+}
+
+/* Grain: a fine noise on top (decorative, never blocks clicks). */
+.neco-st-grain {
+	position: relative;
+	isolation: isolate;
+}
+
+.neco-st-grain::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	border-radius: inherit;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	opacity: var(--neco-grain-o, 0.18);
+	mix-blend-mode: multiply;
+	pointer-events: none;
+}
+
+/* Layered: a coloured copy offset behind the block (or its image). */
+.neco-st-layered:not(.wp-block-image) {
+	box-shadow: var(--neco-layer-offset, 16px) var(--neco-layer-offset, 16px) 0 var(--neco-layer-color, currentColor);
+}
+
+.neco-st-layered.wp-block-image img {
+	box-shadow: var(--neco-layer-offset, 16px) var(--neco-layer-offset, 16px) 0 var(--neco-layer-color, currentColor);
+}
+
+.neco-st-layered {
+	isolation: isolate;
+}
+
+.neco-st-layered > * {
+	mix-blend-mode: var(--neco-layer-blend, normal);
+}

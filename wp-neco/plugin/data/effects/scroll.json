@@ -83,7 +83,7 @@
 			"source": "suzaku:backgroundParallax"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -105,7 +105,7 @@
 				"to": {
 					"type": "number",
 					"default": 1.2,
-					"min": 0.2,
+					"min": 0.5,
 					"max": 3
 				}
 			},

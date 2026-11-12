@@ -2,7 +2,7 @@
 	"schema": 1,
 	"effects": [
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -36,7 +36,7 @@
 			"source": "new:12"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -48,7 +48,16 @@
 			"triggers": [
 				"hover"
 			],
-			"params": {},
+			"params": {
+				"url": {
+					"type": "url",
+					"default": ""
+				},
+				"alt": {
+					"type": "text",
+					"default": ""
+				}
+			},
 			"reducedMotion": "none",
 			"source": "new:13"
 		},
@@ -71,7 +80,7 @@
 			"source": "new:14"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -83,7 +92,14 @@
 			"triggers": [
 				"hover"
 			],
-			"params": {},
+			"params": {
+				"max": {
+					"type": "number",
+					"default": 10,
+					"min": 1,
+					"max": 30
+				}
+			},
 			"reducedMotion": "none",
 			"source": "new:15"
 		},
@@ -164,7 +180,7 @@
 			"source": "new:extra"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -179,6 +195,37 @@
 			"params": {},
 			"reducedMotion": "none",
 			"source": "new:20"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.tooltip",
+			"layer": "interact",
+			"label": "ツールチップ",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover",
+				"focus"
+			],
+			"params": {
+				"text": {
+					"type": "text",
+					"default": ""
+				},
+				"position": {
+					"type": "enum",
+					"options": [
+						"top",
+						"bottom"
+					],
+					"default": "top"
+				}
+			},
+			"reducedMotion": "none",
+			"source": "new:35"
 		}
 	]
 }

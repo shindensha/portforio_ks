@@ -2,7 +2,7 @@
 	"schema": 1,
 	"effects": [
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -92,7 +92,7 @@
 			"source": "suzaku:overlay"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -122,7 +122,7 @@
 			"source": "pxs:style.tshadow"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -137,7 +137,7 @@
 			"source": "new:09"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
