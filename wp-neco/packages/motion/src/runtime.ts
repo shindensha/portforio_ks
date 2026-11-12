@@ -16,6 +16,13 @@ import {
 	sceneLocal,
 	type Scrubber,
 } from './scrub';
+import {
+	setupFlip,
+	setupLens,
+	setupMagnetic,
+	setupSpecial,
+	startSpecial,
+} from './special';
 
 interface Config {
 	simplifyMobile?: boolean;
@@ -1040,6 +1047,10 @@ function init(): void {
 			setupLightbox( el );
 			setupCountUp( el );
 			setupTooltip( el );
+			setupLens( el );
+			setupMagnetic( el );
+			setupFlip( el );
+			setupSpecial( el );
 		} catch {
 			// Never leave content hidden because of an error.
 			finish( el );
@@ -1055,6 +1066,7 @@ function init(): void {
 		window.addEventListener( 'resize', requestUpdate, { passive: true } );
 		requestUpdate();
 	}
+	startSpecial();
 	// Coming back through bfcache: show everything in its final state.
 	window.addEventListener( 'pageshow', ( event ) => {
 		if ( event.persisted ) {

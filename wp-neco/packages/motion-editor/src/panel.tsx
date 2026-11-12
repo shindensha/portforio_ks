@@ -33,6 +33,7 @@ import {
 	type FxItem,
 	type Group,
 } from './fx';
+import { SPECIAL } from './fx';
 import { previewLoop, previewReveal } from './preview';
 
 interface Props {
@@ -120,6 +121,7 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 	const bgParallax = getItem( fx, 'bgParallax' );
 	const sticky = getItem( fx, 'sticky' );
 	const hover = getItem( fx, 'hover' );
+	const special = getItem( fx, 'special' );
 	const look = fx?.static || {};
 	const canSplit = data.splitBlocks.includes( blockName );
 	const isCover = blockName === 'core/cover';
@@ -627,6 +629,77 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 						}
 					/>
 				) }
+				{ hover?.effect === 'hover.lens' && (
+					<>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '拡大率', 'wp-neco' ) }
+							value={ hover.params?.zoom }
+							initialPosition={ 2 }
+							min={ 1.5 }
+							max={ 5 }
+							step={ 0.1 }
+							allowReset
+							onChange={ ( zoom?: number ) =>
+								update( 'hover', hover, { zoom } )
+							}
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'レンズの大きさ（px）', 'wp-neco' ) }
+							value={ hover.params?.size }
+							initialPosition={ 160 }
+							min={ 60 }
+							max={ 400 }
+							step={ 10 }
+							allowReset
+							onChange={ ( size?: number ) =>
+								update( 'hover', hover, { size } )
+							}
+						/>
+					</>
+				) }
+				{ hover?.effect === 'hover.magnetic' && (
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '吸い寄せる強さ', 'wp-neco' ) }
+						value={ hover.params?.strength }
+						initialPosition={ 0.35 }
+						min={ 0.05 }
+						max={ 1 }
+						step={ 0.05 }
+						allowReset
+						onChange={ ( strength?: number ) =>
+							update( 'hover', hover, { strength } )
+						}
+					/>
+				) }
+				{ hover?.effect === 'hover.flip' && (
+					<>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'めくる向き', 'wp-neco' ) }
+							value={ hover.params?.axis ?? 'y' }
+							options={ [
+								{ value: 'y', label: __( '左右', 'wp-neco' ) },
+								{ value: 'x', label: __( '上下', 'wp-neco' ) },
+							] }
+							onChange={ ( axis: string ) =>
+								update( 'hover', hover, { axis } )
+							}
+						/>
+						<p className="components-base-control__help">
+							{ __(
+								'中の1つ目のブロックが表、2つ目が裏になります。タッチでは軽く押すとめくれます。',
+								'wp-neco'
+							) }
+						</p>
+					</>
+				) }
 				{ hover?.effect === 'hover.swap' && (
 					<MediaUploadCheck>
 						<MediaUpload
@@ -691,6 +764,163 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 					</>
 				) }
 			</div>
+
+			{ /* ---------- Special (M3) ---------- */ }
+			{ effectsFor( '', blockName ).some( ( e ) =>
+				SPECIAL.includes( e.id )
+			) && (
+				<div className="neco-motion-panel__section">
+					<h3 className="neco-motion-panel__heading">
+						{ __( '特別な動き', 'wp-neco' ) }
+					</h3>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '種類', 'wp-neco' ) }
+						value={ special?.effect ?? '' }
+						options={ [
+							{ value: '', label: __( 'なし', 'wp-neco' ) },
+							...effectsFor( '', blockName )
+								.filter( ( e ) => SPECIAL.includes( e.id ) )
+								.map( ( e ) => ( {
+									value: e.id,
+									label: e.label,
+								} ) ),
+						] }
+						onChange={ ( value: string ) =>
+							onChange(
+								setItem(
+									fx,
+									'special',
+									value
+										? {
+												effect: value,
+												trigger:
+													value.startsWith( 'scroll.' )
+														? 'scroll'
+														: 'inview',
+												params: {},
+										  }
+										: null
+								)
+							)
+						}
+					/>
+					{ special?.effect === 'svg.line-draw' && (
+						<>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '描くタイミング', 'wp-neco' ) }
+								value={ special.params?.mode ?? 'inview' }
+								options={ [
+									{
+										value: 'inview',
+										label: __( '見えたときに描く', 'wp-neco' ),
+									},
+									{
+										value: 'scroll',
+										label: __(
+											'スクロールに合わせて描く',
+											'wp-neco'
+										),
+									},
+								] }
+								onChange={ ( mode: string ) =>
+									update( 'special', special, { mode } )
+								}
+							/>
+							<RangeControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '描く時間（ミリ秒）', 'wp-neco' ) }
+								value={ special.params?.duration }
+								initialPosition={ 1800 }
+								min={ 200 }
+								max={ 8000 }
+								step={ 100 }
+								allowReset
+								onChange={ ( duration?: number ) =>
+									update( 'special', special, { duration } )
+								}
+							/>
+							<p className="components-base-control__help">
+								{ __(
+									'中の SVG（図形ブロック・カスタム HTML など）の線を描くように表示します。',
+									'wp-neco'
+								) }
+							</p>
+						</>
+					) }
+					{ special?.effect === 'text.marquee' && (
+						<>
+							<RangeControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '速さ（px／秒）', 'wp-neco' ) }
+								value={ special.params?.speed }
+								initialPosition={ 80 }
+								min={ 5 }
+								max={ 600 }
+								allowReset
+								onChange={ ( speed?: number ) =>
+									update( 'special', special, { speed } )
+								}
+							/>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '流れる向き', 'wp-neco' ) }
+								value={ special.params?.direction ?? 'left' }
+								options={ [
+									{ value: 'left', label: __( '左へ', 'wp-neco' ) },
+									{ value: 'right', label: __( '右へ', 'wp-neco' ) },
+								] }
+								onChange={ ( direction: string ) =>
+									update( 'special', special, { direction } )
+								}
+							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __( 'マウスを重ねると止める', 'wp-neco' ) }
+								checked={ Boolean( special.params?.pauseOnHover ) }
+								onChange={ ( pauseOnHover: boolean ) =>
+									update( 'special', special, { pauseOnHover } )
+								}
+							/>
+						</>
+					) }
+					{ special?.effect === 'scroll.video' && (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'再生に使うスクロールの長さ（画面の高さの %）',
+								'wp-neco'
+							) }
+							value={ special.params?.length }
+							initialPosition={ 200 }
+							min={ 100 }
+							max={ 1000 }
+							step={ 50 }
+							allowReset
+							onChange={ ( length?: number ) =>
+								update( 'special', special, { length } )
+							}
+						/>
+					) }
+					{ special?.effect === 'scroll.horizontal' && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'スマホでも横に流す', 'wp-neco' ) }
+							checked={ Boolean( special.params?.mobile ) }
+							onChange={ ( mobile: boolean ) =>
+								update( 'special', special, { mobile } )
+							}
+						/>
+					) }
+				</div>
+			) }
 
 			{ /* ---------- Click ---------- */ }
 			<div className="neco-motion-panel__section">
@@ -1261,6 +1491,151 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 									} )
 								);
 							} }
+						/>
+					</>
+				) }
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '2色パターンの背景', 'wp-neco' ) }
+					value={ ( look.pattern?.kind ?? '' ) as any }
+					options={ [
+						{ value: '', label: __( 'なし', 'wp-neco' ) },
+						{ value: 'dots', label: __( 'ドット', 'wp-neco' ) },
+						{ value: 'stripes', label: __( 'ストライプ', 'wp-neco' ) },
+						{ value: 'diagonal', label: __( '斜線', 'wp-neco' ) },
+						{ value: 'grid', label: __( '方眼', 'wp-neco' ) },
+						{ value: 'checks', label: __( '市松', 'wp-neco' ) },
+						{ value: 'waves', label: __( '波', 'wp-neco' ) },
+					] }
+					onChange={ ( kind: string ) =>
+						onChange(
+							setStatic( fx, {
+								pattern: kind
+									? { ...( look.pattern || {} ), kind }
+									: undefined,
+							} )
+						)
+					}
+				/>
+				{ look.pattern?.kind && (
+					<>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '模様の大きさ（px）', 'wp-neco' ) }
+							value={ look.pattern.size ?? 24 }
+							min={ 4 }
+							max={ 120 }
+							onChange={ ( size?: number ) =>
+								onChange(
+									setStatic( fx, {
+										pattern: { ...look.pattern, size },
+									} )
+								)
+							}
+						/>
+						<ColorPalette
+							colors={ palette ?? [] }
+							value={ look.pattern.a }
+							onChange={ ( a?: string ) =>
+								onChange(
+									setStatic( fx, {
+										pattern: { ...look.pattern, a },
+									} )
+								)
+							}
+						/>
+					</>
+				) }
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '境界線の形', 'wp-neco' ) }
+					value={ ( look.divider?.shape ?? '' ) as any }
+					options={ [
+						{ value: '', label: __( 'なし', 'wp-neco' ) },
+						{ value: 'wave', label: __( '波', 'wp-neco' ) },
+						{ value: 'curve', label: __( 'カーブ', 'wp-neco' ) },
+						{ value: 'arch', label: __( 'アーチ', 'wp-neco' ) },
+						{ value: 'tilt', label: __( '斜め', 'wp-neco' ) },
+						{ value: 'triangle', label: __( '三角', 'wp-neco' ) },
+						{ value: 'zigzag', label: __( 'ギザギザ', 'wp-neco' ) },
+						{ value: 'steps', label: __( '階段', 'wp-neco' ) },
+					] }
+					onChange={ ( shape: string ) =>
+						onChange(
+							setStatic( fx, {
+								divider: shape
+									? { ...( look.divider || {} ), shape }
+									: undefined,
+							} )
+						)
+					}
+				/>
+				{ look.divider?.shape && (
+					<>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '位置', 'wp-neco' ) }
+							value={ ( look.divider.position ?? 'bottom' ) as any }
+							options={ [
+								{ value: 'bottom', label: __( '下', 'wp-neco' ) },
+								{ value: 'top', label: __( '上', 'wp-neco' ) },
+								{ value: 'both', label: __( '上下', 'wp-neco' ) },
+							] }
+							onChange={ ( position: string ) =>
+								onChange(
+									setStatic( fx, {
+										divider: { ...look.divider, position },
+									} )
+								)
+							}
+						/>
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '高さ（px）', 'wp-neco' ) }
+							value={ look.divider.height ?? 60 }
+							min={ 10 }
+							max={ 300 }
+							onChange={ ( height?: number ) =>
+								onChange(
+									setStatic( fx, {
+										divider: { ...look.divider, height },
+									} )
+								)
+							}
+						/>
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( '左右を反転', 'wp-neco' ) }
+							checked={ Boolean( look.divider.flip ) }
+							onChange={ ( flip: boolean ) =>
+								onChange(
+									setStatic( fx, {
+										divider: { ...look.divider, flip },
+									} )
+								)
+							}
+						/>
+						<p className="components-base-control__help">
+							{ __(
+								'境界の色は、隣のセクションの背景色に合わせてください。',
+								'wp-neco'
+							) }
+						</p>
+						<ColorPalette
+							colors={ palette ?? [] }
+							value={ look.divider.color }
+							onChange={ ( color?: string ) =>
+								onChange(
+									setStatic( fx, {
+										divider: { ...look.divider, color },
+									} )
+								)
+							}
 						/>
 					</>
 				) }

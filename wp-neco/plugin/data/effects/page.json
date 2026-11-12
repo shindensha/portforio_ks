@@ -75,7 +75,7 @@
 			"source": "new:F04"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -85,10 +85,25 @@
 			"label": "SVGラインドロー",
 			"category": "ページ・その他",
 			"triggers": [
-				"load",
-				"inview"
+				"inview",
+				"scroll"
 			],
-			"params": {},
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1800,
+					"min": 200,
+					"max": 20000
+				},
+				"mode": {
+					"type": "enum",
+					"options": [
+						"inview",
+						"scroll"
+					],
+					"default": "inview"
+				}
+			},
 			"reducedMotion": "static",
 			"source": "new:27"
 		},

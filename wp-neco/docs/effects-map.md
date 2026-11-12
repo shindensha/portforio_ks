@@ -26,10 +26,10 @@
 | 13 | ホバー画像切替 | `hover.swap` | interact | — | M2 | ready |
 | 14 | フリップカード | `hover.flip` | interact | — | M2 | ブロック `neco/flip-card` で提供 |
 | 15 | 3Dチルト | `hover.tilt` | interact | — | M2 | ready |
-| 16 | 画像ズームレンズ | `hover.lens` | interact | — | M3 | planned |
+| 16 | 画像ズームレンズ | `hover.lens` | interact | — | M3 | ready |
 | 17 | Before / After | （ブロック `neco/before-after`） | — | — | M2 | — |
 | 18 | ホットスポット | （ブロック `neco/hotspot`） | — | — | M2 | — |
-| 19 | マグネティック | `hover.magnetic` | interact | — | M3 | planned |
+| 19 | マグネティック | `hover.magnetic` | interact | — | M3 | ready |
 | 20 | クリックエフェクト | `click.ripple` | interact | — | M2 | ready |
 | 21 | フェード・スライドリビール | `reveal.fade`、`reveal.fade-up` ほか `reveal.*` 65種 | anim | Parallax | M1 | ready |
 | 22 | マスクリビール | `reveal.mask`（＋ Parallax のマスク／ワイプ系 `reveal.*`） | anim | Parallax | M1 | ready |
@@ -37,9 +37,9 @@
 | 24 | スクロールズーム | `scroll.zoom` | anim | Parallax | M2 | ready |
 | 25 | スティッキー演出 | `scroll.sticky`、`scroll.pin` | anim | Suzaku（ピン止め） | M1 | ready |
 | 26 | テキストアニメーション | `text.split-reveal`、`text.typing` | anim | Parallax、Suzaku | M1 | ready |
-| 27 | SVGラインドロー | `svg.line-draw` | anim | — | M3 | planned |
+| 27 | SVGラインドロー | `svg.line-draw` | anim | — | M3 | ready |
 | 28 | 数値カウントアップ | `text.count-up` | anim | — | M2 | ready |
-| 29 | スクロール連動動画 | `scroll.video` | anim | — | M3 | planned |
+| 29 | スクロール連動動画 | `scroll.video` | anim | — | M3 | ready |
 | 30 | ページトランジション | `page.transition` | anim | — | M3 | planned |
 | 31 | アコーディオン | （core の Accordion を使用） | — | core | M1 | — |
 | 32 | タブ切替 | （core の Tabs を使用） | — | core | M1 | — |
@@ -56,10 +56,18 @@
 | `scroll.parallax` | 要素のパララックス（縦・横・回転・拡縮・不透明度） | Parallax | M1 |
 | `scroll.bg-parallax` | 背景画像のパララックス | Suzaku | M1 |
 | `scroll.blur-reveal`、`hover.blur-reveal` | 背景をぼかして文字を表示 | Suzaku | M1 |
-| `scroll.horizontal` | 横スクロールセクション | — | M3 |
+| `scroll.horizontal` | 横スクロールセクション | — | M3（ready） |
 | `text.marquee` | 常時横スクロール | Parallax | M2（ブロック `neco/marquee` で提供） |
 | `heading.*`（7種） | 見出しの文字と装飾が別々に動く登場 | Midashi | M1 |
 | `static.shape-divider`、`static.pattern-bg` | 境界線の形状、2色パターン背景 | Suzaku | M1 |
 | `hover.lift` | ホバーで浮き上がる | — | M1 |
 | `page.load-sequence` | F01 ページ読み込み時の登場（タイムラインの scope: page） | — | M2・ready |
 | `page.cursor`、`page.loader` | F03 カーソル、F04 ローディング | — | M3 |
+
+## M3 で追加したもの（2026-11-12）
+
+- ホバー：`hover.lens`（ズームレンズ）、`hover.magnetic`（吸い寄せ）、`hover.flip`（中の1つ目と2つ目を表裏としてめくる。タップ・フォーカスでも反応）
+- 特別な動き（1ブロックに1つ）：`svg.line-draw`（見えたとき／スクロール連動）、`text.marquee`（見出し・段落を常時横スクロール）、`scroll.video`（スクロールで動画を再生位置ごと動かす）、`scroll.horizontal`（縦スクロールで中のブロックを横に流す。スマホは既定で通常表示）
+- 静的な加工：`static.pattern-bg`（2色パターン6種）、`static.shape-divider`（境界線の形7種）
+- `static.duotone` は WordPress 標準のデュオトーン（画像・カバーのブロック設定）を使う（状態 `core`）
+- `page.cursor`・`page.loader`・`page.transition` はブロックではなくサイト設定（状態 `site`、「WP-NECO → 動きの設定」）

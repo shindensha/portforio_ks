@@ -113,6 +113,14 @@ final class Module extends BaseModule {
 			)
 		);
 		$assets->register_feature(
+			'motion:special',
+			array(
+				'style'   => $this->url() . 'assets/special.css',
+				'deps'    => array( 'motion:base', 'motion:runtime' ),
+				'version' => NECO_VERSION,
+			)
+		);
+		$assets->register_feature(
 			'motion:static',
 			array(
 				'style'   => $base . 'static.css',
@@ -209,6 +217,7 @@ final class Module extends BaseModule {
 			'easings'     => $this->effects()->easings(),
 			'filters'     => array_keys( Fx::FILTERS ),
 			'masks'       => Fx::MASKS,
+			'dividers'    => Fx::DIVIDERS,
 			'blends'      => Fx::BLEND,
 			'splitBlocks' => Fx::SPLIT_BLOCKS,
 			'neco'        => ThemeCompat::is_neco_theme(),

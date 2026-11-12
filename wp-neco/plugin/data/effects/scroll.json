@@ -279,9 +279,10 @@
 			"source": "suzaku:scrollBlur"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
-				"*"
+				"core/video",
+				"core/cover"
 			],
 			"cost": 2,
 			"id": "scroll.video",
@@ -291,14 +292,25 @@
 			"triggers": [
 				"scroll"
 			],
-			"params": {},
+			"params": {
+				"length": {
+					"type": "number",
+					"default": 200,
+					"min": 100,
+					"max": 1000
+				}
+			},
 			"reducedMotion": "static",
 			"source": "new:29"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
-				"*"
+				"core/group",
+				"core/columns",
+				"core/gallery",
+				"neco/container",
+				"neco/section"
 			],
 			"cost": 2,
 			"id": "scroll.horizontal",
@@ -308,7 +320,12 @@
 			"triggers": [
 				"scroll"
 			],
-			"params": {},
+			"params": {
+				"mobile": {
+					"type": "boolean",
+					"default": false
+				}
+			},
 			"reducedMotion": "static",
 			"source": "new:extra"
 		}

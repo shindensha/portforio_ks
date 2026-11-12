@@ -1,0 +1,79 @@
+/*
+ * WP-NECO Motion — special effects (M3): SVG line drawing, marquee, scroll-linked video,
+ * horizontal scroll section. Each works only after the runtime prepares the element
+ * (.is-neco-sp-ready); without JavaScript or with reduced motion the content stays as authored.
+ */
+
+/* SVG line drawing. */
+.neco-sp-line-draw.is-neco-sp-ready :is(path, line, polyline, polygon, circle, ellipse, rect) {
+	stroke-dasharray: var(--neco-len, 1000);
+	stroke-dashoffset: calc(var(--neco-len, 1000) * (1 - var(--neco-draw, 0)));
+}
+.neco-sp-line-draw.is-neco-sp-ready[data-neco-draw="inview"] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+	transition: stroke-dashoffset var(--neco-draw-dur, 1800ms) cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Marquee. */
+.neco-sp-marquee.is-neco-sp-ready {
+	overflow: hidden;
+	white-space: nowrap;
+}
+.neco-mq__track {
+	display: inline-flex;
+	gap: var(--neco-mq-gap, 48px);
+	animation: neco-mq var(--neco-mq-dur, 20s) linear infinite;
+}
+.neco-mq__track > span {
+	flex: none;
+}
+.is-mq-right .neco-mq__track {
+	animation-direction: reverse;
+}
+.is-mq-pause:hover .neco-mq__track,
+.is-mq-pause:focus-within .neco-mq__track {
+	animation-play-state: paused;
+}
+@keyframes neco-mq {
+	to { translate: calc(-50% - var(--neco-mq-gap, 48px) / 2) 0; }
+}
+
+/* Scroll-linked video: the section is tall, the video sticks while it plays along. */
+.neco-sp-video.is-neco-sp-ready {
+	height: var(--neco-sv-len, 200vh);
+}
+.neco-sp-video.is-neco-sp-ready video {
+	position: sticky;
+	top: var(--neco-header-offset, 0px);
+	width: 100%;
+	max-height: 100vh;
+	object-fit: cover;
+}
+
+/* Horizontal scroll section. */
+.neco-sp-horizontal.is-neco-sp-ready {
+	position: relative;
+	height: var(--neco-hz-len, 200vh);
+}
+.neco-hz__sticky {
+	position: sticky;
+	top: var(--neco-header-offset, 0px);
+	display: flex;
+	align-items: center;
+	height: 100vh;
+	overflow: hidden;
+}
+.neco-hz__track {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--wp--style--block-gap, 1.5rem);
+	translate: calc(var(--neco-hz-x, 0) * -1px) 0;
+	will-change: translate;
+}
+.neco-hz__track > * {
+	flex: none;
+	margin: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-mq__track { animation: none; }
+}

@@ -136,3 +136,61 @@
 .neco-st-layered > * {
 	mix-blend-mode: var(--neco-layer-blend, normal);
 }
+
+/* Two-colour pattern background (M3). */
+.neco-st-pattern {
+	background-color: var(--neco-pat-b, transparent);
+	background-size: var(--neco-pat-size, 24px) var(--neco-pat-size, 24px);
+}
+.neco-st-pattern.is-pattern-dots {
+	background-image: radial-gradient(var(--neco-pat-a) 18%, transparent 20%);
+}
+.neco-st-pattern.is-pattern-stripes {
+	background-image: linear-gradient(90deg, var(--neco-pat-a) 50%, transparent 50%);
+}
+.neco-st-pattern.is-pattern-diagonal {
+	background-image: repeating-linear-gradient(45deg, var(--neco-pat-a) 0 calc(var(--neco-pat-size) / 4), transparent calc(var(--neco-pat-size) / 4) calc(var(--neco-pat-size) / 2));
+	background-size: auto;
+}
+.neco-st-pattern.is-pattern-grid {
+	background-image: linear-gradient(var(--neco-pat-a) 1px, transparent 1px), linear-gradient(90deg, var(--neco-pat-a) 1px, transparent 1px);
+}
+.neco-st-pattern.is-pattern-checks {
+	background-image: conic-gradient(var(--neco-pat-a) 25%, transparent 0 50%, var(--neco-pat-a) 0 75%, transparent 0);
+}
+.neco-st-pattern.is-pattern-waves {
+	background-image: radial-gradient(circle at 50% 0, transparent 45%, var(--neco-pat-a) 47%, var(--neco-pat-a) 53%, transparent 55%);
+	background-size: var(--neco-pat-size) calc(var(--neco-pat-size) / 2);
+}
+
+/* Shaped edge (M3): a band filled with the next section's colour, cut by the SVG shape. */
+.neco-st-divider {
+	position: relative;
+}
+.neco-st-divider::before,
+.neco-st-divider::after {
+	position: absolute;
+	left: 0;
+	z-index: 1;
+	width: 100%;
+	height: var(--neco-div-h, 60px);
+	background: var(--neco-div-color, #fff);
+	-webkit-mask: var(--neco-div-mask) center / 100% 100% no-repeat;
+	mask: var(--neco-div-mask) center / 100% 100% no-repeat;
+	pointer-events: none;
+}
+.neco-st-divider.is-divider-bottom::after,
+.neco-st-divider.is-divider-both::after {
+	content: "";
+	bottom: -1px;
+}
+.neco-st-divider.is-divider-top::before,
+.neco-st-divider.is-divider-both::before {
+	content: "";
+	top: -1px;
+	transform: scaleY(-1);
+}
+.neco-st-divider.is-divider-flip::before,
+.neco-st-divider.is-divider-flip::after {
+	scale: -1 1;
+}

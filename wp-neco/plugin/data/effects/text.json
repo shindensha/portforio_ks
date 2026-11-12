@@ -129,7 +129,7 @@
 			"source": "new:28"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"core/heading",
 				"core/paragraph",

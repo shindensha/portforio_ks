@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class EffectRegistry {
 
 	public const LAYERS   = array( 'static', 'interact', 'anim' );
-	public const STATUSES = array( 'planned', 'ready' );
+	public const STATUSES = array( 'planned', 'ready', 'core', 'site' );
 
 	/**
 	 * Dir.

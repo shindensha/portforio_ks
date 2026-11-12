@@ -62,20 +62,32 @@
 			"source": "new:13"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
-				"*"
+				"core/group",
+				"neco/card",
+				"core/column",
+				"neco/section"
 			],
 			"cost": 1,
 			"id": "hover.flip",
 			"layer": "interact",
-			"label": "フリップカード",
+			"label": "表裏をめくる（中の1つ目と2つ目）",
 			"category": "ホバー・クリック",
 			"triggers": [
 				"hover",
 				"click"
 			],
-			"params": {},
+			"params": {
+				"axis": {
+					"type": "enum",
+					"options": [
+						"y",
+						"x"
+					],
+					"default": "y"
+				}
+			},
 			"reducedMotion": "none",
 			"source": "new:14"
 		},
@@ -104,9 +116,12 @@
 			"source": "new:15"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
-				"*"
+				"core/image",
+				"core/cover",
+				"core/media-text",
+				"neco/card"
 			],
 			"cost": 1,
 			"id": "hover.lens",
@@ -116,12 +131,25 @@
 			"triggers": [
 				"hover"
 			],
-			"params": {},
+			"params": {
+				"zoom": {
+					"type": "number",
+					"default": 2,
+					"min": 1.5,
+					"max": 5
+				},
+				"size": {
+					"type": "number",
+					"default": 160,
+					"min": 60,
+					"max": 400
+				}
+			},
 			"reducedMotion": "none",
 			"source": "new:16"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -133,8 +161,15 @@
 			"triggers": [
 				"hover"
 			],
-			"params": {},
-			"reducedMotion": "none",
+			"params": {
+				"strength": {
+					"type": "number",
+					"default": 0.35,
+					"min": 0.05,
+					"max": 1
+				}
+			},
+			"reducedMotion": "static",
 			"source": "new:19"
 		},
 		{

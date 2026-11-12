@@ -290,12 +290,56 @@ final class Renderer {
 				$data['data-neco-tilt'] = self::number( $hover['tilt'] );
 				$features[]             = 'motion:interact';
 			}
+			if ( isset( $hover['lens'] ) ) {
+				$data['data-neco-lens'] = self::number( $hover['lens']['zoom'] );
+				$style[]                = '--neco-lens-size:' . $hover['lens']['size'] . 'px';
+				$features[]             = 'motion:interact';
+			}
+			if ( isset( $hover['magnetic'] ) ) {
+				$data['data-neco-magnetic'] = self::number( $hover['magnetic'] );
+				$features[]                 = 'motion:interact';
+			}
+			if ( isset( $hover['axis'] ) ) {
+				$classes[]  = 'is-flip-' . $hover['axis'];
+				$features[] = 'motion:interact';
+			}
 			if ( isset( $hover['url'] ) || isset( $hover['text'] ) ) {
 				$features[] = 'motion:interact';
 			}
 			if ( isset( $hover['text'] ) ) {
 				$data['data-neco-tooltip']     = $hover['text'];
 				$data['data-neco-tooltip-pos'] = $hover['position'];
+			}
+		}
+
+		if ( isset( $groups['special'] ) ) {
+			$special    = $groups['special'];
+			$motion     = true;
+			$classes[]  = 'neco-sp-' . $special['key'];
+			$features[] = 'motion:special';
+			switch ( $special['key'] ) {
+				case 'line-draw':
+					$data['data-neco-draw'] = $special['mode'];
+					$style[]                = '--neco-draw-dur:' . $special['duration'] . 'ms';
+					break;
+				case 'marquee':
+					$data['data-neco-marquee'] = (string) $special['speed'];
+					$style[]                   = '--neco-mq-gap:' . $special['gap'] . 'px';
+					if ( 'right' === $special['direction'] ) {
+						$classes[] = 'is-mq-right';
+					}
+					if ( $special['pause'] ) {
+						$classes[] = 'is-mq-pause';
+					}
+					break;
+				case 'video':
+					$data['data-neco-scroll-video'] = (string) $special['length'];
+					break;
+				default:
+					$data['data-neco-horizontal'] = $special['mobile'] ? 'all' : 'desktop';
+			}
+			if ( $special['mobileOff'] ?? false ) {
+				$off[] = 'sp';
 			}
 		}
 
@@ -348,6 +392,25 @@ final class Renderer {
 			if ( isset( $static['grain'] ) ) {
 				$classes[] = 'neco-st-grain';
 				$style[]   = '--neco-grain-o:' . self::number( $static['grain'] );
+			}
+			if ( isset( $static['pattern'] ) ) {
+				$classes[] = 'neco-st-pattern';
+				$classes[] = 'is-pattern-' . $static['pattern']['kind'];
+				$style[]   = '--neco-pat-a:' . $static['pattern']['a'];
+				$style[]   = '--neco-pat-b:' . $static['pattern']['b'];
+				$style[]   = '--neco-pat-size:' . $static['pattern']['size'] . 'px';
+			}
+			if ( isset( $static['divider'] ) ) {
+				$divider   = $static['divider'];
+				$svg       = rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="' . Fx::DIVIDERS[ $divider['shape'] ] . '"/></svg>' );
+				$classes[] = 'neco-st-divider';
+				$classes[] = 'is-divider-' . $divider['position'];
+				if ( $divider['flip'] ) {
+					$classes[] = 'is-divider-flip';
+				}
+				$style[] = '--neco-div-mask:url("data:image/svg+xml,' . $svg . '")';
+				$style[] = '--neco-div-color:' . $divider['color'];
+				$style[] = '--neco-div-h:' . $divider['height'] . 'px';
 			}
 			if ( isset( $static['layered'] ) ) {
 				$classes[] = 'neco-st-layered';

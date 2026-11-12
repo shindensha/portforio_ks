@@ -15,7 +15,16 @@ export type Group =
 	| 'blurReveal'
 	| 'pin'
 	| 'click'
-	| 'count';
+	| 'count'
+	| 'special';
+
+/** One per block: SVG drawing, marquee, scroll-linked video, horizontal section (M3). */
+export const SPECIAL = [
+	'svg.line-draw',
+	'text.marquee',
+	'scroll.video',
+	'scroll.horizontal',
+];
 
 export interface FxItem {
 	id: string;
@@ -44,6 +53,14 @@ export interface FxStatic {
 	glass?: { blur?: number; alpha?: number };
 	grain?: { opacity?: number };
 	layered?: { offset?: number; color?: string; blend?: string };
+	pattern?: { kind?: string; a?: string; b?: string; size?: number };
+	divider?: {
+		shape?: string;
+		position?: string;
+		color?: string;
+		height?: number;
+		flip?: boolean;
+	};
 }
 
 export interface FxAttr {
@@ -70,6 +87,7 @@ export interface MotionData {
 	easings: Array< { id: string; label: string; css: string } >;
 	filters: string[];
 	masks: Record< string, string >;
+	dividers?: Record< string, string >;
 	blends: string[];
 	splitBlocks: string[];
 }
@@ -95,12 +113,16 @@ export const GROUP_IDS: Record< Group, string > = {
 	pin: 'pn',
 	click: 'ck',
 	count: 'ct',
+	special: 'sp',
 };
 
 /** Entrances whose CSS is in a block style (see Fx::BLOCK_REVEALS). */
 export const BLOCK_REVEALS = [ 'heading', 'cover' ];
 
 export function groupOf( effect: string ): Group | null {
+	if ( SPECIAL.includes( effect ) ) {
+		return 'special';
+	}
 	if ( effect === 'text.count-up' ) {
 		return 'count';
 	}
@@ -385,10 +407,45 @@ export function computeOutput(
 		if ( key === 'blur-reveal' ) {
 			out.style[ '--neco-hv-blur' ] = `${ p.blur ?? 10 }px`;
 		}
+		if ( key === 'lens' ) {
+			out.data[ 'data-neco-lens' ] = String( p.zoom ?? 2 );
+			out.style[ '--neco-lens-size' ] = `${ p.size ?? 160 }px`;
+		}
+		if ( key === 'magnetic' ) {
+			out.data[ 'data-neco-magnetic' ] = String( p.strength ?? 0.35 );
+		}
+		if ( key === 'flip' ) {
+			out.classes.push( `is-flip-${ p.axis === 'x' ? 'x' : 'y' }` );
+		}
 		if ( key === 'tooltip' && p.text ) {
 			out.data[ 'data-neco-tooltip' ] = String( p.text );
 			out.data[ 'data-neco-tooltip-pos' ] =
 				p.position === 'bottom' ? 'bottom' : 'top';
+		}
+	}
+
+	const special = getItem( fx, 'special' );
+	if ( special ) {
+		motion = true;
+		const key = special.effect.split( '.' )[ 1 ];
+		const p = special.params || {};
+		out.classes.push( `neco-sp-${ key }` );
+		if ( key === 'line-draw' ) {
+			out.data[ 'data-neco-draw' ] = p.mode === 'scroll' ? 'scroll' : 'inview';
+			out.style[ '--neco-draw-dur' ] = `${ p.duration ?? 1800 }ms`;
+		} else if ( key === 'marquee' ) {
+			out.data[ 'data-neco-marquee' ] = String( p.speed ?? 80 );
+			out.style[ '--neco-mq-gap' ] = `${ p.gap ?? 48 }px`;
+			if ( p.direction === 'right' ) {
+				out.classes.push( 'is-mq-right' );
+			}
+			if ( p.pauseOnHover ) {
+				out.classes.push( 'is-mq-pause' );
+			}
+		} else if ( key === 'video' ) {
+			out.data[ 'data-neco-scroll-video' ] = String( p.length ?? 200 );
+		} else {
+			out.data[ 'data-neco-horizontal' ] = p.mobile ? 'all' : 'desktop';
 		}
 	}
 
@@ -420,6 +477,33 @@ export function computeOutput(
 		out.style[ '--neco-layer-color' ] = st.layered.color
 			? presetToCss( st.layered.color )
 			: 'currentColor';
+	}
+	if ( st.pattern?.kind ) {
+		out.classes.push( 'neco-st-pattern', `is-pattern-${ st.pattern.kind }` );
+		out.style[ '--neco-pat-a' ] = presetToCss(
+			st.pattern.a || 'rgba(0,0,0,0.08)'
+		);
+		out.style[ '--neco-pat-b' ] = presetToCss( st.pattern.b || 'transparent' );
+		out.style[ '--neco-pat-size' ] = `${ st.pattern.size ?? 24 }px`;
+	}
+	if ( st.divider?.shape && data.dividers?.[ st.divider.shape ] ) {
+		const svg = encodeURIComponent(
+			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="${
+				data.dividers[ st.divider.shape ]
+			}"/></svg>`
+		);
+		out.classes.push(
+			'neco-st-divider',
+			`is-divider-${ st.divider.position || 'bottom' }`
+		);
+		if ( st.divider.flip ) {
+			out.classes.push( 'is-divider-flip' );
+		}
+		out.style[ '--neco-div-mask' ] = `url("data:image/svg+xml,${ svg }")`;
+		out.style[ '--neco-div-color' ] = presetToCss(
+			st.divider.color || 'var(--wp--preset--color--base, #fff)'
+		);
+		out.style[ '--neco-div-h' ] = `${ st.divider.height ?? 60 }px`;
 	}
 	if ( st.blend && st.blend !== 'normal' ) {
 		out.classes.push( 'neco-st-blend' );

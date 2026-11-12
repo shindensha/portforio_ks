@@ -87,7 +87,22 @@ final class Fx {
 		'pin'        => 'pn',
 		'click'      => 'ck',
 		'count'      => 'ct',
+		'special'    => 'sp',
 	);
+
+	/** Shaped edges: SVG paths in a 1440 × 100 box (drawn as a mask; the filled part is the shape). */
+	public const DIVIDERS = array(
+		'wave'     => 'M0 60 C240 100 480 100 720 60 S1200 20 1440 60 V100 H0Z',
+		'curve'    => 'M0 100 Q720 0 1440 100Z',
+		'tilt'     => 'M0 100 L1440 0 V100Z',
+		'triangle' => 'M0 100 L720 0 L1440 100Z',
+		'zigzag'   => 'M0 100 L0 60 L120 20 L240 60 L360 20 L480 60 L600 20 L720 60 L840 20 L960 60 L1080 20 L1200 60 L1320 20 L1440 60 V100Z',
+		'arch'     => 'M0 100 V40 Q720 -40 1440 40 V100Z',
+		'steps'    => 'M0 100 V70 H360 V40 H720 V70 H1080 V40 H1440 V100Z',
+	);
+
+	/** Effects of the "special" group (one per block): SVG drawing, marquee, scroll video, horizontal section. */
+	public const SPECIAL = array( 'svg.line-draw', 'text.marquee', 'scroll.video', 'scroll.horizontal' );
 
 	/** Entrances whose CSS lives in a block style (text and decoration or image and text move separately). */
 	public const BLOCK_REVEALS = array( 'heading', 'cover' );
@@ -259,6 +274,10 @@ final class Fx {
 					)
 				) ?? 1600 ),
 			);
+		}
+
+		if ( in_array( $effect_id, self::SPECIAL, true ) ) {
+			return $this->special( $effect_id, $effect, $params, Sanitizer::id( $item['id'] ?? '' ) ?? 'sp' );
 		}
 
 		switch ( $prefix ) {
@@ -559,6 +578,42 @@ final class Fx {
 						) ?? 10 ),
 					);
 				}
+				if ( 'lens' === $key ) {
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'lens'   => array(
+							'zoom' => (float) ( Sanitizer::number( $params['zoom'] ?? 2, array( 'min' => 1.5, 'max' => 5 ) ) ?? 2 ),
+							'size' => (int) ( Sanitizer::number( $params['size'] ?? 160, array( 'min' => 60, 'max' => 400, 'integer' => true ) ) ?? 160 ),
+						),
+					);
+				}
+				if ( 'magnetic' === $key ) {
+					return array(
+						'group'    => 'hover',
+						'id'       => $id,
+						'key'      => $key,
+						'effect'   => $effect,
+						'scale'    => null,
+						'lift'     => null,
+						'magnetic' => (float) ( Sanitizer::number( $params['strength'] ?? 0.35, array( 'min' => 0.05, 'max' => 1 ) ) ?? 0.35 ),
+					);
+				}
+				if ( 'flip' === $key ) {
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'axis'   => Sanitizer::enum( $params['axis'] ?? 'y', array( 'x', 'y' ) ) ?? 'y',
+					);
+				}
 				if ( 'swap' === $key ) {
 					$url = Sanitizer::url( $params['url'] ?? '' );
 					if ( null === $url || '' === $url ) {
@@ -616,6 +671,46 @@ final class Fx {
 				);
 		}
 		return null;
+	}
+
+	/**
+	 * Normalize an effect of the "special" group.
+	 *
+	 * @param string              $effect_id Effect id.
+	 * @param array<string,mixed> $effect    Definition.
+	 * @param array<string,mixed> $params    Parameters.
+	 * @param string              $id        Item id.
+	 * @return array<string,mixed>
+	 */
+	private function special( string $effect_id, array $effect, array $params, string $id ): array {
+		$base = array(
+			'group'  => 'special',
+			'id'     => $id,
+			'key'    => substr( $effect_id, strpos( $effect_id, '.' ) + 1 ),
+			'effect' => $effect,
+		);
+		switch ( $effect_id ) {
+			case 'svg.line-draw':
+				return $base + array(
+					'duration' => (int) ( Sanitizer::number( $params['duration'] ?? 1800, array( 'min' => 200, 'max' => 20000, 'integer' => true ) ) ?? 1800 ),
+					'mode'     => Sanitizer::enum( $params['mode'] ?? 'inview', array( 'inview', 'scroll' ) ) ?? 'inview',
+				);
+			case 'text.marquee':
+				return $base + array(
+					'speed'     => (int) ( Sanitizer::number( $params['speed'] ?? 80, array( 'min' => 5, 'max' => 2000, 'integer' => true ) ) ?? 80 ),
+					'gap'       => (int) ( Sanitizer::number( $params['gap'] ?? 48, array( 'min' => 0, 'max' => 600, 'integer' => true ) ) ?? 48 ),
+					'direction' => Sanitizer::enum( $params['direction'] ?? 'left', array( 'left', 'right' ) ) ?? 'left',
+					'pause'     => true === ( $params['pauseOnHover'] ?? false ),
+				);
+			case 'scroll.video':
+				return $base + array(
+					'length' => (int) ( Sanitizer::number( $params['length'] ?? 200, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 200 ),
+				);
+			default: // scroll.horizontal.
+				return $base + array(
+					'mobile' => true === ( $params['mobile'] ?? false ),
+				);
+		}
 	}
 
 	/**
@@ -761,6 +856,33 @@ final class Fx {
 				'color'  => isset( $raw['layered']['color'] ) ? ( Sanitizer::color( $raw['layered']['color'] ) ?? 'currentColor' ) : 'currentColor',
 				'blend'  => Sanitizer::enum( $raw['layered']['blend'] ?? 'normal', self::BLEND ) ?? 'normal',
 			);
+		}
+
+		// Two-colour pattern background (dots, stripes, grid, checks, diagonal).
+		if ( isset( $raw['pattern'] ) && is_array( $raw['pattern'] ) ) {
+			$kind = Sanitizer::enum( $raw['pattern']['kind'] ?? '', array( 'dots', 'stripes', 'grid', 'checks', 'diagonal', 'waves' ) );
+			if ( null !== $kind ) {
+				$out['pattern'] = array(
+					'kind' => $kind,
+					'a'    => Sanitizer::color( $raw['pattern']['a'] ?? '' ) ?? 'rgba(0,0,0,0.08)',
+					'b'    => Sanitizer::color( $raw['pattern']['b'] ?? '' ) ?? 'transparent',
+					'size' => (int) ( Sanitizer::number( $raw['pattern']['size'] ?? 24, array( 'min' => 4, 'max' => 200, 'integer' => true ) ) ?? 24 ),
+				);
+			}
+		}
+
+		// Shaped edge (top / bottom) drawn with an SVG mask in the given colour.
+		if ( isset( $raw['divider'] ) && is_array( $raw['divider'] ) ) {
+			$shape = Sanitizer::enum( $raw['divider']['shape'] ?? '', array_keys( self::DIVIDERS ) );
+			if ( null !== $shape ) {
+				$out['divider'] = array(
+					'shape'    => $shape,
+					'position' => Sanitizer::enum( $raw['divider']['position'] ?? 'bottom', array( 'top', 'bottom', 'both' ) ) ?? 'bottom',
+					'color'    => Sanitizer::color( $raw['divider']['color'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
+					'height'   => (int) ( Sanitizer::number( $raw['divider']['height'] ?? 60, array( 'min' => 10, 'max' => 300, 'integer' => true ) ) ?? 60 ),
+					'flip'     => true === ( $raw['divider']['flip'] ?? false ),
+				);
+			}
 		}
 
 		if ( isset( $raw['mask'] ) && is_array( $raw['mask'] ) ) {

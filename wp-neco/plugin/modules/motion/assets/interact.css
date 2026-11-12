@@ -218,3 +218,66 @@
 	outline: 3px solid #fff;
 	outline-offset: 2px;
 }
+
+/* Zoom lens (M3): a magnified circle that follows the pointer over the image. */
+.neco-hv-lens {
+	position: relative;
+}
+.neco-lens {
+	position: absolute;
+	z-index: 5;
+	width: var(--neco-lens-size, 160px);
+	height: var(--neco-lens-size, 160px);
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+	background-repeat: no-repeat;
+	pointer-events: none;
+	translate: -50% -50%;
+	opacity: 0;
+	transition: opacity 0.15s ease;
+}
+.neco-hv-lens.is-neco-lens .neco-lens {
+	opacity: 1;
+}
+
+/* Magnetic (M3): moves toward the pointer. */
+.neco-hv-magnetic {
+	transition: translate 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+	translate: var(--neco-mag-x, 0) var(--neco-mag-y, 0);
+}
+
+/* Flip on hover / focus / tap (M3): the first two children are the front and the back. */
+.neco-hv-flip {
+	display: grid;
+	perspective: 1200px;
+}
+.neco-hv-flip > :nth-child(1),
+.neco-hv-flip > :nth-child(2) {
+	grid-area: 1 / 1;
+	backface-visibility: hidden;
+	transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+	margin: 0;
+}
+.neco-hv-flip.is-flip-y > :nth-child(2) {
+	transform: rotateY(180deg);
+}
+.neco-hv-flip.is-flip-x > :nth-child(2) {
+	transform: rotateX(180deg);
+}
+@media (hover: hover) {
+	.neco-hv-flip.is-flip-y:hover > :nth-child(1) { transform: rotateY(-180deg); }
+	.neco-hv-flip.is-flip-y:hover > :nth-child(2) { transform: rotateY(0); }
+	.neco-hv-flip.is-flip-x:hover > :nth-child(1) { transform: rotateX(-180deg); }
+	.neco-hv-flip.is-flip-x:hover > :nth-child(2) { transform: rotateX(0); }
+}
+.neco-hv-flip.is-flip-y:is(:focus-within, .is-flipped) > :nth-child(1) { transform: rotateY(-180deg); }
+.neco-hv-flip.is-flip-y:is(:focus-within, .is-flipped) > :nth-child(2) { transform: rotateY(0); }
+.neco-hv-flip.is-flip-x:is(:focus-within, .is-flipped) > :nth-child(1) { transform: rotateX(-180deg); }
+.neco-hv-flip.is-flip-x:is(:focus-within, .is-flipped) > :nth-child(2) { transform: rotateX(0); }
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-hv-magnetic { translate: none; }
+	.neco-hv-flip > :nth-child(1),
+	.neco-hv-flip > :nth-child(2) { transition: none; }
+}

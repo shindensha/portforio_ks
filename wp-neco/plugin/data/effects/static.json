@@ -32,7 +32,7 @@
 			"source": "new:02"
 		},
 		{
-			"status": "planned",
+			"status": "core",
 			"targets": [
 				"*"
 			],
@@ -152,7 +152,7 @@
 			"source": "new:10"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -162,12 +162,44 @@
 			"label": "境界線の形状",
 			"category": "画像・文字加工",
 			"triggers": [],
-			"params": {},
+			"params": {
+				"shape": {
+					"type": "enum",
+					"options": [
+						"wave",
+						"curve",
+						"tilt",
+						"triangle",
+						"zigzag",
+						"arch",
+						"steps"
+					],
+					"default": "wave"
+				},
+				"position": {
+					"type": "enum",
+					"options": [
+						"bottom",
+						"top",
+						"both"
+					],
+					"default": "bottom"
+				},
+				"color": {
+					"type": "color"
+				},
+				"height": {
+					"type": "number",
+					"default": 60,
+					"min": 10,
+					"max": 300
+				}
+			},
 			"reducedMotion": "none",
 			"source": "suzaku:shape"
 		},
 		{
-			"status": "planned",
+			"status": "ready",
 			"targets": [
 				"*"
 			],
@@ -177,7 +209,32 @@
 			"label": "2色パターン背景",
 			"category": "画像・文字加工",
 			"triggers": [],
-			"params": {},
+			"params": {
+				"kind": {
+					"type": "enum",
+					"options": [
+						"dots",
+						"stripes",
+						"grid",
+						"checks",
+						"diagonal",
+						"waves"
+					],
+					"default": "dots"
+				},
+				"a": {
+					"type": "color"
+				},
+				"b": {
+					"type": "color"
+				},
+				"size": {
+					"type": "number",
+					"default": 24,
+					"min": 4,
+					"max": 200
+				}
+			},
 			"reducedMotion": "none",
 			"source": "suzaku:backgroundPattern"
 		}
