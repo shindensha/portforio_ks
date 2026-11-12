@@ -1,0 +1,64 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/mega-menu",
+	"version": "0.1.0",
+	"title": "WP-NECO メガメニュー",
+	"category": "neco",
+	"icon": "menu-alt3",
+	"description": "ヘッダーに置くボタンと、開くと広がる大きなパネル（中には列・リンク・画像など自由にブロックを置けます）。マウスを重ねる／クリックで開き、Esc で閉じます。",
+	"keywords": [
+		"mega menu",
+		"menu",
+		"navigation",
+		"メガメニュー",
+		"メニュー",
+		"ナビ"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		},
+		"trigger": {
+			"type": "string",
+			"enum": [
+				"hover",
+				"click"
+			],
+			"default": "hover"
+		},
+		"width": {
+			"type": "string",
+			"enum": [
+				"full",
+				"auto"
+			],
+			"default": "full"
+		},
+		"panelId": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"interactivity": true,
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"spacing": {
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

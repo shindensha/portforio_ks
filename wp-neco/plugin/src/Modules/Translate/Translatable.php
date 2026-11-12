@@ -147,6 +147,7 @@ final class Translatable {
 				'suffix'   => 'text',
 				'fallback' => 'text',
 			),
+			'neco/mega-menu'      => array( 'label' => 'rich' ),
 			// Blocks without own text: declared so they are not reported as skipped.
 			'neco/filter-list'    => array(),
 			'neco/conditional'    => array(),

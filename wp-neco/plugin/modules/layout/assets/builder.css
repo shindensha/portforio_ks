@@ -1,0 +1,97 @@
+/*
+ * WP-NECO header / footer builder (design §7.8.5): rows with left / center / right slots
+ * (header) and footer columns, plus per-device visibility of any block.
+ */
+.neco-hrow {
+	display: grid !important;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s, 1rem);
+}
+
+.neco-hrow > .neco-hslot {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--wp--preset--spacing--s, 1rem);
+	min-width: 0;
+	margin: 0 !important;
+}
+
+.neco-hrow > .neco-hslot--left {
+	justify-content: flex-start;
+}
+
+.neco-hrow > .neco-hslot--center {
+	justify-content: center;
+}
+
+.neco-hrow > .neco-hslot--right {
+	justify-content: flex-end;
+}
+
+/* Rows whose center slot is empty: left and right share the width. */
+.neco-hrow.is-no-center {
+	grid-template-columns: auto 1fr;
+}
+
+.neco-hrow.is-no-center > .neco-hslot--center {
+	display: none;
+}
+
+.neco-hrow--top,
+.neco-hrow--bottom {
+	font-size: var(--wp--preset--font-size--s, 0.875rem);
+}
+
+.neco-hrow--top {
+	padding-block: 0.35rem;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.neco-hrow--bottom {
+	padding-block: 0.35rem;
+	border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* Footer columns. */
+.neco-fcols {
+	display: grid !important;
+	grid-template-columns: repeat(var(--neco-fcols, 3), minmax(0, 1fr));
+	gap: var(--wp--preset--spacing--l, 2rem);
+	align-items: start;
+}
+
+.neco-fcols > * {
+	margin: 0 !important;
+}
+
+@media (max-width: 781px) {
+	.neco-hrow {
+		grid-template-columns: auto 1fr;
+	}
+
+	.neco-hrow > .neco-hslot--center:empty {
+		display: none;
+	}
+
+	.neco-fcols {
+		grid-template-columns: 1fr;
+	}
+
+	.neco-hide-mobile {
+		display: none !important;
+	}
+}
+
+@media (min-width: 782px) {
+	.neco-hide-desktop {
+		display: none !important;
+	}
+}
+
+/* Editor: show hidden items faintly instead of removing them. */
+.editor-styles-wrapper .neco-hide-mobile,
+.editor-styles-wrapper .neco-hide-desktop {
+	opacity: 0.45;
+}

@@ -21,6 +21,9 @@ import {
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useEntityProp } from '@wordpress/core-data';
+import { BuilderPanel } from './builder';
+import { LanguageNavPanel } from './language-nav';
+import './editor.css';
 
 const config = ( window as any ).necoLayout || {
 	canEditPage: false,
@@ -42,6 +45,53 @@ const SHOW_HIDE = [
 	{ value: 'show', label: __( '表示する', 'wp-neco' ) },
 	{ value: 'hide', label: __( '表示しない', 'wp-neco' ) },
 ];
+
+/** This page's own header / footer part (conditional header, design §7.8.5). */
+function PartPicker( {
+	area,
+	value,
+	onChange,
+}: {
+	area: 'header' | 'footer';
+	value: string;
+	onChange: ( v: string ) => void;
+} ) {
+	const parts = useSelect(
+		( select: any ) =>
+			(
+				select( 'core' ).getEntityRecords( 'postType', 'wp_template_part', {
+					per_page: -1,
+				} ) || []
+			).filter( ( p: any ) => p.area === area ),
+		[ area ]
+	);
+	if ( parts.length < 2 ) {
+		return null;
+	}
+	return (
+		<SelectControl
+			__nextHasNoMarginBottom
+			__next40pxDefaultSize
+			label={
+				area === 'header'
+					? __( 'このページのヘッダーの種類', 'wp-neco' )
+					: __( 'このページのフッターの種類', 'wp-neco' )
+			}
+			value={ value }
+			options={ [
+				{
+					value: '',
+					label: __( 'ルール・テンプレートに従う', 'wp-neco' ),
+				},
+				...parts.map( ( p: any ) => ( {
+					value: p.slug,
+					label: p.title?.rendered || p.slug,
+				} ) ),
+			] }
+			onChange={ onChange }
+		/>
+	);
+}
 
 function PageDisplayPanel() {
 	const { postType, isViewable } = useSelect( ( select: any ) => {
@@ -159,6 +209,16 @@ function PageDisplayPanel() {
 				value={ display.footer ?? 'inherit' }
 				options={ SHOW_HIDE }
 				onChange={ ( value: string ) => set( 'footer', value ) }
+			/>
+			<PartPicker
+				area="header"
+				value={ meta._neco_header_part || '' }
+				onChange={ ( v ) => setMeta( { ...meta, _neco_header_part: v } ) }
+			/>
+			<PartPicker
+				area="footer"
+				value={ meta._neco_footer_part || '' }
+				onChange={ ( v ) => setMeta( { ...meta, _neco_footer_part: v } ) }
 			/>
 			{ headerHidden && (
 				<p className="description">
@@ -328,11 +388,18 @@ interface HeaderSettings {
 	hideOnScroll?: '' | 'mobile' | 'all';
 }
 
-function useIsHeaderRoot( clientId: string, className?: string ): boolean {
+function useAreaRoot(
+	clientId: string,
+	className?: string
+): 'header' | 'footer' | null {
 	return useSelect(
 		( select: any ) => {
-			if ( ( className || '' ).split( ' ' ).includes( 'neco-header' ) ) {
-				return true;
+			const cls = ( className || '' ).split( ' ' );
+			if ( cls.includes( 'neco-header' ) ) {
+				return 'header';
+			}
+			if ( cls.includes( 'neco-footer' ) ) {
+				return 'footer';
 			}
 			const editor = select( 'core/editor' );
 			const blockEditor = select( 'core/block-editor' );
@@ -342,28 +409,41 @@ function useIsHeaderRoot( clientId: string, className?: string ): boolean {
 				blockEditor.getBlockParents( clientId ).length === 0
 			) {
 				const area = editor.getEditedPostAttribute?.( 'area' );
-				return area === 'header';
+				return area === 'header' || area === 'footer' ? area : null;
 			}
 			// Inside a template: group directly under a header template part.
 			const parents: string[] = blockEditor.getBlockParents( clientId );
 			const parentId = parents[ parents.length - 1 ];
 			if ( ! parentId ) {
-				return false;
+				return null;
 			}
 			const parent = blockEditor.getBlock( parentId );
-			return (
-				parent?.name === 'core/template-part' &&
-				parent?.attributes?.area === 'header'
-			);
+			const area = parent?.attributes?.area;
+			return parent?.name === 'core/template-part' &&
+				( area === 'header' || area === 'footer' )
+				? area
+				: null;
 		},
 		[ clientId, className ]
 	);
 }
 
 function HeaderPanel( { clientId, attributes, setAttributes }: any ) {
-	const isHeader = useIsHeaderRoot( clientId, attributes.className );
-	if ( ! isHeader ) {
+	const area = useAreaRoot( clientId, attributes.className );
+	if ( ! area ) {
 		return null;
+	}
+	if ( area === 'footer' ) {
+		return (
+			<InspectorControls>
+				<PanelBody
+					title={ __( 'フッターの配置（WP-NECO）', 'wp-neco' ) }
+					initialOpen
+				>
+					<BuilderPanel clientId={ clientId } kind="footer" />
+				</PanelBody>
+			</InspectorControls>
+		);
 	}
 	const settings: HeaderSettings = attributes.necoHeader || {};
 	const set = ( patch: Partial< HeaderSettings > ) => {
@@ -382,8 +462,14 @@ function HeaderPanel( { clientId, attributes, setAttributes }: any ) {
 	return (
 		<InspectorControls>
 			<PanelBody
-				title={ __( 'ヘッダーの動き（WP-NECO）', 'wp-neco' ) }
+				title={ __( 'ヘッダーの配置（WP-NECO）', 'wp-neco' ) }
 				initialOpen
+			>
+				<BuilderPanel clientId={ clientId } kind="header" />
+			</PanelBody>
+			<PanelBody
+				title={ __( 'ヘッダーの動き（WP-NECO）', 'wp-neco' ) }
+				initialOpen={ false }
 			>
 				<ToggleControl
 					__nextHasNoMarginBottom
@@ -439,6 +525,14 @@ function HeaderPanel( { clientId, attributes, setAttributes }: any ) {
 
 const withHeaderPanel = createHigherOrderComponent(
 	( BlockEdit: any ) => ( props: any ) => {
+		if ( props.name === 'core/navigation' && props.isSelected ) {
+			return (
+				<Fragment>
+					<BlockEdit { ...props } />
+					<LanguageNavPanel { ...props } />
+				</Fragment>
+			);
+		}
 		if (
 			props.name !== 'core/group' ||
 			! props.isSelected ||

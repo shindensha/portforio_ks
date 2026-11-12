@@ -1,0 +1,96 @@
+/* WP-NECO メガメニュー. */
+.wp-block-neco-mega-menu {
+	position: static;
+}
+
+.wp-block-neco-mega-menu.is-width-auto {
+	position: relative;
+}
+
+.neco-mega__toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.4em 0.2em;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.neco-mega__caret {
+	font-size: 0.75em;
+	transition: rotate 0.2s ease;
+}
+
+.wp-block-neco-mega-menu.is-open .neco-mega__caret {
+	rotate: 180deg;
+}
+
+.neco-mega__panel {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	z-index: 50;
+	display: none;
+	padding: var(--wp--preset--spacing--l, 2rem) max(var(--wp--style--root--padding-left, 1rem), calc((100% - var(--wp--style--global--wide-size, 1200px)) / 2));
+	background: var(--wp--preset--color--base, #fff);
+	color: var(--wp--preset--color--contrast, #1e1e1e);
+	box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+.wp-block-neco-mega-menu.is-width-auto .neco-mega__panel {
+	right: auto;
+	min-width: 18rem;
+	padding: var(--wp--preset--spacing--m, 1.25rem);
+	border-radius: var(--wp--custom--radius--m, 10px);
+}
+
+/* Open: by the store, or (before / without JavaScript) on hover and keyboard focus. */
+.wp-block-neco-mega-menu.is-open .neco-mega__panel,
+.wp-block-neco-mega-menu:not(.is-neco-ready):is(:hover, :focus-within) .neco-mega__panel {
+	display: block !important;
+	animation: neco-mega-in 0.18s ease both;
+}
+
+.neco-mega__panel[hidden] {
+	display: none;
+}
+
+/* The header must be the panel's reference for the full-width panel. */
+.neco-header:not(.neco-header--sticky) {
+	position: relative;
+}
+
+@media (max-width: 781px) {
+	.neco-mega__panel,
+	.wp-block-neco-mega-menu.is-width-auto .neco-mega__panel {
+		position: static;
+		min-width: 0;
+		padding: 0.75rem 0 0.75rem 0.75rem;
+		box-shadow: none;
+		background: transparent;
+		color: inherit;
+	}
+}
+
+@keyframes neco-mega-in {
+	from { opacity: 0; transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-mega-menu .neco-mega__panel { animation: none; }
+}
+
+/* Editor. */
+.wp-block-neco-mega-menu.is-editing .neco-mega__panel {
+	position: relative;
+	display: none;
+	outline: 1px dashed rgba(56, 88, 233, 0.4);
+}
+
+.wp-block-neco-mega-menu.is-editing.is-open .neco-mega__panel {
+	display: block;
+}
