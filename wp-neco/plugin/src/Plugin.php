@@ -20,6 +20,7 @@ use WPNeco\Core\Rest\ModulesController;
 use WPNeco\Core\Rest\SettingsController;
 use WPNeco\Core\Rest\SiteController;
 use WPNeco\Core\Security\Caps;
+use WPNeco\Core\Security\ClientEditor;
 use WPNeco\Core\Security\Secrets;
 use WPNeco\Core\Settings\PageMeta;
 use WPNeco\Core\Settings\Registry;
@@ -153,6 +154,7 @@ final class Plugin {
 		load_plugin_textdomain( 'wp-neco', false, dirname( plugin_basename( NECO_FILE ) ) . '/languages' );
 
 		$plugin->caps->hooks();
+		( new ClientEditor() )->hooks();
 		$plugin->registry->load_file( NECO_DIR . 'data/registry/core.json', 'core' );
 		$plugin->migrator->register_core();
 		$plugin->migrator->maybe_run();

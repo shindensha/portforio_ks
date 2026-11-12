@@ -29,6 +29,7 @@ const scriptEntries = {
 	'motion-editor': path.resolve( __dirname, 'packages/motion-editor/src/index.tsx' ),
 	'studio-editor': path.resolve( __dirname, 'packages/studio-editor/src/index.tsx' ),
 	'layout-editor': path.resolve( __dirname, 'packages/layout-editor/src/index.tsx' ),
+	'blocks-editor': path.resolve( __dirname, 'packages/blocks-editor/src/index.ts' ),
 };
 const moduleEntries = {
 	'motion-runtime': path.resolve( __dirname, 'packages/motion/src/runtime.ts' ),

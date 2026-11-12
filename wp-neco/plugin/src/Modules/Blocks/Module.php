@@ -25,6 +25,9 @@ final class Module extends BaseModule {
 		'table' => 'table',
 	);
 
+	/** Core blocks that accept a vertical writing direction (F09). */
+	public const WRITING_MODE_BLOCKS = array( 'core/paragraph', 'core/heading' );
+
 	/**
 	 * Register the module’s features.
 	 */
@@ -32,6 +35,77 @@ final class Module extends BaseModule {
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_filter( 'block_categories_all', array( self::class, 'category' ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_previews' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
+		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
+		add_filter( 'register_block_type_args', array( self::class, 'writing_mode_attribute' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'render_writing_mode' ), 10, 2 );
+		$this->plugin->assets()->register_feature(
+			'blocks:vertical',
+			array(
+				'style'   => $this->url() . 'assets/vertical.css',
+				'version' => NECO_VERSION,
+			)
+		);
+	}
+
+	/**
+	 * Editor extensions of core blocks (writing direction, …).
+	 */
+	public function enqueue_editor(): void {
+		$asset_file = NECO_DIR . 'build/blocks-editor.asset.php';
+		if ( ! is_readable( $asset_file ) ) {
+			return;
+		}
+		$asset = require $asset_file;
+		wp_enqueue_script( 'neco-blocks-editor', NECO_URL . 'build/blocks-editor.js', $asset['dependencies'] ?? array(), $asset['version'] ?? NECO_VERSION, true );
+		wp_set_script_translations( 'neco-blocks-editor', 'wp-neco', NECO_DIR . 'languages' );
+	}
+
+	/**
+	 * Styles of the core block extensions inside the editor canvas.
+	 */
+	public function enqueue_canvas_styles(): void {
+		if ( is_admin() ) {
+			wp_enqueue_style( 'neco-blocks-vertical', $this->url() . 'assets/vertical.css', array(), NECO_VERSION );
+		}
+	}
+
+	/**
+	 * Declare necoWritingMode on paragraphs and headings (F09, design §7.3.5).
+	 *
+	 * @param array<string,mixed> $args Block type arguments.
+	 * @param string              $name Block name.
+	 * @return array<string,mixed>
+	 */
+	public static function writing_mode_attribute( array $args, string $name ): array {
+		if ( in_array( $name, self::WRITING_MODE_BLOCKS, true ) && ! isset( $args['attributes']['necoWritingMode'] ) ) {
+			$args['attributes']                    = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
+			$args['attributes']['necoWritingMode'] = array(
+				'type' => 'string',
+				'enum' => array( 'vertical-rl' ),
+			);
+		}
+		return $args;
+	}
+
+	/**
+	 * Vertical paragraphs and headings get their class when rendering; the saved HTML is unchanged.
+	 *
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function render_writing_mode( $html, array $block ): string {
+		$html = (string) $html;
+		if ( '' === $html || ! in_array( $block['blockName'] ?? '', self::WRITING_MODE_BLOCKS, true ) || 'vertical-rl' !== ( $block['attrs']['necoWritingMode'] ?? '' ) ) {
+			return $html;
+		}
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		if ( ! $processor->next_tag() ) {
+			return $html;
+		}
+		$processor->add_class( 'neco-vertical' );
+		$this->plugin->assets()->use( 'blocks:vertical' );
+		return $processor->get_updated_html();
 	}
 
 	/**

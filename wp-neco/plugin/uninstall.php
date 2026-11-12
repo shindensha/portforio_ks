@@ -33,6 +33,9 @@ foreach ( array( 'neco_log' ) as $neco_table ) {
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time uninstall of a fixed plugin table; no result is cached.
 }
 
+// Roles added by WP-NECO.
+remove_role( 'neco_client_editor' );
+
 // Capabilities.
 foreach ( wp_roles()->roles as $neco_role_name => $neco_role ) {
 	$neco_role_object = get_role( $neco_role_name );

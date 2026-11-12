@@ -40,5 +40,15 @@ final class EditorAssets {
 			true
 		);
 		wp_set_script_translations( self::HANDLE, 'wp-neco', NECO_DIR . 'languages' );
+		wp_add_inline_script(
+			self::HANDLE,
+			'window.necoClientEditor = ' . wp_json_encode(
+				array(
+					// Producers can open posts for client editors (D-19).
+					'canProduce' => ! \WPNeco\Core\Security\ClientEditor::is_client() && current_user_can( 'edit_others_posts' ),
+				)
+			) . ';',
+			'before'
+		);
 	}
 }

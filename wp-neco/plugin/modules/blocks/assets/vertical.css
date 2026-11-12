@@ -1,0 +1,45 @@
+/*
+ * F09 縦書き (design §7.3.5). Paragraphs and headings with necoWritingMode "vertical-rl".
+ * The block keeps its tag; lines run top to bottom, right to left. On narrow screens the text
+ * never pushes the page sideways: the block scrolls inside its own box.
+ */
+
+.neco-vertical {
+	writing-mode: vertical-rl;
+	text-orientation: mixed;
+	line-break: strict;
+	word-break: normal;
+	overflow-wrap: anywhere;
+	/* Height of one column (the inline size in vertical writing). */
+	inline-size: auto;
+	max-inline-size: var(--neco-vertical-height, min(32em, 80svh));
+	max-block-size: 100%;
+	max-width: 100%;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	margin-inline: 0;
+	text-align: start;
+	/* Vertical text keeps its own box: following blocks start below it. */
+	box-sizing: border-box;
+}
+
+/* Western digits of up to two characters stand upright (縦中横). */
+.neco-vertical .neco-tcy {
+	text-combine-upright: all;
+}
+
+/* Editor: the setting is kept but the block is shown horizontally while typing. */
+.neco-vertical-input-horizontal {
+	writing-mode: horizontal-tb;
+	outline: 1px dashed rgba(56, 88, 233, 0.4);
+	outline-offset: 2px;
+}
+
+.neco-vertical-input-horizontal::before {
+	content: "縦書き（入力中は横書き表示）";
+	display: block;
+	margin-block-end: 4px;
+	color: #757575;
+	font-size: 11px;
+	line-height: 1.4;
+}

@@ -9,7 +9,10 @@ import {
 	registerNecoId,
 } from './neco-id';
 
+import { registerClientEditorPanel } from './client-editor';
+
 registerNecoId();
+registerClientEditorPanel();
 
 let registryPromise: Promise< unknown > | null = null;
 
