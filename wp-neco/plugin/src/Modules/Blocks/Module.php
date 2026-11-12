@@ -22,7 +22,8 @@ final class Module extends BaseModule {
 
 	/** Block folder => module that registers it (when not this one). */
 	public const OWNERS = array(
-		'table' => 'table',
+		'table'   => 'table',
+		'ad-slot' => 'ads',
 	);
 
 	/** Core blocks that accept a vertical writing direction (F09). */

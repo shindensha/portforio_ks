@@ -2,8 +2,8 @@
 	"id": "ads",
 	"name": "Ads",
 	"label": "広告",
-	"description": "広告の登録、広告枠ブロック、ルールによる自動挿入。",
-	"version": "0.1.0",
+	"description": "広告の登録（AdSense・広告コード）、広告枠ブロック、ルールによる自動挿入。",
+	"version": "0.2.0",
 	"schema": 1,
 	"stage": "M3",
 	"requires": [
@@ -16,7 +16,9 @@
 		"neco_manage_ads",
 		"neco_place_ads"
 	],
-	"rest": [],
+	"rest": [
+		"ads"
+	],
 	"cron": [],
 	"externalHosts": [],
 	"settings": ""

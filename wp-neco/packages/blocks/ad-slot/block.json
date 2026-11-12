@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/ad-slot",
+	"version": "0.1.0",
+	"title": "WP-NECO 広告枠",
+	"category": "neco",
+	"icon": "megaphone",
+	"description": "「WP-NECO → 広告」で登録した広告を表示します。エディターでは広告のコードを実行せず、枠だけを表示します。",
+	"keywords": [
+		"ad",
+		"ads",
+		"adsense",
+		"広告",
+		"アドセンス",
+		"PR"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"adId": {
+			"type": "number",
+			"default": 0
+		},
+		"auto": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full",
+			"center"
+		],
+		"spacing": {
+			"margin": true
+		},
+		"customClassName": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}
