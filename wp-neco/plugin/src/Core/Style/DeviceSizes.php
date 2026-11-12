@@ -147,7 +147,7 @@ final class DeviceSizes {
 			if ( empty( $by_target[ $target ] ) ) {
 				continue;
 			}
-			$found = 'img' === $target ? $processor->next_tag( 'img' ) : $processor->next_tag();
+			$found = 'img' === $target ? $processor->next_tag( array( 'tag_name' => 'IMG' ) ) : $processor->next_tag();
 			if ( ! $found ) {
 				continue;
 			}

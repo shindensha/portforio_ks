@@ -24,12 +24,13 @@ final class Secrets {
 
 	/** True when the dedicated constant is used instead of the WordPress salts. */
 	public function uses_dedicated_key(): bool {
-		return defined( 'NECO_SECRET_KEY' ) && is_string( NECO_SECRET_KEY ) && strlen( NECO_SECRET_KEY ) >= 32;
+		$key = defined( 'NECO_SECRET_KEY' ) ? constant( 'NECO_SECRET_KEY' ) : null;
+		return is_string( $key ) && strlen( $key ) >= 32;
 	}
 
 	private function key_material(): string {
 		if ( $this->uses_dedicated_key() ) {
-			return (string) NECO_SECRET_KEY;
+			return (string) constant( 'NECO_SECRET_KEY' );
 		}
 		$auth = defined( 'AUTH_KEY' ) ? (string) AUTH_KEY : '';
 		$salt = defined( 'SECURE_AUTH_SALT' ) ? (string) SECURE_AUTH_SALT : '';

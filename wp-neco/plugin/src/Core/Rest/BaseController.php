@@ -32,7 +32,7 @@ abstract class BaseController {
 	 * @param array<string,mixed> $args       Argument schema.
 	 */
 	protected function route( string $route, string $methods, callable $callback, callable $permission, array $args = array() ): void {
-		if ( '__return_true' === $permission || ( is_array( $permission ) && '__return_true' === ( $permission[1] ?? '' ) ) ) {
+		if ( '__return_true' === $permission || ( is_array( $permission ) && '__return_true' === $permission[1] ) ) {
 			_doing_it_wrong( __METHOD__, 'WP-NECO routes need a real permission callback.', '0.1.0' );
 			return;
 		}

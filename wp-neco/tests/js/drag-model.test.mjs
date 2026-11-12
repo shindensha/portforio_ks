@@ -7,6 +7,11 @@ const tokens = [
 	{ slug: 'm', name: 'M', px: 24 },
 	{ slug: 'l', name: 'L', px: 40 },
 ];
+
+test( 'numeric spacing slugs use WordPress CSS variable names', () => {
+	assert.equal( M.cssValue( 'var:preset|spacing|2xl' ), 'var(--wp--preset--spacing--2-xl)' );
+	assert.equal( M.cssValue( 'var:preset|spacing|3xl' ), 'var(--wp--preset--spacing--3-xl)' );
+} );
 const specs = M.specsFor( 'core/group', { padding: true, margin: true } );
 const top = specs.find( ( s ) => s.key === 'paddingTop' );
 

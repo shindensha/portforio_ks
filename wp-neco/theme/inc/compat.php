@@ -9,6 +9,22 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Navigation in WP 7.1 wraps page-list items in its own UL. Keep the page-list's
+ * wrapper for standalone lists, but return only its items in navigation context.
+ */
+add_filter(
+	'render_block_core/page-list',
+	static function ( string $html, array $parsed, WP_Block $block ): string {
+		if ( ! array_key_exists( 'showSubmenuIcon', $block->context ) ) {
+			return $html;
+		}
+		return (string) preg_replace( '~^\s*<ul\b[^>]*>(.*)</ul>\s*$~s', '$1', $html );
+	},
+	10,
+	3
+);
+
+/**
  * Whether the WP-NECO plugin is active.
  */
 function neco_theme_has_core(): bool {

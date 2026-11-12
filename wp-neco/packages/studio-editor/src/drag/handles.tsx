@@ -17,6 +17,7 @@ import { useSelect, dispatch, select } from '@wordpress/data';
 import { useSettings } from '@wordpress/block-editor';
 import {
 	changesFor,
+	cssValue,
 	CSS_PROPERTY,
 	describe,
 	snap,
@@ -82,7 +83,7 @@ export function measureTokens(
 	const tokens = raw
 		.filter( ( item ) => item && item.slug )
 		.map( ( item ) => {
-			probe.style.width = `var(--wp--preset--spacing--${ item.slug })`;
+			probe.style.width = cssValue( `var:preset|spacing|${ item.slug }` );
 			return {
 				slug: String( item.slug ),
 				name: String( item.name || item.slug ),

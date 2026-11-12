@@ -181,7 +181,7 @@ final class EmbedController extends BaseController {
 			'og:image'       => 'image',
 			'og:site_name'   => 'siteName',
 		);
-		while ( $processor->next_tag( 'meta' ) ) {
+		while ( $processor->next_tag( array( 'tag_name' => 'META' ) ) ) {
 			$key     = strtolower( (string) ( $processor->get_attribute( 'property' ) ?? $processor->get_attribute( 'name' ) ?? '' ) );
 			$content = $processor->get_attribute( 'content' );
 			if ( isset( $map[ $key ] ) && is_string( $content ) && '' === $out[ $map[ $key ] ] ) {

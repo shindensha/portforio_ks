@@ -375,7 +375,8 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 /** CSS form of a stored value, for live previews in the editor. */
 export function cssValue( value: string ): string {
 	const match = /^var:preset\|spacing\|([a-z0-9-]+)$/.exec( value );
-	return match ? `var(--wp--preset--spacing--${ match[ 1 ] })` : value;
+	const slug = match?.[ 1 ].replace( /([0-9])([a-z])/g, '$1-$2' );
+	return match ? `var(--wp--preset--spacing--${ slug })` : value;
 }
 
 export const CSS_PROPERTY: Record< SizeKey, string > = {

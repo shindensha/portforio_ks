@@ -18,12 +18,6 @@ final class FontsScreen {
 	public const PAGE   = 'wp-neco-fonts';
 	public const ACTION = 'neco_fonts_settings';
 
-	private UsageCollector $usage;
-
-	public function __construct( UsageCollector $usage ) {
-		$this->usage = $usage;
-	}
-
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'save' ) );
