@@ -324,6 +324,31 @@ export function BlockPanel( {
 					{ __( '調べる', 'wp-neco' ) }
 				</Button>
 				{ analysis && <InspectorResult analysis={ analysis } /> }
+				{ analysis &&
+					analysis.computed &&
+					( window as any ).necoCode && (
+						<Button
+							variant="tertiary"
+							size="compact"
+							className="neco-inspector__write"
+							onClick={ () =>
+								window.dispatchEvent(
+									new window.CustomEvent( 'neco-write-css', {
+										detail: {
+											clientId,
+											property,
+											value: analysis.computed,
+										},
+									} )
+								)
+							}
+						>
+							{ __(
+								'この値を「このブロックのCSS」に書き込む',
+								'wp-neco'
+							) }
+						</Button>
+					) }
 				{ analysis && (
 					<div className="neco-inspector__origin">
 						<h4>{ __( 'WP-NECO の出所', 'wp-neco' ) }</h4>

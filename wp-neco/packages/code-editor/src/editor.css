@@ -1,0 +1,48 @@
+/* WP-NECO CSS tools */
+.neco-code-field .CodeMirror {
+	height: auto;
+	border: 1px solid #949494;
+	border-radius: 2px;
+	font-size: 12px;
+}
+
+.neco-code-field__textarea {
+	width: 100%;
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+}
+
+.neco-code-helpers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-block: 8px;
+}
+
+.neco-code-helper {
+	display: grid;
+	gap: 10px;
+	width: 260px;
+	padding: 12px;
+}
+
+.neco-code-helper--list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	max-height: 260px;
+	overflow: auto;
+}
+
+.neco-code-helper__preview {
+	margin: 0;
+	padding: 8px;
+	background: #f0f0f0;
+	font-size: 11px;
+	white-space: pre-wrap;
+}
+
+.neco-code-helper__swatch {
+	height: 40px;
+	border-radius: 2px;
+}
