@@ -2,6 +2,8 @@
 
 開発用の記録を置く。設計書本体はリポジトリの1つ上のフォルダー（`../../WP-NECO-architecture-design-04.md`）。
 
+M2 の実装記録：[`m2-implementation-2026-11-12.md`](m2-implementation-2026-11-12.md)。
+
 PHPCS 解消と回帰検査：[`phpcs-cleanup-2026-11-12.md`](phpcs-cleanup-2026-11-12.md)。
 
 追加実装後の再検査：[`m1-recheck-2026-11-12.md`](m1-recheck-2026-11-12.md)。
