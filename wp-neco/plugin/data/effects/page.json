@@ -21,9 +21,9 @@
 			"notes": "タイムライン（scope: page）で実装。登場効果を読み込み時に指定順で再生する。"
 		},
 		{
-			"status": "planned",
+			"status": "site",
 			"targets": [
-				"*"
+				"site"
 			],
 			"cost": 1,
 			"id": "page.transition",
@@ -39,9 +39,9 @@
 			"source": "new:30"
 		},
 		{
-			"status": "planned",
+			"status": "site",
 			"targets": [
-				"*"
+				"site"
 			],
 			"cost": 1,
 			"id": "page.cursor",
@@ -57,9 +57,9 @@
 			"source": "new:F03"
 		},
 		{
-			"status": "planned",
+			"status": "site",
 			"targets": [
-				"*"
+				"site"
 			],
 			"cost": 1,
 			"id": "page.loader",

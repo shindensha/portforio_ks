@@ -134,6 +134,7 @@ final class Module extends BaseModule {
 	 */
 	public function boot(): void {
 		( new Renderer( $this->fx(), $this->plugin->assets() ) )->hooks();
+		( new SiteMotion( $this->url() ) )->hooks();
 
 		add_action(
 			'rest_api_init',
