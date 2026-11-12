@@ -4,6 +4,7 @@
  * cookies, user information or other posts.
  */
 import { select } from '@wordpress/data';
+import { blockSources, presetsFor, relatedSettings } from './extra-context';
 
 export interface ContextSection {
 	id: string;
@@ -236,10 +237,13 @@ export function diagnose( el: HTMLElement | null ): Finding[] {
  *
  * @param mode Assist mode.
  */
-export function buildContext( mode: string ): {
+export async function buildContext(
+	mode: string,
+	question = ''
+): Promise< {
 	sections: ContextSection[];
 	findings: Finding[];
-} {
+} > {
 	const be = select( 'core/block-editor' ) as any;
 	const ed = select( 'core/editor' ) as any;
 	const sections: ContextSection[] = [];
@@ -336,6 +340,25 @@ export function buildContext( mode: string ): {
 			text: pageCss.slice( 0, 6000 ),
 			on: mode === 'diagnose',
 		} );
+	}
+	// Related settings (guide), presets for the block and where its settings come from.
+	const related = relatedSettings( question );
+	if ( related ) {
+		sections.push( related );
+	}
+	if ( clientId ) {
+		const block = be.getBlock( clientId ) as BlockLike | null;
+		if ( block ) {
+			const sources = blockSources( block.attributes || {} );
+			if ( sources ) {
+				sections.push( sources );
+			}
+			const usable = await presetsFor( block.name );
+			if ( usable ) {
+				usable.on = mode !== 'diagnose';
+				sections.push( usable );
+			}
+		}
 	}
 	return { sections, findings };
 }
