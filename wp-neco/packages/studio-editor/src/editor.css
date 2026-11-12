@@ -593,3 +593,137 @@
 	border-top: 1px solid #e0e0e0;
 	padding-top: 4px;
 }
+
+/* 公開前チェック. */
+.neco-quality-sidebar {
+	padding: 16px;
+}
+.neco-quality {
+	display: grid;
+	gap: 10px;
+}
+.neco-quality__probe {
+	position: fixed;
+	left: -10000px;
+	top: 0;
+	width: 390px;
+	height: 800px;
+	overflow: hidden;
+	pointer-events: none;
+}
+.neco-quality__summary {
+	margin: 0;
+	font-weight: 600;
+}
+.neco-quality__list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.neco-quality__list li {
+	display: grid;
+	gap: 2px;
+	padding: 8px 10px;
+	border-left: 4px solid #dcdcde;
+	background: #f6f7f7;
+	font-size: 12px;
+}
+.neco-quality__list li.is-error {
+	border-left-color: #d63638;
+}
+.neco-quality__list li.is-warning {
+	border-left-color: #dba617;
+}
+.neco-quality__list li.is-info {
+	border-left-color: #72aee6;
+}
+
+/* 猫ナビ・ガイド. */
+.neco-guide {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 100000;
+	display: flex;
+	align-items: flex-end;
+	gap: 10px;
+	pointer-events: none;
+}
+.neco-guide > * {
+	pointer-events: auto;
+}
+.neco-guide__cat {
+	width: 56px;
+	height: 56px;
+	padding: 4px;
+	border: 0;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+	cursor: pointer;
+}
+.neco-guide__cat:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+	outline-offset: 2px;
+}
+.neco-cat {
+	width: 100%;
+	height: 100%;
+}
+.neco-guide__bubble,
+.neco-guide__task {
+	max-width: 300px;
+	padding: 12px 14px;
+	border-radius: 12px 12px 2px 12px;
+	background: #fff;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+	font-size: 13px;
+	line-height: 1.6;
+}
+.neco-guide__bubble p {
+	margin: 6px 0;
+}
+.neco-guide__progress {
+	color: #757575;
+	font-size: 11px;
+}
+.neco-guide__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 6px;
+}
+.neco-guide__ok {
+	color: #008a20;
+	font-weight: 600;
+}
+.neco-guide__task ol {
+	margin: 6px 0 0 1.2em;
+	padding: 0;
+}
+.neco-guide__task li.is-done {
+	color: #008a20;
+	text-decoration: line-through;
+}
+.neco-guide__ring {
+	position: fixed;
+	z-index: 99999;
+	border: 3px solid #f6a623;
+	border-radius: 8px;
+	box-shadow: 0 0 0 4000px rgba(0, 0, 0, 0.08);
+	pointer-events: none;
+	animation: neco-ring 1.2s ease-in-out infinite;
+}
+@keyframes neco-ring {
+	50% { border-color: #f6d55c; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.neco-guide__ring { animation: none; }
+}
+.neco-search__help {
+	margin: 4px 0 0;
+	color: #6b4f00;
+	font-size: 12px;
+}

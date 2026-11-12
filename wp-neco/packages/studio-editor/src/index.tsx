@@ -3,7 +3,11 @@
  */
 import { __ } from '@wordpress/i18n';
 import { registerPlugin } from '@wordpress/plugins';
-import { PluginSidebar, PluginSidebarMoreMenuItem } from '@wordpress/editor';
+import {
+	PluginPrePublishPanel,
+	PluginSidebar,
+	PluginSidebarMoreMenuItem,
+} from '@wordpress/editor';
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { Fragment, useMemo } from '@wordpress/element';
@@ -22,6 +26,8 @@ import { startQuickInserter } from './quick-inserter';
 import { startDragAdjust } from './drag';
 import { selectFromUrl } from './select-from-url';
 import { DualPreview, ModeSwitch } from './dual-preview';
+import { QualityPanel } from './quality-panel';
+import { GuideLayer } from './guide';
 import './editor.css';
 
 function openSidebar( query: string ): void {
@@ -59,6 +65,25 @@ function StudioPlugin() {
 	return (
 		<>
 			<DualPreview />
+			<GuideLayer />
+			<PluginPrePublishPanel
+				title={ __( '公開前チェック（WP-NECO）', 'wp-neco' ) }
+				initialOpen={ false }
+			>
+				<QualityPanel compact />
+			</PluginPrePublishPanel>
+			<PluginSidebarMoreMenuItem target="neco-quality" icon="yes-alt">
+				{ __( '公開前チェック（WP-NECO）', 'wp-neco' ) }
+			</PluginSidebarMoreMenuItem>
+			<PluginSidebar
+				name="neco-quality"
+				title={ __( '公開前チェック（WP-NECO）', 'wp-neco' ) }
+				icon="yes-alt"
+			>
+				<div className="neco-quality-sidebar">
+					<QualityPanel />
+				</div>
+			</PluginSidebar>
 			<PluginSidebarMoreMenuItem
 				target="neco-settings-search"
 				icon={ searchIcon }

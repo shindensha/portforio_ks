@@ -1,6 +1,7 @@
 /**
  * Sidebar "設定を探す（WP-NECO）" (design §7.1.1).
  */
+import { helpFor } from './guide';
 import { __ } from '@wordpress/i18n';
 import {
 	Button,
@@ -136,6 +137,9 @@ function Result( {
 			</div>
 			{ def.description && (
 				<p className="neco-search__description">{ def.description }</p>
+			) }
+			{ helpFor( def.id ) && (
+				<p className="neco-search__help">💡 { helpFor( def.id ) }</p>
 			) }
 			{ target.kind === 'page' && (
 				<Button

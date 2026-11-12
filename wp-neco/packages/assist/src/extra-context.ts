@@ -82,7 +82,10 @@ export function relatedSettings( question: string ): ContextSection | null {
 		const where = def.scopes
 			.map( ( s ) => LAYERS[ s ] || s )
 			.join( '・' );
-		return `- ${ def.label }：${ def.description }（設定できる場所：${ where }。${ value }）`;
+		const help = ( ( window as any ).necoStudio?.guides?.help || {} )[ def.id ];
+		return `- ${ def.label }：${ def.description }${
+			help ? ` ${ help }` : ''
+		}（設定できる場所：${ where }。${ value }）`;
 	} );
 	return {
 		id: 'settings',
@@ -177,6 +180,27 @@ export async function presetsFor(
 					}`
 			)
 			.join( '\n' ),
+		on: true,
+	};
+}
+
+/**
+ * The guide's "やってみよう" steps for a block (data/guides/blocks.json), for the operation guide.
+ *
+ * @param blockName Block name.
+ */
+export function guideFor( blockName: string ): ContextSection | null {
+	const tasks: any[] = ( window as any ).necoStudio?.guides?.tasks || [];
+	const task = tasks.find( ( t ) => t.block === blockName );
+	if ( ! task ) {
+		return null;
+	}
+	return {
+		id: 'guide',
+		label: 'ガイドの手順（WP-NECO）',
+		text: `${ task.title }\n${ task.steps
+			.map( ( step: any, i: number ) => `${ i + 1 }. ${ step.text }` )
+			.join( '\n' ) }`,
 		on: true,
 	};
 }

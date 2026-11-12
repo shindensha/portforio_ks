@@ -1,0 +1,42 @@
+{
+	"schema": 1,
+	"id": "first-run",
+	"title": "WP-NECO へようこそ",
+	"steps": [
+		{
+			"id": "welcome",
+			"title": "はじめまして、ネコです",
+			"text": "WP-NECO の使い方を5つの手順で案内します。いつでも「×」で閉じられ、あとから右上のメニュー「ガイドを見る（WP-NECO）」で再開できます。",
+			"target": "",
+			"done": { "type": "next" }
+		},
+		{
+			"id": "insert",
+			"title": "ブロックを追加してみよう",
+			"text": "左上の「＋」を押すと、ブロックを追加できます。WP-NECO のブロックは「WP-NECO」の分類にまとまっています。",
+			"target": ".editor-document-tools__inserter-toggle, .edit-post-header-toolbar__inserter-toggle",
+			"done": { "type": "inserter" }
+		},
+		{
+			"id": "select",
+			"title": "ブロックを選んでみよう",
+			"text": "本文のブロックをクリックすると、右の設定パネルに、そのブロックの見た目・動き・プリセットが表示されます。",
+			"target": "",
+			"done": { "type": "select" }
+		},
+		{
+			"id": "search",
+			"title": "設定は言葉で探せます",
+			"text": "「余白」「角丸」「ヘッダーの高さ」のように言葉で設定を探せます。右上の虫めがね（設定を探す）か、Ctrl+K のコマンドパレットで試してみましょう。",
+			"target": "[aria-label=\"設定を探す（WP-NECO）\"]",
+			"done": { "type": "next" }
+		},
+		{
+			"id": "check",
+			"title": "公開前にチェック",
+			"text": "公開する前に「公開前チェック」で、文字の読みやすさや代替テキスト、スマホでのはみ出しを確認できます。これで案内は終わりです。",
+			"target": "",
+			"done": { "type": "next" }
+		}
+	]
+}

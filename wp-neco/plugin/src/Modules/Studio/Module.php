@@ -32,6 +32,7 @@ final class Module extends BaseModule {
 	public function boot(): void {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 90 );
+		add_action( 'init', array( self::class, 'register_guide_meta' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
 		( new Presets() )->hooks();
 		if ( is_admin() ) {
@@ -188,6 +189,7 @@ final class Module extends BaseModule {
 			'canEditDesign' => current_user_can( 'neco_edit_site_design' ),
 			'theme'         => get_stylesheet(),
 			'siteEditorUrl' => admin_url( 'site-editor.php' ),
+			'guides'        => self::guides(),
 			'quickInserter' => array(
 				'enabled' => (bool) ( $site['studio.quickInserter.enabled']['value'] ?? true ),
 				'fixed'   => self::fixed_blocks(),
@@ -195,5 +197,62 @@ final class Module extends BaseModule {
 			),
 		);
 		wp_add_inline_script( self::EDITOR_HANDLE, 'window.necoStudio = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );
+	}
+
+	/**
+	 * Per-user guide state (tour seen, cat shown, finished tasks), editable by the user only.
+	 */
+	public static function register_guide_meta(): void {
+		register_meta(
+			'user',
+			'neco_guide',
+			array(
+				'type'              => 'object',
+				'single'            => true,
+				'default'           => array(),
+				'sanitize_callback' => static function ( $value ): array {
+					$value = is_array( $value ) ? $value : array();
+					return array(
+						'tour'  => sanitize_key( (string) ( $value['tour'] ?? '' ) ),
+						'cat'   => ! isset( $value['cat'] ) || ! empty( $value['cat'] ),
+						'tasks' => array_values( array_slice( array_filter( array_map( 'sanitize_key', (array) ( $value['tasks'] ?? array() ) ) ), 0, 100 ) ),
+					);
+				},
+				'auth_callback'     => static fn( $allowed, $key, $user_id ): bool => get_current_user_id() === (int) $user_id,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'       => 'object',
+						'properties' => array(
+							'tour'  => array( 'type' => 'string' ),
+							'cat'   => array( 'type' => 'boolean' ),
+							'tasks' => array(
+								'type'  => 'array',
+								'items' => array( 'type' => 'string' ),
+							),
+						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Guide data (design §7.1.9): data/guides/*.json and the user's progress.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function guides(): array {
+		$read = static function ( string $name ): array {
+			$file = NECO_DIR . 'data/guides/' . $name . '.json';
+			$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			return is_array( $data ) ? $data : array();
+		};
+		$state = get_user_meta( get_current_user_id(), 'neco_guide', true );
+		return array(
+			'tour'  => $read( 'tour' ),
+			'tasks' => $read( 'blocks' )['tasks'] ?? array(),
+			'help'  => (object) ( $read( 'help' )['settings'] ?? array() ),
+			'state' => is_array( $state ) ? $state : (object) array(),
+		);
 	}
 }

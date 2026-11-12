@@ -4,7 +4,12 @@
  * cookies, user information or other posts.
  */
 import { select } from '@wordpress/data';
-import { blockSources, presetsFor, relatedSettings } from './extra-context';
+import {
+	blockSources,
+	guideFor,
+	presetsFor,
+	relatedSettings,
+} from './extra-context';
 
 export interface ContextSection {
 	id: string;
@@ -349,6 +354,11 @@ export async function buildContext(
 	if ( clientId ) {
 		const block = be.getBlock( clientId ) as BlockLike | null;
 		if ( block ) {
+			const guide = guideFor( block.name );
+			if ( guide ) {
+				guide.on = mode === 'guide';
+				sections.push( guide );
+			}
 			const sources = blockSources( block.attributes || {} );
 			if ( sources ) {
 				sections.push( sources );

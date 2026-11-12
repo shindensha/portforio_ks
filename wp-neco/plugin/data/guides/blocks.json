@@ -1,0 +1,54 @@
+{
+	"schema": 1,
+	"tasks": [
+		{
+			"block": "core/image",
+			"title": "やってみよう：写真を角丸にして、ふわっと出す",
+			"steps": [
+				{ "text": "右の「スタイル」タブの「枠線」で角丸を付けてみましょう。", "done": { "attr": "style.border.radius", "op": "set" } },
+				{ "text": "「動き（WP-NECO）」で「見えたとき」の動きを選んでみましょう。", "done": { "attr": "necoFx.anim", "op": "set" } },
+				{ "text": "代替テキスト（画像の説明）を入れましょう。", "done": { "attr": "alt", "op": "set" } }
+			]
+		},
+		{
+			"block": "core/heading",
+			"title": "やってみよう：見出しを整える",
+			"steps": [
+				{ "text": "見出しのレベルを H2 にしましょう（ページの最初の見出し）。", "done": { "attr": "level", "op": "eq", "value": 2 } },
+				{ "text": "「動き（WP-NECO）」で「1文字ずつ」の登場を試してみましょう。", "done": { "attr": "necoFx.anim", "op": "set" } }
+			]
+		},
+		{
+			"block": "neco/container",
+			"title": "やってみよう：2列のレイアウトを作る",
+			"steps": [
+				{ "text": "「プリセット（WP-NECO）」の「レイアウト」から「2列（1:1）」を選びましょう。", "done": { "attr": "ratios", "op": "set" } },
+				{ "text": "プレビューを「スマホ」にして、1列になることを確かめましょう。", "done": { "type": "device", "value": "Mobile" } }
+			]
+		},
+		{
+			"block": "neco/hero",
+			"title": "やってみよう：ヒーローにスライドを追加",
+			"steps": [
+				{ "text": "ヒーローを選び、ツールバーの「スライドを追加」を押しましょう。", "done": { "type": "inner", "min": 2 } },
+				{ "text": "切り替えの演出を選んでみましょう。", "done": { "attr": "transition", "op": "set" } }
+			]
+		},
+		{
+			"block": "neco/scroll-scene",
+			"title": "やってみよう：スクロールで現れる場面",
+			"steps": [
+				{ "text": "パターン「スクロールシーン：初期シーン」を挿入すると、すぐに完成形を見られます。", "done": { "type": "next" } },
+				{ "text": "背景を2つ以上追加しましょう（ブロック設定の「背景」）。", "done": { "attr": "backgrounds", "op": "min", "value": 2 } },
+				{ "text": "右上のメニューから「タイムライン」を開き、中の見出しを追加しましょう。", "done": { "type": "next" } }
+			]
+		},
+		{
+			"block": "core/paragraph",
+			"title": "やってみよう：縦書きにする",
+			"steps": [
+				{ "text": "段落を選び、「縦書き（WP-NECO）」をオンにしましょう。", "done": { "attr": "necoWritingMode", "op": "eq", "value": "vertical-rl" } }
+			]
+		}
+	]
+}
