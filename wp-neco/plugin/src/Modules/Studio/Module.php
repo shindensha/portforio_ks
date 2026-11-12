@@ -33,6 +33,7 @@ final class Module extends BaseModule {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 90 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
+		( new Presets() )->hooks();
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
 		}

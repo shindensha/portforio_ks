@@ -14,6 +14,8 @@ import { search as searchIcon } from '@wordpress/icons';
 import domReady from '@wordpress/dom-ready';
 import { SearchPanel, setPendingQuery } from './search-panel';
 import { BlockPanel } from './block-panel';
+import { PresetPanel } from './presets';
+import { SitePresets } from './site-presets';
 import { index, SIDEBAR } from './data';
 import { search } from './search';
 import { startQuickInserter } from './quick-inserter';
@@ -74,6 +76,7 @@ function StudioPlugin() {
 					</p>
 					<ModeSwitch />
 				</div>
+				<SitePresets />
 				<SearchPanel />
 			</PluginSidebar>
 		</>
@@ -90,6 +93,12 @@ const withBlockPanel = createHigherOrderComponent(
 		return (
 			<Fragment>
 				<BlockEdit { ...props } />
+				<InspectorControls>
+					<PresetPanel
+						clientId={ props.clientId }
+						name={ props.name }
+					/>
+				</InspectorControls>
 				<InspectorControls group="advanced">
 					<BlockPanel
 						clientId={ props.clientId }

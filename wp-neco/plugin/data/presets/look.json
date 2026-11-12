@@ -1,0 +1,656 @@
+{
+	"schema": 1,
+	"presets": [
+		{
+			"schema": 1,
+			"id": "neco.look.soft-card",
+			"name": "やわらかいカード",
+			"category": [
+				"見た目",
+				"カード"
+			],
+			"description": "大きめの角丸と薄い影。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				},
+				"shadow": "var:preset|shadow|s",
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.outline",
+			"name": "線で囲む",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "細い枠線と小さな角丸。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"width": "1px",
+					"style": "solid",
+					"color": "var:preset|color|border",
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|m",
+						"bottom": "var:preset|spacing|m",
+						"left": "var:preset|spacing|m",
+						"right": "var:preset|spacing|m"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.surface",
+			"name": "面で区切る",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "薄い背景色で区切ります。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|base-2"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.accent",
+			"name": "アクセント面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "アクセント色の背景に白い文字。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|accent-1",
+					"text": "var:preset|color|base"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.dark",
+			"name": "暗い面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "暗い背景に明るい文字。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|contrast",
+					"text": "var:preset|color|base"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|xl",
+						"bottom": "var:preset|spacing|xl",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.left-bar",
+			"name": "左に太線",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "左側に色の線を引いて強調します。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover",
+				"core/paragraph",
+				"core/quote"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"left": {
+						"width": "4px",
+						"style": "solid",
+						"color": "var:preset|color|accent-1"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"left": "var:preset|spacing|m"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.floating",
+			"name": "浮いた面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "大きな影で浮かせます。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"shadow": "var:preset|shadow|l",
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|xl",
+						"bottom": "var:preset|spacing|xl",
+						"left": "var:preset|spacing|xl",
+						"right": "var:preset|spacing|xl"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.pill",
+			"name": "丸い帯",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "完全に丸い角。ラベルや短い告知に。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover",
+				"core/button"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "var(--wp--custom--radius--pill)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|xs",
+						"bottom": "var:preset|spacing|xs",
+						"left": "var:preset|spacing|m",
+						"right": "var:preset|spacing|m"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.gradient",
+			"name": "やわらかいグラデーション",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "アクセント色の淡いグラデーション。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"gradient": "var:preset|gradient|accent-soft"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.compact",
+			"name": "詰めた余白",
+			"category": [
+				"見た目",
+				"余白"
+			],
+			"description": "内側の余白を小さくします。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|s",
+						"bottom": "var:preset|spacing|s",
+						"left": "var:preset|spacing|s",
+						"right": "var:preset|spacing|s"
+					},
+					"blockGap": "var:preset|spacing|xs"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.roomy",
+			"name": "ゆったり余白",
+			"category": [
+				"見た目",
+				"余白"
+			],
+			"description": "内側と上下の余白を大きくします。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|2xl",
+						"bottom": "var:preset|spacing|2xl",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					},
+					"blockGap": "var:preset|spacing|l"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.image-round",
+			"name": "角丸の画像",
+			"category": [
+				"見た目",
+				"画像"
+			],
+			"description": "画像の角を丸くします。",
+			"targets": [
+				"core/image"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.image-circle",
+			"name": "丸い画像",
+			"category": [
+				"見た目",
+				"画像"
+			],
+			"description": "正方形の画像を円にします（人物写真に）。",
+			"targets": [
+				"core/image"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "9999px"
+				}
+			},
+			"attrs": {
+				"aspectRatio": "1",
+				"scale": "cover"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.image-frame",
+			"name": "白枠の写真",
+			"category": [
+				"見た目",
+				"画像"
+			],
+			"description": "白い太枠と影で写真らしく。",
+			"targets": [
+				"core/image"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"width": "8px",
+					"style": "solid",
+					"color": "var:preset|color|base"
+				},
+				"shadow": "var:preset|shadow|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.button-outline",
+			"name": "枠線ボタン",
+			"category": [
+				"見た目",
+				"ボタン"
+			],
+			"description": "背景を透明にした枠線のボタン。",
+			"targets": [
+				"core/button"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "transparent",
+					"text": "var:preset|color|accent-1"
+				},
+				"border": {
+					"width": "2px",
+					"style": "solid",
+					"color": "var:preset|color|accent-1",
+					"radius": "var(--wp--custom--radius--pill)"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.button-solid",
+			"name": "塗りボタン（丸）",
+			"category": [
+				"見た目",
+				"ボタン"
+			],
+			"description": "アクセント色の丸いボタン。",
+			"targets": [
+				"core/button"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|accent-1",
+					"text": "var:preset|color|base"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--pill)"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.heading-large",
+			"name": "大きな見出し",
+			"category": [
+				"見た目",
+				"文字"
+			],
+			"description": "見出しを大きく、行間を詰めます。",
+			"targets": [
+				"core/heading",
+				"neco/heading"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"typography": {
+					"fontSize": "var:preset|font-size|3xl",
+					"lineHeight": "1.25"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.lead",
+			"name": "リード文",
+			"category": [
+				"見た目",
+				"文字"
+			],
+			"description": "少し大きく、行間の広い導入文。",
+			"targets": [
+				"core/paragraph"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"typography": {
+					"fontSize": "var:preset|font-size|l",
+					"lineHeight": "1.9"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.note",
+			"name": "注記",
+			"category": [
+				"見た目",
+				"文字"
+			],
+			"description": "小さく控えめな注記。",
+			"targets": [
+				"core/paragraph"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"typography": {
+					"fontSize": "var:preset|font-size|s"
+				},
+				"color": {
+					"text": "var:preset|color|contrast-2"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.glass-panel",
+			"name": "すりガラスの面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "背景をぼかした半透明の面（画像の上に）。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style",
+				"effects"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			},
+			"effects": {
+				"static": {
+					"glass": {
+						"blur": 14,
+						"alpha": 0.4
+					}
+				}
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		}
+	]
+}

@@ -1,0 +1,666 @@
+{
+	"schema": 1,
+	"presets": [
+		{
+			"schema": 1,
+			"id": "neco.motion.fade-up",
+			"name": "下からふわっと",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "見えたときに下からフェードイン。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.fade-up"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.fade",
+			"name": "フェードイン",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "その場で静かに表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.fade"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.zoom-in",
+			"name": "ズームイン",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "少し小さい状態から拡大して表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.zoom-in"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.slide-left",
+			"name": "右からスライド",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "右から滑り込んで表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.fade-left"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.blur-in",
+			"name": "ぼかしから表示",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "ぼけた状態からはっきり表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.blur-in"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.clip-up",
+			"name": "下から現れる（マスク）",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "下から切り抜きが開いて表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.clip-up"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.circle",
+			"name": "円形に広がる",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "中央から円形に現れます。",
+			"targets": [
+				"core/image",
+				"core/cover",
+				"neco/card",
+				"core/group"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.clip-circle"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.stagger",
+			"name": "順番に表示",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "中のブロックを1つずつ順に表示。",
+			"targets": [
+				"core/group",
+				"core/columns",
+				"core/buttons",
+				"core/list",
+				"neco/container",
+				"core/gallery"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.stagger"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.chars",
+			"name": "1文字ずつ",
+			"category": [
+				"動き",
+				"文字"
+			],
+			"description": "見出しの文字が1文字ずつ現れます。",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.fade-up",
+						"params": {
+							"split": "chars",
+							"stagger": 40
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.typing",
+			"name": "タイピング",
+			"category": [
+				"動き",
+				"文字"
+			],
+			"description": "文字が打ち込まれるように表示。",
+			"targets": [
+				"core/heading",
+				"core/paragraph"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "text.typing"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.count-up",
+			"name": "数字をカウントアップ",
+			"category": [
+				"動き",
+				"文字"
+			],
+			"description": "実績などの数字が 0 から増えます。",
+			"targets": [
+				"core/heading",
+				"core/paragraph",
+				"neco/heading"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "text.count-up"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.float",
+			"name": "ふわふわ",
+			"category": [
+				"動き",
+				"ループ"
+			],
+			"description": "見えている間、ゆっくり上下に揺れます。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "visible",
+						"effect": "loop.float"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.pulse",
+			"name": "鼓動",
+			"category": [
+				"動き",
+				"ループ"
+			],
+			"description": "ボタンなどを軽く拡大縮小して目立たせます。",
+			"targets": [
+				"core/button",
+				"core/buttons",
+				"core/image",
+				"core/group"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "visible",
+						"effect": "loop.pulse"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.ken-burns",
+			"name": "ゆっくりズーム（写真）",
+			"category": [
+				"動き",
+				"ループ"
+			],
+			"description": "写真がゆっくり拡大していきます。",
+			"targets": [
+				"core/image",
+				"core/cover"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "visible",
+						"effect": "loop.ken-burns"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.hover-lift",
+			"name": "ホバーで浮く",
+			"category": [
+				"動き",
+				"ホバー"
+			],
+			"description": "ポインターを重ねると少し浮き上がります。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "hover",
+						"effect": "hover.lift"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.hover-zoom",
+			"name": "ホバーで拡大",
+			"category": [
+				"動き",
+				"ホバー"
+			],
+			"description": "画像をポインターで少し拡大。",
+			"targets": [
+				"core/image",
+				"neco/card",
+				"core/group"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "hover",
+						"effect": "hover.zoom",
+						"params": {
+							"scale": 1.06
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.tilt",
+			"name": "3D で傾く",
+			"category": [
+				"動き",
+				"ホバー"
+			],
+			"description": "ポインターの位置に合わせて立体的に傾きます。",
+			"targets": [
+				"neco/card",
+				"core/group",
+				"core/image"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "hover",
+						"effect": "hover.tilt",
+						"params": {
+							"max": 8
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.parallax",
+			"name": "ゆるやかなパララックス",
+			"category": [
+				"動き",
+				"スクロール"
+			],
+			"description": "スクロールに合わせて少しゆっくり動きます。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "scroll",
+						"effect": "scroll.parallax",
+						"params": {
+							"y": -40
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.scroll-zoom",
+			"name": "スクロールで拡大",
+			"category": [
+				"動き",
+				"スクロール"
+			],
+			"description": "通り過ぎる間に少しずつ拡大します。",
+			"targets": [
+				"core/image",
+				"core/cover",
+				"neco/section"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "scroll",
+						"effect": "scroll.zoom",
+						"params": {
+							"to": 1.15
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.lightbox",
+			"name": "クリックで拡大表示",
+			"category": [
+				"動き",
+				"クリック"
+			],
+			"description": "画像をクリックすると大きく表示します。",
+			"targets": [
+				"core/image",
+				"core/gallery",
+				"core/media-text"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "click",
+						"effect": "click.lightbox"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		}
+	]
+}

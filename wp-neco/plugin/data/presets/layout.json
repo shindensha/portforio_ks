@@ -1,0 +1,527 @@
+{
+	"schema": 1,
+	"presets": [
+		{
+			"schema": 1,
+			"id": "neco.container.half",
+			"name": "2列（1:1）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "同じ幅の2列。スマホでは1列に並びます。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|l",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.wide-left",
+			"name": "2列（2:1）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "左を広く。本文＋補足の組み合わせに。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						2,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|l",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.wide-right",
+			"name": "2列（1:2）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "右を広く。画像＋説明などに。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1,
+						2
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|l",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.golden",
+			"name": "2列（黄金比）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "約 1.6:1 の落ち着いた比率。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1.62,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|xl",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.three",
+			"name": "3列",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "特徴やサービスを3つ並べます。タブレットは2列、スマホは1列。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1,
+						1,
+						1
+					],
+					"tablet": [
+						1,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|l",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.four",
+			"name": "4列",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "ロゴや小さなカードを4つ並べます。スマホは2列。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1,
+						1,
+						1,
+						1
+					],
+					"tablet": [
+						1,
+						1
+					],
+					"mobile": [
+						1,
+						1
+					]
+				},
+				"gap": "var:preset|spacing|m",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.sidebar",
+			"name": "サイドバー付き（3:1）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "本文と細いサイドバー。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						3,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|xl",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.bento-a",
+			"name": "Bento A",
+			"category": [
+				"レイアウト",
+				"Bento"
+			],
+			"description": "大きなセル1つと小さなセルの組み合わせ。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"bento": "a",
+				"gap": "var:preset|spacing|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.bento-b",
+			"name": "Bento B",
+			"category": [
+				"レイアウト",
+				"Bento"
+			],
+			"description": "横長と縦長を組み合わせたタイル。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"bento": "b",
+				"gap": "var:preset|spacing|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.bento-c",
+			"name": "Bento C",
+			"category": [
+				"レイアウト",
+				"Bento"
+			],
+			"description": "左右対称のタイル。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"bento": "c",
+				"gap": "var:preset|spacing|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.row-center",
+			"name": "横並び（中央揃え）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "ボタンやアイコンを中央に横並び。折り返します。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "flex",
+				"flexDirection": "row",
+				"flexWrap": true,
+				"justify": "center",
+				"alignItems": "center",
+				"gap": "var:preset|spacing|s"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.row-between",
+			"name": "横並び（両端揃え）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "左右の端に寄せて並べます。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "flex",
+				"flexDirection": "row",
+				"flexWrap": true,
+				"justify": "space-between",
+				"alignItems": "center",
+				"gap": "var:preset|spacing|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.group.stack-narrow",
+			"name": "縦積み（狭い幅・中央）",
+			"category": [
+				"レイアウト",
+				"グループ"
+			],
+			"description": "読みやすい幅で中央に縦に並べます。",
+			"targets": [
+				"core/group"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": {
+					"type": "constrained",
+					"contentSize": "640px"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.group.row",
+			"name": "横並び",
+			"category": [
+				"レイアウト",
+				"グループ"
+			],
+			"description": "中身を横に並べ、狭い画面では折り返します。",
+			"targets": [
+				"core/group"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": {
+					"type": "flex",
+					"flexWrap": "wrap",
+					"justifyContent": "left"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.group.grid-auto",
+			"name": "自動グリッド",
+			"category": [
+				"レイアウト",
+				"グループ"
+			],
+			"description": "幅に合わせて列数が変わるグリッド（最小 16rem）。",
+			"targets": [
+				"core/group"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": {
+					"type": "grid",
+					"minimumColumnWidth": "16rem"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.section.hero",
+			"name": "大きな見出しの帯",
+			"category": [
+				"レイアウト",
+				"セクション"
+			],
+			"description": "画面の高さの7割、中央に内容を置く帯。",
+			"targets": [
+				"neco/section"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"minHeight": "70vh",
+				"contentWidth": "wide",
+				"verticalAlign": "center"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.section.narrow",
+			"name": "読み物の帯",
+			"category": [
+				"レイアウト",
+				"セクション"
+			],
+			"description": "本文の幅で上から並べる帯。",
+			"targets": [
+				"neco/section"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"minHeight": "",
+				"contentWidth": "content",
+				"verticalAlign": "start"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.section.full",
+			"name": "全幅の帯",
+			"category": [
+				"レイアウト",
+				"セクション"
+			],
+			"description": "内容も全幅に広げます。ギャラリーや地図に。",
+			"targets": [
+				"neco/section"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"contentWidth": "full",
+				"verticalAlign": "center"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.card.horizontal",
+			"name": "横長カード",
+			"category": [
+				"レイアウト",
+				"カード"
+			],
+			"description": "画像を左、文章を右に置くカード。",
+			"targets": [
+				"neco/card"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": "horizontal",
+				"mediaRatio": "4/3"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.card.square",
+			"name": "正方形の画像カード",
+			"category": [
+				"レイアウト",
+				"カード"
+			],
+			"description": "画像を正方形にそろえたカード。",
+			"targets": [
+				"neco/card"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": "vertical",
+				"mediaRatio": "1/1"
+			}
+		}
+	]
+}
