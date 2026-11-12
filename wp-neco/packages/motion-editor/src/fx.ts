@@ -19,6 +19,20 @@ export type Group =
 	| 'special';
 
 /** One per block: SVG drawing, marquee, scroll-linked video, horizontal section (M3). */
+/** Hover looks drawn by interact.css alone (mirrors Fx::CSS_HOVERS). */
+export const CSS_HOVERS = [
+	'glow',
+	'gradient-border',
+	'underline',
+	'fill',
+	'press',
+	'icon-spin',
+	'glass-frost',
+	'shine-sweep',
+];
+/** CSS hover looks that take an accent colour. */
+export const COLOR_HOVERS = [ 'glow', 'underline', 'fill' ];
+
 export const SPECIAL = [
 	'svg.line-draw',
 	'text.marquee',
@@ -50,7 +64,7 @@ export interface FxStatic {
 	overlay?: { gradient?: string; opacity?: number };
 	mask?: { shape?: string };
 	textMask?: { gradient?: string };
-	glass?: { blur?: number; alpha?: number };
+	glass?: { blur?: number; alpha?: number; edge?: boolean };
 	grain?: { opacity?: number };
 	layered?: { offset?: number; color?: string; blend?: string };
 	pattern?: { kind?: string; a?: string; b?: string; size?: number };
@@ -417,6 +431,9 @@ export function computeOutput(
 		if ( key === 'flip' ) {
 			out.classes.push( `is-flip-${ p.axis === 'x' ? 'x' : 'y' }` );
 		}
+		if ( CSS_HOVERS.includes( key ) && p.color ) {
+			out.style[ '--neco-hv-color' ] = presetToCss( String( p.color ) );
+		}
 		if ( key === 'tooltip' && p.text ) {
 			out.data[ 'data-neco-tooltip' ] = String( p.text );
 			out.data[ 'data-neco-tooltip-pos' ] =
@@ -466,6 +483,9 @@ export function computeOutput(
 		out.classes.push( 'neco-st-glass' );
 		out.style[ '--neco-glass-blur' ] = `${ st.glass.blur ?? 12 }px`;
 		out.style[ '--neco-glass-alpha' ] = String( st.glass.alpha ?? 0.35 );
+		if ( st.glass.edge ) {
+			out.classes.push( 'is-glass-edge' );
+		}
 	}
 	if ( st.grain ) {
 		out.classes.push( 'neco-st-grain' );

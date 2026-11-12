@@ -261,6 +261,158 @@
 			},
 			"reducedMotion": "none",
 			"source": "new:35"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.glow",
+			"layer": "interact",
+			"label": "ホバーで光彩",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {
+				"color": {
+					"type": "color",
+					"default": ""
+				}
+			},
+			"reducedMotion": "none",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:glow-hover"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.gradient-border",
+			"layer": "interact",
+			"label": "ホバーでグラデーション枠",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:gradient-border"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.underline",
+			"layer": "interact",
+			"label": "下線が伸びる",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {
+				"color": {
+					"type": "color",
+					"default": ""
+				}
+			},
+			"reducedMotion": "none",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:underline-grow"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.fill",
+			"layer": "interact",
+			"label": "背景が満ちる",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {
+				"color": {
+					"type": "color",
+					"default": ""
+				}
+			},
+			"reducedMotion": "none",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:fill-slide"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.press",
+			"layer": "interact",
+			"label": "押し込み（スプリング）",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover",
+				"click"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "skill:iart-ai/web-animation-skills/micro-interaction:press"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.icon-spin",
+			"layer": "interact",
+			"label": "アイコン回転",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:icon-rotate"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.glass-frost",
+			"layer": "interact",
+			"label": "ガラスが濃くなる",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "skill:iart-ai/web-animation-skills/glassmorphism:hover-frost"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "hover.shine-sweep",
+			"layer": "interact",
+			"label": "光が走る",
+			"category": "ホバー・クリック",
+			"triggers": [
+				"hover"
+			],
+			"params": {},
+			"reducedMotion": "none",
+			"source": "skill:iart-ai/web-animation-skills/glassmorphism:specular-sweep"
 		}
 	]
 }

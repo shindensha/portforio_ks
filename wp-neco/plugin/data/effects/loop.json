@@ -1464,6 +1464,369 @@
 			},
 			"reducedMotion": "static",
 			"source": "pxs:loop:shine"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.ping",
+			"layer": "anim",
+			"label": "ピン（波紋）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1500,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:pingRing"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.scale-dot",
+			"layer": "anim",
+			"label": "ドット伸縮",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1400,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:scalingDots"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.rubber-band",
+			"layer": "anim",
+			"label": "ラバーバンド",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1200,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:rubberBand"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.flash",
+			"layer": "anim",
+			"label": "フラッシュ",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 2000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:flash"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.nudge",
+			"layer": "anim",
+			"label": "ナッジ（右へ押す）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1600,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:iart-ai/web-animation-skills/micro-interaction"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.flip-x-loop",
+			"layer": "anim",
+			"label": "縦回転（ループ）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:flipX",
+			"flags": [
+				"transform"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.shimmer",
+			"layer": "anim",
+			"label": "シマー（読込中の光）",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1500,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:shimmer"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.stripes",
+			"layer": "anim",
+			"label": "ストライプ移動",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 1000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:stripes"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "loop.gradient-spin",
+			"layer": "anim",
+			"label": "回転グラデーション枠",
+			"category": "ループ",
+			"triggers": [
+				"visible"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": 3000,
+					"min": 100,
+					"max": 60000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"strength": {
+					"type": "number",
+					"default": 1,
+					"min": 0,
+					"max": 5
+				},
+				"easing": {
+					"type": "easing",
+					"default": "ease-in-out"
+				}
+			},
+			"reducedMotion": "static",
+			"source": "skill:iart-ai/web-animation-skills/micro-interaction:conic-border"
 		}
 	]
 }

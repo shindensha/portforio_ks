@@ -303,6 +303,12 @@ final class Renderer {
 				$classes[]  = 'is-flip-' . $hover['axis'];
 				$features[] = 'motion:interact';
 			}
+			if ( ! empty( $hover['css'] ) ) {
+				$features[] = 'motion:interact';
+				if ( ! empty( $hover['color'] ) ) {
+					$style[] = '--neco-hv-color:' . $hover['color'];
+				}
+			}
 			if ( isset( $hover['url'] ) || isset( $hover['text'] ) ) {
 				$features[] = 'motion:interact';
 			}
@@ -388,6 +394,9 @@ final class Renderer {
 				$classes[] = 'neco-st-glass';
 				$style[]   = '--neco-glass-blur:' . $static['glass']['blur'] . 'px';
 				$style[]   = '--neco-glass-alpha:' . self::number( $static['glass']['alpha'] );
+				if ( ! empty( $static['glass']['edge'] ) ) {
+					$classes[] = 'is-glass-edge';
+				}
 			}
 			if ( isset( $static['grain'] ) ) {
 				$classes[] = 'neco-st-grain';

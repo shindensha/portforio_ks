@@ -36,6 +36,7 @@
 | （M1） | Motion のキーフレーム | 新規に作成したことの記録 |
 | 2026-11-12 | wllama | 公式 npm リリースに置き換え済み（下の「wllama の取得記録」） |
 | （M2） | HTML-NE の `app.asar` | 依存関係の一覧 |
+| 2026-11-12 | 効果・アニメーションの追加（MIT の Skills から翻案） | 下の「Skills から翻案した効果（2026-11-12）」 |
 | （RC） | 配布ZIP | 同梱物とライセンスの最終確認 |
 
 ## 第三者ライブラリ（M2 で追加）
@@ -62,3 +63,35 @@ M1 時点の「PLaMo 3 Translate WebGPU デモから取り出した 3.12.0 開�
 | API の照合 | WP-NECO が使う `new Wllama({ default: wasmUrl }, { allowOffline, logger })`、`LoggerWithoutDebug`、`setCompat`、`loadModelFromUrl`（`n_ctx`・`n_parallel`・`ctx_shift`・`signal`・`progressCallback`）、`createCompletion`（`abortSignal`）、`exit` が 3.13.0 の型定義にあることを確認 |
 
 `vendor/` は `.gitignore` の対象だが、`plugin/modules/translate/vendor/` だけを例外にして Git に含める。更新するときは同じ手順で取得し、この表を書き換える。
+
+## Skills から翻案した効果（2026-11-12）
+
+Web 上で公開されている Claude 向け Skills のうち、効果・アニメーションを扱い、商用利用と再配布を認める MIT ライセンスのものを2件取得し、その技法を WP-NECO の効果として書き直した。Skill の文書やコードをそのまま同梱してはいない（値・セレクター・変数名は WP-NECO の効果エンジン〈`--neco-*` 変数、`tools/gen-motion-css.js`〉に合わせて新たに書いた）。MIT の条件に従い、著作権表示と許諾表示を `plugin/licenses/` に置き、該当する CSS の先頭にも出所を書いた。辞書（`plugin/data/effects/*.json`）の `source` 欄にも出所を記録した。
+
+| 取得元 | ライセンス | 取得した版 | 使った Skill | 許諾表示 |
+| --- | --- | --- | --- | --- |
+| [iart-ai/web-animation-skills](https://github.com/iart-ai/web-animation-skills) | MIT（© 2026 iart.ai） | commit `ed3a045192679b24d32090ee7a983871311ababd`（2026-11-11） | `micro-interaction`（押し込みのスプリング曲線、`@property` で角度を登録した回転グラデーション枠）、`glassmorphism`（縁の反射、ホバーで濃くなるガラス、光の走査、透明度を減らす設定への対応） | `plugin/licenses/iart-web-animation-skills.txt` |
+| [onewave-ai/claude-skills](https://github.com/onewave-ai/claude-skills) | MIT（© 2025 OneWave AI） | commit `b2267d9171af4f56848d82992381b20b89b44056`（2026-10-19） | `css-animation-creator`（keyframe-library・micro-interactions・loading-animations の各参考資料） | `plugin/licenses/onewave-claude-skills.txt` |
+
+ライセンスは各リポジトリの `LICENSE`（raw.githubusercontent.com から取得）で確認した。同じ検索で見つかった `greensock/gsap-skills` は GSAP 本体に依存するため使わなかった。
+
+### 追加した効果（26件＋ローディング3種）
+
+| 効果 ID | 種類 | 出所 | 実装場所 |
+| --- | --- | --- | --- |
+| `reveal.slide-up` / `slide-down` / `slide-left` / `slide-right` | 入場 | onewave-ai `css-animation-creator`（slideIn*） | `tools/gen-motion-css.js` → `reveal.css` |
+| `reveal.glass-in` | 入場 | iart-ai `glassmorphism` | 同上 |
+| `reveal.spring-in` | 入場 | iart-ai `micro-interaction`（press の曲線） | 同上 |
+| `reveal.rubber-in` / `reveal.drop-in` | 入場 | onewave-ai `css-animation-creator`（rubberBand / bounce） | 同上 |
+| `loop.ping` / `scale-dot` / `shimmer` / `stripes` | ループ | onewave-ai `css-animation-creator`（loading-animations） | `tools/gen-motion-css.js` → `loop.css` |
+| `loop.rubber-band` / `flash` / `flip-x-loop` | ループ | onewave-ai `css-animation-creator`（keyframe-library） | 同上 |
+| `loop.nudge` / `loop.gradient-spin` | ループ | iart-ai `micro-interaction` | 同上 |
+| `hover.glow` / `gradient-border` / `underline` / `fill` / `icon-spin` | ホバー | onewave-ai `css-animation-creator`（micro-interactions） | `interact.css`、`Fx::CSS_HOVERS`、`Renderer`、エディターの `fx.ts`・`panel.tsx` |
+| `hover.press` | ホバー・押下 | iart-ai `micro-interaction` | 同上 |
+| `hover.glass-frost` / `hover.shine-sweep` | ホバー | iart-ai `glassmorphism` | 同上 |
+| すりガラスの「縁の光」（`static.glass` の追加設定） | 見た目 | iart-ai `glassmorphism` | `static.css`、`Fx::static_looks`、`Renderer` |
+| ローディング（F04）の「3つの点」「二重リング」「グラデーションの輪」 | サイト設定 | onewave-ai `css-animation-creator`（loading-animations） | `SiteMotion.php` |
+
+どの効果も、視差効果を減らす設定（`prefers-reduced-motion`）では動きを止め、ホバーの見た目はキーボードのフォーカスでも同じように出る。ガラス系は `prefers-reduced-transparency` で不透明な背景に切り替える。
+
+`css-animation-creator` のキーフレーム名（rubberBand、flash、slideInUp など）は Animate.css（MIT、© Daniel Eden）で広く使われている名前と同じだが、WP-NECO の実装は名前と動きの考え方を参考にしただけで、Animate.css のコードは使っていない（キーフレームの値は WP-NECO のループ変数に合わせて新たに書いた）。

@@ -281,3 +281,170 @@
 	.neco-hv-flip > :nth-child(1),
 	.neco-hv-flip > :nth-child(2) { transition: none; }
 }
+
+/*
+ * Hover looks adapted from MIT-licensed skills (2026-11-12):
+ *   onewave-ai/claude-skills  css-animation-creator (micro-interactions.md)  Copyright (c) 2025 OneWave AI
+ *   iart-ai/web-animation-skills  micro-interaction, glassmorphism            Copyright (c) 2026 iart.ai
+ * Rewritten for WP-NECO; see docs/provenance.md and plugin/licenses/.
+ * Every look also answers to keyboard focus, and motion stops with reduced motion.
+ */
+.neco-hv-glow,
+.neco-hv-gradient-border,
+.neco-hv-underline,
+.neco-hv-fill,
+.neco-hv-press,
+.neco-hv-glass-frost,
+.neco-hv-shine-sweep {
+	--neco-hv-accent: var(--neco-hv-color, var(--wp--preset--color--accent, var(--wp--preset--color--primary, #7c3aed)));
+}
+
+/* Glow: a soft coloured halo. */
+.neco-hv-glow {
+	transition: box-shadow var(--neco-hv-dur) var(--neco-hv-ease);
+}
+.neco-hv-glow:is(:hover, :focus-within) {
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--neco-hv-accent) 40%, transparent), 0 0 24px 4px color-mix(in srgb, var(--neco-hv-accent) 45%, transparent);
+}
+
+/* Gradient border: a blurred gradient glows from behind the edge. */
+.neco-hv-gradient-border {
+	position: relative;
+	isolation: isolate;
+}
+.neco-hv-gradient-border::before {
+	content: "";
+	position: absolute;
+	inset: -2px;
+	z-index: -1;
+	border-radius: inherit;
+	background: linear-gradient(135deg, var(--wp--preset--color--accent, #7c3aed), var(--wp--preset--color--primary, #06b6d4), var(--wp--preset--color--secondary, #f472b6));
+	opacity: 0;
+	filter: blur(6px);
+	transition: opacity var(--neco-hv-dur) var(--neco-hv-ease);
+	pointer-events: none;
+}
+.neco-hv-gradient-border:is(:hover, :focus-within)::before {
+	opacity: 1;
+}
+
+/* Underline: a line grows from the left under the text. */
+.neco-hv-underline {
+	text-decoration: none;
+	background-image: linear-gradient(var(--neco-hv-accent), var(--neco-hv-accent));
+	background-repeat: no-repeat;
+	background-position: 0 100%;
+	background-size: 0% 2px;
+	transition: background-size var(--neco-hv-dur) var(--neco-hv-ease);
+}
+.neco-hv-underline:is(:hover, :focus-within) {
+	background-size: 100% 2px;
+}
+
+/* Fill: the background fills from the left, text stays readable on top. */
+.neco-hv-fill {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+.neco-hv-fill::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: color-mix(in srgb, var(--neco-hv-accent) 18%, transparent);
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	transition: transform var(--neco-hv-dur) var(--neco-hv-ease);
+	pointer-events: none;
+}
+.neco-hv-fill:is(:hover, :focus-within)::before {
+	transform: scaleX(1);
+}
+
+/* Press: lifts slightly on hover and springs down while pressed. */
+.neco-hv-press {
+	transition: scale 160ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 160ms ease;
+}
+.neco-hv-press:hover {
+	scale: 1.03;
+}
+.neco-hv-press:active {
+	scale: 0.96;
+	transition-duration: 80ms;
+}
+
+/* Icon spin: the first icon or SVG inside turns and grows a little. */
+.neco-hv-icon-spin :is(svg, .wp-block-social-link-anchor svg, img):first-of-type {
+	transition: rotate var(--neco-hv-dur) var(--neco-hv-ease), scale var(--neco-hv-dur) var(--neco-hv-ease);
+}
+.neco-hv-icon-spin:is(:hover, :focus-within) :is(svg, .wp-block-social-link-anchor svg, img):first-of-type {
+	rotate: 20deg;
+	scale: 1.12;
+}
+
+/* Glass frost: the frosted glass deepens and lifts. */
+.neco-hv-glass-frost {
+	-webkit-backdrop-filter: blur(var(--neco-glass-blur, 12px)) saturate(1.2);
+	backdrop-filter: blur(var(--neco-glass-blur, 12px)) saturate(1.2);
+	transition: backdrop-filter var(--neco-hv-dur) var(--neco-hv-ease), translate var(--neco-hv-dur) var(--neco-hv-ease), box-shadow var(--neco-hv-dur) var(--neco-hv-ease), background-color var(--neco-hv-dur) var(--neco-hv-ease);
+}
+.neco-hv-glass-frost:is(:hover, :focus-within) {
+	-webkit-backdrop-filter: blur(calc(var(--neco-glass-blur, 12px) * 1.6)) saturate(1.5);
+	backdrop-filter: blur(calc(var(--neco-glass-blur, 12px) * 1.6)) saturate(1.5);
+	translate: 0 -4px;
+	box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* Shine sweep: a light band crosses the block once per hover. */
+.neco-hv-shine-sweep {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+}
+.neco-hv-shine-sweep::after {
+	content: "";
+	position: absolute;
+	inset: -10% auto -10% 0;
+	width: 45%;
+	z-index: 2;
+	background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+	translate: -130% 0;
+	pointer-events: none;
+}
+.neco-hv-shine-sweep:is(:hover, :focus-within)::after {
+	translate: 260% 0;
+	transition: translate 800ms cubic-bezier(.22, 1, .36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-hv-press,
+	.neco-hv-fill::before,
+	.neco-hv-icon-spin :is(svg, img),
+	.neco-hv-glass-frost,
+	.neco-hv-shine-sweep::after {
+		transition: none;
+	}
+	.neco-hv-press:is(:hover, :active),
+	.neco-hv-icon-spin:is(:hover, :focus-within) :is(svg, img) {
+		scale: none;
+		rotate: none;
+	}
+	.neco-hv-glass-frost:is(:hover, :focus-within) {
+		translate: none;
+	}
+	.neco-hv-shine-sweep::after {
+		display: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.neco-hv-glow:is(:hover, :focus-within) {
+		outline: 2px solid Highlight;
+	}
+	.neco-hv-gradient-border::before,
+	.neco-hv-fill::before,
+	.neco-hv-shine-sweep::after {
+		display: none;
+	}
+}

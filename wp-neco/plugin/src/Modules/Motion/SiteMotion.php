@@ -80,7 +80,7 @@ final class SiteMotion {
 				)
 			) ?? 32 ),
 			'hideSystem'  => ! empty( $raw['hideSystem'] ),
-			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array( 'off', 'logo', 'spinner', 'bar' ) ) ?? 'off',
+			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array( 'off', 'logo', 'spinner', 'bar', 'dots', 'ring', 'gradient' ) ) ?? 'off',
 			'loaderColor' => Sanitizer::color( $raw['loaderColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
 			'loaderBg'    => Sanitizer::color( $raw['loaderBg'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
 			'loaderMax'   => (int) ( Sanitizer::number(
@@ -117,6 +117,12 @@ final class SiteMotion {
 				. '.neco-loader__spinner{width:42px;height:42px;border:3px solid color-mix(in srgb,' . $s['loaderColor'] . ' 25%,transparent);border-top-color:' . $s['loaderColor'] . ';border-radius:50%;animation:neco-spin .8s linear infinite}'
 				. '.neco-loader__bar{position:absolute;top:0;left:0;height:3px;width:100%;background:' . $s['loaderColor'] . ';transform-origin:left;animation:neco-bar 1.2s ease-in-out infinite}'
 				. '.neco-loader__logo{max-width:min(40vw,200px);max-height:30vh;animation:neco-pulse 1.4s ease-in-out infinite}'
+				// Dots, dual ring and conic gradient: adapted from the MIT-licensed css-animation-creator skill
+				// (onewave-ai/claude-skills, Copyright (c) 2025 OneWave AI); see docs/provenance.md.
+				. '.neco-loader__dots{display:flex;gap:8px}.neco-loader__dots i{width:10px;height:10px;border-radius:50%;background:' . $s['loaderColor'] . ';animation:neco-dot 1.4s ease-in-out infinite both}.neco-loader__dots i:nth-child(1){animation-delay:-.32s}.neco-loader__dots i:nth-child(2){animation-delay:-.16s}'
+				. '.neco-loader__ring{width:46px;height:46px;border-radius:50%;border:3px solid transparent;border-top-color:' . $s['loaderColor'] . ';border-bottom-color:' . $s['loaderColor'] . ';animation:neco-spin 1s cubic-bezier(.5,0,.5,1) infinite}'
+				. '.neco-loader__gradient{width:46px;height:46px;border-radius:50%;background:conic-gradient(from 0deg,transparent,' . $s['loaderColor'] . ');-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:neco-spin .9s linear infinite}'
+				. '@keyframes neco-dot{0%,80%,100%{transform:scale(0);opacity:.5}40%{transform:scale(1);opacity:1}}'
 				. '@keyframes neco-spin{to{transform:rotate(1turn)}}@keyframes neco-bar{0%{transform:scaleX(0)}60%{transform:scaleX(.8)}100%{transform:scaleX(1);opacity:0}}@keyframes neco-pulse{50%{opacity:.55}}'
 				. '@media (prefers-reduced-motion:reduce){.neco-loader{display:none}}';
 		}
@@ -147,7 +153,11 @@ final class SiteMotion {
 			return;
 		}
 		$inner = '<span class="neco-loader__spinner"></span>';
-		if ( 'bar' === $s['loader'] ) {
+		if ( 'dots' === $s['loader'] ) {
+			$inner = '<span class="neco-loader__dots"><i></i><i></i><i></i></span>';
+		} elseif ( 'ring' === $s['loader'] || 'gradient' === $s['loader'] ) {
+			$inner = '<span class="neco-loader__' . $s['loader'] . '"></span>';
+		} elseif ( 'bar' === $s['loader'] ) {
 			$inner = '<span class="neco-loader__bar"></span>';
 		} elseif ( 'logo' === $s['loader'] ) {
 			$logo_id = (int) get_theme_mod( 'custom_logo' );
@@ -283,10 +293,13 @@ final class SiteMotion {
 					'loader',
 					$s['loader'],
 					array(
-						'off'     => __( 'なし', 'wp-neco' ),
-						'logo'    => __( 'ロゴ（サイトのロゴ／アイコン）', 'wp-neco' ),
-						'spinner' => __( '回転するインジケーター', 'wp-neco' ),
-						'bar'     => __( '上部のバー', 'wp-neco' ),
+						'off'      => __( 'なし', 'wp-neco' ),
+						'logo'     => __( 'ロゴ（サイトのロゴ／アイコン）', 'wp-neco' ),
+						'spinner'  => __( '回転するインジケーター', 'wp-neco' ),
+						'bar'      => __( '上部のバー', 'wp-neco' ),
+						'dots'     => __( '3つの点', 'wp-neco' ),
+						'ring'     => __( '二重リング', 'wp-neco' ),
+						'gradient' => __( 'グラデーションの輪', 'wp-neco' ),
 					)
 				) . ' <label>' . esc_html__( '上限時間', 'wp-neco' ) . ' <input type="number" name="loaderMax" min="300" max="5000" step="100" value="' . esc_attr( (string) $s['loaderMax'] ) . '"> ms</label>'
 					. ' <label>' . esc_html__( '色', 'wp-neco' ) . ' <input type="text" name="loaderColor" value="' . esc_attr( $s['loaderColor'] ) . '"></label>'

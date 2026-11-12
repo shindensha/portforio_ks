@@ -71,3 +71,15 @@
 - 静的な加工：`static.pattern-bg`（2色パターン6種）、`static.shape-divider`（境界線の形7種）
 - `static.duotone` は WordPress 標準のデュオトーン（画像・カバーのブロック設定）を使う（状態 `core`）
 - `page.cursor`・`page.loader`・`page.transition` はブロックではなくサイト設定（状態 `site`、「WP-NECO → 動きの設定」）
+
+## MIT の Skills から翻案したもの（2026-11-12）
+
+出所・ライセンスの詳細は [provenance.md](provenance.md) の「Skills から翻案した効果」と `plugin/CREDITS.md` を参照。
+
+| 種類 | 辞書 ID |
+| --- | --- |
+| 入場（8） | `reveal.slide-up` `reveal.slide-down` `reveal.slide-left` `reveal.slide-right` `reveal.glass-in` `reveal.spring-in` `reveal.rubber-in` `reveal.drop-in` |
+| ループ（9） | `loop.ping` `loop.scale-dot` `loop.rubber-band` `loop.flash` `loop.nudge` `loop.flip-x-loop` `loop.shimmer` `loop.stripes` `loop.gradient-spin` |
+| ホバー（8） | `hover.glow` `hover.gradient-border` `hover.underline` `hover.fill` `hover.press` `hover.icon-spin` `hover.glass-frost` `hover.shine-sweep` |
+| 見た目の追加設定 | `static.glass` の「縁の光」 |
+| サイト設定（F04） | ローディングの「3つの点」「二重リング」「グラデーションの輪」 |

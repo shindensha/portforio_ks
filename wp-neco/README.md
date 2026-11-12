@@ -81,3 +81,7 @@ Linux / macOS では `NECO_LOCAL_SITE_PATH`、`NECO_LOCAL_PHP`、`NECO_LOCAL_WPC
 - Composer がこの PC にないため、autoload は `plugin/src/Autoloader.php`（PSR-4）で行っている。
 - PHP テストは WP-CLI で動かす検査スクリプト。CI（`.github/workflows/wp-neco.yml`）では PHPUnit からこれらを実行する。視覚回帰・Lighthouse CI は未導入。
 - 最新の M1 検査結果と設計との差分：[`docs/m1-audit-2026-11-11.md`](docs/m1-audit-2026-11-11.md)。`docs/acceptance-2026-11-11.md` は M0 時点の記録。
+
+## クレジット
+
+第三者の成果物（wllama、llama.cpp、効果の翻案元である iart-ai/web-animation-skills と onewave-ai/claude-skills。いずれも MIT）の著作権表示とライセンス全文は `plugin/CREDITS.md` と `plugin/licenses/` にあります。出所の詳細は [docs/provenance.md](docs/provenance.md) を参照してください。

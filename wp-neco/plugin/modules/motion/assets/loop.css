@@ -276,6 +276,55 @@
 }
 [data-neco-lp="blur-pulse"] { --neco-lp-name: neco-lp-blur-pulse; --neco-lp-dir: alternate; --neco-lp-ease-default: ease-in-out; }
 
+@keyframes neco-lp-ping {
+	0% { --neco-lp-s: 1; --neco-lp-o: 1; }
+	75% { --neco-lp-s: calc(1 + 0.6 * var(--neco-lp-k)); --neco-lp-o: 0; }
+	100% { --neco-lp-s: calc(1 + 0.6 * var(--neco-lp-k)); --neco-lp-o: 0; }
+}
+[data-neco-lp="ping"] { --neco-lp-name: neco-lp-ping; --neco-lp-ease-default: cubic-bezier(0,0,.2,1); }
+
+@keyframes neco-lp-scale-dot {
+	0% { --neco-lp-s: 0.4; --neco-lp-o: 0.5; }
+	40% { --neco-lp-s: 1; --neco-lp-o: 1; }
+	80% { --neco-lp-s: 0.4; --neco-lp-o: 0.5; }
+	100% { --neco-lp-s: 0.4; --neco-lp-o: 0.5; }
+}
+[data-neco-lp="scale-dot"] { --neco-lp-name: neco-lp-scale-dot; --neco-lp-ease-default: ease-in-out; }
+
+@keyframes neco-lp-rubber-band {
+	0% { --neco-lp-sx: 1; --neco-lp-sy: 1; }
+	30% { --neco-lp-sx: calc(1 + 0.25 * var(--neco-lp-k)); --neco-lp-sy: calc(1 - 0.25 * var(--neco-lp-k)); }
+	40% { --neco-lp-sx: calc(1 - 0.25 * var(--neco-lp-k)); --neco-lp-sy: calc(1 + 0.25 * var(--neco-lp-k)); }
+	50% { --neco-lp-sx: calc(1 + 0.15 * var(--neco-lp-k)); --neco-lp-sy: calc(1 - 0.15 * var(--neco-lp-k)); }
+	65% { --neco-lp-sx: 0.95; --neco-lp-sy: 1.05; }
+	75% { --neco-lp-sx: 1.05; --neco-lp-sy: 0.95; }
+	100% { --neco-lp-sx: 1; --neco-lp-sy: 1; }
+}
+[data-neco-lp="rubber-band"] { --neco-lp-name: neco-lp-rubber-band; --neco-lp-ease-default: ease-in-out; }
+
+@keyframes neco-lp-flash {
+	0% { --neco-lp-o: 1; }
+	25% { --neco-lp-o: 0; }
+	50% { --neco-lp-o: 1; }
+	75% { --neco-lp-o: 0; }
+	100% { --neco-lp-o: 1; }
+}
+[data-neco-lp="flash"] { --neco-lp-name: neco-lp-flash; --neco-lp-ease-default: linear; }
+
+@keyframes neco-lp-nudge {
+	0% { --neco-lp-x: 0px; }
+	30% { --neco-lp-x: calc(6px * var(--neco-lp-k)); }
+	60% { --neco-lp-x: 0px; }
+	100% { --neco-lp-x: 0px; }
+}
+[data-neco-lp="nudge"] { --neco-lp-name: neco-lp-nudge; --neco-lp-ease-default: ease-in-out; }
+
+@keyframes neco-lp-flip-x-loop {
+	0% { --neco-lp-rx: 0deg; }
+	100% { --neco-lp-rx: 360deg; }
+}
+[data-neco-lp="flip-x-loop"] { --neco-lp-name: neco-lp-flip-x-loop; --neco-lp-ease-default: ease-in-out; }
+
 /* Shine: a light band sweeps across the block. */
 @keyframes neco-lp-shine {
 	0% { translate: -120% 0; }
@@ -297,4 +346,61 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	[data-neco-lp="shine"].is-neco-visible::before { animation: none; }
+}
+
+/* Shimmer: skeleton-style light band across the block background (loading-animations). */
+@keyframes neco-lp-shimmer {
+	0% { background-position: 150% 0; }
+	100% { background-position: -50% 0; }
+}
+[data-neco-lp="shimmer"] {
+	background-image: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, calc(0.5 * var(--neco-lp-k, 1))) 50%, transparent 100%);
+	background-size: 200% 100%;
+	background-repeat: no-repeat;
+}
+[data-neco-lp="shimmer"].is-neco-visible {
+	animation: neco-lp-shimmer var(--neco-lp-dur, 1500ms) var(--neco-lp-ease, linear) var(--neco-lp-delay, 0ms) infinite;
+}
+
+/* Stripes: moving diagonal stripes over the block (progress-bar style). */
+@keyframes neco-lp-stripes {
+	0% { background-position: 0 0; }
+	100% { background-position: 40px 0; }
+}
+[data-neco-lp="stripes"] {
+	background-image: linear-gradient(45deg, rgba(255, 255, 255, calc(0.2 * var(--neco-lp-k, 1))) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, calc(0.2 * var(--neco-lp-k, 1))) 50%, rgba(255, 255, 255, calc(0.2 * var(--neco-lp-k, 1))) 75%, transparent 75%, transparent);
+	background-size: 40px 40px;
+}
+[data-neco-lp="stripes"].is-neco-visible {
+	animation: neco-lp-stripes var(--neco-lp-dur, 1000ms) var(--neco-lp-ease, linear) var(--neco-lp-delay, 0ms) infinite;
+}
+
+/* Gradient spin: a rotating conic gradient border (registered --angle technique of micro-interaction). */
+@property --neco-lp-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes neco-lp-gradient-spin {
+	to { --neco-lp-angle: 360deg; }
+}
+[data-neco-lp="gradient-spin"] {
+	position: relative;
+	isolation: isolate;
+}
+[data-neco-lp="gradient-spin"]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	padding: calc(2px * var(--neco-lp-k, 1));
+	border-radius: inherit;
+	background: conic-gradient(from var(--neco-lp-angle), var(--wp--preset--color--accent, #7c3aed), var(--wp--preset--color--primary, #06b6d4), var(--wp--preset--color--accent, #7c3aed));
+	-webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	pointer-events: none;
+}
+[data-neco-lp="gradient-spin"].is-neco-visible::after {
+	animation: neco-lp-gradient-spin var(--neco-lp-dur, 3000ms) var(--neco-lp-ease, linear) var(--neco-lp-delay, 0ms) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-neco-lp="shimmer"].is-neco-visible,
+	[data-neco-lp="stripes"].is-neco-visible,
+	[data-neco-lp="gradient-spin"].is-neco-visible::after { animation: none; }
 }

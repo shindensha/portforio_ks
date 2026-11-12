@@ -33,7 +33,7 @@ import {
 	type FxItem,
 	type Group,
 } from './fx';
-import { SPECIAL } from './fx';
+import { COLOR_HOVERS, SPECIAL } from './fx';
 import { previewLoop, previewReveal } from './preview';
 
 interface Props {
@@ -734,6 +734,27 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 						/>
 					</MediaUploadCheck>
 				) }
+				{ hover && COLOR_HOVERS.includes( hover.effect.slice( 6 ) ) && (
+					<div className="neco-motion-panel__field">
+						<p className="neco-motion-panel__label">
+							{ __( '色（未指定はアクセント色）', 'wp-neco' ) }
+						</p>
+						<ColorPalette
+							colors={ palette ?? [] }
+							value={ hover.params?.color }
+							onChange={ ( color?: string ) => {
+								const slug = palette?.find(
+									( item: any ) => item.color === color
+								)?.slug;
+								update( 'hover', hover, {
+									color: slug
+										? `var:preset|color|${ slug }`
+										: color ?? '',
+								} );
+							} }
+						/>
+					</div>
+				) }
 				{ hover?.effect === 'hover.tooltip' && (
 					<>
 						<TextControl
@@ -1405,6 +1426,18 @@ export function MotionPanel( { clientId, blockName, fx, onChange }: Props ) {
 											...look.glass,
 											alpha: alpha ?? 0.35,
 										},
+									} )
+								)
+							}
+						/>
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( '縁の光（ガラスの反射）', 'wp-neco' ) }
+							checked={ Boolean( look.glass.edge ) }
+							onChange={ ( edge: boolean ) =>
+								onChange(
+									setStatic( fx, {
+										glass: { ...look.glass, edge },
 									} )
 								)
 							}

@@ -74,6 +74,14 @@
 [data-neco-rv="unfold"] { --neco-f-clip: inset(50% 50% 50% 50%); --neco-t-clip: inset(0 0 0 0); }
 [data-neco-rv="mask"] { --neco-f-s: 1.06; --neco-f-clip: inset(0 100% 0 0); --neco-t-clip: inset(0 0 0 0); }
 [data-neco-rv="stagger"] { --neco-f-y: var(--neco-rv-dist); --neco-f-o: 0; }
+[data-neco-rv="slide-up"] { --neco-f-y: 100%; }
+[data-neco-rv="slide-down"] { --neco-f-y: -100%; }
+[data-neco-rv="slide-left"] { --neco-f-x: 100%; }
+[data-neco-rv="slide-right"] { --neco-f-x: -100%; }
+[data-neco-rv="glass-in"] { --neco-f-y: calc(var(--neco-rv-dist) * 2); --neco-f-s: 0.96; --neco-f-o: 0; --neco-f-blur: 10px; --neco-rv-ease-default: cubic-bezier(.16,1,.3,1); }
+[data-neco-rv="spring-in"] { --neco-f-s: 0.85; --neco-f-o: 0; --neco-rv-ease-default: cubic-bezier(.34,1.56,.64,1); }
+[data-neco-rv="rubber-in"] { --neco-f-sx: 1.25; --neco-f-sy: 0.75; --neco-f-o: 0; --neco-rv-ease-default: cubic-bezier(.5,1.9,.45,.8); }
+[data-neco-rv="drop-in"] { --neco-f-y: calc(calc(var(--neco-rv-dist) * 4) * -1); --neco-f-o: 0; --neco-rv-ease-default: cubic-bezier(.34,1.56,.64,1); }
 
 /* Special entrances that use keyframes. */
 @keyframes neco-rv-glitch {

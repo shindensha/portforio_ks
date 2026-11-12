@@ -3853,6 +3853,473 @@
 			"flags": [
 				"clip"
 			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.slide-up",
+			"layer": "anim",
+			"label": "スライドイン（下から）",
+			"labelExit": "スライドアウト（下へ）",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:slideInUp"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.slide-down",
+			"layer": "anim",
+			"label": "スライドイン（上から）",
+			"labelExit": "スライドアウト（上へ）",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:slideInDown"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.slide-left",
+			"layer": "anim",
+			"label": "スライドイン（右から）",
+			"labelExit": "スライドアウト（右へ）",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:slideInRight"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.slide-right",
+			"layer": "anim",
+			"label": "スライドイン（左から）",
+			"labelExit": "スライドアウト（左へ）",
+			"category": "基本",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:slideInLeft"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.glass-in",
+			"layer": "anim",
+			"label": "ガラス出現",
+			"labelExit": "ガラス消失",
+			"category": "ぼかし・文字",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:iart-ai/web-animation-skills/glassmorphism",
+			"flags": [
+				"filter"
+			]
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.spring-in",
+			"layer": "anim",
+			"label": "スプリング",
+			"labelExit": "スプリング（退場）",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:iart-ai/web-animation-skills/micro-interaction:press"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.rubber-in",
+			"layer": "anim",
+			"label": "ラバーイン",
+			"labelExit": "ラバーアウト",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:rubberBand"
+		},
+		{
+			"status": "ready",
+			"targets": [
+				"*"
+			],
+			"cost": 1,
+			"id": "reveal.drop-in",
+			"layer": "anim",
+			"label": "ドロップイン",
+			"labelExit": "ドロップアウト",
+			"category": "バウンス・弾性",
+			"triggers": [
+				"inview",
+				"load",
+				"scroll",
+				"timeline"
+			],
+			"params": {
+				"duration": {
+					"type": "ms",
+					"default": "token:motion.duration.slow",
+					"min": 0,
+					"max": 20000
+				},
+				"delay": {
+					"type": "ms",
+					"default": 0,
+					"min": 0,
+					"max": 20000
+				},
+				"easing": {
+					"type": "easing",
+					"default": "token:motion.easing.out"
+				},
+				"distance": {
+					"type": "length",
+					"default": "token:motion.reveal.distance"
+				},
+				"split": {
+					"type": "enum",
+					"options": [
+						"none",
+						"chars",
+						"words",
+						"lines"
+					],
+					"default": "none"
+				},
+				"stagger": {
+					"type": "ms",
+					"default": 50,
+					"min": 0,
+					"max": 2000
+				}
+			},
+			"reducedMotion": "fade-only",
+			"source": "skill:onewave-ai/claude-skills/css-animation-creator:bounce"
 		}
 	]
 }

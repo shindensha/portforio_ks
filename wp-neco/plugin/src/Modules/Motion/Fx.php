@@ -76,6 +76,11 @@ final class Fx {
 	public const STAGGER_BLOCKS = array( 'core/group', 'core/columns', 'core/gallery', 'core/buttons', 'core/list', 'core/post-template', 'core/social-links', 'neco/container' );
 
 	/** Default effect ids per group (the editor uses the same ids). */
+	/**
+	 * Hover looks drawn by interact.css alone (adapted from MIT-licensed skills, see docs/provenance.md).
+	 */
+	public const CSS_HOVERS = array( 'glow', 'gradient-border', 'underline', 'fill', 'press', 'icon-spin', 'glass-frost', 'shine-sweep' );
+
 	public const GROUP_IDS = array(
 		'reveal'     => 'rv',
 		'loop'       => 'lp',
@@ -665,6 +670,20 @@ final class Fx {
 						'position' => Sanitizer::enum( $params['position'] ?? 'top', array( 'top', 'bottom' ) ) ?? 'top',
 					);
 				}
+				if ( in_array( $key, self::CSS_HOVERS, true ) ) {
+					// CSS-only hover looks (interact.css); some take an accent colour.
+					$color = isset( $params['color'] ) && '' !== $params['color'] ? Sanitizer::color( $params['color'] ) : null;
+					return array(
+						'group'  => 'hover',
+						'id'     => $id,
+						'key'    => $key,
+						'effect' => $effect,
+						'scale'  => null,
+						'lift'   => null,
+						'css'    => true,
+						'color'  => $color,
+					);
+				}
 				if ( ! isset( $defaults[ $key ] ) ) {
 					return null;
 				}
@@ -877,6 +896,8 @@ final class Fx {
 						'max' => 1,
 					)
 				) ?? 0.35 ),
+				// Specular edge highlight (glassmorphism skill, see docs/provenance.md).
+				'edge'  => true === ( $raw['glass']['edge'] ?? false ),
 			);
 		}
 
