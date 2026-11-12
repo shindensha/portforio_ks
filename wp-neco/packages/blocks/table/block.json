@@ -7,13 +7,7 @@
 	"category": "neco",
 	"icon": "editor-table",
 	"description": "表計算ソフトのように範囲選択・結合・配色・サイズ変更ができる表。Excel や Google スプレッドシートからの貼り付けに対応します。",
-	"keywords": [
-		"table",
-		"表",
-		"テーブル",
-		"excel",
-		"spreadsheet"
-	],
+	"keywords": [ "table", "表", "テーブル", "excel", "spreadsheet" ],
 	"textdomain": "wp-neco",
 	"attributes": {
 		"data": {
@@ -27,10 +21,7 @@
 		},
 		"captionPosition": {
 			"type": "string",
-			"enum": [
-				"bottom",
-				"top"
-			],
+			"enum": [ "bottom", "top" ],
 			"default": "bottom"
 		},
 		"headerRow": {
@@ -40,15 +31,17 @@
 		"headerColumn": {
 			"type": "boolean",
 			"default": false
+		},
+		"mobileLayout": {
+			"type": "string",
+			"enum": [ "scroll", "cards" ],
+			"default": "scroll"
 		}
 	},
 	"supports": {
 		"anchor": true,
 		"html": false,
-		"align": [
-			"wide",
-			"full"
-		],
+		"align": [ "wide", "full" ],
 		"spacing": {
 			"margin": true
 		}

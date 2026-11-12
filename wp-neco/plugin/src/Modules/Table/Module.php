@@ -28,6 +28,7 @@ final class Module extends BaseModule {
 		add_action( 'init', array( $this, 'register_block' ) );
 		// The WP-NECO inserter category, also when the Blocks module is off.
 		add_filter( 'block_categories_all', array( Blocks::class, 'category' ) );
+		( new MobileCards() )->hooks();
 	}
 
 	/**

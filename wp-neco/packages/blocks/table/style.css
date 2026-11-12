@@ -122,3 +122,65 @@
 		min-width: 0 !important;
 	}
 }
+
+/* ---------- Mobile cards (mobileLayout: cards; labels added when rendering) ---------- */
+
+@media (max-width: 781px) {
+	.wp-block-neco-table.is-mobile-cards {
+		width: 100%;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__scroll {
+		overflow: visible;
+		border: 0;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table {
+		width: 100% !important;
+		min-width: 0 !important;
+		table-layout: auto;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table colgroup,
+	.wp-block-neco-table.is-mobile-cards .neco-table__head-row {
+		display: none;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table,
+	.wp-block-neco-table.is-mobile-cards .neco-table__table tbody,
+	.wp-block-neco-table.is-mobile-cards .neco-table__table tr,
+	.wp-block-neco-table.is-mobile-cards .neco-table__table :is(td, th) {
+		display: block;
+		width: auto !important;
+		height: auto !important;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table tr {
+		margin-block-end: 12px;
+		border: 1px solid var(--neco-table-line);
+		border-radius: var(--wp--custom--radius--s, 6px);
+		overflow: hidden;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table :is(td, th) {
+		border-width: 0 0 1px;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table tr > :last-child {
+		border-bottom: 0;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__table [data-label]::before {
+		content: attr(data-label);
+		display: block;
+		margin-block-end: 2px;
+		color: color-mix(in srgb, currentColor 65%, transparent);
+		font-size: 0.8em;
+		font-weight: 700;
+	}
+
+	.wp-block-neco-table.is-mobile-cards .neco-table__caption {
+		display: block;
+		padding-inline: 0;
+	}
+}

@@ -12,6 +12,7 @@ import {
 	useSettings,
 } from '@wordpress/block-editor';
 import {
+	Button,
 	ColorPalette,
 	Dropdown,
 	PanelBody,
@@ -28,6 +29,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import * as M from './model';
+import { csvRows, toCSV } from './csv';
 import { cellStyle } from './save';
 
 type Palette = Array< { name: string; slug: string; color: string } >;
@@ -147,6 +149,7 @@ export default function Edit( { attributes, setAttributes }: any ) {
 		[ attributes.data ]
 	);
 	const [ preview, setPreview ] = useState< M.TableData | null >( null );
+	const [ csvError, setCsvError ] = useState( '' );
 	const data = preview || normalized;
 	const [ selection, setSelection ] = useState< Selection >( {
 		a: { r: 0, c: 0 },
@@ -974,12 +977,140 @@ export default function Edit( { attributes, setAttributes }: any ) {
 							setAttributes( { captionPosition } )
 						}
 					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'スマホでの表示', 'wp-neco' ) }
+						help={
+							attributes.mobileLayout === 'cards' &&
+							! attributes.headerRow
+								? __(
+										'カード表示では先頭行の見出しを各項目の名前に使います。「先頭行を見出しにする」をオンにしてください。',
+										'wp-neco'
+								  )
+								: __(
+										'画面幅781px以下での表示です。',
+										'wp-neco'
+								  )
+						}
+						value={ attributes.mobileLayout || 'scroll' }
+						options={ [
+							{
+								value: 'scroll',
+								label: __( '横にスクロール', 'wp-neco' ),
+							},
+							{
+								value: 'cards',
+								label: __(
+									'行ごとのカード（見出しを項目名に表示）',
+									'wp-neco'
+								),
+							},
+						] }
+						onChange={ ( mobileLayout: string ) =>
+							setAttributes( { mobileLayout } )
+						}
+					/>
 					<p className="nt-limits">
 						{ __(
 							'最大200行・50列。行の高さは最小の高さで、文字が多いと内容に合わせて広がります。',
 							'wp-neco'
 						) }
 					</p>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'CSV（読み込み・書き出し）', 'wp-neco' ) }
+					initialOpen={ false }
+				>
+					<p className="nt-limits">
+						{ __(
+							'CSV を読み込むと表の内容を置き換えます（取り消しで戻せます）。文字コードは UTF-8 です。',
+							'wp-neco'
+						) }
+					</p>
+					<div className="nt-csv">
+						<label className="components-button is-secondary nt-csv__import">
+							{ __( 'CSV を読み込む', 'wp-neco' ) }
+							<input
+								type="file"
+								accept=".csv,text/csv"
+								className="screen-reader-text"
+								onChange={ ( event ) => {
+									const file =
+										event.currentTarget.files?.[ 0 ];
+									event.currentTarget.value = '';
+									if ( ! file ) {
+										return;
+									}
+									if ( file.size > 2 * 1024 * 1024 ) {
+										setCsvError(
+											__(
+												'ファイルが大きすぎます（2MB まで）。',
+												'wp-neco'
+											)
+										);
+										return;
+									}
+									file.text().then( ( text ) => {
+										try {
+											const rows = csvRows( text );
+											setAttributes( {
+												data: M.paste(
+													M.create(
+														rows.length,
+														rows[ 0 ].length
+													),
+													{ r: 0, c: 0 },
+													rows
+												),
+											} );
+											setCsvError( '' );
+										} catch ( error: any ) {
+											setCsvError(
+												error?.message ===
+													'IMPORT_LIMIT'
+													? __(
+															'行数または列数が上限（200行・50列）を超えています。',
+															'wp-neco'
+													  )
+													: __(
+															'CSV を読み込めませんでした。',
+															'wp-neco'
+													  )
+											);
+										}
+									} );
+								} }
+							/>
+						</label>
+						<Button
+							variant="secondary"
+							onClick={ () => {
+								const blob = new window.Blob(
+									[ toCSV( data ) ],
+									{ type: 'text/csv;charset=utf-8' }
+								);
+								const url = URL.createObjectURL( blob );
+								const link = document.createElement( 'a' );
+								link.href = url;
+								link.download = `${
+									attributes.caption || 'table'
+								}.csv`;
+								link.click();
+								window.setTimeout(
+									() => URL.revokeObjectURL( url ),
+									1000
+								);
+							} }
+						>
+							{ __( 'CSV を書き出す', 'wp-neco' ) }
+						</Button>
+					</div>
+					{ csvError && (
+						<p className="nt-csv__error" role="alert">
+							{ csvError }
+						</p>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
