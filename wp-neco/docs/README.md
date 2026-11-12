@@ -4,6 +4,8 @@ M2 の検査・設計照合：[`m2-audit-2026-11-12.md`](m2-audit-2026-11-12.md)
 
 開発用の記録を置く。設計書本体はリポジトリの1つ上のフォルダー（`../../WP-NECO-architecture-design-04.md`）。
 
+M2 検査で残った項目の実装：[`m2-remaining-2026-11-12.md`](m2-remaining-2026-11-12.md)。
+
 M2 の実装記録：[`m2-implementation-2026-11-12.md`](m2-implementation-2026-11-12.md)。
 
 PHPCS 解消と回帰検査：[`phpcs-cleanup-2026-11-12.md`](phpcs-cleanup-2026-11-12.md)。
