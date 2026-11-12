@@ -78,6 +78,7 @@ final class SettingsScreen {
 
 		$store = Plugin::instance()->store();
 		$store->write( 'studio.quickInserter.enabled', 'site', ! empty( $_POST['enabled'] ) );
+		$store->write( 'studio.quickInserter.presets', 'site', ! empty( $_POST['presets'] ) );
 
 		$site                                     = get_option( 'neco_site', array() );
 		$site                                     = is_array( $site ) ? $site : array();
@@ -128,6 +129,8 @@ final class SettingsScreen {
 			}
 			echo '</select></td></tr>';
 		}
+		$presets = Plugin::instance()->resolver()->resolve( 'studio.quickInserter.presets' );
+		echo '<tr><th scope="row">' . esc_html__( 'プリセット', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="presets" value="1"' . checked( ! empty( $presets['value'] ), true, false ) . '> ' . esc_html__( '最下段に WP-NECO のブロックプリセット（構成・レイアウト）を表示する', 'wp-neco' ) . '</label></td></tr>';
 		echo '</tbody></table>';
 		submit_button();
 		echo '</form></div>';

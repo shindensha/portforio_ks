@@ -510,3 +510,86 @@
 	gap: 4px;
 	margin-top: 8px;
 }
+
+/* Preset demo (hover plays the effect), structure swatch, before / after compare. */
+.neco-preset__demo {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	height: 100%;
+}
+
+.neco-preset__demo > span {
+	display: inline-block;
+	font-weight: 600;
+}
+
+.neco-preset__swatch i.is-role-image {
+	flex: 1.4;
+	background: rgba(15, 107, 92, 0.35);
+}
+
+.neco-preset__swatch i.is-role-heading {
+	flex: 0.5;
+	background: rgba(30, 30, 30, 0.55);
+}
+
+.neco-preset__swatch i.is-role-body,
+.neco-preset__swatch i.is-role-box {
+	flex: 0.8;
+	background: rgba(30, 30, 30, 0.2);
+}
+
+.neco-preset__swatch i.is-role-button {
+	flex: 0.4;
+	background: rgba(56, 88, 233, 0.5);
+}
+
+.neco-preset__compare {
+	display: grid;
+	gap: 8px;
+	margin: 8px 0 12px;
+}
+
+.neco-preset__compare-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+.neco-preset__compare-row figure {
+	margin: 0;
+}
+
+.neco-preset__compare-row figcaption {
+	margin-bottom: 4px;
+	color: #757575;
+	font-size: 11px;
+}
+
+.neco-preset__compare-frame {
+	max-height: 220px;
+	overflow: hidden;
+	border: 1px solid #e0e0e0;
+	border-radius: 2px;
+	background: #fff;
+}
+
+.neco-site-presets__diff {
+	max-height: 320px;
+	overflow: auto;
+	margin: 0 0 12px;
+	padding-left: 1.2em;
+	list-style: disc;
+	font-size: 12px;
+}
+
+.neco-site-presets__diff code {
+	font-size: 11px;
+	color: #757575;
+}
+
+.neco-qi__grid--presets {
+	border-top: 1px solid #e0e0e0;
+	padding-top: 4px;
+}

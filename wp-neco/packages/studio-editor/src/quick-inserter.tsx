@@ -6,9 +6,16 @@
  * Inserting is left to core: the grid types the block's name into the core search box and
  * presses the matching core result, so replacing an empty paragraph, inserting between
  * blocks or into a group behaves exactly as core does.
+ *
+ * Optionally (setting "プリセットも候補に含める") a fourth row offers NECO block presets:
+ * the block is inserted with the preset already applied (structure presets with their
+ * arrangement and empty content).
  */
 import { createRoot } from '@wordpress/element';
-import { select } from '@wordpress/data';
+import { dispatch, select } from '@wordpress/data';
+import { createBlock } from '@wordpress/blocks';
+import { changesFor, loadPresets, type Preset } from './presets';
+import { build } from './preset-structure';
 import { BlockIcon } from '@wordpress/block-editor';
 import { __ } from '@wordpress/i18n';
 import { data } from './data';
@@ -28,6 +35,100 @@ interface Item {
 	icon: any;
 	frecency: number;
 	isDisabled?: boolean;
+	preset?: Preset;
+	block?: string;
+}
+
+let presetCache: Preset[] = [];
+
+/**
+ * Preset candidates insertable at a spot: bundled block presets for a specific block
+ * (layout and structure first), at most one row.
+ *
+ * @param root Root client id of the insertion point.
+ */
+function presetItems( root: string | null ): Item[] {
+	if ( ! data.quickInserter.presets ) {
+		return [];
+	}
+	const editor = select( STORE ) as any;
+	const out: Item[] = [];
+	const ranked = [ ...presetCache ]
+		.filter( ( p ) => p.source === 'bundled' && p.kind !== 'site' && ! p.effects )
+		.sort(
+			( a, b ) =>
+				Number( b.parts.includes( 'structure' ) ) -
+				Number( a.parts.includes( 'structure' ) )
+		);
+	for ( const preset of ranked ) {
+		const block = preset.targets.find(
+			( t ) => t !== '*' && editor.canInsertBlockType?.( t, root )
+		);
+		if ( ! block ) {
+			continue;
+		}
+		const type = ( select( 'core/blocks' ) as any ).getBlockType( block );
+		out.push( {
+			id: `preset:${ preset.id }`,
+			name: block,
+			title: preset.name,
+			icon: type?.icon?.src || 'layout',
+			frecency: 0,
+			preset,
+			block,
+		} );
+		if ( out.length >= COLUMNS ) {
+			break;
+		}
+	}
+	return out;
+}
+
+/** Insert a block with a preset applied at the insertion point. */
+function insertPreset( panel: Element, item: Item ): void {
+	if ( ! item.preset || ! item.block ) {
+		return;
+	}
+	const editor = select( STORE ) as any;
+	const point = editor.getBlockInsertionPoint?.() || {};
+	const selected = editor.getSelectedBlockClientId();
+	const root = point.rootClientId ?? rootClientId();
+	let index = point.index;
+	if ( index === undefined && selected ) {
+		index = editor.getBlockIndex( selected ) + 1;
+	}
+	const preset = item.preset;
+	const inner = preset.structure?.length
+		? build(
+				preset.structure,
+				{ image: [], heading: [], body: [], button: [] },
+				( name, attrs, children ) => createBlock( name, attrs, children )
+		  )
+		: [];
+	const block = createBlock( item.block, changesFor( {}, preset ), inner );
+	// Replace an empty paragraph the inserter was opened from, as core does.
+	const current = selected ? editor.getBlock( selected ) : null;
+	if (
+		current?.name === 'core/paragraph' &&
+		! current.attributes?.content &&
+		editor.getBlockRootClientId( selected ) === ( root ?? '' )
+	) {
+		( dispatch( STORE ) as any ).replaceBlock( selected, block );
+	} else {
+		( dispatch( STORE ) as any ).insertBlock( block, index, root ?? undefined );
+	}
+	// Close the popover.
+	searchInput( panel )?.dispatchEvent(
+		new KeyboardEvent( 'keydown', { key: 'Escape', bubbles: true } )
+	);
+}
+
+function pick( panel: Element, item: Item ): void {
+	if ( item.preset ) {
+		insertPreset( panel, item );
+	} else {
+		insertThroughCore( panel, item );
+	}
 }
 
 function canvasDocuments(): Document[] {
@@ -78,6 +179,10 @@ function items( root: string | null ): Item[] {
 		.filter( ( item ) => ! fixed.includes( item ) )
 		.sort( ( a, b ) => ( b.frecency || 0 ) - ( a.frecency || 0 ) );
 	return [ ...fixed, ...rest ].slice( 0, TOTAL );
+}
+
+function allItems( root: string | null ): Item[] {
+	return [ ...items( root ), ...presetItems( root ) ];
 }
 
 function searchInput( panel: Element ): HTMLInputElement | null {
@@ -141,7 +246,18 @@ function Grid( {
 	prefix: string;
 } ) {
 	const fixedCount = Math.min( data.quickInserter.fixed.length, COLUMNS );
-	const rows = [ list.slice( 0, fixedCount ), list.slice( fixedCount ) ];
+	const blocks = list.filter( ( item ) => ! item.preset );
+	const presets = list.filter( ( item ) => item.preset );
+	const rows = [
+		blocks.slice( 0, fixedCount ),
+		blocks.slice( fixedCount ),
+		presets,
+	];
+	const labels = [
+		__( '固定したブロック', 'wp-neco' ),
+		__( 'よく使うブロック', 'wp-neco' ),
+		__( 'プリセット', 'wp-neco' ),
+	];
 	let index = 0;
 	return (
 		<div
@@ -159,12 +275,8 @@ function Grid( {
 							rowIndex === 0 && fixedCount
 								? ' neco-qi__grid--fixed'
 								: ''
-						}` }
-						aria-label={
-							rowIndex === 0 && fixedCount
-								? __( '固定したブロック', 'wp-neco' )
-								: __( 'よく使うブロック', 'wp-neco' )
-						}
+						}${ rowIndex === 2 ? ' neco-qi__grid--presets' : '' }` }
+						aria-label={ labels[ rowIndex ] }
 					>
 						{ row.map( ( item ) => {
 							const position = index++;
@@ -183,9 +295,7 @@ function Grid( {
 									onMouseDown={ ( event ) =>
 										event.preventDefault()
 									}
-									onClick={ () =>
-										insertThroughCore( panel, item )
-									}
+									onClick={ () => pick( panel, item ) }
 									onKeyDown={ () => undefined }
 								>
 									<span className="block-editor-block-types-list__item-icon">
@@ -267,7 +377,7 @@ function keyboard(
 			} else if ( event.key === 'Enter' && active >= 0 ) {
 				event.preventDefault();
 				event.stopPropagation();
-				insertThroughCore( panel, list[ active ] );
+				pick( panel, list[ active ] );
 			}
 		},
 		true
@@ -279,7 +389,7 @@ function enhance( panel: Element ): void {
 	if ( panel.classList.contains( 'neco-qi-panel' ) ) {
 		return;
 	}
-	const list = items( rootClientId() );
+	const list = allItems( rootClientId() );
 	if ( list.length < MIN_ITEMS ) {
 		return; // Few choices here: keep the core layout.
 	}
@@ -308,6 +418,11 @@ function enhance( panel: Element ): void {
 export function startQuickInserter(): void {
 	if ( ! data.quickInserter.enabled ) {
 		return;
+	}
+	if ( data.quickInserter.presets ) {
+		loadPresets()
+			.then( ( res ) => ( presetCache = res.presets || [] ) )
+			.catch( () => ( presetCache = [] ) );
 	}
 	const observer = new MutationObserver( () => {
 		document.querySelectorAll( PANEL ).forEach( enhance );

@@ -9,7 +9,7 @@ export interface StudioData {
 	canEditDesign: boolean;
 	theme: string;
 	siteEditorUrl: string;
-	quickInserter: { enabled: boolean; fixed: string[] };
+	quickInserter: { enabled: boolean; fixed: string[]; presets?: boolean };
 }
 
 export const data: StudioData = ( window as any ).necoStudio || {

@@ -4,7 +4,8 @@
  *
  * - Bundled presets: plugin/data/presets/*.json (read-only).
  * - User presets: private post type `neco_preset`, the preset JSON in post_content and the
- *   kind (block / timeline) in post meta. Created by users with `neco_manage_presets`; authors
+ *   kind (block / timeline / site) in post meta. Site presets hold a Global Styles partial
+ *   and need `edit_theme_options` too. Created by users with `neco_manage_presets`; authors
  *   can edit and delete their own, others need the capability too (map_meta_cap).
  * - REST: GET/POST neco/v1/presets, GET/PUT/DELETE neco/v1/presets/{id}.
  *
@@ -31,7 +32,8 @@ final class Presets extends BaseController {
 	public const POST_TYPE = 'neco_preset';
 	public const CAP       = 'neco_manage_presets';
 	public const PARTS     = array( 'layout', 'style', 'effects', 'timeline', 'structure' );
-	public const KINDS     = array( 'block', 'timeline' );
+	public const KINDS     = array( 'block', 'timeline', 'site' );
+	public const ROLES     = array( 'image', 'heading', 'body', 'button' );
 	public const MAX_BYTES = 20000;
 
 	/**
@@ -134,7 +136,7 @@ final class Presets extends BaseController {
 		if ( ! is_array( $raw ) ) {
 			return new WP_Error( 'neco_preset', __( 'プリセットの形式が正しくありません。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
-		if ( strlen( (string) wp_json_encode( $raw ) ) > self::MAX_BYTES ) {
+		if ( strlen( (string) wp_json_encode( $raw ) ) > ( 'site' === ( $raw['kind'] ?? '' ) ? 10 * self::MAX_BYTES : self::MAX_BYTES ) ) {
 			return new WP_Error( 'neco_preset', __( 'プリセットが大きすぎます。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
 		$name = sanitize_text_field( (string) ( $raw['name'] ?? '' ) );
@@ -166,6 +168,19 @@ final class Presets extends BaseController {
 		if ( isset( $raw['timeline'] ) && is_array( $raw['timeline'] ) ) {
 			$out['timeline'] = self::clean_tree( $raw['timeline'], 0 );
 		}
+		if ( isset( $raw['structure'] ) && is_array( $raw['structure'] ) ) {
+			$count            = 0;
+			$out['structure'] = self::clean_structure( $raw['structure'], 0, $count );
+			$out['roles']     = array_values( array_unique( self::roles_in( $out['structure'] ) ) );
+		}
+		if ( 'site' === $out['kind'] ) {
+			$site        = is_array( $raw['site'] ?? null ) ? $raw['site'] : array();
+			$out['site'] = array(
+				'settings' => is_array( $site['settings'] ?? null ) ? self::clean_tree( $site['settings'], 0, 9 ) : array(),
+				'styles'   => is_array( $site['styles'] ?? null ) ? self::clean_tree( $site['styles'], 0, 9 ) : array(),
+			);
+			$out['targets'] = array( '*' );
+		}
 		if ( isset( $raw['requires'] ) && is_array( $raw['requires'] ) ) {
 			$out['requires'] = array(
 				'modules' => $strings( $raw['requires']['modules'] ?? array(), 10 ),
@@ -180,19 +195,21 @@ final class Presets extends BaseController {
 	 *
 	 * @param array<mixed> $tree  Tree.
 	 * @param int          $depth Depth.
+	 * @param int          $max   Deepest level kept.
 	 * @return array<mixed>
 	 */
-	private static function clean_tree( array $tree, int $depth ): array {
+	private static function clean_tree( array $tree, int $depth, int $max = 5 ): array {
 		$out = array();
-		if ( $depth > 5 ) {
+		if ( $depth > $max ) {
 			return $out;
 		}
 		foreach ( $tree as $key => $value ) {
-			if ( ! is_int( $key ) && ! preg_match( '/^[A-Za-z][A-Za-z0-9_-]{0,40}$/', (string) $key ) ) {
+			// Plain keys, or block names (Global Styles: styles.blocks["core/paragraph"]).
+			if ( ! is_int( $key ) && ! preg_match( '/^[A-Za-z][A-Za-z0-9_-]{0,40}$/', (string) $key ) && ! preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', (string) $key ) ) {
 				continue;
 			}
 			if ( is_array( $value ) ) {
-				$out[ $key ] = self::clean_tree( $value, $depth + 1 );
+				$out[ $key ] = self::clean_tree( $value, $depth + 1, $max );
 			} elseif ( is_bool( $value ) || is_int( $value ) || is_float( $value ) ) {
 				$out[ $key ] = $value;
 			} elseif ( is_string( $value ) && ! preg_match( '/[<>{};]|javascript:|expression\s*\(/i', $value ) ) {
@@ -200,6 +217,58 @@ final class Presets extends BaseController {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Structure of a structure preset: block names, settings without markup, roles, at most 4
+	 * levels and 60 blocks.
+	 *
+	 * @param array<mixed> $nodes Nodes.
+	 * @param int          $depth Depth.
+	 * @param int          $count Blocks so far.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function clean_structure( array $nodes, int $depth, int &$count ): array {
+		$out = array();
+		if ( $depth > 4 ) {
+			return $out;
+		}
+		foreach ( $nodes as $node ) {
+			if ( ++$count > 60 || ! is_array( $node ) || ! is_string( $node['name'] ?? null ) || ! preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', $node['name'] ) ) {
+				continue;
+			}
+			$entry = array(
+				'name'  => $node['name'],
+				'attrs' => is_array( $node['attrs'] ?? null ) ? self::clean_tree( $node['attrs'], 0 ) : array(),
+			);
+			if ( in_array( $node['role'] ?? '', self::ROLES, true ) ) {
+				$entry['role'] = $node['role'];
+			}
+			if ( ! empty( $node['inner'] ) && is_array( $node['inner'] ) ) {
+				$entry['inner'] = self::clean_structure( $node['inner'], $depth + 1, $count );
+			}
+			$out[] = $entry;
+		}
+		return $out;
+	}
+
+	/**
+	 * Roles used in a structure.
+	 *
+	 * @param array<int,array<string,mixed>> $nodes Nodes.
+	 * @return string[]
+	 */
+	private static function roles_in( array $nodes ): array {
+		$roles = array();
+		foreach ( $nodes as $node ) {
+			if ( isset( $node['role'] ) ) {
+				$roles[] = (string) $node['role'];
+			}
+			if ( ! empty( $node['inner'] ) ) {
+				$roles = array_merge( $roles, self::roles_in( $node['inner'] ) );
+			}
+		}
+		return $roles;
 	}
 
 	/**
@@ -359,6 +428,9 @@ final class Presets extends BaseController {
 		if ( is_wp_error( $preset ) ) {
 			return $preset;
 		}
+		if ( 'site' === $preset['kind'] && ! current_user_can( 'edit_theme_options' ) ) {
+			return new WP_Error( 'neco_forbidden', __( 'サイトのデザインを保存する権限がありません。', 'wp-neco' ), array( 'status' => rest_authorization_required_code() ) );
+		}
 		$id = wp_insert_post(
 			array(
 				'post_type'    => self::POST_TYPE,
@@ -386,6 +458,9 @@ final class Presets extends BaseController {
 		$preset = self::sanitize( $request['preset'] );
 		if ( is_wp_error( $preset ) ) {
 			return $preset;
+		}
+		if ( 'site' === $preset['kind'] && ! current_user_can( 'edit_theme_options' ) ) {
+			return new WP_Error( 'neco_forbidden', __( 'サイトのデザインを保存する権限がありません。', 'wp-neco' ), array( 'status' => rest_authorization_required_code() ) );
 		}
 		$result = wp_update_post(
 			array(

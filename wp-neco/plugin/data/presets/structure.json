@@ -1,0 +1,336 @@
+{
+	"schema": 1,
+	"presets": [
+		{
+			"schema": 1,
+			"id": "neco.structure.stack",
+			"name": "画像・見出し・本文・ボタン（縦）",
+			"category": [
+				"レイアウト",
+				"構成"
+			],
+			"description": "上から画像、見出し、本文、ボタンの順に並べ替えます。文章・画像・ボタンはそのまま移します。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"core/column"
+			],
+			"parts": [
+				"structure"
+			],
+			"inherit": "site",
+			"structure": [
+				{
+					"name": "core/image",
+					"attrs": {
+						"sizeSlug": "large"
+					},
+					"role": "image"
+				},
+				{
+					"name": "core/heading",
+					"attrs": {
+						"level": 3
+					},
+					"role": "heading"
+				},
+				{
+					"name": "core/paragraph",
+					"attrs": {},
+					"role": "body"
+				},
+				{
+					"name": "core/buttons",
+					"attrs": {},
+					"inner": [
+						{
+							"name": "core/button",
+							"attrs": {},
+							"role": "button"
+						}
+					]
+				}
+			]
+		},
+		{
+			"schema": 1,
+			"id": "neco.structure.media-left",
+			"name": "画像左・文章右",
+			"category": [
+				"レイアウト",
+				"構成"
+			],
+			"description": "2列にして左に画像、右に見出し・本文・ボタン。スマホでは縦に並びます。",
+			"targets": [
+				"core/group",
+				"neco/section"
+			],
+			"parts": [
+				"structure"
+			],
+			"inherit": "site",
+			"structure": [
+				{
+					"name": "core/columns",
+					"attrs": {
+						"verticalAlignment": "center"
+					},
+					"inner": [
+						{
+							"name": "core/column",
+							"attrs": {
+								"width": "45%"
+							},
+							"inner": [
+								{
+									"name": "core/image",
+									"attrs": {
+										"sizeSlug": "large"
+									},
+									"role": "image"
+								}
+							]
+						},
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/heading",
+									"attrs": {
+										"level": 3
+									},
+									"role": "heading"
+								},
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								},
+								{
+									"name": "core/buttons",
+									"attrs": {},
+									"inner": [
+										{
+											"name": "core/button",
+											"attrs": {},
+											"role": "button"
+										}
+									]
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"schema": 1,
+			"id": "neco.structure.media-right",
+			"name": "文章左・画像右",
+			"category": [
+				"レイアウト",
+				"構成"
+			],
+			"description": "2列にして左に見出し・本文・ボタン、右に画像。",
+			"targets": [
+				"core/group",
+				"neco/section"
+			],
+			"parts": [
+				"structure"
+			],
+			"inherit": "site",
+			"structure": [
+				{
+					"name": "core/columns",
+					"attrs": {
+						"verticalAlignment": "center"
+					},
+					"inner": [
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/heading",
+									"attrs": {
+										"level": 3
+									},
+									"role": "heading"
+								},
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								},
+								{
+									"name": "core/buttons",
+									"attrs": {},
+									"inner": [
+										{
+											"name": "core/button",
+											"attrs": {},
+											"role": "button"
+										}
+									]
+								}
+							]
+						},
+						{
+							"name": "core/column",
+							"attrs": {
+								"width": "45%"
+							},
+							"inner": [
+								{
+									"name": "core/image",
+									"attrs": {
+										"sizeSlug": "large"
+									},
+									"role": "image"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"schema": 1,
+			"id": "neco.structure.heading-two-cols",
+			"name": "見出し＋本文2段",
+			"category": [
+				"レイアウト",
+				"構成"
+			],
+			"description": "見出しの下で本文を2段に分けます。",
+			"targets": [
+				"core/group",
+				"neco/section"
+			],
+			"parts": [
+				"structure"
+			],
+			"inherit": "site",
+			"structure": [
+				{
+					"name": "core/heading",
+					"attrs": {
+						"level": 2
+					},
+					"role": "heading"
+				},
+				{
+					"name": "core/columns",
+					"attrs": {},
+					"inner": [
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								}
+							]
+						},
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								}
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"schema": 1,
+			"id": "neco.structure.features-3",
+			"name": "特徴を3つ並べる",
+			"category": [
+				"レイアウト",
+				"構成"
+			],
+			"description": "見出しと本文の組を3列に並べます。既存の見出し・本文を順に移します。",
+			"targets": [
+				"core/group",
+				"neco/section"
+			],
+			"parts": [
+				"structure"
+			],
+			"inherit": "site",
+			"structure": [
+				{
+					"name": "core/columns",
+					"attrs": {},
+					"inner": [
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/heading",
+									"attrs": {
+										"level": 3
+									},
+									"role": "heading"
+								},
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								}
+							]
+						},
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/heading",
+									"attrs": {
+										"level": 3
+									},
+									"role": "heading"
+								},
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								}
+							]
+						},
+						{
+							"name": "core/column",
+							"attrs": {},
+							"inner": [
+								{
+									"name": "core/heading",
+									"attrs": {
+										"level": 3
+									},
+									"role": "heading"
+								},
+								{
+									"name": "core/paragraph",
+									"attrs": {},
+									"role": "body"
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

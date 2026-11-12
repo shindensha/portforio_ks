@@ -191,6 +191,7 @@ final class Module extends BaseModule {
 			'quickInserter' => array(
 				'enabled' => (bool) ( $site['studio.quickInserter.enabled']['value'] ?? true ),
 				'fixed'   => self::fixed_blocks(),
+				'presets' => (bool) ( $site['studio.quickInserter.presets']['value'] ?? false ),
 			),
 		);
 		wp_add_inline_script( self::EDITOR_HANDLE, 'window.necoStudio = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE ) . ';', 'before' );

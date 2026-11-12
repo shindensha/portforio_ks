@@ -143,3 +143,34 @@ for name, items in (("layout", layout), ("look", look), ("motion", motion)):
         json.dump({"schema": 1, "presets": items}, f, ensure_ascii=False, indent="\t")
         f.write("\n")
 print("presets:", len(layout) + len(look) + len(motion))
+
+# Structure presets (parts: structure, roles): replace the inner blocks; content moves by role.
+def node(name, role=None, attrs=None, inner=None):
+    n = {"name": name, "attrs": attrs or {}}
+    if role: n["role"] = role
+    if inner: n["inner"] = inner
+    return n
+
+BOXES = ["core/group", "neco/section", "neco/card", "core/column"]
+IMG = lambda: node("core/image", "image", {"sizeSlug": "large"})
+H = lambda level=3: node("core/heading", "heading", {"level": level})
+P = lambda: node("core/paragraph", "body")
+BTN = lambda: node("core/buttons", None, {}, [node("core/button", "button")])
+COL = lambda *inner, **attrs: node("core/column", None, attrs, list(inner))
+
+structure = [
+    p("structure.stack", "画像・見出し・本文・ボタン（縦）", ["レイアウト", "構成"], "上から画像、見出し、本文、ボタンの順に並べ替えます。文章・画像・ボタンはそのまま移します。", BOXES, ["structure"],
+      structure=[IMG(), H(), P(), BTN()]),
+    p("structure.media-left", "画像左・文章右", ["レイアウト", "構成"], "2列にして左に画像、右に見出し・本文・ボタン。スマホでは縦に並びます。", ["core/group", "neco/section"], ["structure"],
+      structure=[node("core/columns", None, {"verticalAlignment": "center"}, [COL(IMG(), width="45%"), COL(H(), P(), BTN())])]),
+    p("structure.media-right", "文章左・画像右", ["レイアウト", "構成"], "2列にして左に見出し・本文・ボタン、右に画像。", ["core/group", "neco/section"], ["structure"],
+      structure=[node("core/columns", None, {"verticalAlignment": "center"}, [COL(H(), P(), BTN()), COL(IMG(), width="45%")])]),
+    p("structure.heading-two-cols", "見出し＋本文2段", ["レイアウト", "構成"], "見出しの下で本文を2段に分けます。", ["core/group", "neco/section"], ["structure"],
+      structure=[H(2), node("core/columns", None, {}, [COL(P()), COL(P())])]),
+    p("structure.features-3", "特徴を3つ並べる", ["レイアウト", "構成"], "見出しと本文の組を3列に並べます。既存の見出し・本文を順に移します。", ["core/group", "neco/section"], ["structure"],
+      structure=[node("core/columns", None, {}, [COL(H(), P()), COL(H(), P()), COL(H(), P())])]),
+]
+with open(os.path.join(OUT, "structure.json"), "w", encoding="utf-8") as f:
+    json.dump({"schema": 1, "presets": structure}, f, ensure_ascii=False, indent="\t")
+    f.write("\n")
+print("structure presets:", len(structure))

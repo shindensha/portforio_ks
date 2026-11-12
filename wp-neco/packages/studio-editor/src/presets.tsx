@@ -8,7 +8,15 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useMemo, useState } from '@wordpress/element';
 import { dispatch, select } from '@wordpress/data';
+import { createBlock } from '@wordpress/blocks';
 import apiFetch from '@wordpress/api-fetch';
+import {
+	build,
+	collect,
+	toStructure,
+	type StructureNode,
+} from './preset-structure';
+import { MotionDemo, PresetCompare } from './preset-preview';
 import {
 	Button,
 	CheckboxControl,
@@ -35,13 +43,18 @@ export interface Preset {
 		static?: Record< string, any >;
 	};
 	requires?: { modules?: string[] };
+	/** parts: structure — inner blocks; content moves by role (image / heading / body / button). */
+	structure?: StructureNode[];
+	roles?: string[];
+	/** kind: site — Global Styles partial (settings / styles). */
+	site?: { settings?: Record< string, any >; styles?: Record< string, any > };
 	source: 'bundled' | 'user';
 	postId?: number;
 	canEdit?: boolean;
 }
 
 let cache: Promise< { canManage: boolean; presets: Preset[] } > | null = null;
-function load( fresh = false ) {
+export function loadPresets( fresh = false ) {
 	if ( ! cache || fresh ) {
 		cache = apiFetch( { path: '/neco/v1/presets' } ) as any;
 		cache!.catch( () => ( cache = null ) );
@@ -171,6 +184,29 @@ export function changesFor(
 	return changes;
 }
 
+/**
+ * The block after applying a preset: attribute changes and, for structure presets, new inner
+ * blocks with the current content moved in by role.
+ *
+ * @param block  Block (clientId, name, attributes, innerBlocks).
+ * @param preset Preset.
+ */
+export function appliedBlock( block: any, preset: Preset ): any {
+	const attributes = {
+		...block.attributes,
+		...changesFor( block.attributes, preset ),
+	};
+	if ( ! preset.parts.includes( 'structure' ) || ! preset.structure?.length ) {
+		return { ...block, attributes };
+	}
+	const inner = build(
+		preset.structure,
+		collect( block.innerBlocks || [] ),
+		( name, attrs, children ) => createBlock( name, attrs, children )
+	);
+	return createBlock( block.name, attributes, inner );
+}
+
 const LABELS: Array< [ string, string ] > = [
 	[ 'style.border.radius', '角丸' ],
 	[ 'style.border', '枠線' ],
@@ -226,6 +262,11 @@ export function describeChanges( preset: Preset ): string[] {
 	if ( preset.effects?.static ) {
 		out.push( __( '見た目の加工', 'wp-neco' ) );
 	}
+	if ( preset.parts.includes( 'structure' ) && preset.structure?.length ) {
+		out.push(
+			__( '中のブロックの構成（文章・画像・ボタンは移し替え）', 'wp-neco' )
+		);
+	}
 	return out;
 }
 
@@ -260,17 +301,36 @@ function Swatch( { preset }: { preset: Preset } ) {
 		preset.effects?.interact?.[ 0 ]?.effect ||
 		'';
 	const kind = motion.split( '.' )[ 0 ];
+	if ( motion ) {
+		return (
+			<span
+				className={ `neco-preset__swatch is-${ kind }` }
+				style={ style }
+				aria-hidden="true"
+			>
+				<MotionDemo effect={ motion } />
+			</span>
+		);
+	}
 	return (
 		<span
 			className={ `neco-preset__swatch is-${ kind || 'still' }` }
 			style={ style }
 			aria-hidden="true"
 		>
-			{ preset.attrs?.ratios?.base
+			{ preset.structure?.length
+				? preset.structure.slice( 0, 4 ).map( ( node, i ) => (
+						<i key={ i } className={ `is-role-${ node.role || 'box' }` } />
+				  ) )
+				: null }
+			{ ! preset.structure?.length && preset.attrs?.ratios?.base
 				? preset.attrs.ratios.base.map( ( r: number, i: number ) => (
 						<i key={ i } style={ { flex: r } } />
 				  ) )
-				: 'Aa' }
+				: null }
+			{ ! preset.structure?.length && ! preset.attrs?.ratios?.base
+				? 'Aa'
+				: null }
 		</span>
 	);
 }
@@ -325,6 +385,8 @@ function SaveModal( {
 			layoutAttrs[ key ] = attributes[ key ];
 		}
 	}
+	const innerBlocks =
+		( select( 'core/block-editor' ) as any ).getBlocks( clientId ) || [];
 	const reveal = ( attributes.necoFx?.anim || [] ).find(
 		( item: any ) => groupOf( item.effect ) === 'reveal'
 	);
@@ -372,6 +434,9 @@ function SaveModal( {
 							parts.includes( 'timeline' )
 								? effects
 								: undefined,
+						structure: parts.includes( 'structure' )
+							? toStructure( innerBlocks )
+							: undefined,
 					},
 				},
 			} );
@@ -429,6 +494,16 @@ function SaveModal( {
 			/>
 			<CheckboxControl
 				__nextHasNoMarginBottom
+				label={ __(
+					'中のブロックの構成（適用時に文章・画像・ボタンを移し替えます）',
+					'wp-neco'
+				) }
+				checked={ parts.includes( 'structure' ) }
+				disabled={ ! innerBlocks.length }
+				onChange={ ( on: boolean ) => toggle( 'structure', on ) }
+			/>
+			<CheckboxControl
+				__nextHasNoMarginBottom
 				label={ __( 'タイムライン（登場の時間・順番）', 'wp-neco' ) }
 				checked={ parts.includes( 'timeline' ) }
 				disabled={ ! reveal?.timeline }
@@ -471,7 +546,7 @@ export function PresetPanel( {
 	const [ pending, setPending ] = useState< Preset | null >( null );
 	const [ saving, setSaving ] = useState( false );
 	const reload = ( fresh = false ) =>
-		load( fresh )
+		loadPresets( fresh )
 			.then( setData )
 			.catch( () => setData( { canManage: false, presets: [] } ) );
 	useEffect( () => {
@@ -481,6 +556,7 @@ export function PresetPanel( {
 	const list = useMemo(
 		() =>
 			( data?.presets || [] )
+				.filter( ( preset ) => preset.kind !== 'site' )
 				.filter(
 					( preset ) =>
 						preset.kind !== 'timeline' ||
@@ -520,14 +596,23 @@ export function PresetPanel( {
 	].filter( ( tab ) => list.some( tab.match ) || tab.name === 'mine' );
 
 	const apply = ( preset: Preset ) => {
-		const attributes =
-			( select( 'core/block-editor' ) as any ).getBlockAttributes(
-				clientId
-			) || {};
-		( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
-			clientId,
-			changesFor( attributes, preset )
-		);
+		const editor = select( 'core/block-editor' ) as any;
+		const block = editor.getBlock( clientId );
+		if ( ! block ) {
+			return;
+		}
+		if ( preset.parts.includes( 'structure' ) && preset.structure?.length ) {
+			// One replace = one undo step; the content moves into the new arrangement.
+			( dispatch( 'core/block-editor' ) as any ).replaceBlock(
+				clientId,
+				appliedBlock( block, preset )
+			);
+		} else {
+			( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
+				clientId,
+				changesFor( block.attributes || {}, preset )
+			);
+		}
 		setPending( null );
 	};
 	const remove = async ( preset: Preset ) => {
@@ -574,6 +659,11 @@ export function PresetPanel( {
 							'wp-neco'
 						) }
 					</p>
+					<PresetCompare
+						clientId={ clientId }
+						preset={ pending }
+						change={ appliedBlock }
+					/>
 					<Button
 						variant="primary"
 						onClick={ () => apply( pending ) }

@@ -269,6 +269,30 @@
 				"cssNames": []
 			},
 			"since": "0.1.0"
+		},
+		{
+			"id": "studio.quickInserter.presets",
+			"label": "クイック挿入にプリセットを含める",
+			"labelEn": "Presets in the quick inserter",
+			"description": "クイック挿入の最下段に、WP-NECO のブロックプリセット（構成・レイアウト）を表示します。選ぶとプリセットを適用した状態でブロックを追加します。",
+			"group": "studio",
+			"level": "basic",
+			"type": "boolean",
+			"default": false,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.studio.quickInserter.presets"
+			},
+			"search": {
+				"synonyms": [
+					"プリセット 挿入",
+					"インサーター プリセット"
+				],
+				"cssNames": []
+			},
+			"since": "0.2.0"
 		}
 	]
 }
