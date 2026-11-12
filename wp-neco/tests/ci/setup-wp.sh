@@ -35,6 +35,8 @@ ENV
 bash "$ROOT/tools/link-local.sh"
 wp theme activate wp-neco
 wp plugin activate wp-neco-core
+wp plugin install polylang --version=3.9.2 --activate
+wp eval-file "$ROOT/tests/ci/setup-m2.php"
 
 cat > "$RUNNER_TEMP/router.php" <<'PHP'
 <?php

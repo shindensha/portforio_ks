@@ -38,12 +38,12 @@ final class Jobs {
 		if ( ! $target_langs ) {
 			return new WP_Error( 'neco_tr_lang', __( '翻訳先の言語を選んでください。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
-		$types    = array_values( array_intersect( (array) ( $scope['post_types'] ?? array( 'post' ) ), get_post_types( array( 'show_in_rest' => true ) ) ) );
-		$statuses = array_values( array_intersect( (array) ( $scope['statuses'] ?? array( 'publish' ) ), array( 'publish', 'draft', 'pending', 'private', 'future' ) ) );
-		$args     = array(
+		$types      = array_values( array_intersect( (array) ( $scope['post_types'] ?? array( 'post' ) ), get_post_types( array( 'show_in_rest' => true ) ) ) );
+		$statuses   = array_values( array_intersect( (array) ( $scope['statuses'] ?? array( 'publish' ) ), array( 'publish', 'draft', 'pending', 'private', 'future' ) ) );
+		$args       = array(
 			'post_type'      => $types ? $types : array( 'post' ),
 			'post_status'    => $statuses ? $statuses : array( 'publish' ),
-			'posts_per_page' => 2000,
+			'posts_per_page' => 100,
 			'fields'         => 'ids',
 			'lang'           => $source_lang,
 			'orderby'        => 'date',
@@ -61,8 +61,7 @@ final class Jobs {
 				),
 			);
 		}
-		$posts = get_posts( $args );
-		$now   = current_time( 'mysql', true );
+		$now = current_time( 'mysql', true );
 		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
 			Schema::table( 'jobs' ),
 			array(
@@ -75,31 +74,38 @@ final class Jobs {
 				'updated_at'   => $now,
 			)
 		);
-		$job_id = (int) $wpdb->insert_id;
-		$count  = 0;
-		foreach ( $posts as $post_id ) {
-			$translations = Languages::translations( (int) $post_id );
-			$source       = get_post( (int) $post_id );
-			if ( ! $source ) {
-				continue;
-			}
-			foreach ( $target_langs as $lang ) {
-				if ( ! empty( $translations[ $lang ] ) ) {
-					continue; // Already translated: never duplicated.
+		$job_id        = (int) $wpdb->insert_id;
+		$count         = 0;
+		$args['paged'] = 1;
+		do {
+			$posts = get_posts( $args );
+			foreach ( $posts as $post_id ) {
+				$translations = Languages::translations( (int) $post_id );
+				$source       = get_post( (int) $post_id );
+				$type         = $source ? get_post_type_object( $source->post_type ) : null;
+				if ( ! $source || ! $type || ! current_user_can( 'edit_post', $source->ID ) || ! current_user_can( $type->cap->create_posts ) ) {
+					continue;
 				}
-				$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
-					Schema::table( 'items' ),
-					array(
-						'job_id'      => $job_id,
-						'post_id'     => (int) $post_id,
-						'target_lang' => $lang,
-						'source_hash' => Hashes::source( $source ),
-						'status'      => 'pending',
-					)
-				);
-				++$count;
+				foreach ( $target_langs as $lang ) {
+					if ( ! empty( $translations[ $lang ] ) ) {
+						continue; // Already translated: never duplicated.
+					}
+					$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
+						Schema::table( 'items' ),
+						array(
+							'job_id'      => $job_id,
+							'post_id'     => (int) $post_id,
+							'target_lang' => $lang,
+							'source_hash' => Hashes::source( $source ),
+							'status'      => 'pending',
+						)
+					);
+					++$count;
+				}
 			}
-		}
+			$page_count = count( $posts );
+			++$args['paged'];
+		} while ( 100 === $page_count );
 		Plugin::instance()->logger()->log(
 			'translate.job',
 			array(
@@ -122,6 +128,9 @@ final class Jobs {
 		$job  = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$jobs} WHERE id = %d", $job_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
 		if ( ! $job ) {
 			return new WP_Error( 'neco_not_found', __( 'ジョブが見つかりません。', 'wp-neco' ), array( 'status' => 404 ) );
+		}
+		if ( get_current_user_id() !== (int) $job['created_by'] && ! current_user_can( 'edit_others_posts' ) ) {
+			return new WP_Error( 'neco_forbidden', __( 'このジョブを確認する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
 		}
 		$items  = Schema::table( 'items' );
 		$counts = $wpdb->get_results( $wpdb->prepare( "SELECT status, COUNT(*) AS n FROM {$items} WHERE job_id = %d GROUP BY status", $job_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
@@ -176,6 +185,10 @@ final class Jobs {
 	 */
 	public static function lease( int $job_id ) {
 		global $wpdb;
+		$job = self::summary( $job_id );
+		if ( is_wp_error( $job ) ) {
+			return $job;
+		}
 		$lock  = Plugin::instance()->lock();
 		$lease = $lock->acquire( 'translate-job-' . $job_id, 30 );
 		if ( null === $lease ) {
@@ -184,16 +197,35 @@ final class Jobs {
 		try {
 			$items = Schema::table( 'items' );
 			$now   = current_time( 'mysql', true );
-			$row   = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Expired leases are persistent job state.
+			$wpdb->query(
+				$wpdb->prepare( "UPDATE {$items} SET status = 'failed', lease_token = '', error = %s WHERE job_id = %d AND status = 'leased' AND lease_until <= %s AND attempts >= %d", __( '受付期限切れの試行回数が上限に達しました。再試行してください。', 'wp-neco' ), $job_id, $now, self::MAX_ATTEMPTS ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed plugin table name.
+			);
+			$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 				$wpdb->prepare( "SELECT * FROM {$items} WHERE job_id = %d AND ( status = 'pending' OR ( status = 'leased' AND lease_until < %s ) ) ORDER BY id ASC LIMIT 1", $job_id, $now ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name.
 				ARRAY_A
 			);
 			if ( ! $row ) {
 				$open = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$items} WHERE job_id = %d AND status IN ('pending','leased')", $job_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
 				if ( 0 === $open ) {
-					$wpdb->update( Schema::table( 'jobs' ), array( 'status' => 'done', 'updated_at' => $now ), array( 'id' => $job_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Persist completion of the uncached custom job queue.
+					$wpdb->update(
+						Schema::table( 'jobs' ),
+						array(
+							'status'     => 'done',
+							'updated_at' => $now,
+						),
+						array( 'id' => $job_id )
+					); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
+				} else {
+					return new WP_Error( 'neco_locked', __( 'ほかの画面で処理中です。受付期限後に再開できます。', 'wp-neco' ), array( 'status' => 409 ) );
 				}
 				return null;
+			}
+			$source = get_post( (int) $row['post_id'] );
+			$type   = $source ? get_post_type_object( $source->post_type ) : null;
+			if ( ! $source || ! $type || ! current_user_can( 'edit_post', $source->ID ) || ! current_user_can( $type->cap->create_posts ) ) {
+				return new WP_Error( 'neco_forbidden', __( 'この原文を翻訳する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
 			}
 			$token = wp_generate_password( 32, false, false );
 			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
@@ -202,6 +234,7 @@ final class Jobs {
 					'status'      => 'leased',
 					'lease_token' => $token,
 					'lease_until' => gmdate( 'Y-m-d H:i:s', time() + self::LEASE_SECONDS ),
+					'source_hash' => Hashes::source( $source ),
 					'attempts'    => (int) $row['attempts'] + 1,
 				),
 				array( 'id' => (int) $row['id'] )
@@ -229,7 +262,7 @@ final class Jobs {
 		global $wpdb;
 		$items = Schema::table( 'items' );
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$items} WHERE id = %d", $item_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
-		if ( ! $row || 'leased' !== $row['status'] || ! hash_equals( (string) $row['lease_token'], $token ) ) {
+		if ( ! $row || 'leased' !== $row['status'] || ! hash_equals( (string) $row['lease_token'], $token ) || empty( $row['lease_until'] ) || $row['lease_until'] <= gmdate( 'Y-m-d H:i:s' ) ) {
 			return new WP_Error( 'neco_tr_lease', __( 'この項目の受付期限が切れました（別の画面が引き継いだ可能性があります）。', 'wp-neco' ), array( 'status' => 409 ) );
 		}
 		return $row;
@@ -244,6 +277,27 @@ final class Jobs {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public static function complete( int $item_id, string $token, array $payload ) {
+		$lock  = Plugin::instance()->lock();
+		$lease = $lock->acquire( 'translate-item-' . $item_id, 30 );
+		if ( null === $lease ) {
+			return new WP_Error( 'neco_locked', __( 'この項目を保存中です。少し待って再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
+		}
+		try {
+			return self::complete_item( $item_id, $token, $payload );
+		} finally {
+			$lock->release( 'translate-item-' . $item_id, $lease );
+		}
+	}
+
+	/**
+	 * Save one item while its completion lock is held.
+	 *
+	 * @param int    $item_id Item ID.
+	 * @param string $token Lease token.
+	 * @param array  $payload Translation payload.
+	 * @return array|WP_Error
+	 */
+	private static function complete_item( int $item_id, string $token, array $payload ) {
 		global $wpdb;
 		$row = self::leased( $item_id, $token );
 		if ( is_wp_error( $row ) ) {
@@ -252,6 +306,10 @@ final class Jobs {
 		$source = get_post( (int) $row['post_id'] );
 		if ( ! $source || ! current_user_can( 'edit_post', $source->ID ) ) {
 			return self::fail( $item_id, $token, __( '原文を編集する権限がないか、原文が見つかりません。', 'wp-neco' ), true );
+		}
+		if ( ! hash_equals( (string) $row['source_hash'], Hashes::source( $source ) ) ) {
+			self::fail( $item_id, $token, __( '原文が更新されています。最新の原文でジョブを作成し直してください。', 'wp-neco' ), true );
+			return new WP_Error( 'neco_tr_source_changed', __( '翻訳開始後に原文が更新されたため、保存を中止しました。', 'wp-neco' ), array( 'status' => 409 ) );
 		}
 		$result = Drafts::save( $source, (string) $row['target_lang'], $payload );
 		if ( is_wp_error( $result ) ) {
@@ -277,16 +335,16 @@ final class Jobs {
 	 * @param int    $item_id Item.
 	 * @param string $token   Lease token.
 	 * @param string $error   Reason shown to the user.
-	 * @param bool   $final   Do not retry.
+	 * @param bool   $permanent   Do not retry.
 	 * @return WP_Error|array<string,mixed>
 	 */
-	public static function fail( int $item_id, string $token, string $error, bool $final = false ) {
+	public static function fail( int $item_id, string $token, string $error, bool $permanent = false ) {
 		global $wpdb;
 		$row = self::leased( $item_id, $token );
 		if ( is_wp_error( $row ) ) {
 			return $row;
 		}
-		$status = $final || (int) $row['attempts'] >= self::MAX_ATTEMPTS ? 'failed' : 'pending';
+		$status = $permanent || (int) $row['attempts'] >= self::MAX_ATTEMPTS ? 'failed' : 'pending';
 		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 			Schema::table( 'items' ),
 			array(
@@ -307,6 +365,10 @@ final class Jobs {
 	 */
 	public static function retry_failed( int $job_id ) {
 		global $wpdb;
+		$job = self::summary( $job_id );
+		if ( is_wp_error( $job ) ) {
+			return $job;
+		}
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . Schema::table( 'items' ) . " SET status = 'pending', attempts = 0, error = NULL WHERE job_id = %d AND status = 'failed'", $job_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- custom table.
 		$wpdb->update( Schema::table( 'jobs' ), array( 'status' => 'open' ), array( 'id' => $job_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 		return self::summary( $job_id );

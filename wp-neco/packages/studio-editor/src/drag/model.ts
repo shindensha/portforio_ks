@@ -390,3 +390,46 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	height: 'height',
 	gap: '--neco-gap',
 };
+
+
+const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {
+	tablet: '(max-width: 1023px)',
+	mobile: '(max-width: 781px)',
+};
+
+/** Responsive editor rules shared by the main canvas and the phone preview. */
+export function deviceCss( clientId: string, attributes: Record< string, any >, specs: Spec[] ): string {
+	return ( [ 'tablet', 'mobile' ] as const )
+		.map( ( device ) => {
+			const rules: Record< string, string[] > = {};
+			for ( const spec of specs ) {
+				const value = storedValue( attributes, spec, device );
+				if ( ! value ) {
+					continue;
+				}
+				let property = CSS_PROPERTY[ spec.key ];
+				if ( spec.key === 'width' && spec.unit === '%' ) {
+					property = 'flex-basis';
+				}
+				const selector =
+					`#block-${ clientId }` +
+					( spec.target === 'img' ? ' img' : '' );
+				( rules[ selector ] ||= [] ).push(
+					`${ property }: ${ cssValue( value ) } !important;`
+				);
+				if ( spec.key === 'gap' ) {
+					rules[ selector ].push(
+						`gap: ${ cssValue( value ) } !important;`
+					);
+				}
+			}
+			const body = Object.entries( rules )
+				.map(
+					( [ selector, declarations ] ) =>
+						`${ selector } { ${ declarations.join( ' ' ) } }`
+				)
+				.join( ' ' );
+			return body ? `@media ${ BREAKPOINT[ device ] } { ${ body } }` : '';
+		} )
+		.join( '\n' );
+}

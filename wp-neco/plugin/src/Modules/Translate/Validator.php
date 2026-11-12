@@ -12,6 +12,8 @@
 
 namespace WPNeco\Modules\Translate;
 
+use WPNeco\Core\Security\ContentStructure;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -29,8 +31,8 @@ final class Validator {
 	 * @param string $translated Translated post content.
 	 */
 	public static function problem( string $source, string $translated ): ?string {
-		$a = self::significant( parse_blocks( $source ) );
-		$b = self::significant( parse_blocks( $translated ) );
+		$a       = self::significant( parse_blocks( $source ) );
+		$b       = self::significant( parse_blocks( $translated ) );
 		$problem = self::compare( $a, $b, '' );
 		if ( null !== $problem ) {
 			return $problem;
@@ -70,16 +72,25 @@ final class Validator {
 		foreach ( $a as $i => $block ) {
 			$where = '' === $path ? (string) ( $i + 1 ) : $path . '-' . ( $i + 1 );
 			$name  = (string) ( $block['blockName'] ?? '' );
-			if ( $name !== (string) ( $b[ $i ]['blockName'] ?? '' ) ) {
+			if ( (string) ( $b[ $i ]['blockName'] ?? '' ) !== $name ) {
 				/* translators: %s: block position */
 				return sprintf( __( 'ブロックの種類が原文と違います（%s 番目）。', 'wp-neco' ), $where );
 			}
-			$skip  = array_flip( array_merge( self::CORE_TEXT, Translatable::top_level( $name ) ) );
-			$left  = self::canonical( array_diff_key( (array) ( $block['attrs'] ?? array() ), $skip ) );
-			$right = self::canonical( array_diff_key( (array) ( $b[ $i ]['attrs'] ?? array() ), $skip ) );
+			$paths = array_keys( Translatable::all()[ $name ]['attributes'] ?? array() );
+			if ( 0 === strpos( $name, 'core/' ) ) {
+				$paths = array_merge( $paths, array_diff( self::CORE_TEXT, array( 'body', 'head', 'foot', 'values' ) ) );
+				if ( 'core/table' === $name ) {
+					$paths = array_merge( $paths, array( 'head[*].cells[*].content', 'body[*].cells[*].content', 'foot[*].cells[*].content' ) );
+				}
+			}
+			$left  = self::canonical( ContentStructure::attributes( (array) ( $block['attrs'] ?? array() ), $paths ) );
+			$right = self::canonical( ContentStructure::attributes( (array) ( $b[ $i ]['attrs'] ?? array() ), $paths ) );
 			if ( $left !== $right ) {
 				/* translators: %s: block position */
 				return sprintf( __( '翻訳対象でない設定が原文と違います（%s 番目のブロック）。', 'wp-neco' ), $where );
+			}
+			if ( ContentStructure::html( (string) ( $block['innerHTML'] ?? '' ) ) !== ContentStructure::html( (string) ( $b[ $i ]['innerHTML'] ?? '' ) ) ) {
+				return __( '翻訳対象でない HTML 構造や属性が原文と違います。', 'wp-neco' );
 			}
 			$inner = self::compare( self::significant( (array) ( $block['innerBlocks'] ?? array() ) ), self::significant( (array) ( $b[ $i ]['innerBlocks'] ?? array() ) ), $where );
 			if ( null !== $inner ) {

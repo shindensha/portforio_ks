@@ -2,7 +2,7 @@
 /**
  * External font services (design §7.6, D-26): Adobe Fonts first.
  *
- * option neco_font_sources: [ { id, provider: "adobe", projectId, families: [ { name, cssFamily,
+ * Option neco_font_sources: [ { id, provider: "adobe", projectId, families: [ { name, cssFamily,
  * weights } ], enabled, always } ]
  *
  * - The families are offered in the editor like other fonts (theme.json font families with a
@@ -113,8 +113,8 @@ final class Sources {
 				if ( ! preg_match( '/font-family\s*:\s*["\']?([a-z0-9-]+)["\']?/i', $body, $family ) ) {
 					continue;
 				}
-				$name   = strtolower( $family[1] );
-				$weight = preg_match( '/font-weight\s*:\s*(\d{3})/i', $body, $w ) ? (int) $w[1] : 400;
+				$name                      = strtolower( $family[1] );
+				$weight                    = preg_match( '/font-weight\s*:\s*(\d{3})/i', $body, $w ) ? (int) $w[1] : 400;
 				$found[ $name ][ $weight ] = true;
 			}
 		}

@@ -70,7 +70,15 @@ final class FontsScreen {
 		} else {
 			set_transient( 'neco_fonts_error_' . get_current_user_id(), $error, 60 );
 		}
-		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, '' === $error ? 'updated' : 'neco_error' => 1 ), admin_url( 'admin.php' ) ) . '#adobe' );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page' => self::PAGE,
+					'' === $error ? 'updated' : 'neco_error' => 1,
+				),
+				admin_url( 'admin.php' )
+			) . '#adobe'
+		);
 		exit;
 	}
 
@@ -78,11 +86,11 @@ final class FontsScreen {
 	 * Adobe Fonts section.
 	 */
 	private function render_sources(): void {
-		$form = static function ( string $operation, string $project, string $label, string $class = 'button' ): string {
+		$form = static function ( string $operation, string $project, string $label, string $preview_class = 'button' ): string {
 			return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'
 				. wp_nonce_field( 'neco_font_sources', '_wpnonce', true, false )
 				. '<input type="hidden" name="action" value="neco_font_sources"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '"><input type="hidden" name="project" value="' . esc_attr( $project ) . '">'
-				. '<button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form> ';
+				. '<button type="submit" class="' . esc_attr( $preview_class ) . '">' . esc_html( $label ) . '</button></form> ';
 		};
 		echo '<h2 id="adobe">' . esc_html__( 'Adobe Fonts', 'wp-neco' ) . '</h2>';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag.

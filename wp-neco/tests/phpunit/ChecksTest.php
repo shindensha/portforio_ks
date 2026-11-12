@@ -13,7 +13,7 @@ final class ChecksTest extends TestCase {
 	/** @return array<string,array{0:string}> */
 	public static function scripts(): array {
 		$out = array();
-		foreach ( array( 'run', 'motion', 'layout', 'blocks', 'fonts' ) as $name ) {
+		foreach ( array( 'run', 'motion', 'layout', 'blocks', 'fonts', 'm2', 'assist' ) as $name ) {
 			$out[ $name ] = array( 'tests/php/' . $name . '.php' );
 		}
 		return $out;

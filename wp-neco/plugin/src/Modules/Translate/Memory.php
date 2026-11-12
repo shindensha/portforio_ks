@@ -43,13 +43,13 @@ final class Memory {
 		$placeholders = implode( ',', array_fill( 0, count( $hashes ), '%s' ) );
 		// Human translations first, then the most recent.
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
-			$wpdb->prepare(
+			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- Two language placeholders plus one placeholder for each hash; arguments are built together below.
 				"SELECT src_hash, tgt_text, origin FROM {$table} WHERE src_lang = %s AND tgt_lang = %s AND src_hash IN ({$placeholders}) ORDER BY origin = 'human' DESC, updated_at DESC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name and placeholder list are built here.
 				array_merge( array( $src_lang, $tgt_lang ), $hashes )
 			),
 			ARRAY_A
 		);
-		$out = array();
+		$out  = array();
 		foreach ( (array) $rows as $row ) {
 			if ( ! isset( $out[ $row['src_hash'] ] ) ) {
 				$out[ $row['src_hash'] ] = array(
@@ -65,10 +65,10 @@ final class Memory {
 	 * Store translated segments.
 	 *
 	 * @param array<int,array{source:string,target:string}> $pairs    Segments.
-	 * @param string                                         $src_lang Source language.
-	 * @param string                                         $tgt_lang Target language.
-	 * @param int                                            $post_id  Translated post.
-	 * @param string                                         $origin   machine | human.
+	 * @param string                                        $src_lang Source language.
+	 * @param string                                        $tgt_lang Target language.
+	 * @param int                                           $post_id  Translated post.
+	 * @param string                                        $origin   machine | human.
 	 */
 	public static function store( array $pairs, string $src_lang, string $tgt_lang, int $post_id, string $origin = 'machine' ): void {
 		global $wpdb;
@@ -88,7 +88,7 @@ final class Memory {
 			if ( 'human' === $existing && 'machine' === $origin ) {
 				continue;
 			}
-			$wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
+			$wpdb->replace( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Uncached custom translation memory writes.
 				$table,
 				array(
 					'src_hash'   => $hash,

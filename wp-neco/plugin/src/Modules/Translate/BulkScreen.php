@@ -69,7 +69,7 @@ final class BulkScreen {
 		$asset   = require $asset_file;
 		$scripts = array( 'wp-blocks', 'wp-block-library', 'wp-format-library' );
 		foreach ( \WP_Block_Type_Registry::get_instance()->get_all_registered() as $type ) {
-			foreach ( (array) ( $type->editor_script_handles ?? array() ) as $handle ) {
+			foreach ( (array) ( $type->editor_script_handles ) as $handle ) {
 				$scripts[] = $handle;
 			}
 		}
@@ -80,7 +80,7 @@ final class BulkScreen {
 		}
 		wp_set_script_translations( 'neco-translate-bulk', 'wp-neco', NECO_DIR . 'languages' );
 		$data = $this->module->client_data() + array(
-			'postTypes'  => array_values(
+			'postTypes'   => array_values(
 				array_map(
 					static fn( $type ) => array(
 						'name'  => $type->name,
@@ -89,7 +89,7 @@ final class BulkScreen {
 					array_filter( get_post_types( array( 'show_in_rest' => true ), 'objects' ), static fn( $type ) => $type->public && post_type_supports( $type->name, 'editor' ) && 'attachment' !== $type->name )
 				)
 			),
-			'languages'  => function_exists( 'pll_languages_list' ) ? array_map(
+			'languages'   => function_exists( 'pll_languages_list' ) ? array_map(
 				null,
 				(array) pll_languages_list( array( 'fields' => 'slug' ) ),
 				(array) pll_languages_list( array( 'fields' => 'name' ) )
@@ -116,7 +116,15 @@ final class BulkScreen {
 			),
 			false
 		);
-		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, 'neco_saved' => '1' ), admin_url( 'admin.php' ) ) . '#settings' );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'       => self::PAGE,
+					'neco_saved' => '1',
+				),
+				admin_url( 'admin.php' )
+			) . '#settings'
+		);
 		exit;
 	}
 

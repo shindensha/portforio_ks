@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Caps {
 
 	public const OPTION_GRANTED = 'neco_caps_version';
-	public const VERSION        = 2;
+	public const VERSION        = 3;
 
 	/**
 	 * Capability => roles that receive it by default.
@@ -94,7 +94,7 @@ final class Caps {
 				}
 			}
 		}
-		// Version 2: the client editor role (D-19).
+		// Version 3: core edit-context access for the content-only client editor.
 		ClientEditor::install();
 		update_option( self::OPTION_GRANTED, self::VERSION, true );
 	}

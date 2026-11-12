@@ -69,7 +69,9 @@ final class MobileCards {
 		$taken  = array();
 		foreach ( $rows as $r => $row ) {
 			$c = 0;
+			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 			foreach ( $row->childNodes as $cell ) {
+				// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 				if ( ! $cell instanceof \DOMElement || ! in_array( strtolower( $cell->nodeName ), array( 'td', 'th' ), true ) ) {
 					continue;
 				}
@@ -83,6 +85,7 @@ final class MobileCards {
 						$taken[ $y ][ $x ] = true;
 					}
 				}
+				// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 				$text = trim( preg_replace( '/\s+/u', ' ', (string) $cell->textContent ) );
 				if ( 0 === $r ) {
 					for ( $x = $c; $x < $c + $colspan; $x++ ) {
@@ -94,20 +97,26 @@ final class MobileCards {
 				$c += $colspan;
 			}
 		}
-		$rows->item( 0 )->setAttribute( 'class', trim( $rows->item( 0 )->getAttribute( 'class' ) . ' neco-table__head-row' ) );
+		$head = $rows->item( 0 );
+		if ( $head instanceof \DOMElement ) {
+			$head->setAttribute( 'class', trim( $head->getAttribute( 'class' ) . ' neco-table__head-row' ) );
+		}
 
 		$root = $doc->getElementById( 'neco-root' );
 		if ( ! $root ) {
 			return $html;
 		}
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 		$figure = $root->firstChild;
 		while ( $figure && ! $figure instanceof \DOMElement ) {
+			// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 			$figure = $figure->nextSibling;
 		}
 		if ( $figure instanceof \DOMElement ) {
 			$figure->setAttribute( 'class', trim( $figure->getAttribute( 'class' ) . ' is-mobile-cards' ) );
 		}
 		$out = '';
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Native DOM API property.
 		foreach ( $root->childNodes as $child ) {
 			$out .= $doc->saveHTML( $child );
 		}

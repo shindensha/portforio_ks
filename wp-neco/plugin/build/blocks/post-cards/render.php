@@ -18,9 +18,9 @@ $neco_orders = array(
 	'modified-desc' => array( 'modified', 'DESC' ),
 	'random'        => array( 'rand', 'ASC' ),
 );
-$neco_order   = $neco_orders[ (string) ( $attributes['order'] ?? 'date-desc' ) ] ?? $neco_orders['date-desc'];
-$neco_count   = max( 1, min( 24, (int) ( $attributes['count'] ?? 6 ) ) );
-$neco_args    = array(
+$neco_order  = $neco_orders[ (string) ( $attributes['order'] ?? 'date-desc' ) ] ?? $neco_orders['date-desc'];
+$neco_count  = max( 1, min( 24, (int) ( $attributes['count'] ?? 6 ) ) );
+$neco_args   = array(
 	'post_type'           => 'post',
 	'post_status'         => 'publish',
 	'posts_per_page'      => $neco_count,
@@ -60,7 +60,14 @@ while ( $neco_query->have_posts() ) {
 	$neco_title = get_the_title( $neco_id );
 	echo '<li class="neco-post-cards__item"><article class="neco-post-card">';
 	if ( ! empty( $attributes['showImage'] ) && has_post_thumbnail( $neco_id ) ) {
-		echo '<div class="neco-post-card__media">' . get_the_post_thumbnail( $neco_id, 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+		echo '<div class="neco-post-card__media">' . get_the_post_thumbnail(
+			$neco_id,
+			'medium_large',
+			array(
+				'loading' => 'lazy',
+				'alt'     => '',
+			)
+		) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
 	}
 	echo '<div class="neco-post-card__body">';
 	$neco_meta = array();

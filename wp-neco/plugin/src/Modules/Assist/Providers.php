@@ -24,11 +24,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Providers {
 
-	public const SERVER    = array( 'openai', 'anthropic', 'gemini' );
-	public const ALL       = array( 'openai', 'anthropic', 'gemini', 'ollama' );
-	public const MODELS    = 'neco_assist_models';
-	public const TIMEOUT   = 60;
-	private const ANTHROPIC_VERSION = '2026-10-21';
+	public const SERVER             = array( 'openai', 'anthropic', 'gemini' );
+	public const ALL                = array( 'openai', 'anthropic', 'gemini', 'ollama' );
+	public const MODELS             = 'neco_assist_models';
+	public const TIMEOUT            = 60;
+	private const ANTHROPIC_VERSION = '2023-06-01';
 
 	/**
 	 * Display names.
@@ -190,12 +190,9 @@ final class Providers {
 			return new WP_Error( 'neco_assist_model', __( '選んだモデルが見つかりません。設定でモデル一覧を取り直してください。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
 		if ( $status < 200 || $status >= 300 ) {
-			$detail = '';
-			if ( isset( $data['error']['message'] ) && is_string( $data['error']['message'] ) ) {
-				$detail = wp_strip_all_tags( $data['error']['message'] );
-			}
-			/* translators: 1: HTTP status, 2: message from the provider */
-			return new WP_Error( 'neco_assist_provider', sprintf( __( 'AI の接続先がエラーを返しました（%1$d）。%2$s', 'wp-neco' ), $status, mb_substr( $detail, 0, 300 ) ), array( 'status' => 502 ) );
+			// Provider messages may echo submitted credentials; expose only the status.
+			/* translators: %d: HTTP status */
+			return new WP_Error( 'neco_assist_provider', sprintf( __( 'AI の接続先がエラーを返しました（%d）。設定と入力内容を確認してください。', 'wp-neco' ), $status ), array( 'status' => 502 ) );
 		}
 		return $data;
 	}
@@ -321,9 +318,9 @@ final class Providers {
 	/**
 	 * Send a conversation and return the answer text.
 	 *
-	 * @param string                                   $provider Provider id.
-	 * @param string                                   $model    Model id.
-	 * @param string                                   $system   System prompt.
+	 * @param string                                    $provider Provider id.
+	 * @param string                                    $model    Model id.
+	 * @param string                                    $system   System prompt.
 	 * @param array<int,array{role:string,text:string}> $messages Turns (user/assistant, user last).
 	 * @return array{text:string,model:string}|WP_Error
 	 */

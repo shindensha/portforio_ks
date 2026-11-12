@@ -10,4 +10,6 @@ parameters:
 		- theme/inc
 	bootstrapFiles:
 		- tests/ci/phpstan-bootstrap.php
+	scanFiles:
+		- tests/ci/polylang-stubs.php
 	treatPhpDocTypesAsCertain: false

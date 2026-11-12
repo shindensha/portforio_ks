@@ -106,6 +106,7 @@ final class Module extends BaseModule {
 			if ( ! post_type_supports( $type, 'editor' ) ) {
 				continue;
 			}
+			add_filter( 'rest_pre_insert_' . $type, array( $this, 'prepare_rest_save' ), 10, 2 );
 			register_post_meta(
 				$type,
 				self::META,
@@ -142,6 +143,37 @@ final class Module extends BaseModule {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Omit unchanged read-only meta from editor round trips; refuse actual changes.
+	 *
+	 * @param \stdClass|\WP_Error $prepared Prepared post.
+	 * @param \WP_REST_Request    $request REST request.
+	 * @return \stdClass|\WP_Error
+	 */
+	public function prepare_rest_save( $prepared, \WP_REST_Request $request ) {
+		$meta = $request->get_param( 'meta' );
+		if ( ! is_array( $meta ) ) {
+			return $prepared;
+		}
+		$readonly = array( self::HISTORY_META );
+		if ( ! current_user_can( self::CAP ) ) {
+			$readonly[] = self::META;
+		}
+		foreach ( $readonly as $key ) {
+			if ( ! array_key_exists( $key, $meta ) ) {
+				continue;
+			}
+			$old  = get_post_meta( (int) $request['id'], $key, true );
+			$same = self::HISTORY_META === $key ? (array) $old === (array) $meta[ $key ] : (string) $old === (string) $meta[ $key ];
+			if ( ! $same ) {
+				return new \WP_Error( 'neco_readonly_meta', __( '読み取り専用の CSS 設定・履歴は変更できません。', 'wp-neco' ), array( 'status' => 403 ) );
+			}
+			unset( $meta[ $key ] );
+		}
+		$request->set_param( 'meta', $meta );
+		return $prepared;
 	}
 
 	/**
@@ -370,7 +402,15 @@ final class Module extends BaseModule {
 		$site['code']['allowedHosts'] = array_values( array_unique( array_slice( $hosts, 0, 20 ) ) );
 		$site['schema']               = 1;
 		update_option( 'neco_site', $site, true );
-		wp_safe_redirect( add_query_arg( array( 'page' => 'wp-neco-code', 'neco_saved' => '1' ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'       => 'wp-neco-code',
+					'neco_saved' => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 
@@ -410,9 +450,9 @@ final class Module extends BaseModule {
 			array(
 				'type'       => 'text/css',
 				'codemirror' => array(
-					'lint'          => true,
-					'lineNumbers'   => true,
-					'lineWrapping'  => true,
+					'lint'           => true,
+					'lineNumbers'    => true,
+					'lineWrapping'   => true,
 					'indentWithTabs' => true,
 				),
 			)

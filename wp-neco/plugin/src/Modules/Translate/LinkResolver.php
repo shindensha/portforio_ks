@@ -72,7 +72,7 @@ final class LinkResolver {
 				'post_type'      => 'any',
 				'post_status'    => 'any',
 				'posts_per_page' => 50,
-				'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- small set of drafts.
+				'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set of drafts.
 				'fields'         => 'ids',
 			)
 		);

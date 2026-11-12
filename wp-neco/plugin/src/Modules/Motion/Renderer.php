@@ -87,7 +87,7 @@ final class Renderer {
 		foreach ( $output['features'] as $feature ) {
 			$this->assets->use( $feature );
 		}
-		$html = $processor->get_updated_html();
+		$html  = $processor->get_updated_html();
 		$hover = $groups['hover'] ?? null;
 		if ( is_array( $hover ) && isset( $hover['url'] ) ) {
 			// Hover image swap: a second image right after the first one, shown on hover / focus.
@@ -306,9 +306,9 @@ final class Renderer {
 		}
 
 		if ( isset( $groups['count'] ) ) {
-			$classes[]                    = 'neco-ct';
-			$data['data-neco-count']      = (string) $groups['count']['duration'];
-			$features[]                   = 'motion:interact';
+			$classes[]               = 'neco-ct';
+			$data['data-neco-count'] = (string) $groups['count']['duration'];
+			$features[]              = 'motion:interact';
 		}
 
 		if ( isset( $groups['static'] ) ) {

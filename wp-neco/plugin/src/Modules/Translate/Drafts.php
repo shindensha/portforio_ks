@@ -65,6 +65,11 @@ final class Drafts {
 			$result     = wp_update_post( $data, true );
 			$created    = false;
 		} else {
+			$type = get_post_type_object( $source->post_type );
+			if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
+				add_action( 'save_post', array( Module::class, 'on_save' ), 20, 2 );
+				return new WP_Error( 'neco_forbidden', __( '翻訳の下書きを作成する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
+			}
 			$data['post_type']   = $source->post_type;
 			$data['post_status'] = 'draft';
 			$data['post_author'] = get_current_user_id();

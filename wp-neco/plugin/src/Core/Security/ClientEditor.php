@@ -33,24 +33,21 @@ final class ClientEditor {
 
 	/** Attributes that hold content, by block name ("*" applies to every block). */
 	private const CONTENT_ATTRIBUTES = array(
-		'*'                  => array( 'content', 'text', 'caption', 'alt', 'citation', 'value', 'label' ),
-		'core/image'         => array( 'url', 'id', 'alt', 'caption', 'title', 'href' ),
-		'core/cover'         => array( 'url', 'id', 'alt' ),
-		'core/media-text'    => array( 'mediaUrl', 'mediaId', 'mediaAlt', 'mediaLink', 'href' ),
-		'core/button'        => array( 'text', 'url', 'title' ),
-		'core/file'          => array( 'href', 'id', 'fileName', 'textLinkHref' ),
-		'core/video'         => array( 'src', 'id', 'caption', 'poster' ),
-		'core/audio'         => array( 'src', 'id', 'caption' ),
-		'neco/hero-slide'    => array( 'mediaId', 'mediaUrl', 'mobileMediaId', 'mobileMediaUrl' ),
-		'neco/shaped-cover'  => array( 'heading', 'body', 'buttonText', 'buttonUrl', 'backgroundId', 'backgroundUrl', 'backgroundAlt', 'foregroundId', 'foregroundUrl', 'foregroundAlt' ),
+		'*'                   => array( 'content', 'text', 'caption', 'alt', 'citation', 'value', 'label' ),
+		'core/image'          => array( 'url', 'id', 'alt', 'caption', 'title', 'href' ),
+		'core/cover'          => array( 'url', 'id', 'alt' ),
+		'core/media-text'     => array( 'mediaUrl', 'mediaId', 'mediaAlt', 'mediaLink', 'href' ),
+		'core/button'         => array( 'text', 'url', 'title' ),
+		'core/file'           => array( 'href', 'id', 'fileName', 'textLinkHref' ),
+		'core/video'          => array( 'src', 'id', 'caption', 'poster' ),
+		'core/audio'          => array( 'src', 'id', 'caption' ),
+		'neco/hero-slide'     => array( 'mediaId', 'mediaUrl', 'mobileMediaId', 'mobileMediaUrl' ),
+		'neco/shaped-cover'   => array( 'heading', 'body', 'buttonText', 'buttonUrl', 'backgroundId', 'backgroundUrl', 'backgroundAlt', 'foregroundId', 'foregroundUrl', 'foregroundAlt' ),
 		'neco/image-text-box' => array( 'imageId', 'imageUrl', 'imageAlt', 'heading', 'body' ),
-		'neco/heading'       => array( 'content', 'label' ),
-		'neco/card'          => array( 'mediaId', 'mediaUrl', 'mediaAlt', 'url' ),
-		'neco/table'         => array( 'data', 'caption' ),
+		'neco/heading'        => array( 'content', 'label' ),
+		'neco/card'           => array( 'mediaId', 'mediaUrl', 'mediaAlt', 'url' ),
+		'neco/table'          => array( 'data', 'caption' ),
 	);
-
-	/** Inline tags a client may add or remove inside text. */
-	private const INLINE_TAGS = array( 'strong', 'em', 'b', 'i', 'a', 'br', 'mark', 's', 'sub', 'sup', 'code', 'span' );
 
 	/**
 	 * Attach WordPress hooks.
@@ -72,14 +69,17 @@ final class ClientEditor {
 	 */
 	public static function capabilities(): array {
 		return array(
-			'read'                   => true,
-			'upload_files'           => true,
-			'edit_others_posts'      => true,
-			'edit_published_posts'   => true,
-			'edit_others_pages'      => true,
-			'edit_published_pages'   => true,
-			'edit_private_posts'     => true,
-			'edit_private_pages'     => true,
+			'read'                 => true,
+			'upload_files'         => true,
+			// Core fetches the post type's edit context before saving an existing post.
+			'edit_posts'           => true,
+			'edit_pages'           => true,
+			'edit_others_posts'    => true,
+			'edit_published_posts' => true,
+			'edit_others_pages'    => true,
+			'edit_published_pages' => true,
+			'edit_private_posts'   => true,
+			'edit_private_pages'   => true,
 		);
 	}
 
@@ -109,7 +109,8 @@ final class ClientEditor {
 		if ( ! $user || ! $user->exists() ) {
 			return false;
 		}
-		return in_array( self::ROLE, (array) $user->roles, true ) && ! user_can( $user, 'edit_theme_options' );
+		// This is also called from map_meta_cap: checking user_can() here would recurse.
+		return in_array( self::ROLE, (array) $user->roles, true ) && empty( $user->allcaps['edit_theme_options'] );
 	}
 
 	/**
@@ -171,6 +172,7 @@ final class ClientEditor {
 	 */
 	public function register_meta(): void {
 		foreach ( array( 'post', 'page' ) as $type ) {
+			add_filter( 'rest_pre_insert_' . $type, array( $this, 'prepare_rest_save' ), 20, 2 );
 			register_post_meta(
 				$type,
 				self::META,
@@ -186,6 +188,38 @@ final class ClientEditor {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Preserve unchanged protected metadata when the editor submits the whole meta object.
+	 *
+	 * @param \stdClass|WP_Error $prepared Prepared post.
+	 * @param \WP_REST_Request   $request REST request.
+	 * @return \stdClass|WP_Error
+	 */
+	public function prepare_rest_save( $prepared, \WP_REST_Request $request ) {
+		if ( self::is_client() && empty( $request['id'] ) ) {
+			return self::error( __( '納品先編集者は新しいページを作成できません。', 'wp-neco' ) );
+		}
+		$meta = $request->get_param( 'meta' );
+		if ( ! is_array( $meta ) ) {
+			return $prepared;
+		}
+		foreach ( $meta as $key => $value ) {
+			$flag = self::META === $key;
+			if ( ! $flag && ( ! self::is_client() || 'footnotes' === $key ) ) {
+				continue;
+			}
+			$old  = get_post_meta( (int) $request['id'], $key, true );
+			$same = $flag ? (bool) $old === (bool) $value : ( is_array( $value ) || is_object( $value ) ? self::canonical( (array) $old ) === self::canonical( (array) $value ) : (string) $old === (string) $value );
+			if ( $same ) {
+				unset( $meta[ $key ] );
+			} elseif ( self::is_client() || ! current_user_can( 'edit_others_posts' ) ) {
+				return self::error( __( 'このページの編集権限や設定は変更できません。', 'wp-neco' ) );
+			}
+		}
+		$request->set_param( 'meta', $meta );
+		return $prepared;
 	}
 
 	/**
@@ -297,7 +331,7 @@ final class ClientEditor {
 			$other = $b[ $index ];
 			$where = '' === $path ? (string) ( $index + 1 ) : $path . '-' . ( $index + 1 );
 			$name  = (string) ( $block['blockName'] ?? '' );
-			if ( $name !== (string) ( $other['blockName'] ?? '' ) ) {
+			if ( (string) ( $other['blockName'] ?? '' ) !== $name ) {
 				/* translators: %s: block position */
 				return sprintf( __( 'ブロックの種類・並び順は変更できません（%s 番目）。', 'wp-neco' ), $where );
 			}
@@ -309,8 +343,12 @@ final class ClientEditor {
 			 * @param string   $name    Block name.
 			 */
 			$allowed = (array) apply_filters( 'neco_client_editable_attributes', $allowed, $name );
-			$attrs_a = array_diff_key( (array) ( $block['attrs'] ?? array() ), array_flip( $allowed ) );
-			$attrs_b = array_diff_key( (array) ( $other['attrs'] ?? array() ), array_flip( $allowed ) );
+			if ( 'neco/table' === $name ) {
+				$allowed   = array_diff( $allowed, array( 'data' ) );
+				$allowed[] = 'data.cells[*][*].text';
+			}
+			$attrs_a = ContentStructure::attributes( (array) ( $block['attrs'] ?? array() ), $allowed );
+			$attrs_b = ContentStructure::attributes( (array) ( $other['attrs'] ?? array() ), $allowed );
 			if ( self::canonical( $attrs_a ) !== self::canonical( $attrs_b ) ) {
 				/* translators: %s: block position */
 				return sprintf( __( '見た目・効果・配置の設定は変更できません（%s 番目のブロック）。', 'wp-neco' ), $where );
@@ -347,29 +385,7 @@ final class ClientEditor {
 	 * @param string $html Block markup.
 	 */
 	public static function skeleton( string $html ): string {
-		$processor = new \WP_HTML_Tag_Processor( $html );
-		$parts     = array();
-		while ( $processor->next_tag( array( 'tag_closers' => 'visit' ) ) ) {
-			$tag = strtolower( (string) $processor->get_tag() );
-			if ( in_array( $tag, self::INLINE_TAGS, true ) ) {
-				continue;
-			}
-			if ( $processor->is_tag_closer() ) {
-				$parts[] = '/' . $tag;
-				continue;
-			}
-			$keep = array();
-			foreach ( array( 'class', 'style', 'id', 'width', 'height', 'target', 'rel', 'loading', 'role' ) as $attribute ) {
-				$value = $processor->get_attribute( $attribute );
-				if ( null !== $value ) {
-					// Core adds the attachment id as a class on images; that changes with the image.
-					$value               = 'class' === $attribute ? preg_replace( '/\bwp-image-\d+\b/', 'wp-image-#', (string) $value ) : $value;
-					$keep[ $attribute ] = is_string( $value ) ? trim( $value ) : $value;
-				}
-			}
-			$parts[] = $tag . wp_json_encode( $keep );
-		}
-		return implode( '|', $parts );
+		return ContentStructure::html( $html, true );
 	}
 
 	/**
@@ -380,9 +396,9 @@ final class ClientEditor {
 	 */
 	public function editor_settings( array $settings ): array {
 		if ( self::is_client() ) {
-			$settings['templateLock']        = 'contentOnly';
-			$settings['codeEditingEnabled']  = false;
-			$settings['canLockBlocks']       = false;
+			$settings['templateLock']                = 'contentOnly';
+			$settings['codeEditingEnabled']          = false;
+			$settings['canLockBlocks']               = false;
 			$settings['__experimentalBlockPatterns'] = array();
 		}
 		return $settings;
@@ -406,9 +422,9 @@ final class ClientEditor {
 			array(
 				'post_type'      => array( 'post', 'page' ),
 				'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-				'posts_per_page' => 200,
-				'meta_key'       => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- small list for one role.
-				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_value
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded administration list of explicitly editable pages.
+				'meta_key'       => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small list for one role.
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				'orderby'        => 'modified',
 			)
 		);

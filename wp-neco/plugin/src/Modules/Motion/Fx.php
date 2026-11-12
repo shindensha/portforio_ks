@@ -175,8 +175,22 @@ final class Fx {
 			return null;
 		}
 		$max   = 'scene' === $scope ? 100 : 20000;
-		$start = (int) ( Sanitizer::number( $raw['start'] ?? 0, array( 'min' => 0, 'max' => $max, 'integer' => true ) ) ?? 0 );
-		$end   = (int) ( Sanitizer::number( $raw['end'] ?? $start, array( 'min' => 0, 'max' => $max, 'integer' => true ) ) ?? $start );
+		$start = (int) ( Sanitizer::number(
+			$raw['start'] ?? 0,
+			array(
+				'min'     => 0,
+				'max'     => $max,
+				'integer' => true,
+			)
+		) ?? 0 );
+		$end   = (int) ( Sanitizer::number(
+			$raw['end'] ?? $start,
+			array(
+				'min'     => 0,
+				'max'     => $max,
+				'integer' => true,
+			)
+		) ?? $start );
 		if ( $end <= $start ) {
 			$end = min( $max, $start + ( 'scene' === $scope ? 10 : 600 ) );
 		}
@@ -229,7 +243,14 @@ final class Fx {
 				'id'       => Sanitizer::id( $item['id'] ?? '' ) ?? 'ct',
 				'key'      => 'count-up',
 				'effect'   => $effect,
-				'duration' => (int) ( Sanitizer::number( $params['duration'] ?? 1600, array( 'min' => 200, 'max' => 10000, 'integer' => true ) ) ?? 1600 ),
+				'duration' => (int) ( Sanitizer::number(
+					$params['duration'] ?? 1600,
+					array(
+						'min'     => 200,
+						'max'     => 10000,
+						'integer' => true,
+					)
+				) ?? 1600 ),
 			);
 		}
 
@@ -343,7 +364,13 @@ final class Fx {
 			case 'scroll':
 				if ( 'zoom' === $key ) {
 					// Scroll zoom is a parallax that only scales: from 100% to "to" while passing.
-					$to = (float) ( Sanitizer::number( $params['to'] ?? 1.2, array( 'min' => 0.5, 'max' => 3 ) ) ?? 1.2 );
+					$to = (float) ( Sanitizer::number(
+						$params['to'] ?? 1.2,
+						array(
+							'min' => 0.5,
+							'max' => 3,
+						)
+					) ?? 1.2 );
 					return array(
 						'group'  => 'parallax',
 						'id'     => $id,
@@ -516,7 +543,13 @@ final class Fx {
 						'effect' => $effect,
 						'scale'  => null,
 						'lift'   => null,
-						'tilt'   => (float) ( Sanitizer::number( $params['max'] ?? 10, array( 'min' => 1, 'max' => 30 ) ) ?? 10 ),
+						'tilt'   => (float) ( Sanitizer::number(
+							$params['max'] ?? 10,
+							array(
+								'min' => 1,
+								'max' => 30,
+							)
+						) ?? 10 ),
 					);
 				}
 				if ( 'swap' === $key ) {
@@ -680,18 +713,44 @@ final class Fx {
 
 		if ( isset( $raw['glass'] ) && is_array( $raw['glass'] ) ) {
 			$out['glass'] = array(
-				'blur'  => (int) ( Sanitizer::number( $raw['glass']['blur'] ?? 12, array( 'min' => 0, 'max' => 40, 'integer' => true ) ) ?? 12 ),
-				'alpha' => (float) ( Sanitizer::number( $raw['glass']['alpha'] ?? 0.35, array( 'min' => 0, 'max' => 1 ) ) ?? 0.35 ),
+				'blur'  => (int) ( Sanitizer::number(
+					$raw['glass']['blur'] ?? 12,
+					array(
+						'min'     => 0,
+						'max'     => 40,
+						'integer' => true,
+					)
+				) ?? 12 ),
+				'alpha' => (float) ( Sanitizer::number(
+					$raw['glass']['alpha'] ?? 0.35,
+					array(
+						'min' => 0,
+						'max' => 1,
+					)
+				) ?? 0.35 ),
 			);
 		}
 
 		if ( isset( $raw['grain'] ) && is_array( $raw['grain'] ) ) {
-			$out['grain'] = (float) ( Sanitizer::number( $raw['grain']['opacity'] ?? 0.18, array( 'min' => 0.02, 'max' => 0.8 ) ) ?? 0.18 );
+			$out['grain'] = (float) ( Sanitizer::number(
+				$raw['grain']['opacity'] ?? 0.18,
+				array(
+					'min' => 0.02,
+					'max' => 0.8,
+				)
+			) ?? 0.18 );
 		}
 
 		if ( isset( $raw['layered'] ) && is_array( $raw['layered'] ) ) {
 			$out['layered'] = array(
-				'offset' => (int) ( Sanitizer::number( $raw['layered']['offset'] ?? 16, array( 'min' => -80, 'max' => 80, 'integer' => true ) ) ?? 16 ),
+				'offset' => (int) ( Sanitizer::number(
+					$raw['layered']['offset'] ?? 16,
+					array(
+						'min'     => -80,
+						'max'     => 80,
+						'integer' => true,
+					)
+				) ?? 16 ),
 				'color'  => isset( $raw['layered']['color'] ) ? ( Sanitizer::color( $raw['layered']['color'] ) ?? 'currentColor' ) : 'currentColor',
 				'blend'  => Sanitizer::enum( $raw['layered']['blend'] ?? 'normal', self::BLEND ) ?? 'normal',
 			);

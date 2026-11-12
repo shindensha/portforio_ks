@@ -14,6 +14,12 @@ import { TimelineDock, toggleTimeline } from './timeline-panel';
 import { computeOutput, data, type FxAttr } from './fx';
 import './editor.css';
 
+const timelineIcon = (
+	<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+		<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 1.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15zM11.25 7v5.4l3.7 2.2.8-1.3-3-1.8V7z" />
+	</svg>
+);
+
 const withMotionPanel = createHigherOrderComponent(
 	( BlockEdit: any ) => ( props: any ) => {
 		if ( ! data.canEdit || ! props.isSelected ) {
@@ -74,7 +80,7 @@ function TimelinePlugin() {
 	useCommand( {
 		name: 'neco/timeline',
 		label: __( 'WP-NECO：タイムラインを開く・閉じる', 'wp-neco' ),
-		icon: 'clock' as any,
+		icon: timelineIcon,
 		callback: ( { close }: { close: () => void } ) => {
 			close();
 			toggleTimeline();
@@ -82,7 +88,7 @@ function TimelinePlugin() {
 	} );
 	return (
 		<>
-			<PluginMoreMenuItem icon="clock" onClick={ () => toggleTimeline() }>
+			<PluginMoreMenuItem icon={ timelineIcon } onClick={ () => toggleTimeline() }>
 				{ __( 'タイムライン（WP-NECO）', 'wp-neco' ) }
 			</PluginMoreMenuItem>
 			<TimelineDock />
