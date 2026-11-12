@@ -2,8 +2,8 @@
 	"id": "anti-spam",
 	"name": "AntiSpam",
 	"label": "スパム対策",
-	"description": "コメントスパムの判定と隔離。",
-	"version": "0.1.0",
+	"description": "コメントスパムの判定と隔離（送信回数の制限・ハニーポット・入力速度・リンク数・禁止語・連投、任意で Cloudflare Turnstile）。",
+	"version": "0.2.0",
 	"schema": 1,
 	"stage": "M3",
 	"requires": [
@@ -16,7 +16,11 @@
 		"neco_manage_spam"
 	],
 	"rest": [],
-	"cron": [],
-	"externalHosts": [],
+	"cron": [
+		"neco_antispam_cleanup"
+	],
+	"externalHosts": [
+		"challenges.cloudflare.com"
+	],
 	"settings": ""
 }

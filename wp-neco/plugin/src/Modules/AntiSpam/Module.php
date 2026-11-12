@@ -1,9 +1,7 @@
 <?php
 /**
- * AntiSpam module — スパム対策.
- *
- * Planned for milestone M3. The module is registered so it can be switched on and off,
- * but it does not add any behaviour yet.
+ * AntiSpam module — スパム対策 (design §7.11, D-28). Everything runs on the site; Turnstile is
+ * an optional extra. Switching the module off removes all hooks, the widget and requests.
  *
  * @package WPNeco
  */
@@ -15,7 +13,17 @@ use WPNeco\Core\Module as BaseModule;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * AntiSpam module — スパム対策.
+ * AntiSpam module.
  */
 final class Module extends BaseModule {
+
+	/**
+	 * Boot.
+	 */
+	public function boot(): void {
+		Guard::hooks();
+		if ( is_admin() ) {
+			( new SettingsScreen() )->hooks();
+		}
+	}
 }
