@@ -52,18 +52,58 @@ final class Translatable {
 	 */
 	public static function register_defaults(): void {
 		$defaults = array(
-			'neco/shaped-cover'   => array( 'heading' => 'rich', 'body' => 'rich', 'buttonText' => 'text', 'backgroundAlt' => 'text', 'foregroundAlt' => 'text' ),
-			'neco/split-cover'    => array( 'heading' => 'rich', 'body' => 'rich', 'buttonText' => 'text', 'mediaAlt' => 'text' ),
-			'neco/image-text-box' => array( 'heading' => 'rich', 'body' => 'rich', 'imageAlt' => 'text' ),
-			'neco/pinned'         => array( 'heading' => 'rich', 'body' => 'rich', 'mediaAlt' => 'text' ),
-			'neco/heading'        => array( 'content' => 'rich', 'label' => 'text' ),
-			'neco/table'          => array( 'caption' => 'text', 'data.cells[*][*].text' => 'text' ),
+			'neco/shaped-cover'   => array(
+				'heading'       => 'rich',
+				'body'          => 'rich',
+				'buttonText'    => 'text',
+				'backgroundAlt' => 'text',
+				'foregroundAlt' => 'text',
+			),
+			'neco/split-cover'    => array(
+				'heading'    => 'rich',
+				'body'       => 'rich',
+				'buttonText' => 'text',
+				'mediaAlt'   => 'text',
+			),
+			'neco/image-text-box' => array(
+				'heading'  => 'rich',
+				'body'     => 'rich',
+				'imageAlt' => 'text',
+			),
+			'neco/pinned'         => array(
+				'heading'  => 'rich',
+				'body'     => 'rich',
+				'mediaAlt' => 'text',
+			),
+			'neco/heading'        => array(
+				'content' => 'rich',
+				'label'   => 'text',
+			),
+			'neco/table'          => array(
+				'caption'               => 'text',
+				'data.cells[*][*].text' => 'text',
+			),
 			'neco/smart-embed'    => array( 'caption' => 'text' ),
-			'neco/modal'          => array( 'buttonText' => 'rich', 'title' => 'text' ),
+			'neco/modal'          => array(
+				'buttonText' => 'rich',
+				'title'      => 'text',
+			),
 			'neco/flip-card'      => array( 'toggleLabel' => 'text' ),
-			'neco/before-after'   => array( 'beforeLabel' => 'text', 'afterLabel' => 'text', 'beforeAlt' => 'text', 'afterAlt' => 'text' ),
-			'neco/hotspot'        => array( 'mediaAlt' => 'text', 'spots[*].title' => 'text', 'spots[*].text' => 'text' ),
-			'neco/gallery'        => array( 'images[*].alt' => 'text', 'images[*].caption' => 'text' ),
+			'neco/before-after'   => array(
+				'beforeLabel' => 'text',
+				'afterLabel'  => 'text',
+				'beforeAlt'   => 'text',
+				'afterAlt'    => 'text',
+			),
+			'neco/hotspot'        => array(
+				'mediaAlt'       => 'text',
+				'spots[*].title' => 'text',
+				'spots[*].text'  => 'text',
+			),
+			'neco/gallery'        => array(
+				'images[*].alt'     => 'text',
+				'images[*].caption' => 'text',
+			),
 			'neco/timeline-item'  => array( 'date' => 'rich' ),
 			'neco/compare-column' => array( 'badge' => 'text' ),
 			'neco/shape'          => array( 'label' => 'text' ),

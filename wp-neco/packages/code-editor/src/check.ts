@@ -3,16 +3,53 @@
  */
 export const MAX_BYTES = 51200;
 
+function normalizeTokens( css: string ): string {
+	return css
+		.replace( /\\(?:\r\n|[\r\n\f])/g, '' )
+		.replace(
+			/\\([0-9a-f]{1,6})(?:\r\n|[\t\n\r\f ])?|\\([^\r\n\f])/gi,
+			( _match, hex: string | undefined, character: string ) => {
+				if ( ! hex ) {
+					return character;
+				}
+				const point = parseInt( hex, 16 );
+				return String.fromCodePoint(
+					point > 0 && point <= 0x10ffff ? point : 0xfffd
+				);
+			}
+		)
+		.replace( /\/\*[\s\S]*?\*\//g, '' );
+}
+
 export function urls( css: string ): string[] {
+	css = normalizeTokens( css );
 	const out: string[] = [];
-	for ( const m of css.matchAll( /url\(\s*(['"]?)(.*?)\1\s*\)/gi ) ) {
+	for ( const m of css.matchAll( /url\(\s*(['"]?)(.*?)\1\s*\)/gis ) ) {
 		if ( m[ 2 ] ) {
 			out.push( m[ 2 ] );
 		}
 	}
-	for ( const m of css.matchAll( /image-set\(\s*(['"])(.*?)\1/gi ) ) {
-		if ( m[ 2 ] ) {
-			out.push( m[ 2 ] );
+	for ( const set of css.matchAll( /(?:-webkit-)?image-set\(/gi ) ) {
+		let depth = 1;
+		let quote = '';
+		let text = '';
+		for ( let i = ( set.index || 0 ) + set[ 0 ].length; i < css.length && depth > 0; i++ ) {
+			const character = css[ i ];
+			if ( quote ) {
+				if ( character === quote ) {
+					out.push( text );
+					quote = '';
+					text = '';
+				} else {
+					text += character;
+				}
+			} else if ( character === '"' || character === "'" ) {
+				quote = character;
+			} else if ( character === '(' ) {
+				depth++;
+			} else if ( character === ')' ) {
+				depth--;
+			}
 		}
 	}
 	return out;
@@ -85,7 +122,8 @@ export function problems( css: string, hosts: string[] ): string[] {
 	if ( /<\/\s*style|<!--|-->/i.test( css ) ) {
 		out.push( '「</style」や HTML のコメントは使えません。' );
 	}
-	const plain = css
+	const normalized = normalizeTokens( css );
+	const plain = normalized
 		.replace( /\/\*[\s\S]*?\*\//g, '' )
 		.replace( /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""' );
 	if ( /@import\b/i.test( plain ) ) {
@@ -93,7 +131,7 @@ export function problems( css: string, hosts: string[] ): string[] {
 	}
 	if (
 		/expression\s*\(|javascript\s*:|vbscript\s*:|\bbehavior\s*:|-moz-binding/i.test(
-			css
+			normalized
 		)
 	) {
 		out.push(

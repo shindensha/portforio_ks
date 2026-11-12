@@ -103,13 +103,22 @@ final class RestController extends BaseController {
 	private function take_quota() {
 		$limit = Module::settings()['hourly'];
 		$key   = 'neco_assist_q_' . get_current_user_id() . '_' . gmdate( 'YmdH' );
-		$used  = (int) get_transient( $key );
-		if ( $used >= $limit ) {
-			/* translators: %d: requests per hour */
-			return new WP_Error( 'neco_assist_quota', sprintf( __( '1時間あたりの利用回数（%d回）に達しました。しばらくしてから試してください。', 'wp-neco' ), $limit ), array( 'status' => 429 ) );
+		$lock  = Plugin::instance()->lock();
+		$lease = $lock->acquire( $key, 10 );
+		if ( null === $lease ) {
+			return new WP_Error( 'neco_assist_busy', __( '利用回数を確認中です。少し待って再試行してください。', 'wp-neco' ), array( 'status' => 429 ) );
 		}
-		set_transient( $key, $used + 1, HOUR_IN_SECONDS );
-		return true;
+		try {
+			$used = (int) get_transient( $key );
+			if ( $used >= $limit ) {
+				/* translators: %d: requests per hour */
+				return new WP_Error( 'neco_assist_quota', sprintf( __( '1時間あたりの利用回数（%d回）に達しました。しばらくしてから試してください。', 'wp-neco' ), $limit ), array( 'status' => 429 ) );
+			}
+			set_transient( $key, $used + 1, HOUR_IN_SECONDS );
+			return true;
+		} finally {
+			$lock->release( $key, $lease );
+		}
 	}
 
 	/**
@@ -166,7 +175,7 @@ final class RestController extends BaseController {
 		// The confirmed context goes in front of the latest question.
 		$context = trim( (string) $request['context'] );
 		if ( '' !== $context ) {
-			$last                     = count( $messages ) - 1;
+			$last                      = count( $messages ) - 1;
 			$messages[ $last ]['text'] = "【文脈】\n" . $context . "\n\n【質問】\n" . $messages[ $last ]['text'];
 		}
 		$result = Providers::chat( $provider, $settings['models'][ $provider ], Module::system_prompt( $mode ), $messages );
@@ -207,6 +216,9 @@ final class RestController extends BaseController {
 	public function usage( WP_REST_Request $request ) {
 		if ( 'ollama' !== $request['provider'] ) {
 			return new WP_Error( 'neco_assist_provider_id', __( 'ブラウザから接続する接続先だけが対象です。', 'wp-neco' ), array( 'status' => 400 ) );
+		}
+		if ( ! $this->consented( 'ollama' ) ) {
+			return new WP_Error( 'neco_assist_consent', __( '送信先への同意が必要です。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
 		$quota = $this->take_quota();
 		return is_wp_error( $quota ) ? $quota : array( 'ok' => true );

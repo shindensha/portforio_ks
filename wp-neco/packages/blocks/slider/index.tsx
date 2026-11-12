@@ -173,12 +173,13 @@ function Edit( { attributes: a, setAttributes }: any ) {
 }
 
 function Save( { attributes: a }: any ) {
+	const blockProps = useBlockProps.save( props( a ) );
 	const innerBlocksProps = useInnerBlocksProps.save( {
 		className: 'neco-slider__track',
 		tabIndex: 0,
 	} );
 	return (
-		<div { ...useBlockProps.save( props( a ) ) }>
+		<div { ...blockProps }>
 			<div { ...innerBlocksProps } />
 		</div>
 	);

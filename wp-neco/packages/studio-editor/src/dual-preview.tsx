@@ -20,7 +20,8 @@ import {
 } from '@wordpress/element';
 import { dispatch, useSelect } from '@wordpress/data';
 import { BlockPreview } from '@wordpress/block-editor';
-import { parse } from '@wordpress/blocks';
+import { parse, hasBlockSupport } from '@wordpress/blocks';
+import { deviceCss, specsFor } from './drag/model';
 import apiFetch from '@wordpress/api-fetch';
 import { Button, ButtonGroup, SelectControl } from '@wordpress/components';
 
@@ -204,17 +205,24 @@ function PreviewPanel() {
 		};
 	}, [] );
 	const overrides = attributes ? mobileOverrides( attributes ) : [];
-	const styles = useMemo(
-		() =>
-			selected
-				? [
-						{
-							css: `[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}`,
-						},
-				  ]
-				: [],
-		[ selected ]
-	);
+	const styles = useMemo( () => {
+		const rules: string[] = [];
+		const walk = ( items: any[] ) => {
+			for ( const block of items ) {
+				const specs = specsFor( block.name, {
+					padding: Boolean( hasBlockSupport( block.name, 'spacing.padding' ) ),
+					margin: Boolean( hasBlockSupport( block.name, 'spacing.margin' ) ),
+				} );
+				rules.push( deviceCss( block.clientId, block.attributes, specs ) );
+				walk( block.innerBlocks || [] );
+			}
+		};
+		walk( blocks );
+		if ( selected ) {
+			rules.push( `[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}` );
+		}
+		return [ { css: rules.join( '\n' ) } ];
+	}, [ blocks, selected ] );
 	return (
 		<aside
 			className="neco-dual"

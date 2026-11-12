@@ -11,68 +11,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { Button, Notice, SelectControl } from '@wordpress/components';
 import { data } from './data';
 
-interface Variation {
-	title: string;
-	settings?: Record< string, any >;
-	styles?: Record< string, any >;
-}
-
-type Part = 'colors' | 'typography' | 'spacing' | 'all';
-
-const PICK: Record<
-	Exclude< Part, 'all' >,
-	{ settings: string[]; styles: string[] }
-> = {
-	colors: { settings: [ 'color' ], styles: [ 'color', 'elements' ] },
-	typography: { settings: [ 'typography' ], styles: [ 'typography' ] },
-	spacing: {
-		settings: [ 'spacing', 'shadow', 'custom' ],
-		styles: [ 'spacing' ],
-	},
-};
-
-function pick(
-	source: Record< string, any > | undefined,
-	keys: string[]
-): Record< string, any > {
-	const out: Record< string, any > = {};
-	for ( const key of keys ) {
-		if ( source?.[ key ] !== undefined ) {
-			out[ key ] = source[ key ];
-		}
-	}
-	return out;
-}
-
-/** What a partial apply writes, merged onto the current user Global Styles. */
-export function partial(
-	variation: Variation,
-	part: Part,
-	current: { settings?: any; styles?: any }
-) {
-	if ( part === 'all' ) {
-		return {
-			settings: {
-				...( current.settings || {} ),
-				...( variation.settings || {} ),
-			},
-			styles: {
-				...( current.styles || {} ),
-				...( variation.styles || {} ),
-			},
-		};
-	}
-	return {
-		settings: {
-			...( current.settings || {} ),
-			...pick( variation.settings, PICK[ part ].settings ),
-		},
-		styles: {
-			...( current.styles || {} ),
-			...pick( variation.styles, PICK[ part ].styles ),
-		},
-	};
-}
+import { partial, type Variation, type Part } from './site-preset-model';
 
 export function SitePresets() {
 	const [ variations, setVariations ] = useState< Variation[] | null >(

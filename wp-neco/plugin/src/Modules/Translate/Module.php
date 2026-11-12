@@ -29,8 +29,8 @@ require_once __DIR__ . '/functions.php';
  */
 final class Module extends BaseModule {
 
-	public const MODEL_URL = 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/dbeb0856cb0b004b484f190bb71dd65876297013/plamo-3-translate-0.8b-Q4_0.gguf';
-	public const LICENSE_URL = 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF#license';
+	public const MODEL_URL       = 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF/resolve/dbeb0856cb0b004b484f190bb71dd65876297013/plamo-3-translate-0.8b-Q4_0.gguf';
+	public const LICENSE_URL     = 'https://huggingface.co/pfnet/plamo-3-translate-0.8b-GGUF#license';
 	public const SETTINGS_OPTION = 'neco_tr_settings';
 
 	/**

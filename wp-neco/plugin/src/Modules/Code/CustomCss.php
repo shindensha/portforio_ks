@@ -39,11 +39,12 @@ final class CustomCss {
 		if ( preg_match( '~</\s*style|<!--|-->~i', $css ) ) {
 			$problems[] = __( '「</style」や HTML のコメントは使えません。', 'wp-neco' );
 		}
-		$plain = self::strip_comments_and_strings( $css );
+		$normalized = self::normalize_tokens( $css );
+		$plain      = self::strip_comments_and_strings( $normalized );
 		if ( preg_match( '/@import\b/i', $plain ) ) {
 			$problems[] = __( '@import は使えません。', 'wp-neco' );
 		}
-		if ( preg_match( '/expression\s*\(|javascript\s*:|vbscript\s*:|\bbehavior\s*:|-moz-binding/i', $css ) ) {
+		if ( preg_match( '/expression\s*\(|javascript\s*:|vbscript\s*:|\bbehavior\s*:|-moz-binding/i', $normalized ) ) {
 			$problems[] = __( 'スクリプトを実行する書き方（expression、javascript: など）は使えません。', 'wp-neco' );
 		}
 		foreach ( self::urls( $css ) as $url ) {
@@ -66,10 +67,56 @@ final class CustomCss {
 	 * @return string[]
 	 */
 	public static function urls( string $css ): array {
-		preg_match_all( '/url\(\s*([\'"]?)(.*?)\1\s*\)/i', $css, $matches );
-		$urls = $matches[2] ?? array();
-		preg_match_all( '/image-set\(\s*([\'"])(.*?)\1/i', $css, $sets );
-		return array_values( array_filter( array_merge( $urls, $sets[2] ?? array() ), 'strlen' ) );
+		$css = self::normalize_tokens( $css );
+		preg_match_all( '/url\(\s*([\'"]?)(.*?)\1\s*\)/is', $css, $token_matches );
+		$urls = $token_matches[2] ?? array();
+		preg_match_all( '/(?:-webkit-)?image-set\(/i', $css, $sets, PREG_OFFSET_CAPTURE );
+		foreach ( $sets[0] ?? array() as [ $function, $offset ] ) {
+			$depth  = 1;
+			$quote  = '';
+			$text   = '';
+			$length = strlen( $css );
+			for ( $i = $offset + strlen( $function ); $i < $length && $depth > 0; ++$i ) {
+				$character = $css[ $i ];
+				if ( '' !== $quote ) {
+					if ( $character === $quote ) {
+						$urls[] = $text;
+						$quote  = '';
+						$text   = '';
+					} else {
+						$text .= $character;
+					}
+				} elseif ( '"' === $character || "'" === $character ) {
+					$quote = $character;
+				} elseif ( '(' === $character ) {
+					++$depth;
+				} elseif ( ')' === $character ) {
+					--$depth;
+				}
+			}
+		}
+		return array_values( array_filter( $urls, static fn( string $url ): bool => '' !== $url ) );
+	}
+
+	/**
+	 * Decode CSS escapes for policy checks while leaving the saved CSS untouched.
+	 *
+	 * @param string $css CSS source.
+	 */
+	private static function normalize_tokens( string $css ): string {
+		$css = (string) preg_replace( '/\\\\(?:\r\n|\r|\n|\f)/', '', $css );
+		$css = (string) preg_replace_callback(
+			'/\\\\([0-9a-f]{1,6})(?:\r\n|[\t\n\r\f ])?|\\\\([^\r\n\f])/i',
+			static function ( array $token_match ): string {
+				if ( '' === $token_match[1] ) {
+					return $token_match[2];
+				}
+				$point = hexdec( $token_match[1] );
+				return mb_chr( $point > 0 && $point <= 0x10ffff ? $point : 0xfffd, 'UTF-8' );
+			},
+			$css
+		);
+		return (string) preg_replace( '~/\*.*?\*/~s', '', $css );
 	}
 
 	/**
@@ -80,12 +127,12 @@ final class CustomCss {
 	 * @param string[] $allowed_hosts Extra hosts.
 	 */
 	public static function url_allowed( string $url, array $allowed_hosts = array() ): bool {
-		$url = trim( $url );
+		$url = str_replace( '\\', '/', trim( $url ) );
 		if ( preg_match( '#^data:image/(png|gif|jpeg|webp|svg\+xml);#i', $url ) ) {
 			return true;
 		}
 		if ( preg_match( '#^[a-z][a-z0-9+.-]*:#i', $url ) && ! preg_match( '#^https?://#i', $url ) ) {
-			return false; // Other schemes (javascript:, file:, …).
+			return false; // Reject non-HTTP schemes.
 		}
 		if ( 0 === strpos( $url, '//' ) ) {
 			$url = 'https:' . $url;

@@ -73,6 +73,16 @@ final class Presets extends BaseController {
 	 * @return string[]
 	 */
 	public static function map_meta_cap( array $caps, string $cap, int $user_id, array $args ): array {
+		// WordPress resolves CPT meta-capability aliases before running this filter.
+		$post = in_array( $cap, array( 'edit_post', 'delete_post', 'read_post' ), true ) && isset( $args[0] ) ? get_post( (int) $args[0] ) : null;
+		if ( $post && self::POST_TYPE === $post->post_type ) {
+			$aliases = array(
+				'edit_post'   => 'edit_neco_preset',
+				'delete_post' => 'delete_neco_preset',
+				'read_post'   => 'read_neco_preset',
+			);
+			$cap     = $aliases[ $cap ] ?? $cap;
+		}
 		$own = array( 'edit_neco_preset', 'delete_neco_preset', 'read_neco_preset' );
 		if ( in_array( $cap, $own, true ) ) {
 			$post = isset( $args[0] ) ? get_post( (int) $args[0] ) : null;
@@ -131,7 +141,7 @@ final class Presets extends BaseController {
 		if ( '' === $name ) {
 			return new WP_Error( 'neco_preset', __( 'プリセットの名前を入力してください。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
-		$strings = static fn( $list, int $max ) => array_values( array_slice( array_filter( array_map( static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : '', (array) $list ), 'strlen' ), 0, $max ) );
+		$strings = static fn( $parts_list, int $max ) => array_values( array_slice( array_filter( array_map( static fn( $v ) => is_string( $v ) ? sanitize_text_field( $v ) : '', (array) $parts_list ), static fn( string $item ): bool => '' !== $item ), 0, $max ) );
 		$targets = array_values( array_filter( (array) ( $raw['targets'] ?? array( '*' ) ), static fn( $t ) => is_string( $t ) && ( '*' === $t || preg_match( '#^[a-z0-9-]+/[a-z0-9-]+$#', $t ) ) ) );
 		$parts   = array_values( array_intersect( self::PARTS, (array) ( $raw['parts'] ?? array() ) ) );
 		$out     = array(
@@ -200,8 +210,8 @@ final class Presets extends BaseController {
 	 */
 	private static function clean_effects( array $raw ): array {
 		$out = array();
-		foreach ( array( 'anim', 'interact' ) as $list ) {
-			foreach ( array_slice( (array) ( $raw[ $list ] ?? array() ), 0, 8 ) as $item ) {
+		foreach ( array( 'anim', 'interact' ) as $parts_list ) {
+			foreach ( array_slice( (array) ( $raw[ $parts_list ] ?? array() ), 0, 8 ) as $item ) {
 				if ( ! is_array( $item ) || ! is_string( $item['effect'] ?? null ) || ! preg_match( '/^[a-z]+\.[a-z0-9-]+$/', $item['effect'] ) ) {
 					continue;
 				}
@@ -214,7 +224,7 @@ final class Presets extends BaseController {
 				if ( is_array( $item['timeline'] ?? null ) ) {
 					$entry['timeline'] = $item['timeline'];
 				}
-				$out[ $list ][] = self::clean_tree( $entry, 0 );
+				$out[ $parts_list ][] = self::clean_tree( $entry, 0 );
 			}
 		}
 		if ( isset( $raw['static'] ) && is_array( $raw['static'] ) ) {
@@ -250,6 +260,13 @@ final class Presets extends BaseController {
 	 * Register the REST routes.
 	 */
 	public function register_routes(): void {
+		$id = array(
+			'id' => array(
+				'type'     => 'integer',
+				'required' => true,
+				'minimum'  => 1,
+			),
+		);
 		$this->route( '/presets', WP_REST_Server::READABLE, array( $this, 'index' ), $this->require_cap( 'edit_posts' ) );
 		$this->route(
 			'/presets',
@@ -263,7 +280,7 @@ final class Presets extends BaseController {
 				),
 			)
 		);
-		$this->route( '/presets/(?P<id>\d+)', WP_REST_Server::READABLE, array( $this, 'show' ), array( $this, 'can_read' ) );
+		$this->route( '/presets/(?P<id>\d+)', WP_REST_Server::READABLE, array( $this, 'show' ), array( $this, 'can_read' ), $id );
 		$this->route(
 			'/presets/(?P<id>\d+)',
 			WP_REST_Server::EDITABLE,
@@ -276,7 +293,7 @@ final class Presets extends BaseController {
 				),
 			)
 		);
-		$this->route( '/presets/(?P<id>\d+)', WP_REST_Server::DELETABLE, array( $this, 'delete' ), array( $this, 'can_edit' ) );
+		$this->route( '/presets/(?P<id>\d+)', WP_REST_Server::DELETABLE, array( $this, 'delete' ), array( $this, 'can_edit' ), $id );
 	}
 
 	/**
@@ -309,7 +326,7 @@ final class Presets extends BaseController {
 			array(
 				'post_type'      => self::POST_TYPE,
 				'post_status'    => 'publish',
-				'posts_per_page' => 500,
+				'posts_per_page' => 500, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded shared administration catalogue.
 				'orderby'        => 'title',
 				'order'          => 'ASC',
 			)

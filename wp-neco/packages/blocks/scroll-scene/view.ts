@@ -4,7 +4,7 @@
  * "neco:scene-progress" event (the Motion runtime plays child timelines from it).
  * With reduced motion, or "simplify on mobile" on phones, the scene does not run.
  */
-const reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+const reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 const mobile = window.matchMedia( '(max-width: 781px)' );
 
 const scenes = Array.from(
@@ -15,7 +15,7 @@ const scenes = Array.from(
 
 function active( scene: HTMLElement ): boolean {
 	return (
-		! reduce &&
+		! reduce.matches &&
 		! ( mobile.matches && scene.classList.contains( 'is-simplify-mobile' ) )
 	);
 }
@@ -78,6 +78,7 @@ if ( scenes.length ) {
 	window.addEventListener( 'scroll', schedule, { passive: true } );
 	window.addEventListener( 'resize', schedule );
 	mobile.addEventListener?.( 'change', setup );
+	reduce.addEventListener?.( 'change', setup );
 	// History restore (bfcache): recompute.
 	window.addEventListener( 'pageshow', setup );
 }

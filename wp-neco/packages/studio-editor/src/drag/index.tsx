@@ -33,9 +33,8 @@ import {
 	useDevice,
 } from './handles';
 import {
-	CSS_PROPERTY,
-	cssValue,
 	describe,
+	deviceCss,
 	specsFor,
 	storedValue,
 	type Spec,
@@ -191,10 +190,7 @@ function DevicePanel( {
 	);
 }
 
-const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {
-	tablet: '(max-width: 1023px)',
-	mobile: '(max-width: 781px)',
-};
+
 
 /**
  * Tablet / mobile values in the editor canvas. The server prints them as rules for the
@@ -216,61 +212,11 @@ function DeviceStyle( {
 	attributes: Record< string, any >;
 	specs: Spec[];
 } ) {
-	const css = ( [ 'tablet', 'mobile' ] as const )
-		.map( ( device ) => {
-			const rules: Record< string, string[] > = {};
-			for ( const spec of specs ) {
-				const value = storedValue( attributes, spec, device );
-				if ( ! value ) {
-					continue;
-				}
-				let property = CSS_PROPERTY[ spec.key ];
-				if ( spec.key === 'width' && spec.unit === '%' ) {
-					property = 'flex-basis';
-				}
-				const selector =
-					`#block-${ clientId }` +
-					( spec.target === 'img' ? ' img' : '' );
-				( rules[ selector ] ||= [] ).push(
-					`${ property }: ${ cssValue( value ) } !important;`
-				);
-				if ( spec.key === 'gap' ) {
-					rules[ selector ].push(
-						`gap: ${ cssValue( value ) } !important;`
-					);
-				}
-			}
-			const body = Object.entries( rules )
-				.map(
-					( [ selector, declarations ] ) =>
-						`${ selector } { ${ declarations.join( ' ' ) } }`
-				)
-				.join( ' ' );
-			return body ? `@media ${ BREAKPOINT[ device ] } { ${ body } }` : '';
-		} )
-		.join( '\n' );
+	const css = deviceCss( clientId, attributes, specs );
 
-	useEffect( () => {
-		const { doc } = canvas();
-		const id = `neco-size-${ clientId }`;
-		let node = doc.getElementById( id );
-		if ( ! css ) {
-			node?.remove();
-			return;
-		}
-		if ( ! node ) {
-			node = doc.createElement( 'style' );
-			node.id = id;
-			doc.head.appendChild( node );
-		}
-		node.textContent = css;
-	}, [ clientId, css ] );
-	useEffect(
-		() => () =>
-			canvas().doc.getElementById( `neco-size-${ clientId }` )?.remove(),
-		[ clientId ]
-	);
-	return null;
+	// React mounts this style in the owning canvas, including a BlockPreview iframe.
+	// A preview unmount must not remove styles belonging to the main canvas.
+	return css ? <style data-neco-size={ clientId }>{ css }</style> : null;
 }
 
 const withDragAdjust = createHigherOrderComponent(

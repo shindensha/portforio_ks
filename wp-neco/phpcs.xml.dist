@@ -37,6 +37,9 @@
 				<element value="neco_manage_assist"/>
 				<element value="neco_send_feedback"/>
 				<element value="neco_manage_spam"/>
+				<!-- CPT meta capabilities mapped by Studio/Presets::map_meta_cap(). -->
+				<element value="edit_neco_preset"/>
+				<element value="read_neco_preset"/>
 			</property>
 		</properties>
 	</rule>

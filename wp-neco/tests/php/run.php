@@ -305,7 +305,8 @@ foreach ( $routes as $route => $handlers ) {
 	foreach ( $handlers as $handler ) {
 		$ok( "rest: {$route} has a permission callback", isset( $handler['permission_callback'] ) && '__return_true' !== $handler['permission_callback'] );
 		foreach ( array_keys( $handler['methods'] ) as $method ) {
-			$response = $server->dispatch( new WP_REST_Request( $method, $route ) );
+			$test_route = preg_replace( '/\(\?P<[^>]+>[^)]+\)/', '1', $route );
+			$response = $server->dispatch( new WP_REST_Request( $method, $test_route ) );
 			$ok( "rest: anonymous {$method} {$route} is refused", in_array( $response->get_status(), array( 400, 401, 403 ), true ) && 200 !== $response->get_status() );
 		}
 	}
