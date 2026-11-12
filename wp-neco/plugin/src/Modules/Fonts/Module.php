@@ -50,11 +50,15 @@ final class Module extends BaseModule {
 		add_action( 'init', array( self::class, 'collections' ), 20 );
 		add_filter( 'wp_theme_json_data_theme', array( self::class, 'with_fallbacks' ) );
 		add_filter( 'wp_theme_json_data_user', array( self::class, 'with_fallbacks' ) );
+		// Adobe Fonts families in the font picker (design §7.6).
+		add_filter( 'wp_theme_json_data_theme', array( Sources::class, 'add_families' ), 20 );
+		add_action( 'enqueue_block_assets', array( self::class, 'editor_sources' ) );
 
 		// Print only the faces the page uses. Block templates are rendered before wp_head, so
 		// the collector already knows every family by then.
 		remove_action( 'wp_head', 'wp_print_font_faces', 50 );
 		add_action( 'wp_head', array( $this, 'print_font_faces' ), 50 );
+		add_action( 'wp_head', array( $this, 'print_sources' ), 51 );
 
 		( new FontsScreen() )->hooks();
 	}
@@ -183,6 +187,30 @@ final class Module extends BaseModule {
 		}
 		if ( $fonts ) {
 			wp_print_font_faces( $fonts );
+		}
+	}
+
+	/**
+	 * Adobe Fonts project stylesheets for the families this page uses (official embed).
+	 */
+	public function print_sources(): void {
+		$used = wp_is_block_theme() ? $this->usage->used_family_names() : array_fill_keys( array_column( array_merge( ...array_map( static fn( $s ) => $s['families'], Sources::all() ) ), 'cssFamily' ), true );
+		foreach ( Sources::needed( $used ) as $url ) {
+			printf( "<link rel=\"preconnect\" href=\"https://use.typekit.net\" crossorigin>\n<link rel=\"stylesheet\" href=\"%s\">\n", esc_url( $url ) ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- printed only when used, after the page has been rendered.
+		}
+	}
+
+	/**
+	 * In the editor canvas every enabled project is available, so the fonts can be chosen.
+	 */
+	public static function editor_sources(): void {
+		if ( ! is_admin() ) {
+			return;
+		}
+		foreach ( Sources::all() as $source ) {
+			if ( $source['enabled'] ) {
+				wp_enqueue_style( 'neco-' . $source['id'], Sources::stylesheet( $source['projectId'] ), array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Adobe controls the version.
+			}
 		}
 	}
 }

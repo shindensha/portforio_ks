@@ -27,6 +27,96 @@ final class FontsScreen {
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'save' ) );
+		add_action( 'admin_post_neco_font_sources', array( $this, 'save_sources' ) );
+	}
+
+	/**
+	 * Adobe Fonts projects: add (family list read from the project), refresh, switch, delete.
+	 */
+	public function save_sources(): void {
+		if ( ! current_user_can( 'neco_manage_fonts' ) ) {
+			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
+		}
+		check_admin_referer( 'neco_font_sources' );
+		$sources   = Sources::all();
+		$operation = isset( $_POST['operation'] ) ? sanitize_key( wp_unslash( $_POST['operation'] ) ) : '';
+		$project   = isset( $_POST['project'] ) ? strtolower( sanitize_text_field( wp_unslash( $_POST['project'] ) ) ) : '';
+		$error     = '';
+		$index     = array_search( 'adobe-' . $project, array_column( $sources, 'id' ), true );
+		if ( in_array( $operation, array( 'add', 'refresh' ), true ) ) {
+			$families = Sources::fetch( $project );
+			if ( is_wp_error( $families ) ) {
+				$error = $families->get_error_message();
+			} elseif ( false === $index ) {
+				$sources[] = array(
+					'provider'  => 'adobe',
+					'projectId' => $project,
+					'families'  => $families,
+					'enabled'   => true,
+					'always'    => false,
+				);
+			} else {
+				$sources[ $index ]['families'] = $families;
+			}
+		} elseif ( false !== $index && 'toggle' === $operation ) {
+			$sources[ $index ]['enabled'] = ! $sources[ $index ]['enabled'];
+		} elseif ( false !== $index && 'always' === $operation ) {
+			$sources[ $index ]['always'] = ! $sources[ $index ]['always'];
+		} elseif ( false !== $index && 'delete' === $operation ) {
+			array_splice( $sources, (int) $index, 1 );
+		}
+		if ( '' === $error ) {
+			Sources::save( $sources );
+		} else {
+			set_transient( 'neco_fonts_error_' . get_current_user_id(), $error, 60 );
+		}
+		wp_safe_redirect( add_query_arg( array( 'page' => self::PAGE, '' === $error ? 'updated' : 'neco_error' => 1 ), admin_url( 'admin.php' ) ) . '#adobe' );
+		exit;
+	}
+
+	/**
+	 * Adobe Fonts section.
+	 */
+	private function render_sources(): void {
+		$form = static function ( string $operation, string $project, string $label, string $class = 'button' ): string {
+			return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">'
+				. wp_nonce_field( 'neco_font_sources', '_wpnonce', true, false )
+				. '<input type="hidden" name="action" value="neco_font_sources"><input type="hidden" name="operation" value="' . esc_attr( $operation ) . '"><input type="hidden" name="project" value="' . esc_attr( $project ) . '">'
+				. '<button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form> ';
+		};
+		echo '<h2 id="adobe">' . esc_html__( 'Adobe Fonts', 'wp-neco' ) . '</h2>';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag.
+		if ( isset( $_GET['neco_error'] ) ) {
+			$message = get_transient( 'neco_fonts_error_' . get_current_user_id() );
+			delete_transient( 'neco_fonts_error_' . get_current_user_id() );
+			if ( is_string( $message ) ) {
+				echo '<div class="notice notice-error inline"><p>' . esc_html( $message ) . '</p></div>';
+			}
+		}
+		echo '<p>' . esc_html__( 'Adobe Fonts の Web プロジェクトを登録すると、その書体をブロックやスタイルで選べます。公開ページでは、プロジェクトの書体を使っているページだけで Adobe の公式の埋め込み（プロジェクトのスタイルシート）を読み込みます。読み込まれるのはプロジェクト全体で、配信は Adobe が行います。Adobe Fonts 側で、このサイトのドメインをプロジェクトに登録してください。', 'wp-neco' ) . '</p>';
+		$sources = Sources::all();
+		if ( $sources ) {
+			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'プロジェクト', 'wp-neco' ) . '</th><th>' . esc_html__( '書体', 'wp-neco' ) . '</th><th>' . esc_html__( '読み込み', 'wp-neco' ) . '</th><th></th></tr></thead><tbody>';
+			foreach ( $sources as $source ) {
+				$names = array_map( static fn( $f ) => $f['name'] . '（' . implode( '・', $f['weights'] ) . '）', $source['families'] );
+				echo '<tr><td><code>' . esc_html( $source['projectId'] ) . '</code><br>' . ( $source['enabled'] ? esc_html__( '使用中', 'wp-neco' ) : esc_html__( '停止中', 'wp-neco' ) ) . '</td>';
+				echo '<td>' . esc_html( implode( '、', $names ) ) . '</td>';
+				echo '<td>' . ( $source['always'] ? esc_html__( 'すべてのページ', 'wp-neco' ) : esc_html__( '使っているページだけ', 'wp-neco' ) ) . '</td><td>';
+				echo $form( 'toggle', $source['projectId'], $source['enabled'] ? __( '停止', 'wp-neco' ) : __( '使う', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the closure.
+				echo $form( 'always', $source['projectId'], $source['always'] ? __( '使うページだけに戻す', 'wp-neco' ) : __( '全ページで読み込む', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $form( 'refresh', $source['projectId'], __( '書体一覧を更新', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo $form( 'delete', $source['projectId'], __( '登録を解除', 'wp-neco' ), 'button-link-delete' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo '</td></tr>';
+			}
+			echo '</tbody></table>';
+			echo '<p class="description">' . esc_html__( '登録を解除する前に、その書体を使っている箇所を別の書体に変更してください。', 'wp-neco' ) . '</p>';
+		}
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'neco_font_sources' );
+		echo '<input type="hidden" name="action" value="neco_font_sources"><input type="hidden" name="operation" value="add">';
+		echo '<p><label for="neco-adobe-project">' . esc_html__( 'Web プロジェクトの ID', 'wp-neco' ) . '</label> <input id="neco-adobe-project" name="project" class="regular-text" pattern="[A-Za-z0-9]{5,12}" placeholder="abc1def"> ';
+		submit_button( __( 'プロジェクトを追加', 'wp-neco' ), 'secondary', 'submit', false );
+		echo '</p><p class="description">' . esc_html__( '追加するときに use.typekit.net からプロジェクトのスタイルシートを取得し、書体の名前と太さを読み取ります。', 'wp-neco' ) . '</p></form>';
 	}
 
 	/**
@@ -46,6 +136,12 @@ final class FontsScreen {
 	public static function preview_faces(): void {
 		if ( function_exists( 'wp_print_font_faces' ) ) {
 			wp_print_font_faces();
+		}
+		// Adobe Fonts projects, so their families appear in the preview.
+		foreach ( Sources::all() as $source ) {
+			if ( $source['enabled'] ) {
+				printf( '<link rel="stylesheet" href="%s">' . "\n", esc_url( Sources::stylesheet( $source['projectId'] ) ) ); // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- admin preview only.
+			}
 		}
 	}
 
@@ -147,6 +243,8 @@ final class FontsScreen {
 			<p class="description">
 				<?php esc_html_e( '削除する前に「使用箇所」を確認し、代わりの書体に置き換えてください。文字ごとに実際に使われた書体は、ブラウザーの開発者ツールで確認できます（ここでは確認できません）。', 'wp-neco' ); ?>
 			</p>
+
+			<?php $this->render_sources(); ?>
 
 			<h2><?php esc_html_e( 'Google Fonts', 'wp-neco' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

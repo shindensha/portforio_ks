@@ -27,9 +27,6 @@
 		"translate/glossary"
 	],
 	"cron": [],
-	"externalHosts": [
-		"huggingface.co（モデルの取得、編集者のブラウザーのみ）",
-		"127.0.0.1（高品質モード、編集者のブラウザーのみ）"
-	],
+	"externalHosts": [],
 	"settings": ""
 }

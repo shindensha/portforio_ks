@@ -2,10 +2,10 @@
 	"id": "fonts",
 	"name": "Fonts",
 	"label": "フォント",
-	"description": "フォントの登録・適用・使用分だけの読み込み。",
+	"description": "フォントの登録・適用・使用分だけの読み込み。Adobe Fonts のプロジェクトを登録した場合だけ、登録時に use.typekit.net からプロジェクトの書体一覧を取得します。",
 	"version": "0.1.0",
 	"schema": 1,
-	"stage": "M1",
+	"stage": "M2",
 	"requires": [
 		"core"
 	],
@@ -17,6 +17,8 @@
 	],
 	"rest": [],
 	"cron": [],
-	"externalHosts": [],
+	"externalHosts": [
+		"use.typekit.net"
+	],
 	"settings": ""
 }
