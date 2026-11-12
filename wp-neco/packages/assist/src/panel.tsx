@@ -34,17 +34,20 @@ import {
 	type ContextSection,
 	type Finding,
 } from './context';
+import { ProposalCard } from './proposal';
 
 const MODES = [
 	{ name: 'consult', title: '相談' },
 	{ name: 'guide', title: '操作ガイド' },
 	{ name: 'diagnose', title: 'CSS診断' },
+	{ name: 'edit', title: '編集支援' },
 ];
 
 const PLACEHOLDER: Record< string, string > = {
 	consult: '例：このセクションをもっと読みやすくするには？',
 	guide: '例：見出しの下に余白を入れるには、どこを操作すればいい？',
 	diagnose: '例：スマホで横にはみ出す原因は？',
+	edit: '例：このカードの余白を狭くして、角を丸くして、見えたときにふわっと出して',
 };
 
 // Session-only history (kept while the editor is open, never saved).
@@ -331,6 +334,9 @@ function Chat( { mode }: { mode: string } ) {
 						className={ `neco-assist__turn is-${ t.role }` }
 					>
 						{ t.text }
+						{ mode === 'edit' && t.role === 'assistant' && (
+							<ProposalCard text={ t.text } />
+						) }
 					</div>
 				) ) }
 				{ busy && <Spinner /> }

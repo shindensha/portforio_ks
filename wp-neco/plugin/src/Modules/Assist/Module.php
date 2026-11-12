@@ -33,7 +33,7 @@ final class Module extends BaseModule {
 	public const OPTION      = 'neco_assist';
 	public const CONSENT     = '_neco_assist_consent';
 	public const MAX_TURNS   = 20;
-	public const MODES       = array( 'consult', 'guide', 'diagnose' );
+	public const MODES       = array( 'consult', 'guide', 'diagnose', 'edit' );
 	public const MAX_CHARS_H = 50000;
 
 	/**
@@ -47,6 +47,7 @@ final class Module extends BaseModule {
 			}
 		);
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
+		Abilities::hooks();
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
 		}
@@ -103,6 +104,14 @@ final class Module extends BaseModule {
 			case 'diagnose':
 				return $base . 'モード：CSS・レスポンシブ診断。文脈の CSS・計算済みスタイル・はみ出しの検出結果・画面幅から、表示崩れや読みにくさの原因を挙げ、'
 					. '直し方を「ブロックの設定で直す方法」を優先し、必要なら要素CSS（& が選択ブロック自身を表す）の例を短く示してください。';
+			case 'edit':
+				// Change proposals (design §7.7.2): the model only proposes; the editor validates and the user applies.
+				return $base . 'モード：編集支援。依頼に沿った変更案を作ってください。変更は利用者が確認して適用します。'
+					. '最初に日本語で短く説明し、続けて次の形式の JSON を ```json と ``` で囲んで1つだけ出力してください。'
+					. '{"summary":"変更の要約","changes":[{"target":{"necoId":"文脈にある necoId"},"attr":"style.spacing.padding.top","value":"var:preset|spacing|m"},'
+					. '{"target":{"necoId":"…"},"effect":{"add":{"trigger":"inview","effect":"reveal.fade-up","params":{}}}}]}。'
+					. '変更できるのは見た目の設定（attr は style. で始まる color・spacing・border・typography・shadow・dimensions の項目、または textAlign・align）と、WP-NECO の動き（effect の id は reveal.・loop.・hover.・scroll. で始まる既存のもの）だけです。'
+					. '文章・画像・リンクは変更しないでください。値は CSS の値かテーマのトークン（var:preset|…）にしてください。対象は文脈に necoId があるブロックだけです。';
 			default:
 				return $base . 'モード：相談。デザインや構成、文章の見せ方についての質問に答えてください。';
 		}
