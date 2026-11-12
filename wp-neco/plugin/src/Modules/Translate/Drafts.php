@@ -46,7 +46,8 @@ final class Drafts {
 		if ( null !== $problem ) {
 			return new WP_Error( 'neco_tr_structure', $problem, array( 'status' => 422 ) );
 		}
-		[ $content, $pending ] = LinkResolver::resolve( $content, $lang );
+		$link_base             = (string) get_permalink( $source->ID );
+		[ $content, $pending ] = LinkResolver::resolve( $content, $lang, $link_base );
 
 		$translations = Languages::translations( $source->ID );
 		$existing     = (int) ( $translations[ $lang ] ?? 0 );
@@ -109,8 +110,10 @@ final class Drafts {
 		update_post_meta( $post_id, Hashes::OWN_META, Hashes::blocks( $content ) );
 		if ( $pending ) {
 			update_post_meta( $post_id, LinkResolver::PENDING_META, $pending );
+			update_post_meta( $post_id, LinkResolver::BASE_META, $link_base );
 		} else {
 			delete_post_meta( $post_id, LinkResolver::PENDING_META );
+			delete_post_meta( $post_id, LinkResolver::BASE_META );
 		}
 		$pairs = array_filter( (array) ( $payload['segments'] ?? array() ), 'is_array' );
 		Memory::store( $pairs, $source_lang, $lang, $post_id, 'machine' );
