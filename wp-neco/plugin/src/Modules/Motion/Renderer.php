@@ -390,6 +390,10 @@ final class Renderer {
 				$classes[] = 'neco-st-textmask';
 				$style[]   = '--neco-textmask:' . $static['textMask'];
 			}
+			if ( isset( $static['focal'] ) ) {
+				$classes[] = 'neco-st-focal';
+				$style[]   = '--neco-focal:' . $static['focal'];
+			}
 			if ( isset( $static['hover'] ) ) {
 				foreach ( $static['hover'] as $part => $color ) {
 					$classes[] = 'neco-hl-' . $part;

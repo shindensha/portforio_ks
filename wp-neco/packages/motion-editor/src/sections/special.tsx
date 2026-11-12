@@ -11,15 +11,23 @@ import {
 import { effectsFor, getItem, setItem, SPECIAL } from '../fx';
 import { useSectionHelpers, type SectionProps } from './shared';
 
-export function SpecialSection( props: SectionProps ) {
-	const { blockName, fx, onChange } = props;
+export function SpecialSection(
+	props: SectionProps & {
+		/** Only the special effects of one kind (design bar tabs "スクロール" / "文字"). */
+		only?: 'scroll' | 'text';
+	}
+) {
+	const { blockName, fx, onChange, only } = props;
 	const { update } = useSectionHelpers( props );
 	const special = getItem( fx, 'special' );
+	const kinds = SPECIAL.filter(
+		( id ) => ! only || id.startsWith( `${ only }.` )
+	);
 
 	return (
 		<>
 			{ effectsFor( '', blockName ).some( ( e ) =>
-				SPECIAL.includes( e.id )
+				kinds.includes( e.id )
 			) && (
 				<div className="neco-motion-panel__section">
 					<h3 className="neco-motion-panel__heading">
@@ -33,7 +41,7 @@ export function SpecialSection( props: SectionProps ) {
 						options={ [
 							{ value: '', label: __( 'なし', 'wp-neco' ) },
 							...effectsFor( '', blockName )
-								.filter( ( e ) => SPECIAL.includes( e.id ) )
+								.filter( ( e ) => kinds.includes( e.id ) )
 								.map( ( e ) => ( {
 									value: e.id,
 									label: e.label,

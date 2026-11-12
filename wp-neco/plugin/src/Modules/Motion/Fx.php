@@ -901,6 +901,27 @@ final class Fx {
 			);
 		}
 
+		// Focal point of an image block (design bar "画像"): object-position of the image.
+		if ( isset( $raw['focal'] ) && is_array( $raw['focal'] ) ) {
+			$x = Sanitizer::number(
+				$raw['focal']['x'] ?? null,
+				array(
+					'min' => 0,
+					'max' => 1,
+				)
+			);
+			$y = Sanitizer::number(
+				$raw['focal']['y'] ?? null,
+				array(
+					'min' => 0,
+					'max' => 1,
+				)
+			);
+			if ( null !== $x && null !== $y ) {
+				$out['focal'] = round( $x * 100, 1 ) . '% ' . round( $y * 100, 1 ) . '%';
+			}
+		}
+
 		// Colours while hovered / focused (design bar "ホバー" state).
 		if ( isset( $raw['hover'] ) && is_array( $raw['hover'] ) ) {
 			$hover = array();

@@ -907,3 +907,7 @@
 		transition: none;
 	}
 }
+
+.neco-bar-popover__more {
+	margin-top: 12px;
+}

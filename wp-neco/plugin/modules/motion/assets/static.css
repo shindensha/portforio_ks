@@ -259,3 +259,8 @@
 		transition: none;
 	}
 }
+
+/* Focal point of an image (design bar "画像"): which part stays visible when the image is cropped. */
+.neco-st-focal img {
+	object-position: var(--neco-focal, 50% 50%);
+}

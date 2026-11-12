@@ -22,17 +22,24 @@ import {
 	type FxAttr,
 } from './fx';
 import { previewCandidate, stopCandidate } from './preview';
+import { ScrollSection } from './sections/scroll';
+import { SpecialSection } from './sections/special';
+import { TextSection } from './sections/text';
 import {
 	ensureHoverMirror,
 	forceHover,
 } from '../../editor-core/src/hover-mirror';
 
 export type GalleryKind = 'reveal' | 'loop' | 'hover';
+/** Tabs: the three effect kinds plus "スクロール" and "文字" (design S1 / E2). */
+export type GalleryTab = GalleryKind | 'scroll' | 'text';
 
-const KINDS: Array< { kind: GalleryKind; label: string } > = [
+const KINDS: Array< { kind: GalleryTab; label: string } > = [
 	{ kind: 'reveal', label: '登場' },
 	{ kind: 'loop', label: '表示中' },
 	{ kind: 'hover', label: 'ホバー' },
+	{ kind: 'scroll', label: 'スクロール' },
+	{ kind: 'text', label: '文字' },
 ];
 
 const PREFIXES: Record< GalleryKind, string[] > = {
@@ -158,6 +165,60 @@ const DEFAULT_RECOMMENDED: Record< GalleryKind, string[] > = {
 	loop: [ 'loop.float', 'loop.pulse', 'loop.shine' ],
 	hover: [ 'hover.lift', 'hover.zoom', 'hover.glow', 'hover.press' ],
 };
+
+/**
+ * Entrances that work on the letters of a text ("文字" tab).
+ * @param effect
+ */
+function isTextEffect( effect: EffectDef ): boolean {
+	return (
+		effect.category === 'ぼかし・文字' ||
+		effect.flags.some( ( flag ) => flag.startsWith( 'split:chars' ) ) ||
+		/typewriter|tracking|glitch|flash-in|heading\.chars/.test( effect.id )
+	);
+}
+
+const TEXT_RECOMMENDED = [
+	'reveal.typewriter',
+	'reveal.tracking-in',
+	'reveal.blur-in',
+	'reveal.glitch-in',
+	'heading.chars',
+	'reveal.focus-in',
+];
+
+const SCROLL_GROUPS = [
+	'parallax',
+	'bgParallax',
+	'sticky',
+	'pin',
+	'blurReveal',
+] as const;
+
+/**
+ * A tab already holds an effect of the block (dot in the tab).
+ * @param fx
+ * @param tab
+ */
+function tabInUse( fx: FxAttr | undefined, tab: GalleryTab ): boolean {
+	const special = getItem( fx, 'special' )?.effect ?? '';
+	if ( tab === 'scroll' ) {
+		return (
+			SCROLL_GROUPS.some( ( group ) =>
+				Boolean( getItem( fx, group ) )
+			) || special.startsWith( 'scroll.' )
+		);
+	}
+	if ( tab === 'text' ) {
+		const split = getItem( fx, 'reveal' )?.params?.split;
+		return (
+			Boolean( getItem( fx, 'count' ) ) ||
+			special.startsWith( 'text.' ) ||
+			( Boolean( split ) && split !== 'none' )
+		);
+	}
+	return Boolean( getItem( fx, tab ) );
+}
 
 const STORAGE_KEY = 'neco-fx-gallery';
 
@@ -303,9 +364,9 @@ interface GalleryProps {
 	fx: FxAttr | undefined;
 	onChange: ( fx: FxAttr | undefined ) => void;
 	/** Tab shown first. */
-	initialKind?: GalleryKind;
-	/** Kinds offered (default: all three). */
-	kinds?: GalleryKind[];
+	initialKind?: GalleryTab;
+	/** Tabs offered (default: all five). */
+	kinds?: GalleryTab[];
 	/** Called after an effect was chosen (e.g. to close a popover). */
 	onPicked?: ( kind: GalleryKind, effectId: string | null ) => void;
 }
@@ -316,10 +377,13 @@ export function EffectGallery( {
 	fx,
 	onChange,
 	initialKind = 'reveal',
-	kinds = [ 'reveal', 'loop', 'hover' ],
+	kinds = [ 'reveal', 'loop', 'hover', 'scroll', 'text' ],
 	onPicked,
 }: GalleryProps ) {
-	const [ kind, setKind ] = useState< GalleryKind >( initialKind );
+	const [ tab, setTab ] = useState< GalleryTab >( initialKind );
+	// "文字" lists text entrances; "スクロール" has its own controls instead of tiles.
+	const kind: GalleryKind =
+		tab === 'text' || tab === 'scroll' ? 'reveal' : tab;
 	const [ query, setQuery ] = useState( '' );
 	const [ filter, setFilter ] = useState( 'recommended' );
 	const [ active, setActive ] = useState< string | null >( null );
@@ -328,12 +392,13 @@ export function EffectGallery( {
 	const grid = useRef< HTMLDivElement >( null );
 	const hoverTimer = useRef( 0 );
 
-	const all = useMemo(
-		() => effectsOf( kind, blockName ),
-		[ kind, blockName ]
-	);
+	const all = useMemo( () => {
+		const list = effectsOf( kind, blockName );
+		return tab === 'text' ? list.filter( isTextEffect ) : list;
+	}, [ kind, tab, blockName ] );
 	const current = getItem( fx, kind )?.effect ?? null;
-	const recommended = recommendedFor( kind, blockName );
+	const recommended =
+		tab === 'text' ? TEXT_RECOMMENDED : recommendedFor( kind, blockName );
 	const categories = useMemo(
 		() =>
 			Array.from(
@@ -491,173 +556,228 @@ export function EffectGallery( {
 						<Button
 							key={ item.kind }
 							role="tab"
-							aria-selected={ kind === item.kind }
+							aria-selected={ tab === item.kind }
 							variant={
-								kind === item.kind ? 'primary' : 'tertiary'
+								tab === item.kind ? 'primary' : 'tertiary'
 							}
 							size="compact"
 							onClick={ () => {
 								stopCandidate();
-								setKind( item.kind );
+								setTab( item.kind );
 								setFilter( 'recommended' );
 							} }
 						>
 							{ item.label }
-							{ getItem( fx, item.kind ) ? ' ●' : '' }
+							{ tabInUse( fx, item.kind ) ? ' ●' : '' }
 						</Button>
 					) ) }
 				</div>
 			) }
-			<SearchControl
-				__nextHasNoMarginBottom
-				label={ __( '動きを探す', 'wp-neco' ) }
-				placeholder={ __( '例：ふわっと、回転、光る', 'wp-neco' ) }
-				value={ query }
-				onChange={ setQuery }
-				size="compact"
-			/>
-			{ ! query && (
-				<div className="neco-gallery__filters">
-					{ filters.map( ( [ value, label ] ) => (
-						<button
-							key={ value }
-							type="button"
-							className={
-								'neco-gallery__chip' +
-								( filter === value ? ' is-selected' : '' )
-							}
-							aria-pressed={ filter === value }
-							onClick={ () => setFilter( value ) }
-						>
-							{ label }
-						</button>
-					) ) }
+			{ tab === 'scroll' && (
+				<div className="neco-gallery__panel">
+					<ScrollSection
+						clientId={ clientId }
+						blockName={ blockName }
+						fx={ fx }
+						onChange={ onChange }
+					/>
+					<SpecialSection
+						clientId={ clientId }
+						blockName={ blockName }
+						fx={ fx }
+						onChange={ onChange }
+						only="scroll"
+					/>
 				</div>
 			) }
-			<div
-				className="neco-gallery__grid"
-				ref={ grid }
-				onMouseLeave={ () => tryOn( null ) }
-			>
-				<button
-					type="button"
-					className={
-						'neco-gallery__tile is-none' +
-						( current === null ? ' is-current' : '' )
-					}
-					onClick={ () => pick( null ) }
-				>
-					<span className="neco-gallery__stage" aria-hidden="true">
-						<span className="neco-gallery__sample">
-							<span className="neco-gallery__sample-text">
-								Aa
-							</span>
-						</span>
-					</span>
-					<span className="neco-gallery__label">
-						{ __( 'なし', 'wp-neco' ) }
-					</span>
-				</button>
-				{ shown.map( ( effect ) => {
-					const favorite = memory.favorites.includes( effect.id );
-					const heavy = ( effect.cost ?? 1 ) >= 3;
-					return (
-						<div
-							key={ effect.id }
-							className={
-								'neco-gallery__cell' +
-								( current === effect.id ? ' is-current' : '' )
-							}
-							data-effect={ effect.id }
-						>
-							<button
-								type="button"
-								className="neco-gallery__tile"
-								aria-pressed={ current === effect.id }
-								onMouseEnter={ () => tryOn( effect ) }
-								onFocus={ () => tryOn( effect ) }
-								onBlur={ () => tryOn( null ) }
-								onClick={ () => pick( effect ) }
-								title={
-									effect.reducedMotion === 'static'
-										? __(
-												'動きを減らす設定の閲覧者には、動かさずに表示します。',
-												'wp-neco'
-										  )
-										: undefined
-								}
-							>
-								<Sample
-									effect={ effect }
-									kind={ kind }
-									blockName={ blockName }
-									active={ active === effect.id }
-									inView={ visible.has( effect.id ) }
-								/>
-								<span className="neco-gallery__label">
-									{ effect.label }
-								</span>
-								{ ( heavy ||
-									NEEDS_SETUP.includes( effect.id ) ) && (
-									<span className="neco-gallery__badge">
-										{ NEEDS_SETUP.includes( effect.id )
-											? __( '要設定', 'wp-neco' )
-											: __( '重め', 'wp-neco' ) }
-									</span>
-								) }
-							</button>
-							<button
-								type="button"
-								className={
-									'neco-gallery__fav' +
-									( favorite ? ' is-on' : '' )
-								}
-								aria-pressed={ favorite }
-								aria-label={
-									favorite
-										? sprintf(
-												/* translators: %s: effect name */
-												__(
-													'%s をお気に入りから外す',
-													'wp-neco'
-												),
-												effect.label
-										  )
-										: sprintf(
-												/* translators: %s: effect name */
-												__(
-													'%s をお気に入りに追加',
-													'wp-neco'
-												),
-												effect.label
-										  )
-								}
-								onClick={ () => toggleFavorite( effect.id ) }
-							>
-								{ favorite ? '★' : '☆' }
-							</button>
+			{ tab !== 'scroll' && (
+				<>
+					<SearchControl
+						__nextHasNoMarginBottom
+						label={ __( '動きを探す', 'wp-neco' ) }
+						placeholder={ __(
+							'例：ふわっと、回転、光る',
+							'wp-neco'
+						) }
+						value={ query }
+						onChange={ setQuery }
+						size="compact"
+					/>
+					{ ! query && (
+						<div className="neco-gallery__filters">
+							{ filters.map( ( [ value, label ] ) => (
+								<button
+									key={ value }
+									type="button"
+									className={
+										'neco-gallery__chip' +
+										( filter === value
+											? ' is-selected'
+											: '' )
+									}
+									aria-pressed={ filter === value }
+									onClick={ () => setFilter( value ) }
+								>
+									{ label }
+								</button>
+							) ) }
 						</div>
-					);
-				} ) }
-				{ ! shown.length && (
-					<p className="neco-gallery__empty">
-						{ filter === 'favorites'
-							? __( '☆を押すと、ここに集められます。', 'wp-neco' )
-							: __( '該当する動きがありません。', 'wp-neco' ) }
+					) }
+					<div
+						className="neco-gallery__grid"
+						ref={ grid }
+						onMouseLeave={ () => tryOn( null ) }
+					>
+						<button
+							type="button"
+							className={
+								'neco-gallery__tile is-none' +
+								( current === null ? ' is-current' : '' )
+							}
+							onClick={ () => pick( null ) }
+						>
+							<span
+								className="neco-gallery__stage"
+								aria-hidden="true"
+							>
+								<span className="neco-gallery__sample">
+									<span className="neco-gallery__sample-text">
+										Aa
+									</span>
+								</span>
+							</span>
+							<span className="neco-gallery__label">
+								{ __( 'なし', 'wp-neco' ) }
+							</span>
+						</button>
+						{ shown.map( ( effect ) => {
+							const favorite = memory.favorites.includes(
+								effect.id
+							);
+							const heavy = ( effect.cost ?? 1 ) >= 3;
+							return (
+								<div
+									key={ effect.id }
+									className={
+										'neco-gallery__cell' +
+										( current === effect.id
+											? ' is-current'
+											: '' )
+									}
+									data-effect={ effect.id }
+								>
+									<button
+										type="button"
+										className="neco-gallery__tile"
+										aria-pressed={ current === effect.id }
+										onMouseEnter={ () => tryOn( effect ) }
+										onFocus={ () => tryOn( effect ) }
+										onBlur={ () => tryOn( null ) }
+										onClick={ () => pick( effect ) }
+										title={
+											effect.reducedMotion === 'static'
+												? __(
+														'動きを減らす設定の閲覧者には、動かさずに表示します。',
+														'wp-neco'
+												  )
+												: undefined
+										}
+									>
+										<Sample
+											effect={ effect }
+											kind={ kind }
+											blockName={ blockName }
+											active={ active === effect.id }
+											inView={ visible.has( effect.id ) }
+										/>
+										<span className="neco-gallery__label">
+											{ effect.label }
+										</span>
+										{ ( heavy ||
+											NEEDS_SETUP.includes(
+												effect.id
+											) ) && (
+											<span className="neco-gallery__badge">
+												{ NEEDS_SETUP.includes(
+													effect.id
+												)
+													? __( '要設定', 'wp-neco' )
+													: __( '重め', 'wp-neco' ) }
+											</span>
+										) }
+									</button>
+									<button
+										type="button"
+										className={
+											'neco-gallery__fav' +
+											( favorite ? ' is-on' : '' )
+										}
+										aria-pressed={ favorite }
+										aria-label={
+											favorite
+												? sprintf(
+														/* translators: %s: effect name */
+														__(
+															'%s をお気に入りから外す',
+															'wp-neco'
+														),
+														effect.label
+												  )
+												: sprintf(
+														/* translators: %s: effect name */
+														__(
+															'%s をお気に入りに追加',
+															'wp-neco'
+														),
+														effect.label
+												  )
+										}
+										onClick={ () =>
+											toggleFavorite( effect.id )
+										}
+									>
+										{ favorite ? '★' : '☆' }
+									</button>
+								</div>
+							);
+						} ) }
+						{ ! shown.length && (
+							<p className="neco-gallery__empty">
+								{ filter === 'favorites'
+									? __(
+											'☆を押すと、ここに集められます。',
+											'wp-neco'
+									  )
+									: __(
+											'該当する動きがありません。',
+											'wp-neco'
+									  ) }
+							</p>
+						) }
+					</div>
+					{ tab === 'text' && (
+						<div className="neco-gallery__panel">
+							<TextSection
+								clientId={ clientId }
+								blockName={ blockName }
+								fx={ fx }
+								onChange={ onChange }
+							/>
+						</div>
+					) }
+					<p className="neco-gallery__hint">
+						{ reducedMotion()
+							? __(
+									'この端末は「動きを減らす」設定のため、見本は止まっています。ブロック上での確認はできます。',
+									'wp-neco'
+							  )
+							: __(
+									'タイルにマウスを載せると、選んでいるブロックで試せます。クリックで決定します。',
+									'wp-neco'
+							  ) }
 					</p>
-				) }
-			</div>
-			<p className="neco-gallery__hint">
-				{ reducedMotion()
-					? __(
-							'この端末は「動きを減らす」設定のため、見本は止まっています。ブロック上での確認はできます。',
-							'wp-neco'
-					  )
-					: __(
-							'タイルにマウスを載せると、選んでいるブロックで試せます。クリックで決定します。',
-							'wp-neco'
-					  ) }
-			</p>
+				</>
+			) }
 		</div>
 	);
 }
@@ -676,7 +796,7 @@ export function GalleryButton( {
 	kind,
 	...props
 }: Omit< GalleryProps, 'initialKind' | 'kinds' | 'onPicked' > & {
-	kind: GalleryKind;
+	kind: GalleryTab;
 } ) {
 	return (
 		<Dropdown

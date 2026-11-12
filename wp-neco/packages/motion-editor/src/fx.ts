@@ -65,6 +65,8 @@ export interface FxStatic {
 	mask?: { shape?: string };
 	textMask?: { gradient?: string };
 	glass?: { blur?: number; alpha?: number; edge?: boolean };
+	/** Focal point of an image (0–1), design bar "画像". */
+	focal?: { x?: number; y?: number };
 	/** Colours while hovered (design bar "ホバー"). */
 	hover?: { text?: string; background?: string; border?: string };
 	grain?: { opacity?: number };
@@ -536,6 +538,16 @@ export function computeOutput(
 	if ( st.filter && FILTER_CSS[ st.filter ] ) {
 		out.classes.push( 'neco-st-filter' );
 		out.style[ '--neco-st-filter' ] = FILTER_CSS[ st.filter ];
+	}
+	if (
+		st.focal &&
+		typeof st.focal.x === 'number' &&
+		typeof st.focal.y === 'number'
+	) {
+		out.classes.push( 'neco-st-focal' );
+		out.style[ '--neco-focal' ] = `${
+			Math.round( st.focal.x * 1000 ) / 10
+		}% ${ Math.round( st.focal.y * 1000 ) / 10 }%`;
 	}
 	if ( st.hover ) {
 		for ( const part of [ 'text', 'background', 'border' ] as const ) {

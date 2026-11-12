@@ -41,6 +41,8 @@ export interface DesignTool {
 	wide?: boolean;
 	/** Tools usable in the "ホバー" state. */
 	hover?: boolean;
+	/** Sidebar panels with the detailed controls ("サイドバーで詳しく設定"). */
+	panel?: string[];
 	available?: ( ctx: ToolContext ) => boolean;
 	render: ( ctx: ToolContext ) => any;
 }
@@ -582,6 +584,10 @@ function ShapeTool( ctx: ToolContext ) {
 export const BUILT_IN_TOOLS: DesignTool[] = [
 	{
 		name: 'color',
+		panel: [
+			'.color-block-support-panel',
+			'.block-editor-panel-color-gradient-settings',
+		],
 		label: __( '色', 'wp-neco' ),
 		icon: 'art',
 		order: 10,
@@ -599,6 +605,7 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 	},
 	{
 		name: 'spacing',
+		panel: [ '.neco-size-panel', '.dimensions-block-support-panel' ],
 		label: __( '余白', 'wp-neco' ),
 		icon: 'image-flip-vertical',
 		order: 20,
@@ -607,6 +614,7 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 	},
 	{
 		name: 'type',
+		panel: [ '.typography-block-support-panel' ],
 		label: __( '文字', 'wp-neco' ),
 		icon: 'editor-textcolor',
 		order: 30,
@@ -616,6 +624,10 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 	},
 	{
 		name: 'shape',
+		panel: [
+			'.border-block-support-panel',
+			'.block-editor-hooks__border-controls',
+		],
 		label: __( '形', 'wp-neco' ),
 		icon: 'marker',
 		order: 40,

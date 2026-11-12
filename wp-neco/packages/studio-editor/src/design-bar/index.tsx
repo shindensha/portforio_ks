@@ -18,7 +18,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { applyFilters, addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { createPortal, useEffect, useState } from '@wordpress/element';
-import { dispatch, select, useSelect } from '@wordpress/data';
+import { dispatch, useSelect } from '@wordpress/data';
 import { Button, Dropdown } from '@wordpress/components';
 import { PluginMoreMenuItem } from '@wordpress/editor';
 import { useCommand } from '@wordpress/commands';
@@ -36,6 +36,8 @@ import {
 } from '../../../editor-core/src/hover-mirror';
 import { blockElement, canvas } from '../drag/handles';
 import { PresetPanel } from '../presets';
+import { openBlockSettings, revealInSidebar } from './reveal';
+import { imageTool } from './image-tool';
 import {
 	BUILT_IN_TOOLS,
 	ClearOverride,
@@ -79,34 +81,13 @@ function useEnabled(): boolean {
 	return on;
 }
 
-function openBlockSettings(): void {
-	try {
-		if ( select( 'core/edit-post' ) ) {
-			( dispatch( 'core/edit-post' ) as any ).openGeneralSidebar(
-				'edit-post/block'
-			);
-			return;
-		}
-	} catch {
-		// Not the post editor.
-	}
-	try {
-		if ( select( 'core/edit-site' ) ) {
-			( dispatch( 'core/edit-site' ) as any ).openGeneralSidebar(
-				'edit-site/block-inspector'
-			);
-		}
-	} catch {
-		// Neither editor: nothing to open.
-	}
-}
-
 const presetTool: DesignTool = {
 	name: 'presets',
 	label: __( 'プリセット', 'wp-neco' ),
 	icon: 'layout',
 	order: 60,
 	wide: true,
+	panel: [ '.neco-preset-panel' ],
 	render: ( ctx ) => (
 		<PresetPanel
 			clientId={ ctx.clientId }
@@ -118,6 +99,7 @@ const presetTool: DesignTool = {
 
 function tools( ctx: ToolContext ): DesignTool[] {
 	const list = applyFilters( 'neco.designBar.tools', [
+		imageTool,
 		...BUILT_IN_TOOLS,
 		presetTool,
 	] ) as DesignTool[];
@@ -338,6 +320,26 @@ function Bar( { clientId }: { clientId: string } ) {
 										) }
 									</p>
 									{ tool.render( ctx ) }
+									{ tool.panel &&
+										! (
+											editState === 'hover' &&
+											tool.name === 'color'
+										) && (
+											<Button
+												variant="link"
+												className="neco-bar-popover__more"
+												onClick={ () =>
+													revealInSidebar(
+														tool.panel!
+													)
+												}
+											>
+												{ __(
+													'サイドバーで詳しく設定 →',
+													'wp-neco'
+												) }
+											</Button>
+										) }
 								</div>
 							) }
 						/>

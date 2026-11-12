@@ -388,3 +388,17 @@ body.neco-timeline-open .interface-interface-skeleton {
 	display: block;
 	margin-bottom: 8px;
 }
+
+.neco-gallery__panel {
+	display: grid;
+	gap: 8px;
+	max-height: 420px;
+	overflow: auto;
+	padding-top: 4px;
+	border-top: 1px solid #f0f0f0;
+}
+
+.neco-gallery__panel .neco-motion-panel__section {
+	display: grid;
+	gap: 8px;
+}
