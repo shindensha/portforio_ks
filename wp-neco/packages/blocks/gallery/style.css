@@ -1,0 +1,76 @@
+/* WP-NECO ギャラリー */
+@import "../shared/lightbox.css";
+
+.wp-block-neco-gallery .neco-gallery__list {
+	--cols: var(--neco-gallery-columns, 3);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	gap: var(--neco-gallery-gap, 0.75rem);
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-gallery .neco-gallery__list {
+		--cols: var(--neco-gallery-columns-mobile, 2);
+	}
+}
+
+.wp-block-neco-gallery .neco-gallery__figure {
+	margin: 0;
+}
+
+.wp-block-neco-gallery .neco-gallery__figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.wp-block-neco-gallery .neco-gallery__link {
+	display: block;
+	cursor: zoom-in;
+}
+
+.wp-block-neco-gallery .neco-gallery__link:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent-1, #0f6b5c);
+	outline-offset: 2px;
+}
+
+.wp-block-neco-gallery .neco-gallery__caption {
+	margin-top: 0.4em;
+	font-size: 0.85em;
+}
+
+/* Masonry: CSS columns keep the reading order top to bottom per column. */
+.wp-block-neco-gallery.is-layout-masonry .neco-gallery__list {
+	columns: var(--cols);
+	column-gap: var(--neco-gallery-gap, 0.75rem);
+}
+
+.wp-block-neco-gallery.is-layout-masonry .neco-gallery__item {
+	break-inside: avoid;
+	margin-bottom: var(--neco-gallery-gap, 0.75rem);
+}
+
+.wp-block-neco-gallery.is-layout-grid .neco-gallery__list {
+	display: grid;
+	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+
+.wp-block-neco-gallery.is-layout-slider .neco-gallery__list {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--neco-gallery-gap, 0.75rem)) / var(--cols));
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: thin;
+}
+
+.wp-block-neco-gallery.is-layout-slider .neco-gallery__item {
+	scroll-snap-align: start;
+}
+
+.wp-block-neco-gallery:not(.is-layout-masonry) .neco-gallery__figure img {
+	aspect-ratio: var(--neco-gallery-ratio, auto);
+	object-fit: cover;
+}

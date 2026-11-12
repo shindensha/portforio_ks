@@ -1,0 +1,64 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/shape",
+	"version": "0.1.0",
+	"title": "WP-NECO シェイプ",
+	"category": "neco",
+	"icon": "art",
+	"description": "波・山・曲線などの図形を SVG で描きます。セクションの区切りや装飾に使えます。",
+	"keywords": [
+		"shape",
+		"divider",
+		"wave",
+		"シェイプ",
+		"波",
+		"区切り",
+		"図形"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"shape": {
+			"type": "string",
+			"default": "wave"
+		},
+		"height": {
+			"type": "number",
+			"default": 120
+		},
+		"mobileHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"color": {
+			"type": "string",
+			"default": "var:preset|color|accent-1"
+		},
+		"flip": {
+			"type": "boolean",
+			"default": false
+		},
+		"invert": {
+			"type": "boolean",
+			"default": false
+		},
+		"repeat": {
+			"type": "number",
+			"default": 1
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

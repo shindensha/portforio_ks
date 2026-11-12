@@ -1,0 +1,70 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/gallery",
+	"version": "0.1.0",
+	"title": "WP-NECO ギャラリー",
+	"category": "neco",
+	"icon": "format-gallery",
+	"description": "画像を石積み（Masonry）・グリッド・横スライドで並べます。クリックで拡大表示（前後の画像へ移動可能）。",
+	"keywords": [
+		"gallery",
+		"masonry",
+		"lightbox",
+		"ギャラリー",
+		"写真",
+		"拡大"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"images": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object"
+			}
+		},
+		"layout": {
+			"type": "string",
+			"enum": [ "masonry", "grid", "slider" ],
+			"default": "masonry"
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"columnsMobile": {
+			"type": "number",
+			"default": 2
+		},
+		"gap": {
+			"type": "string",
+			"default": "var:preset|spacing|s"
+		},
+		"lightbox": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCaptions": {
+			"type": "boolean",
+			"default": true
+		},
+		"ratio": {
+			"type": "string",
+			"enum": [ "auto", "1/1", "4/3", "3/2", "16/9" ],
+			"default": "auto"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

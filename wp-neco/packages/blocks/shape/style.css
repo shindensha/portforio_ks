@@ -1,0 +1,21 @@
+/* WP-NECO シェイプ */
+.wp-block-neco-shape {
+	line-height: 0;
+	margin-block: 0;
+}
+
+.wp-block-neco-shape .neco-shape__svg {
+	display: block;
+	width: 100%;
+	height: var(--neco-shape-height, 120px);
+}
+
+.wp-block-neco-shape.is-flipped .neco-shape__svg {
+	scale: -1 1;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-shape .neco-shape__svg {
+		height: var(--neco-shape-height-mobile, 72px);
+	}
+}

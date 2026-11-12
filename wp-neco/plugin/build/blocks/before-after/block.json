@@ -1,0 +1,75 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/before-after",
+	"version": "0.1.0",
+	"title": "WP-NECO ビフォーアフター",
+	"category": "neco",
+	"icon": "image-flip-horizontal",
+	"description": "2枚の画像を重ね、つまみを動かして違いを比べます。キーボードでも操作できます。",
+	"keywords": [
+		"before after",
+		"compare",
+		"比較",
+		"ビフォーアフター",
+		"画像比較"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"beforeId": {
+			"type": "number",
+			"default": 0
+		},
+		"beforeUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"beforeAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"afterId": {
+			"type": "number",
+			"default": 0
+		},
+		"afterUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"afterAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"beforeLabel": {
+			"type": "string",
+			"default": "Before"
+		},
+		"afterLabel": {
+			"type": "string",
+			"default": "After"
+		},
+		"position": {
+			"type": "number",
+			"default": 50
+		},
+		"orientation": {
+			"type": "string",
+			"enum": [ "horizontal", "vertical" ],
+			"default": "horizontal"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full", "center" ],
+		"spacing": {
+			"margin": true
+		},
+		"__experimentalBorder": {
+			"radius": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

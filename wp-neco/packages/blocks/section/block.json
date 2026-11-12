@@ -1,0 +1,90 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/section",
+	"version": "0.1.0",
+	"title": "WP-NECO セクション",
+	"category": "neco",
+	"icon": "cover-image",
+	"description": "背景（色・グラデーション・画像・動画）と重ねる色、内容の幅、最小の高さをまとめて管理するセクションです。",
+	"keywords": [ "section", "セクション", "背景", "動画", "帯" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"mediaType": {
+			"type": "string",
+			"enum": [ "", "image", "video" ],
+			"default": ""
+		},
+		"mediaId": {
+			"type": "number",
+			"default": 0
+		},
+		"mediaUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"focalPoint": {
+			"type": "object",
+			"default": {
+				"x": 0.5,
+				"y": 0.5
+			}
+		},
+		"fixedBackground": {
+			"type": "boolean",
+			"default": false
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "#000000"
+		},
+		"overlayOpacity": {
+			"type": "number",
+			"default": 0
+		},
+		"minHeight": {
+			"type": "string",
+			"default": ""
+		},
+		"contentWidth": {
+			"type": "string",
+			"enum": [ "content", "wide", "full" ],
+			"default": "content"
+		},
+		"verticalAlign": {
+			"type": "string",
+			"enum": [ "start", "center", "end" ],
+			"default": "center"
+		},
+		"tagName": {
+			"type": "string",
+			"enum": [ "section", "div", "header", "footer", "aside" ],
+			"default": "section"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"width": true,
+			"color": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css"
+}

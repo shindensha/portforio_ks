@@ -1,0 +1,64 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/hotspot",
+	"version": "0.1.0",
+	"title": "WP-NECO ホットスポット",
+	"category": "neco",
+	"icon": "location",
+	"description": "画像の上に番号付きのマーカーを置き、押すと説明を表示します。マーカーは読み上げ順に並びます。",
+	"keywords": [
+		"hotspot",
+		"marker",
+		"ホットスポット",
+		"マーカー",
+		"説明",
+		"図解"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"mediaId": {
+			"type": "number",
+			"default": 0
+		},
+		"mediaUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"mediaAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"spots": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object"
+			}
+		},
+		"markerStyle": {
+			"type": "string",
+			"enum": [ "number", "dot", "plus" ],
+			"default": "number"
+		},
+		"markerColor": {
+			"type": "string",
+			"default": "var:preset|color|accent-1"
+		},
+		"listOnMobile": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full", "center" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

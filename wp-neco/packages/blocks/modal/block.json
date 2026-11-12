@@ -1,0 +1,54 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/modal",
+	"version": "0.1.0",
+	"title": "WP-NECO モーダル",
+	"category": "neco",
+	"icon": "external",
+	"description": "ボタンを押すと内容を画面中央のダイアログで表示します。Esc や外側のクリックで閉じ、フォーカスはボタンに戻ります。",
+	"keywords": [
+		"modal",
+		"popup",
+		"dialog",
+		"モーダル",
+		"ポップアップ",
+		"ダイアログ"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"buttonText": {
+			"type": "string",
+			"default": "開く"
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"width": {
+			"type": "string",
+			"enum": [ "s", "m", "l", "full" ],
+			"default": "m"
+		},
+		"closeOnBackdrop": {
+			"type": "boolean",
+			"default": true
+		},
+		"buttonStyle": {
+			"type": "string",
+			"enum": [ "fill", "outline", "link" ],
+			"default": "fill"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "left", "center", "right" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

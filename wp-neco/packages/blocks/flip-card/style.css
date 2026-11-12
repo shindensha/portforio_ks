@@ -1,0 +1,97 @@
+/* WP-NECO インタラクティブカード. Without JavaScript both faces are shown. */
+.wp-block-neco-flip-card {
+	position: relative;
+}
+
+.wp-block-neco-flip-card .neco-flip-card__inner > * {
+	margin: 0;
+}
+
+.wp-block-neco-flip-card .neco-flip-card__inner > * + * {
+	margin-top: 1rem;
+}
+
+/* Flip (JavaScript ready). */
+.wp-block-neco-flip-card.is-mode-flip.is-neco-ready {
+	perspective: 1200px;
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-neco-ready .neco-flip-card__inner {
+	display: grid;
+	min-height: var(--neco-flip-min-height, 18rem);
+	transform-style: preserve-3d;
+	transition: rotate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-neco-ready .neco-flip-card__inner > * {
+	grid-area: 1 / 1;
+	margin: 0;
+	backface-visibility: hidden;
+	overflow: auto;
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-neco-ready .neco-flip-card__back {
+	rotate: y 180deg;
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-direction-vertical.is-neco-ready .neco-flip-card__back {
+	rotate: x 180deg;
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-flipped .neco-flip-card__inner {
+	rotate: y 180deg;
+}
+
+.wp-block-neco-flip-card.is-mode-flip.is-direction-vertical.is-flipped .neco-flip-card__inner {
+	rotate: x 180deg;
+}
+
+@media (hover: hover) {
+	.wp-block-neco-flip-card.is-mode-flip.is-trigger-hover.is-neco-ready:hover .neco-flip-card__inner {
+		rotate: y 180deg;
+	}
+
+	.wp-block-neco-flip-card.is-mode-flip.is-trigger-hover.is-direction-vertical.is-neco-ready:hover .neco-flip-card__inner {
+		rotate: x 180deg;
+	}
+}
+
+/* The hidden face is not reachable by keyboard or screen readers (set by view.ts with inert). */
+
+/* Expand. */
+.wp-block-neco-flip-card.is-mode-expand.is-neco-ready .neco-flip-card__back {
+	display: grid;
+	grid-template-rows: 1fr;
+	transition: grid-template-rows 0.35s ease;
+}
+
+.wp-block-neco-flip-card.is-mode-expand.is-neco-ready:not(.is-flipped) .neco-flip-card__back {
+	display: none;
+}
+
+.neco-flip-card__toggle {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+	margin-top: 0.75rem;
+	padding: 6px 14px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 0.875em;
+	cursor: pointer;
+}
+
+.neco-flip-card__toggle:focus-visible {
+	outline: 2px solid var(--wp--preset--color--accent-1, #0f6b5c);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-flip-card .neco-flip-card__inner,
+	.wp-block-neco-flip-card .neco-flip-card__back {
+		transition: none;
+	}
+}

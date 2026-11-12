@@ -1,0 +1,133 @@
+/* WP-NECO ホットスポット. Without JavaScript the explanations are listed under the image. */
+.wp-block-neco-hotspot {
+	position: relative;
+	margin-inline: 0;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__image {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__spots {
+	margin: 1rem 0 0;
+	padding-inline-start: 1.5em;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__title {
+	display: block;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__marker {
+	display: none;
+}
+
+/* With JavaScript (or in the editor) the markers sit on the image. */
+:is(.wp-block-neco-hotspot.is-neco-ready, .wp-block-neco-hotspot.is-editing) .neco-hotspot__spots {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	pointer-events: none;
+}
+
+:is(.wp-block-neco-hotspot.is-neco-ready, .wp-block-neco-hotspot.is-editing) .neco-hotspot__spot {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	pointer-events: auto;
+}
+
+:is(.wp-block-neco-hotspot.is-neco-ready, .wp-block-neco-hotspot.is-editing) .neco-hotspot__marker,
+.wp-block-neco-hotspot .neco-hotspot__button {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	margin: -16px 0 0 -16px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--neco-hotspot-color, #0f6b5c);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	cursor: pointer;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__marker::before {
+	content: attr(data-label);
+}
+
+.wp-block-neco-hotspot.is-marker-dot .neco-hotspot__marker,
+.wp-block-neco-hotspot.is-marker-dot .neco-hotspot__button {
+	width: 18px;
+	height: 18px;
+	margin: -9px 0 0 -9px;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__button:focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}
+
+:is(.wp-block-neco-hotspot.is-neco-ready) .neco-hotspot__content {
+	position: absolute;
+	top: 22px;
+	left: 50%;
+	z-index: 2;
+	width: max-content;
+	max-width: min(280px, 70vw);
+	padding: 10px 12px;
+	border-radius: 4px;
+	background: var(--wp--preset--color--base, #fff);
+	color: var(--wp--preset--color--contrast, #111);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+	font-size: 0.9rem;
+	translate: -50% 0;
+}
+
+.wp-block-neco-hotspot.is-editing .neco-hotspot__content {
+	display: none;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__content[hidden] {
+	display: none;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-hotspot.is-neco-ready.has-mobile-list .neco-hotspot__spots {
+		position: static;
+		margin-top: 1rem;
+		pointer-events: auto;
+	}
+
+	.wp-block-neco-hotspot.is-neco-ready.has-mobile-list .neco-hotspot__spot {
+		position: static;
+		display: flex;
+		gap: 10px;
+		margin-bottom: 0.75rem;
+	}
+
+	.wp-block-neco-hotspot.is-neco-ready.has-mobile-list .neco-hotspot__button {
+		flex: none;
+		margin: 0;
+		pointer-events: none;
+	}
+
+	.wp-block-neco-hotspot.is-neco-ready.has-mobile-list .neco-hotspot__content,
+	.wp-block-neco-hotspot.is-neco-ready.has-mobile-list .neco-hotspot__content[hidden] {
+		position: static;
+		display: block;
+		width: auto;
+		max-width: none;
+		padding: 0;
+		box-shadow: none;
+		background: transparent;
+		color: inherit;
+		translate: none;
+	}
+}

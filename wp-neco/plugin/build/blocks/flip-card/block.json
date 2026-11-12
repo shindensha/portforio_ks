@@ -1,0 +1,61 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/flip-card",
+	"version": "0.1.0",
+	"title": "WP-NECO インタラクティブカード",
+	"category": "neco",
+	"icon": "image-rotate",
+	"description": "表と裏の2面を持つカード。クリック（またはホバー）で裏返すか、下に開いて詳細を表示します。",
+	"keywords": [ "flip card", "flip", "カード", "裏返し", "めくる", "展開" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"mode": {
+			"type": "string",
+			"enum": [ "flip", "expand" ],
+			"default": "flip"
+		},
+		"trigger": {
+			"type": "string",
+			"enum": [ "click", "hover" ],
+			"default": "click"
+		},
+		"direction": {
+			"type": "string",
+			"enum": [ "horizontal", "vertical" ],
+			"default": "horizontal"
+		},
+		"minHeight": {
+			"type": "string",
+			"default": "18rem"
+		},
+		"toggleLabel": {
+			"type": "string",
+			"default": "詳しく見る"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"width": true,
+			"color": true,
+			"style": true
+		},
+		"shadow": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

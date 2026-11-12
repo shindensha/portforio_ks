@@ -1,0 +1,83 @@
+/* WP-NECO lightbox (shared). */
+.neco-lightbox {
+	width: min(96vw, 1400px);
+	max-width: none;
+	height: min(92vh, 1000px);
+	max-height: none;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	overflow: visible;
+}
+
+.neco-lightbox::backdrop {
+	background: rgba(0, 0, 0, 0.88);
+}
+
+.neco-lightbox__figure {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	margin: 0;
+}
+
+.neco-lightbox__figure img {
+	max-width: 100%;
+	max-height: calc(100% - 3rem);
+	object-fit: contain;
+}
+
+.neco-lightbox__figure figcaption {
+	margin-top: 0.75rem;
+	font-size: 0.9rem;
+	text-align: center;
+}
+
+.neco-lightbox__count {
+	position: absolute;
+	top: 8px;
+	left: 12px;
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+.neco-lightbox__nav,
+.neco-lightbox__close {
+	position: absolute;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.6);
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.5);
+	color: #fff;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.neco-lightbox__nav {
+	top: 50%;
+	translate: 0 -50%;
+}
+
+.neco-lightbox__nav.is-prev {
+	left: 8px;
+}
+
+.neco-lightbox__nav.is-next {
+	right: 8px;
+}
+
+.neco-lightbox__close {
+	top: 4px;
+	right: 4px;
+}
+
+.neco-lightbox :focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}

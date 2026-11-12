@@ -1,0 +1,72 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/slider",
+	"version": "0.1.0",
+	"title": "WP-NECO スライダー",
+	"category": "neco",
+	"icon": "slides",
+	"description": "ブロックを横に並べて1枚ずつ（または複数枚ずつ）切り替えます。前後ボタン・ドット・スワイプ・キーボードに対応し、自動再生時は停止ボタンを表示します。",
+	"keywords": [
+		"slider",
+		"carousel",
+		"スライダー",
+		"カルーセル",
+		"スライド"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"perView": {
+			"type": "number",
+			"default": 1
+		},
+		"perViewMobile": {
+			"type": "number",
+			"default": 1
+		},
+		"gap": {
+			"type": "string",
+			"default": "var:preset|spacing|m"
+		},
+		"autoplay": {
+			"type": "boolean",
+			"default": false
+		},
+		"interval": {
+			"type": "number",
+			"default": 5
+		},
+		"loop": {
+			"type": "boolean",
+			"default": true
+		},
+		"showArrows": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDots": {
+			"type": "boolean",
+			"default": true
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

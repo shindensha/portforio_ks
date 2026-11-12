@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/marquee",
+	"version": "0.1.0",
+	"title": "WP-NECO マーキー",
+	"category": "neco",
+	"icon": "leftright",
+	"description": "文字や画像を横に流し続けます。ポインターやフォーカスで一時停止し、動きを減らす設定の閲覧者には止まった状態で表示します。",
+	"keywords": [ "marquee", "マーキー", "流れる文字", "ティッカー", "ロゴ" ],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"speed": {
+			"type": "number",
+			"default": 30
+		},
+		"direction": {
+			"type": "string",
+			"enum": [ "left", "right" ],
+			"default": "left"
+		},
+		"gap": {
+			"type": "string",
+			"default": "var:preset|spacing|l"
+		},
+		"pauseOnHover": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPause": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"color": {
+			"background": true,
+			"text": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}
