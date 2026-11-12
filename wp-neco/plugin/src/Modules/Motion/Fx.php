@@ -587,8 +587,21 @@ final class Fx {
 						'scale'  => null,
 						'lift'   => null,
 						'lens'   => array(
-							'zoom' => (float) ( Sanitizer::number( $params['zoom'] ?? 2, array( 'min' => 1.5, 'max' => 5 ) ) ?? 2 ),
-							'size' => (int) ( Sanitizer::number( $params['size'] ?? 160, array( 'min' => 60, 'max' => 400, 'integer' => true ) ) ?? 160 ),
+							'zoom' => (float) ( Sanitizer::number(
+								$params['zoom'] ?? 2,
+								array(
+									'min' => 1.5,
+									'max' => 5,
+								)
+							) ?? 2 ),
+							'size' => (int) ( Sanitizer::number(
+								$params['size'] ?? 160,
+								array(
+									'min'     => 60,
+									'max'     => 400,
+									'integer' => true,
+								)
+							) ?? 160 ),
 						),
 					);
 				}
@@ -600,7 +613,13 @@ final class Fx {
 						'effect'   => $effect,
 						'scale'    => null,
 						'lift'     => null,
-						'magnetic' => (float) ( Sanitizer::number( $params['strength'] ?? 0.35, array( 'min' => 0.05, 'max' => 1 ) ) ?? 0.35 ),
+						'magnetic' => (float) ( Sanitizer::number(
+							$params['strength'] ?? 0.35,
+							array(
+								'min' => 0.05,
+								'max' => 1,
+							)
+						) ?? 0.35 ),
 					);
 				}
 				if ( 'flip' === $key ) {
@@ -692,19 +711,47 @@ final class Fx {
 		switch ( $effect_id ) {
 			case 'svg.line-draw':
 				return $base + array(
-					'duration' => (int) ( Sanitizer::number( $params['duration'] ?? 1800, array( 'min' => 200, 'max' => 20000, 'integer' => true ) ) ?? 1800 ),
+					'duration' => (int) ( Sanitizer::number(
+						$params['duration'] ?? 1800,
+						array(
+							'min'     => 200,
+							'max'     => 20000,
+							'integer' => true,
+						)
+					) ?? 1800 ),
 					'mode'     => Sanitizer::enum( $params['mode'] ?? 'inview', array( 'inview', 'scroll' ) ) ?? 'inview',
 				);
 			case 'text.marquee':
 				return $base + array(
-					'speed'     => (int) ( Sanitizer::number( $params['speed'] ?? 80, array( 'min' => 5, 'max' => 2000, 'integer' => true ) ) ?? 80 ),
-					'gap'       => (int) ( Sanitizer::number( $params['gap'] ?? 48, array( 'min' => 0, 'max' => 600, 'integer' => true ) ) ?? 48 ),
+					'speed'     => (int) ( Sanitizer::number(
+						$params['speed'] ?? 80,
+						array(
+							'min'     => 5,
+							'max'     => 2000,
+							'integer' => true,
+						)
+					) ?? 80 ),
+					'gap'       => (int) ( Sanitizer::number(
+						$params['gap'] ?? 48,
+						array(
+							'min'     => 0,
+							'max'     => 600,
+							'integer' => true,
+						)
+					) ?? 48 ),
 					'direction' => Sanitizer::enum( $params['direction'] ?? 'left', array( 'left', 'right' ) ) ?? 'left',
 					'pause'     => true === ( $params['pauseOnHover'] ?? false ),
 				);
 			case 'scroll.video':
 				return $base + array(
-					'length' => (int) ( Sanitizer::number( $params['length'] ?? 200, array( 'min' => 100, 'max' => 1000, 'integer' => true ) ) ?? 200 ),
+					'length' => (int) ( Sanitizer::number(
+						$params['length'] ?? 200,
+						array(
+							'min'     => 100,
+							'max'     => 1000,
+							'integer' => true,
+						)
+					) ?? 200 ),
 				);
 			default: // scroll.horizontal.
 				return $base + array(
@@ -866,7 +913,14 @@ final class Fx {
 					'kind' => $kind,
 					'a'    => Sanitizer::color( $raw['pattern']['a'] ?? '' ) ?? 'rgba(0,0,0,0.08)',
 					'b'    => Sanitizer::color( $raw['pattern']['b'] ?? '' ) ?? 'transparent',
-					'size' => (int) ( Sanitizer::number( $raw['pattern']['size'] ?? 24, array( 'min' => 4, 'max' => 200, 'integer' => true ) ) ?? 24 ),
+					'size' => (int) ( Sanitizer::number(
+						$raw['pattern']['size'] ?? 24,
+						array(
+							'min'     => 4,
+							'max'     => 200,
+							'integer' => true,
+						)
+					) ?? 24 ),
 				);
 			}
 		}
@@ -879,7 +933,14 @@ final class Fx {
 					'shape'    => $shape,
 					'position' => Sanitizer::enum( $raw['divider']['position'] ?? 'bottom', array( 'top', 'bottom', 'both' ) ) ?? 'bottom',
 					'color'    => Sanitizer::color( $raw['divider']['color'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
-					'height'   => (int) ( Sanitizer::number( $raw['divider']['height'] ?? 60, array( 'min' => 10, 'max' => 300, 'integer' => true ) ) ?? 60 ),
+					'height'   => (int) ( Sanitizer::number(
+						$raw['divider']['height'] ?? 60,
+						array(
+							'min'     => 10,
+							'max'     => 300,
+							'integer' => true,
+						)
+					) ?? 60 ),
 					'flip'     => true === ( $raw['divider']['flip'] ?? false ),
 				);
 			}

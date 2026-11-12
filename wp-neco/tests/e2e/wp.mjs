@@ -45,6 +45,10 @@ export async function openEditor( page, url ) {
 		prefs.set( 'core', 'welcomeGuide', false );
 	} );
 	await page.waitForSelector( 'iframe[name="editor-canvas"]', { timeout: 30000 } );
+	const guide = page.getByRole( 'dialog', { name: 'WP-NECO ガイド', exact: true } );
+	if ( await guide.count() ) {
+		await guide.getByRole( 'button', { name: '閉じる', exact: true } ).click();
+	}
 }
 
 /** URL of a generated test image in the media library (created once with GD). */

@@ -114,7 +114,8 @@ final class Abilities {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function search_settings( array $input ): array {
-		$words = array_filter( preg_split( '/[\s、。,]+/u', mb_strtolower( (string) ( $input['query'] ?? '' ) ) ) ?: array() );
+		$parts = preg_split( '/[\s、。,]+/u', mb_strtolower( (string) ( $input['query'] ?? '' ) ) );
+		$words = array_filter( is_array( $parts ) ? $parts : array() );
 		$out   = array();
 		foreach ( Plugin::instance()->registry()->all() as $id => $def ) {
 			$hay   = mb_strtolower( implode( ' ', array( $def['label'] ?? '', $def['labelEn'] ?? '', $def['description'] ?? '', implode( ' ', (array) ( $def['search']['synonyms'] ?? array() ) ) ) ) );

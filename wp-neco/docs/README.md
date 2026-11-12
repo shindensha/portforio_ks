@@ -1,5 +1,7 @@
 # docs
 
+M3 の検査・設計照合：[`m3-audit-2026-11-12.md`](m3-audit-2026-11-12.md)。M2 追加分の検査も含む。
+
 M3 の実装記録：[`m3-implementation-2026-11-12.md`](m3-implementation-2026-11-12.md)。
 
 M2 の検査・設計照合：[`m2-audit-2026-11-12.md`](m2-audit-2026-11-12.md)。

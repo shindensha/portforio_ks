@@ -9,10 +9,10 @@
 		"start": "wp-scripts start --config webpack.config.js",
 		"typecheck": "tsc --noEmit",
 		"lint:js": "wp-scripts lint-js packages",
-		"test:js": "node --test tests/js/table-model.test.mjs tests/js/drag-model.test.mjs tests/js/table-csv.test.mjs tests/js/timeline-model.test.mjs tests/js/translate-segment.test.mjs tests/js/css-policy.test.mjs tests/js/site-presets.test.mjs",
-		"test:php": "bash tools/wp-local.sh eval-file tests/php/run.php && bash tools/wp-local.sh eval-file tests/php/motion.php && bash tools/wp-local.sh eval-file tests/php/layout.php && bash tools/wp-local.sh eval-file tests/php/blocks.php && bash tools/wp-local.sh eval-file tests/php/fonts.php && bash tools/wp-local.sh eval-file tests/php/m2.php && bash tools/wp-local.sh eval-file tests/php/assist.php",
+		"test:js": "node --test tests/js/table-model.test.mjs tests/js/drag-model.test.mjs tests/js/table-csv.test.mjs tests/js/timeline-model.test.mjs tests/js/translate-segment.test.mjs tests/js/css-policy.test.mjs tests/js/site-presets.test.mjs tests/js/m2-remaining.test.mjs tests/js/m3.test.mjs",
+		"test:php": "bash tools/wp-local.sh eval-file tests/php/run.php && bash tools/wp-local.sh eval-file tests/php/motion.php && bash tools/wp-local.sh eval-file tests/php/layout.php && bash tools/wp-local.sh eval-file tests/php/blocks.php && bash tools/wp-local.sh eval-file tests/php/fonts.php && bash tools/wp-local.sh eval-file tests/php/m2.php && bash tools/wp-local.sh eval-file tests/php/assist.php && bash tools/wp-local.sh eval-file tests/php/m2-remaining.php && bash tools/wp-local.sh eval-file tests/php/m3.php",
 		"link:local": "bash tools/link-local.sh",
-		"test:e2e": "node tests/e2e/regressions.mjs && bash tests/e2e/setup.sh && node tests/e2e/motion.mjs && node tests/e2e/editor.mjs && node tests/e2e/studio.mjs && node tests/e2e/blocks.mjs && node tests/e2e/table.mjs && node tests/e2e/covers.mjs && node tests/e2e/m1-remaining.mjs && node tests/e2e/m2.mjs",
+		"test:e2e": "node tests/e2e/regressions.mjs && bash tests/e2e/setup.sh && node tests/e2e/motion.mjs && node tests/e2e/editor.mjs && node tests/e2e/studio.mjs && node tests/e2e/blocks.mjs && node tests/e2e/table.mjs && node tests/e2e/covers.mjs && node tests/e2e/m1-remaining.mjs && node tests/e2e/m2.mjs && node tests/e2e/m2-remaining.mjs && node tests/e2e/m3.mjs",
 		"gen:effects": "node tools/gen-motion-css.js"
 	},
 	"devDependencies": {

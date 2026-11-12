@@ -51,16 +51,16 @@ final class LinkResolver {
 			}
 		}
 
-		// href in the markup.
-		$out = preg_replace_callback(
-			'/\bhref=("|\')([^"\']*)\1/i',
-			static function ( array $m ) use ( $rewrite ): string {
-				$target = $rewrite( html_entity_decode( $m[2], ENT_QUOTES ) );
-				return null === $target ? $m[0] : 'href=' . $m[1] . esc_url( $target ) . $m[1];
-			},
-			$content
-		);
-		return array( is_string( $out ) ? $out : $content, array_values( array_unique( $pending ) ) );
+		// Parse real attributes, including whitespace and unquoted values; skip block comments.
+		$html = new \WP_HTML_Tag_Processor( $content );
+		while ( $html->next_tag() ) {
+			$url    = $html->get_attribute( 'href' );
+			$target = is_string( $url ) ? $rewrite( $url ) : null;
+			if ( null !== $target ) {
+				$html->set_attribute( 'href', $target );
+			}
+		}
+		return array( $html->get_updated_html(), array_values( array_unique( $pending ) ) );
 	}
 
 	/**
@@ -86,10 +86,10 @@ final class LinkResolver {
 	/**
 	 * Rewrite string values whose key names a link.
 	 *
-	 * @param array<mixed>  $attrs   Attributes (or a nested array).
-	 * @param callable      $rewrite URL rewriter.
-	 * @param bool          $changed Set when something changed.
-	 * @param bool          $is_link Whether the parent key names a link (for lists of URLs).
+	 * @param array<mixed> $attrs   Attributes (or a nested array).
+	 * @param callable     $rewrite URL rewriter.
+	 * @param bool         $changed Set when something changed.
+	 * @param bool         $is_link Whether the parent key names a link (for lists of URLs).
 	 * @return array<mixed>
 	 */
 	private static function walk_attrs( array $attrs, callable $rewrite, bool &$changed, bool $is_link ): array {
@@ -155,7 +155,13 @@ final class LinkResolver {
 			return null;
 		}
 		$fragment = (string) wp_parse_url( $absolute, PHP_URL_FRAGMENT );
-		$target   = (string) get_permalink( $translations[ $lang ] ) . ( '' !== $fragment ? '#' . $fragment : '' );
+		$target   = (string) get_permalink( $translations[ $lang ] );
+		$query    = array();
+		parse_str( (string) wp_parse_url( $absolute, PHP_URL_QUERY ), $query );
+		foreach ( array( 'p', 'page_id', 'attachment_id', 'name', 'pagename', 'post_type', 'lang', 'preview', 'preview_id', 'preview_nonce' ) as $key ) {
+			unset( $query[ $key ] );
+		}
+		$target = ( $query ? add_query_arg( $query, $target ) : $target ) . ( '' !== $fragment ? '#' . $fragment : '' );
 		// Keep the form the author used: root-relative or relative links stay root-relative.
 		if ( ! preg_match( '#^([a-z][a-z0-9+.-]*:)?//#i', $url ) ) {
 			$target = wp_make_link_relative( $target );
@@ -198,15 +204,25 @@ final class LinkResolver {
 		if ( ! $sources ) {
 			return;
 		}
-		$waiting = get_posts(
-			array(
-				'post_type'      => 'any',
-				'post_status'    => 'any',
-				'posts_per_page' => 50,
-				'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set of drafts.
-				'fields'         => 'ids',
-			)
-		);
+		// Collect stable IDs before saves remove their pending meta (offsets would shift).
+		$waiting = array();
+		$page    = 1;
+		do {
+			$batch = get_posts(
+				array(
+					'post_type'      => 'any',
+					'post_status'    => 'any',
+					'posts_per_page' => 100,
+					'paged'          => $page++,
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set of drafts.
+				'fields'             => 'ids',
+				)
+			);
+			array_push( $waiting, ...$batch );
+			$batch_count = count( $batch );
+		} while ( 100 === $batch_count );
 		foreach ( $waiting as $id ) {
 			$targets = array_map( 'intval', (array) get_post_meta( $id, self::PENDING_META, true ) );
 			if ( ! array_intersect( $targets, $sources ) || Languages::of_post( $id ) !== $lang ) {

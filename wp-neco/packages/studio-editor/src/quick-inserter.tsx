@@ -101,7 +101,7 @@ function insertPreset( panel: Element, item: Item ): void {
 	const inner = preset.structure?.length
 		? build(
 				preset.structure,
-				{ image: [], heading: [], body: [], button: [] },
+				{ image: [], heading: [], body: [], button: [], other: [], order: [] },
 				( name, attrs, children ) => createBlock( name, attrs, children )
 		  )
 		: [];

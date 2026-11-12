@@ -93,14 +93,15 @@ final class SettingsScreen {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'neco_antispam' );
 		echo '<input type="hidden" name="action" value="neco_antispam"><table class="form-table" role="presentation"><tbody>';
-		echo '<tr><th>' . esc_html__( '送信回数の上限', 'wp-neco' ) . '</th><td>' . sprintf(
+		$rate_row = '<tr><th>' . esc_html__( '送信回数の上限', 'wp-neco' ) . '</th><td>' . sprintf(
 			/* translators: 1: seconds input, 2: guest input, 3: user input */
 			esc_html__( '%1$s 秒あたり　ゲスト %2$s 件／ログイン中 %3$s 件まで', 'wp-neco' ),
 			$num( 'window', $s['window'], 60, 3600 ),
 			$num( 'guestLimit', $s['guestLimit'], 1, 100 ),
 			$num( 'userLimit', $s['userLimit'], 1, 500 )
-		) . '<p class="description">' . esc_html__( '上限を超えた送信は保存せず、少し待つよう案内します（429）。会社や学校など同じ回線の人が多いサイトでは、ゲストの上限を大きめにしてください。', 'wp-neco' ) . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inputs escaped in $num.
-		echo '<tr><th>' . esc_html__( '判定の基準', 'wp-neco' ) . '</th><td>' . sprintf(
+		) . '<p class="description">' . esc_html__( '上限を超えた送信は保存せず、少し待つよう案内します（429）。会社や学校など同じ回線の人が多いサイトでは、ゲストの上限を大きめにしてください。', 'wp-neco' ) . '</p></td></tr>';
+		echo $rate_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML contains only escaped labels and number inputs built by the local helper.
+		$criteria_row = '<tr><th>' . esc_html__( '判定の基準', 'wp-neco' ) . '</th><td>' . sprintf(
 			/* translators: 1: seconds, 2: links */
 			esc_html__( '%1$s 秒未満で送信されたら加点　リンクが %2$s 個を超えたら加点', 'wp-neco' ),
 			$num( 'minSeconds', $s['minSeconds'], 0, 60 ),
@@ -110,7 +111,8 @@ final class SettingsScreen {
 			esc_html__( '%1$s 点以上で承認待ち、%2$s 点以上でスパムとして隔離', 'wp-neco' ),
 			$num( 'hold', $s['hold'], 1, 20 ),
 			$num( 'spam', $s['spam'], 2, 30 )
-		) . '<p class="description">' . esc_html__( '加点の目安：隠し欄への入力 5、速すぎる入力 2、リンクが多い 2〜4、禁止語 3（最大 6）、同じ内容の連投 3、フォームの確認値なし 1。1つの弱い兆候だけでは拒否しません。自動削除はしません。', 'wp-neco' ) . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- inputs escaped in $num.
+		) . '<p class="description">' . esc_html__( '加点の目安：隠し欄への入力 5、速すぎる入力 2、リンクが多い 2〜4、禁止語 3（最大 6）、同じ内容の連投 3、フォームの確認値なし 1。1つの弱い兆候だけでは拒否しません。自動削除はしません。', 'wp-neco' ) . '</p></td></tr>';
+		echo $criteria_row; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- HTML contains only escaped labels and number inputs built by the local helper.
 		echo '<tr><th><label for="neco-spam-words">' . esc_html__( '禁止語', 'wp-neco' ) . '</label></th><td><textarea id="neco-spam-words" name="words" rows="5" class="large-text">' . esc_textarea( (string) ( $raw['words'] ?? '' ) ) . '</textarea><p class="description">' . esc_html__( '1行に1語（カンマ区切りも可）。日本語・英語どちらも使えます。', 'wp-neco' ) . '</p></td></tr>';
 		echo '<tr><th><label for="neco-spam-proxies">' . esc_html__( '信頼するプロキシ', 'wp-neco' ) . '</label></th><td><textarea id="neco-spam-proxies" name="proxies" rows="2" class="large-text code">' . esc_textarea( (string) ( $raw['proxies'] ?? '' ) ) . '</textarea><p class="description">' . esc_html__( 'CDN やロードバランサーの IP アドレス。ここに書いた送信元からのときだけ X-Forwarded-For を使って送信者を数えます。分からない場合は空のままにしてください。', 'wp-neco' ) . '</p></td></tr>';
 		$secret = Plugin::instance()->secrets()->mask( 'antispam.turnstile' );

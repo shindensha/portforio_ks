@@ -39,7 +39,7 @@ foreach ( $neco_posts as $neco_i => $neco_post ) {
 		if ( $neco_only && ! in_array( $neco_term->slug, $neco_only, true ) ) {
 			continue;
 		}
-		$neco_slugs[]                     = $neco_term->slug;
+		$neco_slugs[]                   = $neco_term->slug;
 		$neco_terms[ $neco_term->slug ] = $neco_term->name;
 	}
 	$neco_items[] = array(
@@ -103,7 +103,16 @@ ob_start();
 		<li class="neco-filter__item" data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'i' => $neco_i ) ) ); ?>" data-wp-bind--hidden="state.isHidden" data-wp-style--order="state.order">
 			<a class="neco-filter__link" href="<?php echo esc_url( get_permalink( $neco_post ) ); ?>">
 				<?php if ( ! empty( $attributes['showImage'] ) && has_post_thumbnail( $neco_post ) ) : ?>
-					<?php echo get_the_post_thumbnail( $neco_post, 'medium_large', array( 'class' => 'neco-filter__image', 'loading' => 'lazy' ) ); ?>
+					<?php
+					echo get_the_post_thumbnail(
+						$neco_post,
+						'medium_large',
+						array(
+							'class'   => 'neco-filter__image',
+							'loading' => 'lazy',
+						)
+					);
+					?>
 				<?php endif; ?>
 				<span class="neco-filter__body">
 					<?php if ( ! empty( $attributes['showDate'] ) ) : ?>

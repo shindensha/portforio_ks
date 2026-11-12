@@ -65,13 +65,18 @@ final class AdminScreen {
 	public function save(): void {
 		$this->guard( 'neco_ad_save' );
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
-		$id     = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
-		$input  = isset( $_POST['ad'] ) && is_array( $_POST['ad'] ) ? wp_unslash( $_POST['ad'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in Ads::save(); ad code is stored as entered by unfiltered_html users.
+		$id    = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$input = isset( $_POST['ad'] ) && is_array( $_POST['ad'] ) ? wp_unslash( $_POST['ad'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized in Ads::save(); ad code is stored as entered by unfiltered_html users.
 		// phpcs:enable
 		$result = Ads::save( $id, (array) $input );
 		if ( is_wp_error( $result ) ) {
 			set_transient( 'neco_ads_error_' . get_current_user_id(), $result->get_error_message(), 60 );
-			$this->back( array( 'edit' => $id ? $id : 'new', 'neco_error' => 1 ) );
+			$this->back(
+				array(
+					'edit'       => $id ? $id : 'new',
+					'neco_error' => 1,
+				)
+			);
 		}
 		$this->back( array( 'neco_saved' => 1 ) );
 	}
@@ -181,7 +186,7 @@ final class AdminScreen {
 	 * @param array<string,mixed>|null $ad Ad.
 	 */
 	private function render_form( ?array $ad ): void {
-		$ad = $ad ?? array(
+		$ad     = $ad ?? array(
 			'id'        => 0,
 			'name'      => '',
 			'enabled'   => true,
@@ -207,11 +212,80 @@ final class AdminScreen {
 		echo '<input type="hidden" name="action" value="neco_ad_save"><input type="hidden" name="id" value="' . esc_attr( (string) $ad['id'] ) . '"><table class="form-table" role="presentation"><tbody>';
 		echo '<tr><th><label for="neco-ad-name">' . esc_html__( '名前', 'wp-neco' ) . '</label></th><td><input id="neco-ad-name" class="regular-text" name="ad[name]" value="' . esc_attr( $ad['name'] ) . '" required></td></tr>';
 		echo '<tr><th>' . esc_html__( '状態', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="ad[enabled]" value="1"' . checked( $ad['enabled'], true, false ) . '> ' . esc_html__( '有効（公開ページに表示する）', 'wp-neco' ) . '</label></td></tr>';
-		echo '<tr><th>' . esc_html__( '種類', 'wp-neco' ) . '</th><td>' . $select( 'type', $ad['type'], array( 'adsense' => __( 'Google AdSense（ID を入力）', 'wp-neco' ), 'html' => __( '広告コード（HTML）', 'wp-neco' ) ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
-		echo '<tr><th>AdSense</th><td><label>' . esc_html__( 'パブリッシャー ID', 'wp-neco' ) . ' <input name="ad[client]" value="' . esc_attr( $ad['client'] ) . '" placeholder="ca-pub-0000000000000000"></label> <label>' . esc_html__( '広告ユニット ID', 'wp-neco' ) . ' <input name="ad[slot]" value="' . esc_attr( $ad['slot'] ) . '" placeholder="1234567890"></label> <label>' . esc_html__( '形式', 'wp-neco' ) . ' ' . $select( 'format', $ad['format'], array( 'auto' => __( '自動', 'wp-neco' ), 'fluid' => 'fluid', 'rectangle' => __( '長方形', 'wp-neco' ), 'horizontal' => __( '横長', 'wp-neco' ), 'vertical' => __( '縦長', 'wp-neco' ) ) ) . '</label></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
+		echo '<tr><th>' . esc_html__( '種類', 'wp-neco' ) . '</th><td>' . wp_kses(
+			$select(
+				'type',
+				$ad['type'],
+				array(
+					'adsense' => __( 'Google AdSense（ID を入力）', 'wp-neco' ),
+					'html'    => __( '広告コード（HTML）', 'wp-neco' ),
+				)
+			),
+			array(
+				'select' => array( 'name' => true ),
+				'option' => array(
+					'value'    => true,
+					'selected' => true,
+				),
+			)
+		) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
+		echo '<tr><th>AdSense</th><td><label>' . esc_html__( 'パブリッシャー ID', 'wp-neco' ) . ' <input name="ad[client]" value="' . esc_attr( $ad['client'] ) . '" placeholder="ca-pub-0000000000000000"></label> <label>' . esc_html__( '広告ユニット ID', 'wp-neco' ) . ' <input name="ad[slot]" value="' . esc_attr( $ad['slot'] ) . '" placeholder="1234567890"></label> <label>' . esc_html__( '形式', 'wp-neco' ) . ' ' . wp_kses(
+			$select(
+				'format',
+				$ad['format'],
+				array(
+					'auto'       => __( '自動', 'wp-neco' ),
+					'fluid'      => 'fluid',
+					'rectangle'  => __( '長方形', 'wp-neco' ),
+					'horizontal' => __( '横長', 'wp-neco' ),
+					'vertical'   => __( '縦長', 'wp-neco' ),
+				)
+			),
+			array(
+				'select' => array( 'name' => true ),
+				'option' => array(
+					'value'    => true,
+					'selected' => true,
+				),
+			)
+		) . '</label></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
 		echo '<tr><th><label for="neco-ad-code">' . esc_html__( '広告コード', 'wp-neco' ) . '</label></th><td><textarea id="neco-ad-code" name="ad[code]" rows="8" class="large-text code">' . esc_textarea( $ad['code'] ) . '</textarea><p class="description">' . esc_html__( '種類が「広告コード」のときに使います。コードはそのまま公開ページに出力されます（管理者のうち、HTML をそのまま扱える権限を持つ人だけが登録できます）。エディターではコードを実行せず、枠だけを表示します。', 'wp-neco' ) . '</p></td></tr>';
-		echo '<tr><th>' . esc_html__( '表示する端末', 'wp-neco' ) . '</th><td>' . $select( 'devices', $ad['devices'], array( 'all' => __( 'すべて', 'wp-neco' ), 'desktop' => __( 'PC・タブレットだけ', 'wp-neco' ), 'mobile' => __( 'スマホだけ', 'wp-neco' ) ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
-		echo '<tr><th>' . esc_html__( 'ラベル', 'wp-neco' ) . '</th><td>' . $select( 'label', $ad['label'], array( 'ad' => __( '「広告」と表示', 'wp-neco' ), 'pr' => __( '「PR」と表示', 'wp-neco' ), 'none' => __( '表示しない', 'wp-neco' ) ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
+		echo '<tr><th>' . esc_html__( '表示する端末', 'wp-neco' ) . '</th><td>' . wp_kses(
+			$select(
+				'devices',
+				$ad['devices'],
+				array(
+					'all'     => __( 'すべて', 'wp-neco' ),
+					'desktop' => __( 'PC・タブレットだけ', 'wp-neco' ),
+					'mobile'  => __( 'スマホだけ', 'wp-neco' ),
+				)
+			),
+			array(
+				'select' => array( 'name' => true ),
+				'option' => array(
+					'value'    => true,
+					'selected' => true,
+				),
+			)
+		) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
+		echo '<tr><th>' . esc_html__( 'ラベル', 'wp-neco' ) . '</th><td>' . wp_kses(
+			$select(
+				'label',
+				$ad['label'],
+				array(
+					'ad'   => __( '「広告」と表示', 'wp-neco' ),
+					'pr'   => __( '「PR」と表示', 'wp-neco' ),
+					'none' => __( '表示しない', 'wp-neco' ),
+				)
+			),
+			array(
+				'select' => array( 'name' => true ),
+				'option' => array(
+					'value'    => true,
+					'selected' => true,
+				),
+			)
+		) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $select.
 		echo '<tr><th><label for="neco-ad-minh">' . esc_html__( '最小の高さ', 'wp-neco' ) . '</label></th><td><input id="neco-ad-minh" type="number" min="0" max="1000" name="ad[minHeight]" value="' . esc_attr( (string) $ad['minHeight'] ) . '"> px <p class="description">' . esc_html__( '広告の読み込みでページがずれないように、先に場所を確保します（0 で確保しない）。', 'wp-neco' ) . '</p></td></tr>';
 		echo '</tbody></table>';
 		submit_button( __( '保存', 'wp-neco' ) );
@@ -260,7 +334,7 @@ final class AdminScreen {
 		$positions = array(
 			'first-h2'        => __( '最初の見出し（H2）の前', 'wp-neco' ),
 			'each-h2'         => __( '各見出し（H2）の前', 'wp-neco' ),
-			'nth-h2'          => __( 'n 番目ごとの見出し（H2）の前', 'wp-neco' ),
+			'nth-h2'          => __( 'n 番目の見出し（H2）の前', 'wp-neco' ),
 			'first-paragraph' => __( '最初の段落の後', 'wp-neco' ),
 			'end'             => __( '本文の最後', 'wp-neco' ),
 		);

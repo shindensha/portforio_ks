@@ -174,8 +174,8 @@ final class Presets extends BaseController {
 			$out['roles']     = array_values( array_unique( self::roles_in( $out['structure'] ) ) );
 		}
 		if ( 'site' === $out['kind'] ) {
-			$site        = is_array( $raw['site'] ?? null ) ? $raw['site'] : array();
-			$out['site'] = array(
+			$site           = is_array( $raw['site'] ?? null ) ? $raw['site'] : array();
+			$out['site']    = array(
 				'settings' => is_array( $site['settings'] ?? null ) ? self::clean_tree( $site['settings'], 0, 9 ) : array(),
 				'styles'   => is_array( $site['styles'] ?? null ) ? self::clean_tree( $site['styles'], 0, 9 ) : array(),
 			);

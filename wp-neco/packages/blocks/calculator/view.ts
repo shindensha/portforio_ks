@@ -3,7 +3,7 @@
  * ../shared/expr.ts, never evaluated as code). The saved page shows the results for the
  * initial values, so it is meaningful without JavaScript too.
  */
-import { getContext, store } from '@wordpress/interactivity';
+import { getContext, getElement, store } from '@wordpress/interactivity';
 import { evaluate, formatNumber } from '../shared/expr';
 
 interface Context {
@@ -15,7 +15,7 @@ interface Context {
 	suffix?: string;
 }
 
-store( 'neco/calculator', {
+const { state } = store( 'neco/calculator', {
 	state: {
 		get result(): string {
 			const c = getContext< Context >();
@@ -29,6 +29,20 @@ store( 'neco/calculator', {
 		get inputValue(): string {
 			const c = getContext< Context >();
 			return formatNumber( c.values[ c.key || '' ] ?? 0 );
+		},
+	},
+	callbacks: {
+		renderResult() {
+			const element = getElement().ref;
+			if ( element ) {
+				element.textContent = state.result;
+			}
+		},
+		renderInput() {
+			const element = getElement().ref;
+			if ( element ) {
+				element.textContent = state.inputValue;
+			}
 		},
 	},
 	actions: {

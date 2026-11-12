@@ -71,7 +71,7 @@ function play( el: HTMLElement, context: Context ): void {
 	);
 }
 
-store( 'neco/frames', {
+const { state } = store( 'neco/frames', {
 	state: {
 		get src(): string {
 			const context = getContext< Context >();
@@ -98,10 +98,22 @@ store( 'neco/frames', {
 		},
 	},
 	callbacks: {
+		renderFrame() {
+			const image = getElement().ref;
+			if ( image && state.src && image.getAttribute( 'src' ) !== state.src ) {
+				image.setAttribute( 'src', state.src );
+			}
+		},
 		init() {
 			const context = getContext< Context >();
 			const el = getElement().ref as HTMLElement;
 			const list = urls( el );
+			reduce.addEventListener( 'change', withScope( () => {
+				if ( reduce.matches ) {
+					stop( el );
+					context.index = 0;
+				}
+			} ) );
 			if ( list.length < 2 || reduce.matches ) {
 				return;
 			}
