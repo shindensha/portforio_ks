@@ -35,7 +35,7 @@ if ( ! empty( $attributes['stack'] ) ) {
 }
 // Backgrounds that switch along the scroll (design §8.5). The first one is shown without JS.
 $neco_bg_transitions = array( 'none', 'fade', 'crossfade-zoom', 'zoom-in', 'zoom-out', 'blur', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'push-up', 'push-down', 'push-left', 'push-right', 'wipe-up', 'wipe-down', 'wipe-left', 'wipe-right', 'circle', 'diamond', 'curtain', 'split', 'diagonal', 'blinds', 'rotate-zoom', 'flip', 'iris-out', 'fade-black' );
-$neco_bg_transition  = in_array( $attributes['bgTransition'] ?? 'fade', $neco_bg_transitions, true ) ? (string) $attributes['bgTransition'] : 'fade';
+$neco_bg_transition  = in_array( $attributes['bgTransition'] ?? 'fade', $neco_bg_transitions, true ) ? (string) ( $attributes['bgTransition'] ?? 'fade' ) : 'fade';
 $neco_bg_duration    = max( 0, min( 3000, (int) ( $attributes['bgDuration'] ?? 800 ) ) );
 $neco_color          = static function ( $value ): string {
 	$value = trim( (string) $value );
@@ -43,7 +43,7 @@ $neco_color          = static function ( $value ): string {
 };
 $neco_gradient       = static function ( $value ): string {
 	$value = trim( (string) $value );
-	if ( ! preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\(/i', $value ) || preg_match( '/url\s*\(|[;{}<>"\\]|expression/i', $value ) ) {
+	if ( ! preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\(/i', $value ) || preg_match( '/url\s*\(|[;{}<>"\\\\]|expression/i', $value ) ) {
 		return '';
 	}
 	return $value;
@@ -67,13 +67,13 @@ foreach ( $neco_bg_list as $neco_bg ) {
 	} elseif ( 'gradient' === $neco_kind ) {
 		$neco_style = $neco_gradient( $neco_bg['gradient'] ?? '' );
 	} else {
-		$neco_url    = esc_url( (string) ( $neco_bg['url'] ?? '' ) );
-		$neco_mobile = esc_url( (string) ( $neco_bg['mobileUrl'] ?? '' ) );
-		$neco_focal  = preg_match( '/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/', (string) ( $neco_bg['focal'] ?? '' ) ) ? (string) $neco_bg['focal'] : '50% 50%';
+		$neco_url          = esc_url( (string) ( $neco_bg['url'] ?? '' ) );
+		$neco_media_mobile = esc_url( (string) ( $neco_bg['mobileUrl'] ?? '' ) );
+		$neco_focal        = preg_match( '/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/', (string) ( $neco_bg['focal'] ?? '' ) ) ? (string) $neco_bg['focal'] : '50% 50%';
 		if ( '' !== $neco_url && 'image' === $neco_kind ) {
 			$neco_media = sprintf(
 				'<picture>%1$s<img class="neco-scene__bg-media" src="%2$s" alt="" loading="%3$s" decoding="async" style="object-position:%4$s"></picture>',
-				'' !== $neco_mobile ? '<source media="(max-width: 781px)" srcset="' . $neco_mobile . '">' : '',
+				'' !== $neco_media_mobile ? '<source media="(max-width: 781px)" srcset="' . $neco_media_mobile . '">' : '',
 				$neco_url,
 				$neco_bgs ? 'lazy' : 'eager',
 				esc_attr( $neco_focal )
@@ -82,7 +82,7 @@ foreach ( $neco_bg_list as $neco_bg ) {
 			$neco_media = sprintf(
 				'<video class="neco-scene__bg-media" muted loop playsinline preload="metadata" data-src="%1$s"%2$s></video>',
 				$neco_url,
-				'' !== $neco_mobile ? ' data-src-mobile="' . $neco_mobile . '"' : ''
+				'' !== $neco_media_mobile ? ' data-src-mobile="' . $neco_media_mobile . '"' : ''
 			);
 		}
 	}

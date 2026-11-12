@@ -36,7 +36,7 @@ const PROPS = [
  */
 export function parseSceneTimeline( data: string | undefined ): SceneTimeline {
 	const [ s, e, m, o ] = ( data || '0 100' ).split( ' ' );
-	const start = Math.max( 0, Math.min( 100, Number( s ) || 0 ) );
+	const start = Math.max( 0, Math.min( 99, Number( s ) || 0 ) );
 	const end = Math.max( start + 1, Math.min( 100, Number( e ) || 100 ) );
 	const out = o !== undefined && o !== '' ? Number( o ) : NaN;
 	return {

@@ -107,11 +107,13 @@ function switchBackground( scene: HTMLElement, percent: number ): void {
 			playVideo( node, false );
 		}
 	} );
-	next.classList.remove( 'is-leaving' );
+	next.classList.remove( 'is-leaving', 'is-on-top' );
+	next.style.animationName = '';
 	next.classList.add( 'is-active' );
 	playVideo( next, true );
 	if ( kind === 'none' ) {
-		prev.classList.remove( 'is-active' );
+		prev.classList.remove( 'is-active', 'is-leaving', 'is-on-top' );
+		prev.style.animationName = '';
 		playVideo( prev, false );
 		return;
 	}
@@ -121,12 +123,9 @@ function switchBackground( scene: HTMLElement, percent: number ): void {
 	prev.style.animationName = BG_OUT.includes( kind )
 		? `neco-bgout-${ kind }`
 		: '';
-	const duration =
-		( next.dataset.duration ? own : NaN ) ||
-		parseFloat(
-			getComputedStyle( scene ).getPropertyValue( '--neco-bg-dur' )
-		) ||
-		800;
+	const fallback = parseFloat( getComputedStyle( scene ).getPropertyValue( '--neco-bg-dur' ) );
+	const duration = next.dataset.duration && Number.isFinite( own )
+		? own : Number.isFinite( fallback ) ? fallback : 800;
 	window.setTimeout( () => {
 		if ( token !== state.token ) {
 			return;
@@ -181,7 +180,18 @@ function setup(): void {
 		scene.classList.toggle( 'is-neco-running', run );
 		const bgs = bgState( scene );
 		if ( bgs ) {
-			playVideo( bgs.nodes[ bgs.current ], true );
+			if ( ! run ) {
+				++bgs.token;
+				bgs.current = 0;
+				bgs.nodes.forEach( ( node, i ) => {
+					node.classList.toggle( 'is-active', i === 0 );
+					node.classList.remove( 'is-leaving', 'is-on-top' );
+					node.style.animationName = '';
+					playVideo( node, false );
+				} );
+			} else {
+				playVideo( bgs.nodes[ bgs.current ], true );
+			}
 		}
 		if ( ! run ) {
 			scene.dataset.necoProgress = '1';

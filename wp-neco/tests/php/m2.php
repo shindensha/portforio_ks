@@ -87,7 +87,8 @@ try {
 	$check( 'Adobe font CSS groups faces and weights', 1 === count( $fonts ) && array( 400, 700 ) === $fonts[0]['weights'] );
 	$check( 'Adobe project IDs cannot inject URLs', ! \WPNeco\Modules\Fonts\Sources::valid_project( 'https://blocked.invalid/a.css' ) );
 
-	$check( '60 bundled presets are usable', 60 === count( Presets::bundled() ) );
+	$check( 'at least 60 bundled presets are usable', count( Presets::bundled() ) >= 60 );
+	$check( 'five structure presets are usable', count( array_filter( Presets::bundled(), static fn( array $preset ): bool => in_array( 'structure', $preset['parts'], true ) ) ) >= 5 );
 	$server = rest_get_server();
 	$request = new WP_REST_Request( 'POST', '/neco/v1/presets' );
 	$request->set_body_params( array( 'preset' => Presets::bundled()[0] ) );

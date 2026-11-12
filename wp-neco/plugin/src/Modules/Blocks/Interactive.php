@@ -47,10 +47,10 @@ final class Interactive {
 	/**
 	 * Add the store namespace, context and directives to the wrapper (first tag).
 	 *
-	 * @param string                $html       Block HTML.
-	 * @param string                $store      Store namespace.
-	 * @param array<string,mixed>   $context    Context.
-	 * @param array<string,string>  $directives Extra wrapper attributes.
+	 * @param string               $html       Block HTML.
+	 * @param string               $store      Store namespace.
+	 * @param array<string,mixed>  $context    Context.
+	 * @param array<string,string> $directives Extra wrapper attributes.
 	 */
 	private static function wrap( string $html, string $store, array $context, array $directives = array() ): string {
 		$tags = new WP_HTML_Tag_Processor( $html );
@@ -125,7 +125,7 @@ final class Interactive {
 				'data-wp-style----neco-ba-pos' => 'context.posCss',
 			)
 		);
-		$range = sprintf(
+		$range    = sprintf(
 			'<input type="range" class="neco-ba__range" min="0" max="100" step="1" value="%1$d" aria-label="%2$s"%3$s hidden data-wp-bind--hidden="!context.ready" data-wp-bind--value="context.pos" data-wp-bind--aria-valuetext="context.valueText" data-wp-on--input="actions.move"><span class="neco-ba__handle" aria-hidden="true" hidden data-wp-bind--hidden="!context.ready"></span>',
 			$pos,
 			esc_attr__( '比較の境目の位置', 'wp-neco' ),
@@ -174,8 +174,8 @@ final class Interactive {
 				'ready' => false,
 			),
 			array(
-				'data-wp-init'          => 'callbacks.init',
-				'data-wp-on--keydown'   => 'actions.keydown',
+				'data-wp-init'        => 'callbacks.init',
+				'data-wp-on--keydown' => 'actions.keydown',
 			)
 		);
 	}
@@ -195,7 +195,7 @@ final class Interactive {
 		if ( ! is_array( $options ) || ( isset( $block['innerBlocks'] ) && count( $block['innerBlocks'] ) < 2 ) ) {
 			return $html;
 		}
-		$context = array(
+		$context  = array(
 			'ready'     => false,
 			'page'      => 0,
 			'pageCount' => 1,
@@ -211,12 +211,12 @@ final class Interactive {
 			'neco/slider',
 			$context,
 			array(
-				'data-wp-init'                => 'callbacks.init',
-				'data-wp-on--pointerenter'    => 'actions.holdOn',
-				'data-wp-on--pointerleave'    => 'actions.holdOff',
-				'data-wp-on--focusin'         => 'actions.holdOn',
-				'data-wp-on--focusout'        => 'actions.focusOut',
-				'data-wp-watch'               => 'callbacks.autoplay',
+				'data-wp-init'             => 'callbacks.init',
+				'data-wp-on--pointerenter' => 'actions.holdOn',
+				'data-wp-on--pointerleave' => 'actions.holdOff',
+				'data-wp-on--focusin'      => 'actions.holdOn',
+				'data-wp-on--focusout'     => 'actions.focusOut',
+				'data-wp-watch'            => 'callbacks.autoplay',
 			)
 		);
 		$controls = '<div class="neco-slider__controls" hidden data-wp-bind--hidden="!context.ready">';
@@ -269,18 +269,18 @@ final class Interactive {
 				'ready'   => false,
 			),
 			array(
-				'data-wp-init'             => 'callbacks.init',
+				'data-wp-init'              => 'callbacks.init',
 				'data-wp-class--is-flipped' => 'context.flipped',
-				'data-wp-on--pointerenter' => 'actions.hoverOn',
-				'data-wp-on--pointerleave' => 'actions.hoverOff',
+				'data-wp-on--pointerenter'  => 'actions.hoverOn',
+				'data-wp-on--pointerleave'  => 'actions.hoverOff',
 			)
 		);
-		$open  = sprintf(
+		$open   = sprintf(
 			'<button type="button" class="neco-flip-card__toggle" hidden data-wp-bind--hidden="!context.ready" data-wp-on--click="actions.open"%1$s>%2$s</button>',
 			$expand ? ' aria-controls="' . esc_attr( $id ) . '" aria-expanded="false" data-wp-bind--aria-expanded="context.flipped"' : '',
 			esc_html( $label )
 		);
-		$close = $expand ? '' : sprintf( '<button type="button" class="neco-flip-card__toggle" hidden data-wp-bind--hidden="!context.ready" data-wp-on--click="actions.close">%s</button>', esc_html__( '表に戻る', 'wp-neco' ) );
+		$close  = $expand ? '' : sprintf( '<button type="button" class="neco-flip-card__toggle" hidden data-wp-bind--hidden="!context.ready" data-wp-on--click="actions.close">%s</button>', esc_html__( '表に戻る', 'wp-neco' ) );
 
 		$tags = new WP_HTML_Tag_Processor( $html );
 		while ( $tags->next_tag() ) {
@@ -307,11 +307,11 @@ final class Interactive {
 	 * Insert markup at the end of the first element with a class (matching nested <div>s).
 	 *
 	 * @param string $html   HTML.
-	 * @param string $class  Class name.
+	 * @param string $class_name Class name.
 	 * @param string $insert Markup.
 	 */
-	private static function insert_into_class( string $html, string $class, string $insert ): string {
-		if ( ! preg_match( '#<(div|section|article)\b[^>]*class="[^"]*\b' . preg_quote( $class, '#' ) . '\b[^"]*"[^>]*>#', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+	private static function insert_into_class( string $html, string $class_name, string $insert ): string {
+		if ( ! preg_match( '#<(div|section|article)\b[^>]*class="[^"]*\b' . preg_quote( $class_name, '#' ) . '\b[^"]*"[^>]*>#', $html, $m, PREG_OFFSET_CAPTURE ) ) {
 			return $html;
 		}
 		$tag   = $m[1][0];
@@ -362,8 +362,8 @@ final class Interactive {
 			$has_title ? ' aria-labelledby="' . esc_attr( $id ) . '-title"' : ' aria-label="' . esc_attr( wp_strip_all_tags( (string) ( $block['attrs']['buttonText'] ?? '' ) ) ) . '"',
 			esc_attr__( '閉じる', 'wp-neco' )
 		);
-		$html = substr( $html, 0, $inner_close ) . '</dialog>' . substr( $html, $inner_close + 6 );
-		$html = substr_replace( $html, $dialog, $open, strlen( '<div class="neco-modal__dialog">' ) );
+		$html      = substr( $html, 0, $inner_close ) . '</dialog>' . substr( $html, $inner_close + 6 );
+		$html      = substr_replace( $html, $dialog, $open, strlen( '<div class="neco-modal__dialog">' ) );
 		if ( $has_title ) {
 			$html = (string) preg_replace( '#<h2 class="neco-modal__title">#', '<h2 class="neco-modal__title" id="' . esc_attr( $id ) . '-title">', $html, 1 );
 		}
