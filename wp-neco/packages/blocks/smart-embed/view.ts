@@ -1,9 +1,37 @@
 /**
- * Click-to-load video facade: the provider is contacted only after the visitor clicks.
+ * Click-to-load facade: the provider is contacted only after the visitor clicks.
+ * - Videos (YouTube / Vimeo): an iframe is built from data-neco-embed-src.
+ * - Other oEmbed providers: the markup stored at edit time sits in an inert <template>
+ *   next to the link and is inserted on click.
  * Without JavaScript the facade is a normal link to the original page.
  */
 
+const SELECTOR =
+	'a.neco-embed__facade[data-neco-embed-src], a.neco-embed__facade[data-neco-embed-template]';
+
+function activateTemplate( link: HTMLAnchorElement ): void {
+	const template = link.nextElementSibling;
+	if ( ! ( template instanceof HTMLTemplateElement ) ) {
+		return; // Keep the link: it still opens the original page.
+	}
+	const box = document.createElement( 'div' );
+	box.className = 'neco-embed__oembed';
+	box.appendChild( template.content.cloneNode( true ) );
+	const frame = box.querySelector< HTMLElement >( 'iframe' );
+	if ( frame && ! frame.title ) {
+		frame.title = link.dataset.necoEmbedTitle || '';
+	}
+	template.remove();
+	link.replaceWith( box );
+	( frame || box ).setAttribute( 'tabindex', frame ? '0' : '-1' );
+	( frame || box ).focus();
+}
+
 function activate( link: HTMLAnchorElement ): void {
+	if ( link.dataset.necoEmbedTemplate ) {
+		activateTemplate( link );
+		return;
+	}
 	const src = link.dataset.necoEmbedSrc;
 	if (
 		! src ||
@@ -30,9 +58,7 @@ function activate( link: HTMLAnchorElement ): void {
 document.addEventListener( 'click', ( event ) => {
 	const link = (
 		event.target as Element | null
-	 )?.closest?.< HTMLAnchorElement >(
-		'a.neco-embed__facade[data-neco-embed-src]'
-	);
+	 )?.closest?.< HTMLAnchorElement >( SELECTOR );
 	if (
 		! link ||
 		event.defaultPrevented ||
@@ -51,9 +77,7 @@ document.addEventListener( 'click', ( event ) => {
 document.addEventListener( 'keydown', ( event ) => {
 	const link = (
 		event.target as Element | null
-	 )?.closest?.< HTMLAnchorElement >(
-		'a.neco-embed__facade[data-neco-embed-src]'
-	);
+	 )?.closest?.< HTMLAnchorElement >( SELECTOR );
 	if ( link && event.key === ' ' ) {
 		event.preventDefault();
 		activate( link );

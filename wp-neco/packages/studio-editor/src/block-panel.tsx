@@ -6,7 +6,7 @@
 import { __ } from '@wordpress/i18n';
 import { Button, PanelBody, SelectControl } from '@wordpress/components';
 import { useState } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
+import { dispatch, useSelect } from '@wordpress/data';
 import { analyze, SOURCE_LABELS, type Analysis } from './inspector';
 import { data, openPageSettings, targetOf } from './data';
 import { SCOPE_LABELS } from './search';
@@ -27,6 +27,112 @@ const PROPERTIES: Array< { value: string; label: string } > = [
 	{ value: 'display', label: '表示方法（display）' },
 	{ value: 'gap', label: '間隔（gap）' },
 ];
+
+/**
+ * Block attributes that set a property on this block only (the block layer, design §6.2).
+ * The first path that has a value is the block's own setting.
+ */
+const OVERRIDES: Record< string, string[][] > = {
+	'margin-top': [ [ 'style', 'spacing', 'margin', 'top' ] ],
+	'margin-bottom': [ [ 'style', 'spacing', 'margin', 'bottom' ] ],
+	'padding-top': [ [ 'style', 'spacing', 'padding', 'top' ] ],
+	'padding-bottom': [ [ 'style', 'spacing', 'padding', 'bottom' ] ],
+	'padding-left': [ [ 'style', 'spacing', 'padding', 'left' ] ],
+	'padding-right': [ [ 'style', 'spacing', 'padding', 'right' ] ],
+	color: [ [ 'style', 'color', 'text' ], [ 'textColor' ] ],
+	'background-color': [
+		[ 'style', 'color', 'background' ],
+		[ 'backgroundColor' ],
+	],
+	'font-size': [ [ 'style', 'typography', 'fontSize' ], [ 'fontSize' ] ],
+	'line-height': [ [ 'style', 'typography', 'lineHeight' ] ],
+	width: [ [ 'width' ] ],
+	gap: [ [ 'style', 'spacing', 'blockGap' ], [ 'gap' ] ],
+};
+
+/** Drag adjustment keys for device values (necoSize). */
+const SIZE_KEY: Record< string, string > = {
+	'margin-top': 'marginTop',
+	'margin-bottom': 'marginBottom',
+	'padding-top': 'paddingTop',
+	'padding-bottom': 'paddingBottom',
+	'padding-left': 'paddingLeft',
+	'padding-right': 'paddingRight',
+	width: 'width',
+	gap: 'gap',
+};
+
+function dig( value: any, path: string[] ): unknown {
+	return path.reduce(
+		( current, key ) =>
+			current && typeof current === 'object' ? current[ key ] : undefined,
+		value
+	);
+}
+
+function without( value: any, path: string[] ): any {
+	const [ head, ...rest ] = path;
+	if ( ! value || typeof value !== 'object' ) {
+		return value;
+	}
+	const copy = { ...value };
+	if ( ! rest.length ) {
+		delete copy[ head ];
+	} else {
+		const child = without( copy[ head ], rest );
+		if (
+			child &&
+			typeof child === 'object' &&
+			! Object.keys( child ).length
+		) {
+			delete copy[ head ];
+		} else {
+			copy[ head ] = child;
+		}
+	}
+	return copy;
+}
+
+interface Override {
+	label: string;
+	value: string;
+}
+
+/**
+ * The block's own settings for a CSS property (PC attribute and device values).
+ *
+ * @param attributes Block attributes.
+ * @param property   CSS property.
+ */
+function overridesFor(
+	attributes: Record< string, any >,
+	property: string
+): Override[] {
+	const out: Override[] = [];
+	for ( const path of OVERRIDES[ property ] || [] ) {
+		const value = dig( attributes, path );
+		if ( value === undefined || value === null || value === '' ) {
+			continue;
+		}
+		out.push( {
+			label: path.join( '.' ),
+			value:
+				typeof value === 'object'
+					? JSON.stringify( value )
+					: String( value ),
+		} );
+	}
+	const key = SIZE_KEY[ property ];
+	for ( const device of [ 'tablet', 'mobile' ] ) {
+		const value = key
+			? attributes.necoSize?.[ device ]?.[ key ]
+			: undefined;
+		if ( typeof value === 'string' ) {
+			out.push( { label: `necoSize.${ device }.${ key }`, value } );
+		}
+	}
+	return out;
+}
 
 function canvasElement( clientId: string ): Element | null {
 	const iframe = document.querySelector< HTMLIFrameElement >(
@@ -105,6 +211,45 @@ export function BlockPanel( {
 	const related = data.settings.filter(
 		( def ) => def.appliesTo?.blocks?.includes( name )
 	);
+	const attributes = useSelect(
+		( select: any ) =>
+			select( 'core/block-editor' ).getBlockAttributes( clientId ) || {},
+		[ clientId ]
+	);
+	const overrides = analysis ? overridesFor( attributes, property ) : [];
+	const reset = () => {
+		// One dispatch: one undo step.
+		// Apply removals one after another on the same base so several paths under "style" combine.
+		let style = attributes.style;
+		let necoSize = attributes.necoSize;
+		const next: Record< string, unknown > = {};
+		for ( const path of OVERRIDES[ property ] || [] ) {
+			const [ root, ...rest ] = path;
+			if ( root === 'style' ) {
+				style = without( style, rest );
+				next.style =
+					style && Object.keys( style ).length ? style : undefined;
+			} else if ( dig( attributes, path ) !== undefined ) {
+				next[ root ] = undefined;
+			}
+		}
+		const key = SIZE_KEY[ property ];
+		if ( key && necoSize ) {
+			necoSize = without( without( necoSize, [ 'tablet', key ] ), [
+				'mobile',
+				key,
+			] );
+			next.necoSize =
+				necoSize && Object.keys( necoSize ).length
+					? necoSize
+					: undefined;
+		}
+		( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
+			clientId,
+			next
+		);
+		window.setTimeout( () => run( property ), 100 );
+	};
 
 	const run = ( prop: string ) => {
 		const el = canvasElement( clientId );
@@ -136,7 +281,9 @@ export function BlockPanel( {
 									{ target.kind === 'page' && (
 										<Button
 											variant="link"
-											onClick={ openPageSettings }
+											onClick={ () =>
+												openPageSettings( def.id )
+											}
 										>
 											{ __( '開く', 'wp-neco' ) }
 										</Button>
@@ -177,6 +324,45 @@ export function BlockPanel( {
 					{ __( '調べる', 'wp-neco' ) }
 				</Button>
 				{ analysis && <InspectorResult analysis={ analysis } /> }
+				{ analysis && (
+					<div className="neco-inspector__origin">
+						<h4>{ __( 'WP-NECO の出所', 'wp-neco' ) }</h4>
+						{ overrides.length ? (
+							<>
+								<ul>
+									{ overrides.map( ( item ) => (
+										<li key={ item.label }>
+											{ __(
+												'このブロックの個別指定',
+												'wp-neco'
+											) }
+											：<code>{ item.label }</code> ={ ' ' }
+											<code>{ item.value }</code>
+										</li>
+									) ) }
+								</ul>
+								<Button
+									variant="secondary"
+									size="compact"
+									isDestructive
+									onClick={ reset }
+								>
+									{ __(
+										'個別指定を解除して共通値へ戻す',
+										'wp-neco'
+									) }
+								</Button>
+							</>
+						) : (
+							<p>
+								{ __(
+									'このブロックには個別指定がありません。値はテーマ・サイト共通のスタイルから来ています。',
+									'wp-neco'
+								) }
+							</p>
+						) }
+					</div>
+				) }
 			</div>
 		</PanelBody>
 	);

@@ -6,7 +6,9 @@
  * never contact a third party from the server.
  *
  * kind: youtube | vimeo   → iframe built from the video id (privacy-enhanced domain), facade by default
- *       oembed            → another oEmbed provider supported by WordPress (rendered like core embeds)
+ *       oembed            → another oEmbed provider supported by WordPress. Its display markup is
+ *                           fetched here, cleaned (OEmbedHtml) and stored in the block; public
+ *                           pages show the stored markup behind a click-to-load facade
  *       card              → link card from the page's Open Graph tags
  *       link              → plain link (nothing usable found, or the request failed)
  *
@@ -25,6 +27,9 @@ defined( 'ABSPATH' ) || exit;
 final class EmbedController extends BaseController {
 
 	public const CACHE_TTL = DAY_IN_SECONDS;
+
+	/** Cache key prefix. Bumped when the stored result format changes (v2: oEmbed markup). */
+	public const CACHE_PREFIX = 'neco_embed2_';
 
 	private SafeHttp $http;
 
@@ -57,12 +62,12 @@ final class EmbedController extends BaseController {
 		if ( '' === $url ) {
 			return self::link( (string) $request['url'] );
 		}
-		$cached = get_transient( 'neco_embed_' . md5( $url ) );
+		$cached = get_transient( self::CACHE_PREFIX . md5( $url ) );
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
 		$result = self::video( $url ) ?? $this->oembed( $url ) ?? $this->card( $url ) ?? self::link( $url );
-		set_transient( 'neco_embed_' . md5( $url ), $result, self::CACHE_TTL );
+		set_transient( self::CACHE_PREFIX . md5( $url ), $result, self::CACHE_TTL );
 		return $result;
 	}
 
@@ -105,11 +110,19 @@ final class EmbedController extends BaseController {
 			return null;
 		}
 		$data = $oembed->get_data( $url, array( 'discover' => false ) );
+		$html = $data ? OEmbedHtml::from_data( $data, $url ) : '';
+		if ( '' === $html ) {
+			return null; // Nothing displayable: try a link card, then a plain link.
+		}
+		$is_video = $data && 'video' === ( $data->type ?? '' ) && false !== stripos( $html, '<iframe' );
 		return array(
-			'kind'     => 'oembed',
-			'url'      => $url,
-			'provider' => $data && isset( $data->provider_name ) ? sanitize_text_field( (string) $data->provider_name ) : (string) wp_parse_url( $url, PHP_URL_HOST ),
-			'title'    => $data && isset( $data->title ) ? sanitize_text_field( (string) $data->title ) : '',
+			'kind'        => 'oembed',
+			'url'         => $url,
+			'provider'    => $data && isset( $data->provider_name ) ? mb_substr( sanitize_text_field( (string) $data->provider_name ), 0, 100 ) : (string) wp_parse_url( $url, PHP_URL_HOST ),
+			'title'       => $data && isset( $data->title ) ? mb_substr( sanitize_text_field( (string) $data->title ), 0, 200 ) : '',
+			'html'        => $html,
+			'oembedType'  => $is_video ? 'video' : 'rich',
+			'aspectRatio' => $is_video ? OEmbedHtml::ratio( (int) ( $data->width ?? 0 ), (int) ( $data->height ?? 0 ) ) : '16/9',
 		);
 	}
 

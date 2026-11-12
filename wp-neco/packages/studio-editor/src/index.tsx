@@ -17,6 +17,8 @@ import { BlockPanel } from './block-panel';
 import { index, SIDEBAR } from './data';
 import { search } from './search';
 import { startQuickInserter } from './quick-inserter';
+import { startDragAdjust } from './drag';
+import { selectFromUrl } from './select-from-url';
 import './editor.css';
 
 function openSidebar( query: string ): void {
@@ -94,4 +96,7 @@ const withBlockPanel = createHigherOrderComponent(
 
 addFilter( 'editor.BlockEdit', 'neco/studio-block-panel', withBlockPanel );
 
+startDragAdjust();
+
 domReady( startQuickInserter );
+domReady( selectFromUrl );

@@ -2,8 +2,9 @@
 /**
  * WP-NECO 埋め込み — server render (F02, design §7.3.4).
  *
- * Uses only what the editor stored in the attributes. No request leaves the server here,
- * except for other oEmbed providers, which WordPress renders and caches like core embeds.
+ * Uses only what the editor stored in the attributes. No request leaves the server here.
+ * Other oEmbed providers show the markup stored at edit time (cleaned again here) behind a
+ * click-to-load facade; blocks without stored markup fall back to a plain link.
  *
  * @package WPNeco
  *
@@ -72,11 +73,34 @@ if ( '' !== $neco_src ) {
 	return;
 }
 
-/* ---------- Other oEmbed providers (rendered and cached by WordPress) ---------- */
-if ( 'oembed' === $neco_kind && isset( $GLOBALS['wp_embed'] ) ) {
-	$neco_html = $GLOBALS['wp_embed']->shortcode( array(), $neco_url );
-	if ( is_string( $neco_html ) && '' !== $neco_html && false === strpos( $neco_html, '<a href="' . $neco_url . '">' . $neco_url . '</a>' ) ) {
-		echo $neco_figure_open( 'is-oembed' ) . '<div class="neco-embed__oembed">' . $neco_html . '</div>' . $neco_caption_html . '</figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- oEmbed HTML from WordPress' allowed providers.
+/* ---------- Other oEmbed providers (markup stored at edit time) ---------- */
+if ( 'oembed' === $neco_kind ) {
+	$neco_html = \WPNeco\Modules\Blocks\OEmbedHtml::sanitize( (string) ( $attributes['html'] ?? '' ), $neco_url );
+	if ( '' !== $neco_html ) {
+		$neco_is_video = 'video' === ( $attributes['oembedType'] ?? '' );
+		$neco_classes  = 'is-oembed' . ( $neco_is_video ? ' is-oembed-video' : '' ) . ( ! empty( $attributes['facade'] ) ? ' is-facade' : '' );
+		echo $neco_figure_open( $neco_classes ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		if ( ! empty( $attributes['facade'] ) ) {
+			$neco_provider_name = '' !== $neco_provider ? $neco_provider : (string) wp_parse_url( $neco_url, PHP_URL_HOST );
+			$neco_poster        = ! empty( $attributes['posterId'] ) ? wp_get_attachment_image( (int) $attributes['posterId'], 'large', false, array( 'class' => 'neco-embed__poster', 'alt' => '', 'loading' => 'lazy' ) ) : '';
+			// The stored markup sits in an inert <template>: nothing loads until the visitor asks for it.
+			// Without JavaScript the facade is a normal link to the original page.
+			printf(
+				'<a class="neco-embed__facade" href="%1$s" data-neco-embed-template="1" data-neco-embed-title="%2$s" target="_blank" rel="noopener">%3$s%4$s<span class="neco-embed__label"><span class="neco-embed__provider">%5$s</span><span class="neco-embed__title">%6$s</span><span class="neco-embed__notice">%7$s</span></span></a><template class="neco-embed__template">%8$s</template>',
+				esc_url( $neco_url ),
+				esc_attr( '' !== $neco_title ? $neco_title : $neco_provider_name ),
+				$neco_poster, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image().
+				$neco_is_video ? '<span class="neco-embed__play" aria-hidden="true"></span>' : '',
+				esc_html( $neco_provider_name ),
+				esc_html( '' !== $neco_title ? $neco_title : $neco_url ),
+				/* translators: %s: provider name */
+				esc_html( sprintf( __( 'クリックすると %s から内容を読み込みます', 'wp-neco' ), $neco_provider_name ) ),
+				$neco_html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned by OEmbedHtml::sanitize().
+			);
+		} else {
+			echo '<div class="neco-embed__oembed">' . $neco_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned by OEmbedHtml::sanitize().
+		}
+		echo $neco_caption_html . '</figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		return;
 	}
 	$neco_kind = 'link';

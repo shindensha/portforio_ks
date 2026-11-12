@@ -1,0 +1,38 @@
+/* WP-NECO 「この要素を調べる」 */
+.neco-picking,
+.neco-picking * {
+	cursor: crosshair !important;
+}
+
+.neco-pick__outline {
+	position: fixed;
+	z-index: 99998;
+	display: none;
+	outline: 2px solid #3858e9;
+	background: rgba(56, 88, 233, 0.08);
+	pointer-events: none;
+}
+
+.neco-pick__outline::after {
+	content: attr(data-label);
+	position: absolute;
+	top: -20px;
+	left: 0;
+	padding: 0 6px;
+	background: #3858e9;
+	color: #fff;
+	font: 11px/20px system-ui, sans-serif;
+	white-space: nowrap;
+}
+
+.neco-pick__hint {
+	position: fixed;
+	right: 16px;
+	bottom: 16px;
+	z-index: 99999;
+	padding: 8px 12px;
+	border-radius: 4px;
+	background: #1e1e1e;
+	color: #fff;
+	font: 13px/1.5 system-ui, sans-serif;
+}

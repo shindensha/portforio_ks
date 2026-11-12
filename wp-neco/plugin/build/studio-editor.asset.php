@@ -3,6 +3,7 @@
 		'react-jsx-runtime',
 		'wp-api-fetch',
 		'wp-block-editor',
+		'wp-blocks',
 		'wp-commands',
 		'wp-components',
 		'wp-compose',
@@ -15,5 +16,5 @@
 		'wp-plugins',
 		'wp-primitives'
 	),
-	'version' => '2807d481355a1e59c8f7'
+	'version' => '89d28c8105a3d061ff2a'
 );

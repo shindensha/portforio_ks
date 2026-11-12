@@ -101,7 +101,7 @@ final class Resolver {
 			}
 			return Location::dig( $attrs, $location->path );
 		}
-		return $this->store->read( $definition['id'], $layer, $context->post_id );
+		return $this->store->read( $definition['id'], $layer, $context->post_id, $context->template_id );
 	}
 
 	/**

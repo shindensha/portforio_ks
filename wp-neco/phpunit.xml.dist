@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+	PHPUnit entry (design §13.3). The suite wraps the WP-CLI check scripts in tests/php so the
+	same checks run under PHPUnit in CI. Requires a WordPress install: set NECO_WP_PATH.
+-->
+<phpunit
+	bootstrap="tests/phpunit/bootstrap.php"
+	colors="true"
+	beStrictAboutOutputDuringTests="false"
+>
+	<testsuites>
+		<testsuite name="wp-neco">
+			<directory suffix="Test.php">tests/phpunit</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>

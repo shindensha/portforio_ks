@@ -16,10 +16,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.logo",
+				"template": "option:neco_templates.display.logo",
 				"page": "postMeta:_neco_page.display.logo"
 			},
 			"search": {
@@ -51,10 +53,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.nav",
+				"template": "option:neco_templates.display.nav",
 				"page": "postMeta:_neco_page.display.nav"
 			},
 			"search": {
@@ -86,10 +90,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.title",
+				"template": "option:neco_templates.display.title",
 				"page": "postMeta:_neco_page.display.title"
 			},
 			"search": {
@@ -121,10 +127,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.transparentHeader",
+				"template": "option:neco_templates.display.transparentHeader",
 				"page": "postMeta:_neco_page.display.transparentHeader"
 			},
 			"search": {

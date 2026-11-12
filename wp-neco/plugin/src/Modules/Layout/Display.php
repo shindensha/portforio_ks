@@ -8,7 +8,8 @@
  * - The header part's top-level group carries necoHeader (sticky, shrink, transparent,
  *   hide on scroll); the page can force the transparent header on or off.
  *
- * Resolution: page (_neco_page.display) → site default (neco_site.display) → show.
+ * Resolution: page (_neco_page.display) → template default (neco_templates[slug].display)
+ * → site default (neco_site.display) → show.
  *
  * @package WPNeco
  */
@@ -59,15 +60,31 @@ final class Display {
 			return $this->switches;
 		}
 		$post_id = is_singular() ? (int) get_queried_object_id() : 0;
-		$context = new Context( array( 'post_id' => $post_id ) );
+		$context = new Context(
+			array(
+				'post_id'     => $post_id,
+				'template_id' => self::current_template(),
+			)
+		);
 		$out     = array();
 		foreach ( array( 'header', 'logo', 'nav', 'footer', 'title', 'transparentHeader' ) as $key ) {
 			$resolved    = $this->resolver->resolve( 'page.display.' . $key, $context );
 			$value       = is_array( $resolved ) ? (string) $resolved['value'] : 'inherit';
 			$out[ $key ] = 'transparentHeader' === $key ? $value : ( 'hide' === $value ? 'hide' : 'show' );
 		}
-		$this->switches = $out;
+		// Before the template is known (early hooks), do not keep the result: the template layer is missing.
+		if ( '' !== $context->template_id ) {
+			$this->switches = $out;
+		}
 		return $out;
+	}
+
+	/**
+	 * Id of the block template rendering this request ("theme//slug"), or "" before it is known.
+	 */
+	public static function current_template(): string {
+		global $_wp_current_template_id;
+		return is_string( $_wp_current_template_id ) ? $_wp_current_template_id : '';
 	}
 
 	/** Reset between requests (tests render several pages in one process). */

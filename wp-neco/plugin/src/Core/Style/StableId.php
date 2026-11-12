@@ -45,6 +45,10 @@ final class StableId {
 		if ( ! isset( $args['attributes']['necoFx'] ) ) {
 			$args['attributes']['necoFx'] = array( 'type' => 'object' );
 		}
+		// Tablet / mobile sizes from drag adjustment (F10, design §7.1.5), printed by DeviceSizes.
+		if ( ! isset( $args['attributes']['necoSize'] ) ) {
+			$args['attributes']['necoSize'] = array( 'type' => 'object' );
+		}
 		// Header behaviour lives on the header part's top-level group (design §7.8.5).
 		if ( 'core/group' === $name && ! isset( $args['attributes']['necoHeader'] ) ) {
 			$args['attributes']['necoHeader'] = array( 'type' => 'object' );

@@ -37,6 +37,9 @@ interface Resolved {
 	description?: string;
 	image?: string;
 	siteName?: string;
+	html?: string;
+	oembedType?: string;
+	aspectRatio?: string;
 }
 
 const KIND_LABEL: Record< string, string > = {
@@ -59,8 +62,8 @@ function Edit( { attributes, setAttributes }: any ) {
 		} as any,
 	} );
 
-	const resolve = async () => {
-		const url = input.trim();
+	const resolve = async ( value?: string ) => {
+		const url = ( value ?? input ).trim();
 		if ( ! /^https?:\/\//i.test( url ) ) {
 			setError(
 				__(
@@ -87,11 +90,16 @@ function Edit( { attributes, setAttributes }: any ) {
 				description: result.description || '',
 				image: result.image || '',
 				siteName: result.siteName || '',
+				html: result.html || '',
+				oembedType: result.oembedType || '',
+				...( result.aspectRatio
+					? { aspectRatio: result.aspectRatio }
+					: {} ),
 			} );
 			setEditing( false );
 		} catch ( e: any ) {
 			// The lookup failed: keep the URL as a plain link so nothing is lost.
-			setAttributes( { url, kind: 'link', title: '' } );
+			setAttributes( { url, kind: 'link', title: '', html: '' } );
 			setEditing( false );
 		} finally {
 			setBusy( false );
@@ -146,7 +154,12 @@ function Edit( { attributes, setAttributes }: any ) {
 	}
 
 	const isVideo =
-		attributes.kind === 'youtube' || attributes.kind === 'vimeo';
+		attributes.kind === 'youtube' ||
+		attributes.kind === 'vimeo' ||
+		( attributes.kind === 'oembed' && attributes.oembedType === 'video' );
+	const isOembed = attributes.kind === 'oembed';
+	// Saved before the markup was stored at edit time: public pages show a plain link.
+	const needsRefresh = isOembed && ! attributes.html;
 
 	return (
 		<>
@@ -166,6 +179,41 @@ function Edit( { attributes, setAttributes }: any ) {
 							KIND_LABEL[ attributes.kind ] ?? attributes.kind
 						) }
 					</p>
+					{ needsRefresh && (
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'埋め込みの表示情報が保存されていないため、公開ページではリンクとして表示します。',
+								'wp-neco'
+							) }
+							<Button
+								variant="secondary"
+								disabled={ busy }
+								onClick={ () => {
+									setInput( attributes.url );
+									resolve( attributes.url );
+								} }
+							>
+								{ __( '表示情報を取得し直す', 'wp-neco' ) }
+							</Button>
+						</Notice>
+					) }
+					{ isOembed && ! isVideo && ! needsRefresh && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'クリックするまで読み込まない',
+								'wp-neco'
+							) }
+							help={ __(
+								'オンのとき、閲覧者がクリックするまで提供元と通信しません。',
+								'wp-neco'
+							) }
+							checked={ attributes.facade }
+							onChange={ ( facade: boolean ) =>
+								setAttributes( { facade } )
+							}
+						/>
+					) }
 					{ isVideo && (
 						<>
 							<ToggleControl
@@ -280,7 +328,7 @@ function Edit( { attributes, setAttributes }: any ) {
 				</PanelBody>
 			</InspectorControls>
 			<figure { ...blockProps }>
-				{ isVideo && (
+				{ isVideo && ! needsRefresh && (
 					<div className="neco-embed__facade" aria-hidden="true">
 						<span className="neco-embed__play" />
 						<span className="neco-embed__label">
@@ -324,7 +372,7 @@ function Edit( { attributes, setAttributes }: any ) {
 						</span>
 					</div>
 				) }
-				{ attributes.kind === 'oembed' && (
+				{ isOembed && ( ! isVideo || needsRefresh ) && (
 					<div className="neco-embed__card">
 						<span className="neco-embed__body">
 							<span className="neco-embed__site">
@@ -334,10 +382,20 @@ function Edit( { attributes, setAttributes }: any ) {
 								{ attributes.title || attributes.url }
 							</span>
 							<span className="neco-embed__description">
-								{ __(
-									'公開ページで埋め込み表示されます。',
-									'wp-neco'
-								) }
+								{ needsRefresh
+									? __(
+											'公開ページではリンクとして表示します。',
+											'wp-neco'
+									  )
+									: attributes.facade
+									? __(
+											'公開ページでは、クリックすると提供元から読み込みます（編集画面では読み込みません）。',
+											'wp-neco'
+									  )
+									: __(
+											'公開ページで埋め込み表示されます（編集画面では読み込みません）。',
+											'wp-neco'
+									  ) }
 							</span>
 						</span>
 					</div>

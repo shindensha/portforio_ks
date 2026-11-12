@@ -1,0 +1,18 @@
+/*
+ * WP-NECO 記事一覧 (F07): fixed column counts on tablets and phones.
+ * The PC column count is the Query Loop's own grid setting; without these classes the
+ * columns shrink automatically to fit the screen.
+ * Breakpoints (D-12): tablet ≤ 1023px, mobile ≤ 781px.
+ */
+
+@media (max-width: 1023px) {
+	.wp-block-post-template.neco-post-grid.neco-cols-t-1 { grid-template-columns: minmax(0, 1fr); }
+	.wp-block-post-template.neco-post-grid.neco-cols-t-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.wp-block-post-template.neco-post-grid.neco-cols-t-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	.wp-block-post-template.neco-post-grid.neco-cols-t-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 781px) {
+	.wp-block-post-template.neco-post-grid.neco-cols-m-1 { grid-template-columns: minmax(0, 1fr); }
+	.wp-block-post-template.neco-post-grid.neco-cols-m-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

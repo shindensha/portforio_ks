@@ -1,6 +1,7 @@
 <?php
 /**
- * Layout module — page display switches (F11), header behaviour, post-list page (F07).
+ * Layout module — page display switches (F11), header behaviour, post lists (F07: page or
+ * post archive templates).
  * Containers, hero and breadcrumbs blocks are registered by the Blocks module.
  *
  * @package WPNeco
@@ -27,6 +28,13 @@ final class Module extends BaseModule {
 
 	public function register(): void {
 		$this->plugin->assets()->register_feature(
+			'layout:post-grid',
+			array(
+				'style'   => $this->url() . 'assets/post-list.css',
+				'version' => NECO_VERSION,
+			)
+		);
+		$this->plugin->assets()->register_feature(
 			'layout:header',
 			array(
 				'style'   => $this->url() . 'assets/header.css',
@@ -38,11 +46,28 @@ final class Module extends BaseModule {
 
 	public function boot(): void {
 		$this->display()->hooks();
+		add_action( 'pre_get_posts', array( PostListArchive::class, 'pre_get_posts' ) );
+		add_filter( 'render_block_core/post-template', array( $this, 'post_grid' ), 10, 2 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
 		if ( is_admin() ) {
 			( new PostListScreen() )->hooks();
 		}
+	}
+
+	/**
+	 * Fixed tablet / mobile column counts of a post list (F07): load their small stylesheet
+	 * only on pages that use them.
+	 *
+	 * @param string              $html
+	 * @param array<string,mixed> $block
+	 */
+	public function post_grid( $html, array $block ): string {
+		$class = (string) ( $block['attrs']['className'] ?? '' );
+		if ( false !== strpos( $class, 'neco-post-grid' ) ) {
+			$this->plugin->assets()->use( 'layout:post-grid' );
+		}
+		return (string) $html;
 	}
 
 	public function enqueue_editor(): void {
@@ -65,10 +90,11 @@ final class Module extends BaseModule {
 		);
 	}
 
-	/** Header styles inside the site editor canvas. */
+	/** Header and post grid styles inside the editor canvas. */
 	public function enqueue_canvas_styles(): void {
 		if ( is_admin() ) {
 			wp_enqueue_style( 'neco-layout-header', $this->url() . 'assets/header.css', array(), NECO_VERSION );
+			wp_enqueue_style( 'neco-layout-post-grid', $this->url() . 'assets/post-list.css', array(), NECO_VERSION );
 		}
 	}
 }

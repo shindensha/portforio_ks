@@ -71,8 +71,58 @@ export function targetOf( def: SettingDef, postType: string | null ): Target {
 	return { kind: 'none', label: '' };
 }
 
-/** Opens the document sidebar with the WP-NECO page display panel expanded. */
-export function openPageSettings(): void {
+export interface Resolved {
+	value: unknown;
+	layer: string;
+	device: string;
+}
+
+/**
+ * Effective value and layer of settings for the post being edited (design §6.2).
+ *
+ * @param ids    Setting ids.
+ * @param postId Post being edited (0: site context).
+ */
+export async function resolveSettings(
+	ids: string[],
+	postId: number
+): Promise< Record< string, Resolved > > {
+	if ( ! ids.length ) {
+		return {};
+	}
+	return ( await apiFetch( {
+		path: '/neco/v1/settings/resolve',
+		method: 'POST',
+		data: { ids, postId },
+	} ) ) as Record< string, Resolved >;
+}
+
+/** Class that marks the control editing a setting, e.g. "neco-setting-page-display-header". */
+export function controlClass( id: string ): string {
+	return `neco-setting-${ id.replace( /[^a-zA-Z0-9]+/g, '-' ) }`;
+}
+
+/** Scrolls to an element and flashes it so the eye finds it. */
+export function flash( el: Element | null ): void {
+	if ( ! el ) {
+		return;
+	}
+	el.scrollIntoView( { block: 'center', behavior: 'smooth' } );
+	el.classList.add( 'neco-flash' );
+	window.setTimeout( () => el.classList.remove( 'neco-flash' ), 1600 );
+	const control = el.querySelector< HTMLElement >(
+		'select, input, button, textarea'
+	);
+	control?.focus( { preventScroll: true } );
+}
+
+/**
+ * Opens the document sidebar with the WP-NECO page display panel expanded, and highlights
+ * the control of one setting when given.
+ *
+ * @param settingId Setting to highlight.
+ */
+export function openPageSettings( settingId?: string ): void {
 	const editPost = dispatch( 'core/edit-post' ) as any;
 	const editor = dispatch( 'core/editor' ) as any;
 	editPost?.openGeneralSidebar?.( 'edit-post/document' );
@@ -86,12 +136,16 @@ export function openPageSettings(): void {
 		)?.( panel );
 	}
 	window.setTimeout( () => {
-		const el =
-			document.querySelector< HTMLElement >( '.neco-page-display' );
-		el?.scrollIntoView( { block: 'start', behavior: 'smooth' } );
-		el?.classList.add( 'neco-flash' );
-		window.setTimeout( () => el?.classList.remove( 'neco-flash' ), 1600 );
-	}, 150 );
+		const control = settingId
+			? document.querySelector< HTMLElement >(
+					`.${ controlClass( settingId ) }`
+			  )
+			: null;
+		flash(
+			control ||
+				document.querySelector< HTMLElement >( '.neco-page-display' )
+		);
+	}, 200 );
 }
 
 export async function saveSite( id: string, value: unknown ): Promise< void > {

@@ -25,6 +25,7 @@ use WPNeco\Core\Settings\PageMeta;
 use WPNeco\Core\Settings\Registry;
 use WPNeco\Core\Settings\Resolver;
 use WPNeco\Core\Settings\Store;
+use WPNeco\Core\Style\DeviceSizes;
 use WPNeco\Core\Style\StableId;
 use WPNeco\Core\Style\StyleCompiler;
 
@@ -81,6 +82,7 @@ final class Plugin {
 		$plugin->migrator->maybe_run();
 
 		( new StableId() )->hooks();
+		( new DeviceSizes( $plugin->styles ) )->hooks();
 		( new PageMeta() )->hooks();
 		$plugin->styles->hooks();
 		$plugin->assets->hooks();

@@ -1,0 +1,135 @@
+# WP-NECO quality gates (design §11.5, §13.2–13.3).
+name: WP-NECO
+
+on:
+  push:
+    branches: [main]
+    paths: ['wp-neco/**', '.github/workflows/wp-neco.yml']
+  pull_request:
+    paths: ['wp-neco/**', '.github/workflows/wp-neco.yml']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: wp-neco
+
+jobs:
+  static:
+    name: Static checks (JS / PHP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: Install npm dependencies
+        run: npm ci
+      - name: TypeScript
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint:js
+      - name: Build (must match the committed build)
+        run: |
+          npm run build
+          git diff --exit-code -- plugin/build || (echo "plugin/build is out of date: run npm run build and commit." && exit 1)
+      - name: JS unit tests
+        run: npm run test:js
+      - name: PHP syntax
+        run: find plugin theme packages/blocks -name '*.php' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress
+      - name: PHPCS (WordPress Coding Standards)
+        run: composer lint:php
+      - name: PHPStan
+        run: composer analyse
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: npm audit (production and development, high and above)
+        run: npm audit --audit-level=high
+      - name: Composer audit
+        run: |
+          composer install --no-interaction --no-progress
+          composer audit
+
+  wordpress:
+    name: WordPress ${{ matrix.wp }} / PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        wp: ['7.1.4']
+        php: ['8.2', '8.3']
+    services:
+      mysql:
+        image: mariadb:11
+        env:
+          MARIADB_DATABASE: wp
+          MARIADB_USER: wp
+          MARIADB_PASSWORD: wp
+          MARIADB_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli, gd, intl, mbstring, zip, sodium
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies
+        run: |
+          npm ci
+          composer install --no-interaction --no-progress
+      - name: Build
+        run: npm run build
+      - name: Set up WordPress
+        env:
+          WP_VERSION: ${{ matrix.wp }}
+        run: bash tests/ci/setup-wp.sh
+      - name: PHP checks (PHPUnit wrapper around tests/php)
+        env:
+          NECO_WP_PATH: ${{ runner.temp }}/wordpress
+          NECO_WPCLI: ${{ runner.temp }}/wp-cli.phar
+          WP_CLI_ALLOW_ROOT: '1'
+        run: vendor/bin/phpunit
+      - name: Module on/off
+        run: bash tests/module-toggle.sh
+      - name: Browser checks (E2E, accessibility)
+        if: matrix.php == '8.3'
+        env:
+          NECO_E2E_BASE: http://localhost:8080
+          NECO_E2E_CHROME: /usr/bin/google-chrome
+        run: |
+          npm run test:e2e
+          node tests/e2e/a11y.mjs
+      - name: Upload server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-server-log-${{ matrix.php }}
+          path: ${{ runner.temp }}/php-server.log

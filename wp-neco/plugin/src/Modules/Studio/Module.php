@@ -3,7 +3,8 @@
  * Studio module — 編集体験 (design §7.1).
  *
  * M1: settings search (sidebar + command palette), settings related to the selected block,
- * a simple CSS inspector, and the three-row quick inserter.
+ * a simple CSS inspector, drag adjustment, the three-row quick inserter, and
+ * "🐾 この要素を調べる" on public pages (§7.1.2).
  *
  * @package WPNeco
  */
@@ -24,9 +25,80 @@ final class Module extends BaseModule {
 
 	public function boot(): void {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
+		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 90 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
 		}
+	}
+
+	/**
+	 * Where "この要素を調べる" can send the user from the current public page, or null when the
+	 * user cannot edit anything shown here.
+	 *
+	 * @return array{postEditUrl:string,templateUrl:string,partUrl:string}|null
+	 */
+	private function pick_targets(): ?array {
+		if ( is_admin() || ! is_admin_bar_showing() || ! is_user_logged_in() ) {
+			return null;
+		}
+		$post_id   = is_singular() ? (int) get_queried_object_id() : 0;
+		$can_post  = $post_id > 0 && current_user_can( 'edit_post', $post_id );
+		$can_theme = current_user_can( 'edit_theme_options' );
+		if ( ! $can_post && ! $can_theme ) {
+			return null;
+		}
+		global $_wp_current_template_id;
+		$editor = admin_url( 'site-editor.php' );
+		return array(
+			'postEditUrl' => $can_post ? (string) get_edit_post_link( $post_id, 'raw' ) : '',
+			'templateUrl' => $can_theme && is_string( $_wp_current_template_id ) && '' !== $_wp_current_template_id
+				? add_query_arg( array( 'p' => '/wp_template/' . $_wp_current_template_id, 'canvas' => 'edit' ), $editor )
+				: '',
+			// "{part}" is replaced with the part slug (header / footer) by the script.
+			'partUrl'     => $can_theme ? add_query_arg( array( 'p' => '/wp_template_part/' . get_stylesheet() . '//{part}', 'canvas' => 'edit' ), $editor ) : '',
+		);
+	}
+
+	/**
+	 * @param \WP_Admin_Bar $bar
+	 */
+	public function admin_bar( $bar ): void {
+		if ( ! $this->pick_targets() ) {
+			return;
+		}
+		$bar->add_node(
+			array(
+				'id'    => 'neco-inspect',
+				'title' => '🐾 ' . esc_html__( 'この要素を調べる', 'wp-neco' ),
+				'href'  => '#',
+				'meta'  => array(
+					'class' => 'neco-inspect-toggle',
+					'title' => __( 'ページ上の要素をクリックすると、その要素を編集する画面を開きます。', 'wp-neco' ),
+				),
+			)
+		);
+	}
+
+	/** Small front-end script for the pick mode; only for users who can edit the page. */
+	public function enqueue_pick(): void {
+		$targets = $this->pick_targets();
+		if ( ! $targets ) {
+			return;
+		}
+		wp_enqueue_script( 'neco-studio-pick', $this->url() . 'assets/pick.js', array(), NECO_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'neco-studio-pick', $this->url() . 'assets/pick.css', array(), NECO_VERSION );
+		wp_add_inline_script(
+			'neco-studio-pick',
+			'window.necoPick = ' . wp_json_encode(
+				$targets + array(
+					'hint'    => __( '調べる要素をクリックしてください（Esc で終了）', 'wp-neco' ),
+					'nothing' => __( 'この要素を編集できる画面が見つかりません。', 'wp-neco' ),
+				),
+				JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+			) . ';',
+			'before'
+		);
 	}
 
 	/** @return string[] */

@@ -125,10 +125,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.header",
+				"template": "option:neco_templates.display.header",
 				"page": "postMeta:_neco_page.display.header"
 			},
 			"search": {
@@ -160,10 +162,12 @@
 			"default": "inherit",
 			"scopes": [
 				"site",
+				"template",
 				"page"
 			],
 			"storage": {
 				"site": "option:neco_site.display.footer",
+				"template": "option:neco_templates.display.footer",
 				"page": "postMeta:_neco_page.display.footer"
 			},
 			"search": {

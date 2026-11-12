@@ -101,6 +101,14 @@ export function registerNecoId(): void {
 					necoFx: { type: 'object' },
 				};
 			}
+			// Tablet / mobile sizes set by drag adjustment (F10). Declared here so they survive
+			// editing while Studio is switched off.
+			if ( settings.attributes && ! settings.attributes.necoSize ) {
+				settings.attributes = {
+					...settings.attributes,
+					necoSize: { type: 'object' },
+				};
+			}
 			if ( name === 'core/group' && ! settings.attributes?.necoHeader ) {
 				settings.attributes = {
 					...settings.attributes,

@@ -21,6 +21,9 @@ final class Store {
 	public const PAGE_META   = '_neco_page';
 	public const SCHEMA      = 1;
 
+	/** Template slugs as WordPress stores them (e.g. "page", "single-post", "page-landing"). */
+	public const TEMPLATE_SLUG = '/^[a-z0-9][a-z0-9_-]{0,99}$/';
+
 	private Registry $registry;
 
 	public function __construct( Registry $registry ) {
@@ -42,9 +45,13 @@ final class Store {
 	/**
 	 * Raw stored value of a setting at one scope (may be a per-device array). Null when not set.
 	 *
+	 * Template-scope values kept in an option are stored per template slug:
+	 * option[ slug ][ ...path ] (design §6.2, §7.8.3).
+	 *
+	 * @param string $template Template id ("theme//slug") or slug, for the template scope.
 	 * @return mixed|null
 	 */
-	public function read( string $id, string $scope, int $post_id = 0 ) {
+	public function read( string $id, string $scope, int $post_id = 0, string $template = '' ) {
 		$definition = $this->registry->get( $id );
 		if ( null === $definition || empty( $definition['storage'][ $scope ] ) ) {
 			return null;
@@ -55,6 +62,10 @@ final class Store {
 		}
 		switch ( $location->kind ) {
 			case 'option':
+				if ( 'template' === $scope ) {
+					$slug = self::template_slug( $template );
+					return '' === $slug ? null : Location::dig( get_option( $location->target, array() ), array_merge( array( $slug ), $location->path ) );
+				}
 				return Location::dig( get_option( $location->target, array() ), $location->path );
 			case 'postMeta':
 				return $post_id > 0 ? Location::dig( get_post_meta( $post_id, $location->target, true ), $location->path ) : null;
@@ -102,12 +113,40 @@ final class Store {
 	}
 
 	/**
+	 * Slug part of a template id: "wp-neco//page" → "page". Empty when invalid.
+	 */
+	public static function template_slug( string $template ): string {
+		$slug = false !== strpos( $template, '//' ) ? substr( $template, (int) strpos( $template, '//' ) + 2 ) : $template;
+		return preg_match( self::TEMPLATE_SLUG, $slug ) ? $slug : '';
+	}
+
+	/**
+	 * Values stored for one template at the template scope, by setting id.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function template_values( string $template ): array {
+		$out = array();
+		foreach ( $this->registry->all() as $id => $definition ) {
+			$location = isset( $definition['storage']['template'] ) ? Location::parse( $definition['storage']['template'] ) : null;
+			if ( $location && 'option' === $location->kind ) {
+				$value = $this->read( $id, 'template', 0, $template );
+				if ( null !== $value ) {
+					$out[ $id ] = $value;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Validate and store a value. Pass null to remove the override at that scope.
 	 *
-	 * @param mixed $value
+	 * @param mixed  $value
+	 * @param string $template Template id or slug, for the template scope.
 	 * @return true|WP_Error
 	 */
-	public function write( string $id, string $scope, $value, int $post_id = 0 ) {
+	public function write( string $id, string $scope, $value, int $post_id = 0, string $template = '' ) {
 		$definition = $this->registry->get( $id );
 		if ( null === $definition ) {
 			return new WP_Error( 'neco_unknown_setting', __( '不明な設定です。', 'wp-neco' ), array( 'status' => 404 ) );
@@ -131,9 +170,21 @@ final class Store {
 		}
 
 		if ( 'option' === $location->kind ) {
+			$path = $location->path;
+			if ( 'template' === $scope ) {
+				$slug = self::template_slug( $template );
+				if ( '' === $slug ) {
+					return new WP_Error( 'neco_template', __( '対象のテンプレートが正しくありません。', 'wp-neco' ), array( 'status' => 400 ) );
+				}
+				// "inherit" at the template layer means "no template default".
+				if ( 'inherit' === $value ) {
+					$value = null;
+				}
+				array_unshift( $path, $slug );
+			}
 			$data = get_option( $location->target, array() );
 			$data = is_array( $data ) ? $data : array();
-			$data = Location::put( $data, $location->path, $value );
+			$data = Location::put( $data, $path, $value );
 			$data['schema'] = self::SCHEMA;
 			update_option( $location->target, $data, self::SITE_OPTION === $location->target );
 			return true;

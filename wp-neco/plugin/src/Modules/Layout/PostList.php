@@ -38,6 +38,9 @@ final class PostList {
 		return array(
 			'title'     => __( '記事一覧', 'wp-neco' ),
 			'columns'   => 3,
+			// Tablet / mobile columns. 0 = automatic (columns shrink to fit the screen).
+			'columnsTablet' => 0,
+			'columnsMobile' => 0,
 			'perPage'   => 9,
 			'order'     => 'date-desc',
 			'category'  => 0,
@@ -59,6 +62,8 @@ final class PostList {
 		return array(
 			'title'     => isset( $raw['title'] ) ? ( Sanitizer::text( $raw['title'], array( 'maxLength' => 120 ) ) ?: $defaults['title'] ) : $defaults['title'],
 			'columns'   => (int) ( Sanitizer::number( $raw['columns'] ?? $defaults['columns'], array( 'min' => 1, 'max' => 4, 'integer' => true ) ) ?? 3 ),
+			'columnsTablet' => (int) ( Sanitizer::number( $raw['columnsTablet'] ?? 0, array( 'min' => 0, 'max' => 4, 'integer' => true ) ) ?? 0 ),
+			'columnsMobile' => (int) ( Sanitizer::number( $raw['columnsMobile'] ?? 0, array( 'min' => 0, 'max' => 2, 'integer' => true ) ) ?? 0 ),
 			'perPage'   => (int) ( Sanitizer::number( $raw['perPage'] ?? $defaults['perPage'], array( 'min' => 1, 'max' => 50, 'integer' => true ) ) ?? 9 ),
 			'order'     => Sanitizer::enum( $raw['order'] ?? '', array_keys( self::ORDERS ) ) ?? $defaults['order'],
 			'category'  => max( 0, (int) ( $raw['category'] ?? 0 ) ),
@@ -99,9 +104,12 @@ final class PostList {
 	 * The managed Query Loop as a parsed block.
 	 *
 	 * @param array<string,mixed> $options Sanitized options.
+	 * @param bool                $inherit True for post archives (home.html / archive.html): the
+	 *                                     loop shows the main query (order and count are applied
+	 *                                     to the main query by PostListArchive).
 	 * @return array<string,mixed>
 	 */
-	public static function build_block( array $options, string $neco_id ): array {
+	public static function build_block( array $options, string $neco_id, bool $inherit = false ): array {
 		[ $order_by, $order ] = self::ORDERS[ $options['order'] ];
 
 		$query = array(
@@ -111,9 +119,9 @@ final class PostList {
 			'postType' => 'post',
 			'order'    => $order,
 			'orderBy'  => $order_by,
-			'inherit'  => false,
+			'inherit'  => $inherit,
 		);
-		if ( $options['category'] > 0 ) {
+		if ( ! $inherit && $options['category'] > 0 ) {
 			$query['taxQuery'] = array( 'category' => array( $options['category'] ) );
 		}
 
@@ -155,12 +163,15 @@ final class PostList {
 		);
 		$template = self::container(
 			'core/post-template',
-			array(
-				'layout' => array(
-					'type'               => 'grid',
-					'columnCount'        => $options['columns'],
-					'minimumColumnWidth' => '16rem',
-				),
+			array_filter(
+				array(
+					'className' => self::grid_classes( $options ),
+					'layout'    => array(
+						'type'               => 'grid',
+						'columnCount'        => $options['columns'],
+						'minimumColumnWidth' => '16rem',
+					),
+				)
 			),
 			'',
 			'',
@@ -192,6 +203,22 @@ final class PostList {
 			'</div>',
 			array( $template, $no_results, $pagination )
 		);
+	}
+
+	/**
+	 * Classes for fixed tablet / mobile column counts (assets/post-list.css). "" when automatic.
+	 *
+	 * @param array<string,mixed> $options Sanitized options.
+	 */
+	public static function grid_classes( array $options ): string {
+		$classes = array();
+		if ( $options['columnsTablet'] > 0 ) {
+			$classes[] = 'neco-cols-t-' . $options['columnsTablet'];
+		}
+		if ( $options['columnsMobile'] > 0 ) {
+			$classes[] = 'neco-cols-m-' . $options['columnsMobile'];
+		}
+		return $classes ? 'neco-post-grid ' . implode( ' ', $classes ) : '';
 	}
 
 	/**
@@ -403,11 +430,14 @@ final class PostList {
 	 *
 	 * @param array<string,mixed> $current
 	 * @param array<string,mixed> $next
+	 * @param string[]            $skip Option keys left out (e.g. category for archives).
 	 * @return array<int,array{label:string,from:string,to:string}>
 	 */
-	public static function diff( array $current, array $next ): array {
+	public static function diff( array $current, array $next, array $skip = array() ): array {
 		$labels = array(
 			'columns'   => __( '列数', 'wp-neco' ),
+			'columnsTablet' => __( '列数（タブレット）', 'wp-neco' ),
+			'columnsMobile' => __( '列数（スマホ）', 'wp-neco' ),
 			'perPage'   => __( '1ページの件数', 'wp-neco' ),
 			'order'     => __( '並び順', 'wp-neco' ),
 			'category'  => __( 'カテゴリー', 'wp-neco' ),
@@ -428,10 +458,13 @@ final class PostList {
 			if ( 'order' === $key ) {
 				return self::order_labels()[ $value ] ?? (string) $value;
 			}
+			if ( in_array( $key, array( 'columnsTablet', 'columnsMobile' ), true ) && 0 === (int) $value ) {
+				return __( '自動', 'wp-neco' );
+			}
 			return (string) $value;
 		};
 		$out = array();
-		foreach ( $labels as $key => $label ) {
+		foreach ( array_diff_key( $labels, array_flip( $skip ) ) as $key => $label ) {
 			if ( ( $current[ $key ] ?? null ) !== ( $next[ $key ] ?? null ) ) {
 				$out[] = array(
 					'label' => $label,

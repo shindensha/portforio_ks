@@ -203,3 +203,96 @@
 	-webkit-line-clamp: 2;
 	word-break: break-all;
 }
+
+/* ---------- Drag adjustment (F10) ---------- */
+
+.neco-drag {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	pointer-events: none;
+}
+
+.neco-drag__area {
+	position: fixed;
+	background: rgba(56, 88, 233, 0.12);
+	outline: 1px dashed rgba(56, 88, 233, 0.5);
+	opacity: 0;
+	transition: opacity 0.12s;
+	pointer-events: none;
+}
+
+.neco-drag__area.is-active,
+.neco-drag__area:has(+ .neco-drag__handle:hover),
+.neco-drag__area:has(+ .neco-drag__handle:focus-visible) {
+	opacity: 1;
+}
+
+.neco-drag__handle {
+	position: fixed;
+	width: 14px;
+	height: 14px;
+	margin: -7px 0 0 -7px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+	cursor: ns-resize;
+	touch-action: none;
+	pointer-events: auto;
+}
+
+.neco-drag__handle.is-axis-x {
+	cursor: ew-resize;
+}
+
+.neco-drag__handle.is-inherited {
+	background: #fff;
+	border-color: var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-drag__handle:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+	outline-offset: 2px;
+}
+
+.neco-drag__tip {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	display: none;
+	padding: 2px 8px;
+	border-radius: 2px;
+	background: #1e1e1e;
+	color: #fff;
+	font-size: 11px;
+	line-height: 18px;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+.neco-drag__handle:hover .neco-drag__tip,
+.neco-drag__handle:focus-visible .neco-drag__tip,
+.neco-drag__handle:active .neco-drag__tip {
+	display: block;
+}
+
+.neco-drag__badge,
+.neco-size-panel__badge {
+	margin-inline-start: 6px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: #f0b849;
+	color: #1e1e1e;
+	font-size: 11px;
+}
+
+.neco-size-panel__row {
+	margin-bottom: 12px;
+}
+
+.neco-size-panel__device {
+	font-weight: 600;
+}

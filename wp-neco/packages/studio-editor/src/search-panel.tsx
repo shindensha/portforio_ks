@@ -9,9 +9,17 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
-import { data, index, openPageSettings, saveSite, targetOf } from './data';
+import {
+	data,
+	index,
+	openPageSettings,
+	resolveSettings,
+	saveSite,
+	targetOf,
+	type Resolved,
+} from './data';
 import { GROUP_LABELS, SCOPE_LABELS, search, type SettingDef } from './search';
 
 let pendingQuery = '';
@@ -73,17 +81,51 @@ function SiteControl( { def }: { def: SettingDef } ) {
 	);
 }
 
+const LAYER_LABELS: Record< string, string > = {
+	block: 'ブロック',
+	page: 'このページ',
+	template: 'テンプレート',
+	site: 'サイト共通',
+	theme: 'テーマの既定',
+};
+
+function formatValue( value: unknown ): string {
+	if ( value === true ) {
+		return 'オン';
+	}
+	if ( value === false ) {
+		return 'オフ';
+	}
+	if ( value === null || value === undefined || value === '' ) {
+		return '（なし）';
+	}
+	return typeof value === 'object'
+		? JSON.stringify( value )
+		: String( value );
+}
+
 function Result( {
 	def,
 	postType,
+	resolved,
 }: {
 	def: SettingDef;
 	postType: string | null;
+	resolved?: Resolved;
 } ) {
 	const target = targetOf( def, postType );
 	return (
-		<li className="neco-search__result">
+		<li className="neco-search__result" data-setting={ def.id }>
 			<div className="neco-search__title">{ def.label }</div>
+			{ resolved && (
+				<div className="neco-search__current">
+					{ __( '現在の値：', 'wp-neco' ) }
+					<code>{ formatValue( resolved.value ) }</code>
+					<span className="neco-search__layer">
+						{ LAYER_LABELS[ resolved.layer ] ?? resolved.layer }
+					</span>
+				</div>
+			) }
 			<div className="neco-search__meta">
 				<span>{ GROUP_LABELS[ def.group ] ?? def.group }</span>
 				{ def.scopes.map( ( scope ) => (
@@ -99,7 +141,7 @@ function Result( {
 				<Button
 					variant="secondary"
 					size="compact"
-					onClick={ openPageSettings }
+					onClick={ () => openPageSettings( def.id ) }
 				>
 					{ target.label }
 				</Button>
@@ -131,7 +173,31 @@ export function SearchPanel() {
 			select( 'core/editor' )?.getCurrentPostType?.() ?? null,
 		[]
 	);
+	const postId = useSelect(
+		( select: any ) =>
+			Number( select( 'core/editor' )?.getCurrentPostId?.() ) || 0,
+		[]
+	);
 	const results = useMemo( () => search( index, query ), [ query ] );
+	const [ current, setCurrent ] = useState< Record< string, Resolved > >(
+		{}
+	);
+	const ids = results.map( ( { def } ) => def.id ).join( ',' );
+	useEffect( () => {
+		if ( ! ids ) {
+			return;
+		}
+		let cancelled = false;
+		const timer = window.setTimeout( () => {
+			resolveSettings( ids.split( ',' ), postId )
+				.then( ( values ) => ! cancelled && setCurrent( values ) )
+				.catch( () => ! cancelled && setCurrent( {} ) );
+		}, 250 );
+		return () => {
+			cancelled = true;
+			window.clearTimeout( timer );
+		};
+	}, [ ids, postId ] );
 
 	return (
 		<div className="neco-search">
@@ -163,7 +229,12 @@ export function SearchPanel() {
 			) }
 			<ul className="neco-search__results">
 				{ results.map( ( { def } ) => (
-					<Result key={ def.id } def={ def } postType={ postType } />
+					<Result
+						key={ def.id }
+						def={ def }
+						postType={ postType }
+						resolved={ current[ def.id ] }
+					/>
 				) ) }
 			</ul>
 		</div>

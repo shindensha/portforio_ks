@@ -2,7 +2,7 @@
 
 開発用の記録を置く。設計書本体はリポジトリの1つ上のフォルダー（`../../WP-NECO-architecture-design-04.md`）。
 
-最新の検査：[`m1-audit-2026-11-11.md`](m1-audit-2026-11-11.md)。`acceptance-2026-11-11.md` は M0 時点の記録。
+最新の検査：[`m1-audit-2026-11-11.md`](m1-audit-2026-11-11.md)。その残項目の実装記録：[`m1-implementation-2026-11-12.md`](m1-implementation-2026-11-12.md)（未検査）。`acceptance-2026-11-11.md` は M0 時点の記録。
 
 予定しているファイル：
 

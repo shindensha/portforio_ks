@@ -66,14 +66,58 @@ $mock     = static function ( $pre, $args, $url ) use ( &$requests ) {
 			'filename' => null,
 		);
 	}
+	$json = static function ( array $data ): array {
+		return array(
+			'headers'  => array( 'content-type' => 'application/json' ),
+			'body'     => wp_json_encode( $data ),
+			'response' => array( 'code' => 200, 'message' => 'OK' ),
+			'cookies'  => array(),
+			'filename' => null,
+		);
+	};
+	if ( 0 === strpos( $url, 'https://soundcloud.com/oembed' ) ) {
+		return $json(
+			array(
+				'version'       => '1.0',
+				'type'          => 'rich',
+				'provider_name' => 'SoundCloud',
+				'title'         => '曲のタイトル',
+				'html'          => '<iframe width="100%" height="400" scrolling="no" frameborder="no" onload="alert(1)" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F1"></iframe><script src="https://evil.example/x.js"></script>',
+			)
+		);
+	}
+	if ( 0 === strpos( $url, 'https://www.dailymotion.com/services/oembed' ) ) {
+		return $json(
+			array(
+				'version'       => '1.0',
+				'type'          => 'video',
+				'provider_name' => 'Dailymotion',
+				'title'         => '縦の動画',
+				'width'         => 270,
+				'height'        => 480,
+				'html'          => '<iframe width="270" height="480" src="https://geo.dailymotion.com/player.html?video=x8abcd" allowfullscreen allow="autoplay; fullscreen"></iframe>',
+			)
+		);
+	}
+	if ( 0 === strpos( $url, 'https://www.mixcloud.com/oembed' ) ) {
+		// A provider answering with a frame from an unrelated site: nothing displayable is kept.
+		return $json(
+			array(
+				'version'       => '1.0',
+				'type'          => 'rich',
+				'provider_name' => 'Mixcloud',
+				'html'          => '<iframe src="https://evil.example/frame"></iframe>',
+			)
+		);
+	}
 	return new WP_Error( 'http_request_failed', 'blocked in tests' );
 };
 add_filter( 'pre_http_request', $mock, 10, 3 );
 // The test hosts have no DNS entry; treat them as public for the address check.
-add_filter( 'pre_transient_neco_embed_' . md5( 'https://neco-card.example.org/post' ), '__return_false' );
+add_filter( 'pre_transient_' . EmbedController::CACHE_PREFIX . md5( 'https://neco-card.example.org/post' ), '__return_false' );
 
 $resolve = static function ( string $url ) {
-	delete_transient( 'neco_embed_' . md5( $url ) );
+	delete_transient( EmbedController::CACHE_PREFIX . md5( $url ) );
 	$request = new WP_REST_Request( 'POST', '/neco/v1/embed/resolve' );
 	$request->set_body_params( array( 'url' => $url ) );
 	return rest_get_server()->dispatch( $request );
@@ -85,6 +129,24 @@ $check( 'resolve: youtube without any request', array( $response->get_data()['ki
 $response = $resolve( 'https://unreachable.invalid/page' );
 $check( 'resolve: failure falls back to a link', $response->get_data()['kind'] ?? '', 'link' );
 $check( 'resolve: link keeps the URL', $response->get_data()['url'] ?? '', 'https://unreachable.invalid/page' );
+
+// Other oEmbed providers: markup fetched while editing, cleaned and returned for storage.
+$response = $resolve( 'https://soundcloud.com/neco/track' );
+$data     = $response->get_data();
+$check( 'oembed: kind', $data['kind'] ?? '', 'oembed' );
+$check( 'oembed: provider and title', array( $data['provider'] ?? '', $data['title'] ?? '' ), array( 'SoundCloud', '曲のタイトル' ) );
+$ok( 'oembed: provider frame kept', false !== strpos( $data['html'] ?? '', 'src="https://w.soundcloud.com/player/' ) );
+$ok( 'oembed: script and handlers removed', false === strpos( $data['html'] ?? '', '<script' ) && false === strpos( $data['html'] ?? '', 'onload' ) && false === strpos( $data['html'] ?? '', 'evil.example' ) );
+$check( 'oembed: rich type', $data['oembedType'] ?? '', 'rich' );
+$soundcloud = $data;
+
+$response = $resolve( 'https://www.dailymotion.com/video/x8abcd' );
+$data     = $response->get_data();
+$check( 'oembed video: type and closest ratio', array( $data['kind'] ?? '', $data['oembedType'] ?? '', $data['aspectRatio'] ?? '' ), array( 'oembed', 'video', '9/16' ) );
+$ok( 'oembed video: lazy frame', false !== strpos( $data['html'] ?? '', 'loading="lazy"' ) );
+
+$response = $resolve( 'https://www.mixcloud.com/neco/mix/' );
+$check( 'oembed: frame from another site is not kept', $response->get_data()['kind'] ?? '', 'link' );
 
 wp_set_current_user( 0 );
 $response = $resolve( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' );
@@ -127,6 +189,72 @@ $html = $render( array( 'url' => 'javascript:alert(1)', 'kind' => 'link' ) );
 $check( 'render: unsafe URL renders nothing', $html, '' );
 $html = $render( array( 'url' => 'https://example.com/a', 'kind' => 'link' ) );
 $ok( 'render: link fallback', false !== strpos( $html, 'class="neco-embed__link" href="https://example.com/a"' ) );
+
+// Other oEmbed providers render only what was stored, and never contact anyone from the server.
+$requests = array();
+$counter  = static function ( $pre, $args, $url ) use ( &$requests ) {
+	$requests[] = $url;
+	return new WP_Error( 'http_request_failed', 'blocked in tests' );
+};
+add_filter( 'pre_http_request', $counter, 1, 3 );
+$attrs = array(
+	'url'        => $soundcloud['url'],
+	'kind'       => 'oembed',
+	'provider'   => 'SoundCloud',
+	'title'      => '曲のタイトル',
+	'html'       => $soundcloud['html'],
+	'oembedType' => 'rich',
+	'facade'     => true,
+);
+$html  = $render( $attrs );
+$outer = preg_replace( '~<template\b.*?</template>~s', '', $html );
+$ok( 'render oembed: facade link to the original page', false !== strpos( $html, 'class="neco-embed__facade" href="https://soundcloud.com/neco/track"' ) );
+$ok( 'render oembed: markup only inside an inert template', false !== strpos( $html, '<template class="neco-embed__template"><iframe' ) && false === strpos( $outer, '<iframe' ) );
+$ok( 'render oembed: no third-party image or script outside the template', false === strpos( $outer, '<img' ) && false === strpos( $html, '<script' ) );
+$ok( 'render oembed: labelled facade', false !== strpos( $html, 'SoundCloud から内容を読み込みます' ) );
+
+$html = $render( array_merge( $attrs, array( 'facade' => false ) ) );
+$ok( 'render oembed: without facade shows the frame', false !== strpos( $html, '<div class="neco-embed__oembed"><iframe' ) && false === strpos( $html, '<template' ) );
+
+$html = $render( array_merge( $attrs, array( 'html' => '<iframe src="https://evil.example/x"></iframe><img src="http://w.soundcloud.com/a.png"><p onclick="x()">本文</p><script>alert(1)</script>' ) ) );
+$ok( 'render oembed: tampered markup cleaned again', false === strpos( $html, 'evil.example' ) && false === strpos( $html, 'onclick' ) && false === strpos( $html, '<script' ) && false === strpos( $html, 'http://w.soundcloud.com' ) && false !== strpos( $html, '本文' ) );
+
+$html = $render( array_merge( $attrs, array( 'html' => '' ) ) );
+$ok( 'render oembed: no stored markup falls back to a link', false !== strpos( $html, 'class="neco-embed__link" href="https://soundcloud.com/neco/track"' ) );
+$check( 'render oembed: no request at render time', $requests, array() );
+remove_filter( 'pre_http_request', $counter, 1 );
+
+$check( 'oembed html: site of a host', array( \WPNeco\Modules\Blocks\OEmbedHtml::site( 'w.soundcloud.com' ), \WPNeco\Modules\Blocks\OEmbedHtml::site( 'www.example.co.jp' ) ), array( 'soundcloud.com', 'example.co.jp' ) );
+$check( 'oembed html: ratio', \WPNeco\Modules\Blocks\OEmbedHtml::ratio( 1280, 720 ), '16/9' );
+
+/* ------------------------------------------------------------------ F10 device sizes (drag adjustment) */
+
+$styles = Plugin::instance()->styles();
+$styles->compile(); // Start from a clean collector.
+$render_block = static function ( string $markup ): string {
+	$blocks = parse_blocks( $markup );
+	return render_block( $blocks[0] );
+};
+$group = '<!-- wp:group {"necoId":"dsz00001","style":{"spacing":{"padding":{"top":"var:preset|spacing|l","left":"10px"}}},"necoSize":{"mobile":{"paddingTop":"var:preset|spacing|s","bogus":"1px"},"tablet":{"paddingTop":"30px","marginTop":"url(x)"}},"layout":{"type":"constrained"}} --><div class="wp-block-group" style="padding-top:var(--wp--preset--spacing--l);padding-left:10px"><!-- wp:paragraph --><p>x</p><!-- /wp:paragraph --></div><!-- /wp:group -->';
+$html  = $render_block( $group );
+$ok( 'device sizes: PC value moved out of the inline style', 1 === preg_match( '/<div class="[^"]*neco-b-dsz00001[^"]*" style="padding-left:10px">/', $html ) );
+$css = $styles->compile();
+$ok( 'device sizes: PC rule keeps the value', false !== strpos( $css, '.neco-b-dsz00001{padding-top:var(--wp--preset--spacing--l);}' ) );
+$ok( 'device sizes: tablet rule', false !== strpos( $css, '@media (max-width: 1023px){.neco-b-dsz00001{padding-top:30px;}}' ) );
+$ok( 'device sizes: mobile rule with the token', false !== strpos( $css, '@media (max-width: 781px){.neco-b-dsz00001{padding-top:var(--wp--preset--spacing--s);}}' ) );
+$ok( 'device sizes: tablet before mobile', strpos( $css, '1023px' ) < strpos( $css, '781px' ) );
+$ok( 'device sizes: unknown keys and unsafe values dropped', false === strpos( $css, 'bogus' ) && false === strpos( $css, 'url(' ) && false === strpos( $css, 'margin-top' ) );
+
+$html = $render_block( '<!-- wp:image {"id":1,"width":"400px","height":"300px","necoId":"dsz00002","necoSize":{"mobile":{"width":"200px"}}} --><figure class="wp-block-image is-resized"><img src="https://example.com/a.jpg" alt="" class="wp-image-1" style="width:400px;height:300px"/></figure><!-- /wp:image -->' );
+$css  = $styles->compile();
+$ok( 'device sizes: image width moved from the img', false !== strpos( $html, 'style="height:300px"' ) && false !== strpos( $css, '.neco-b-dsz00002 img{width:400px;}' ) );
+$ok( 'device sizes: image mobile width', false !== strpos( $css, '@media (max-width: 781px){.neco-b-dsz00002 img{width:200px;}}' ) );
+
+$html = $render_block( '<!-- wp:paragraph {"necoSize":{"mobile":{"paddingTop":"4px"}}} --><p style="padding-top:20px">x</p><!-- /wp:paragraph -->' );
+$ok( 'device sizes: nothing without a stable id', false !== strpos( $html, 'style="padding-top:20px"' ) );
+$check( 'device sizes: split style', \WPNeco\Core\Style\DeviceSizes::split_style( 'padding:1px 2px; color:red;--neco-gap:var(--wp--preset--spacing--m)', array( 'padding-top', 'padding', '--neco-gap' ) ), array( 'color:red', array( 'padding' => '1px 2px', '--neco-gap' => 'var(--wp--preset--spacing--m)' ) ) );
+$check( 'device sizes: column width is flex-basis', \WPNeco\Core\Style\DeviceSizes::target( 'core/column', 'width' )['property'] ?? '', 'flex-basis' );
+$ok( 'device sizes: attribute declared for every block', isset( $registry->get_registered( 'core/paragraph' )->attributes['necoSize'] ) );
 
 /* ------------------------------------------------------------------ Breadcrumbs */
 

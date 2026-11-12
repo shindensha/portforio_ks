@@ -4,5 +4,5 @@
 		'wp-data',
 		'wp-hooks'
 	),
-	'version' => '29df09d987cd0b325bb4'
+	'version' => 'dd752e8a5f954494854c'
 );

@@ -44,6 +44,13 @@ video.neco-hero-slide__media {
 	object-position: var(--neco-focal, 50% 50%);
 }
 
+@media (max-width: 781px) {
+	img.neco-hero-slide__media,
+	video.neco-hero-slide__media {
+		object-position: var(--neco-focal-mobile, var(--neco-focal, 50% 50%));
+	}
+}
+
 .neco-hero-slide__overlay {
 	position: absolute;
 	inset: 0;
@@ -63,21 +70,59 @@ video.neco-hero-slide__media {
 	max-width: 40rem;
 }
 
-.neco-hero-slide[class*="is-position-"][class*="-center"] .neco-hero-slide__content > * { margin-inline: auto; }
-.neco-hero-slide[class*="-right"] .neco-hero-slide__content > * { margin-inline: auto 0; }
-.neco-hero-slide[class*="-left"] .neco-hero-slide__content > * { margin-inline: 0 auto; }
-.neco-hero-slide.is-position-top-left,
-.neco-hero-slide.is-position-top-center,
+/* Content position. Explicit classes so the mobile class never matches the PC rules. */
+.neco-hero-slide.is-position-top-left { align-items: flex-start; }
+.neco-hero-slide.is-position-top-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+.neco-hero-slide.is-position-top-center { align-items: flex-start; }
+.neco-hero-slide.is-position-top-center .neco-hero-slide__content { text-align: center; }
+.neco-hero-slide.is-position-top-center .neco-hero-slide__content > * { margin-inline: auto; }
 .neco-hero-slide.is-position-top-right { align-items: flex-start; }
-.neco-hero-slide.is-position-center-left,
-.neco-hero-slide.is-position-center-center,
+.neco-hero-slide.is-position-top-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+.neco-hero-slide.is-position-center-left { align-items: center; }
+.neco-hero-slide.is-position-center-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+.neco-hero-slide.is-position-center-center { align-items: center; }
+.neco-hero-slide.is-position-center-center .neco-hero-slide__content { text-align: center; }
+.neco-hero-slide.is-position-center-center .neco-hero-slide__content > * { margin-inline: auto; }
 .neco-hero-slide.is-position-center-right { align-items: center; }
-.neco-hero-slide.is-position-bottom-left,
-.neco-hero-slide.is-position-bottom-center,
-.neco-hero-slide.is-position-bottom-right { align-items: flex-end; }
-.neco-hero-slide[class*="-center"]:not([class*="center-left"]):not([class*="center-right"]) .neco-hero-slide__content,
-.neco-hero-slide.is-position-top-center .neco-hero-slide__content,
+.neco-hero-slide.is-position-center-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+.neco-hero-slide.is-position-bottom-left { align-items: flex-end; }
+.neco-hero-slide.is-position-bottom-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+.neco-hero-slide.is-position-bottom-center { align-items: flex-end; }
 .neco-hero-slide.is-position-bottom-center .neco-hero-slide__content { text-align: center; }
+.neco-hero-slide.is-position-bottom-center .neco-hero-slide__content > * { margin-inline: auto; }
+.neco-hero-slide.is-position-bottom-right { align-items: flex-end; }
+.neco-hero-slide.is-position-bottom-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+
+/* Mobile position (optional): replaces the PC position below the mobile breakpoint. */
+@media (max-width: 781px) {
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-left { align-items: flex-start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-left .neco-hero-slide__content { text-align: start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-center { align-items: flex-start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-center .neco-hero-slide__content { text-align: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-center .neco-hero-slide__content > * { margin-inline: auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-right { align-items: flex-start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-right .neco-hero-slide__content { text-align: end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-top-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-left { align-items: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-left .neco-hero-slide__content { text-align: start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-center { align-items: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-center .neco-hero-slide__content { text-align: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-center .neco-hero-slide__content > * { margin-inline: auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-right { align-items: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-right .neco-hero-slide__content { text-align: end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-center-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-left { align-items: flex-end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-left .neco-hero-slide__content { text-align: start; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-left .neco-hero-slide__content > * { margin-inline: 0 auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-center { align-items: flex-end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-center .neco-hero-slide__content { text-align: center; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-center .neco-hero-slide__content > * { margin-inline: auto; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-right { align-items: flex-end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-right .neco-hero-slide__content { text-align: end; }
+	.neco-hero-slide.neco-hero-slide.is-mobile-position-bottom-right .neco-hero-slide__content > * { margin-inline: auto 0; }
+}
 
 /* ---------- Carousel (JavaScript on) ---------- */
 

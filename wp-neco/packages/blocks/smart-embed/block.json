@@ -60,6 +60,19 @@
 			"type": "string",
 			"default": ""
 		},
+		"html": {
+			"type": "string",
+			"default": ""
+		},
+		"oembedType": {
+			"type": "string",
+			"enum": [
+				"",
+				"video",
+				"rich"
+			],
+			"default": ""
+		},
 		"facade": {
 			"type": "boolean",
 			"default": true

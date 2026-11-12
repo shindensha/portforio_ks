@@ -1,6 +1,8 @@
 /**
  * WP-NECO Layout — editor UI.
  * - Document panel "表示（WP-NECO）": page-level header / logo / menu / footer / title switches (F11).
+ * - The same panel on a template in the site editor sets that template's defaults
+ *   (resolution: page → template → site, design §7.8.3).
  * - Header behaviour panel on the header part's top-level group (§7.8.5).
  */
 import { __ } from '@wordpress/i18n';
@@ -8,9 +10,15 @@ import { registerPlugin } from '@wordpress/plugins';
 import { PluginDocumentSettingPanel } from '@wordpress/editor';
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import { Fragment } from '@wordpress/element';
+import { Fragment, useEffect, useState } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
 import { InspectorControls } from '@wordpress/block-editor';
-import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
+import {
+	Notice,
+	PanelBody,
+	SelectControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useEntityProp } from '@wordpress/core-data';
 
@@ -27,7 +35,10 @@ type Display = Partial<
 >;
 
 const SHOW_HIDE = [
-	{ value: 'inherit', label: __( 'サイトの設定に従う', 'wp-neco' ) },
+	{
+		value: 'inherit',
+		label: __( 'テンプレート・サイトの設定に従う', 'wp-neco' ),
+	},
 	{ value: 'show', label: __( '表示する', 'wp-neco' ) },
 	{ value: 'hide', label: __( '表示しない', 'wp-neco' ) },
 ];
@@ -70,6 +81,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-header"
 				label={ __( 'ヘッダー', 'wp-neco' ) }
 				value={ display.header ?? 'inherit' }
 				options={ SHOW_HIDE }
@@ -78,6 +90,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-logo"
 				label={ __( 'ロゴ・サイト名', 'wp-neco' ) }
 				help={
 					headerHidden
@@ -95,6 +108,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-nav"
 				label={ __( 'メニュー', 'wp-neco' ) }
 				disabled={ headerHidden }
 				value={ display.nav ?? 'inherit' }
@@ -104,6 +118,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-transparentHeader"
 				label={ __( 'ヘッダーを透明にして重ねる', 'wp-neco' ) }
 				disabled={ headerHidden }
 				value={
@@ -115,7 +130,10 @@ function PageDisplayPanel() {
 				options={ [
 					{
 						value: 'inherit',
-						label: __( 'サイトの設定に従う', 'wp-neco' ),
+						label: __(
+							'テンプレート・サイトの設定に従う',
+							'wp-neco'
+						),
 					},
 					{ value: 'on', label: __( '透明にする', 'wp-neco' ) },
 					{ value: 'off', label: __( '透明にしない', 'wp-neco' ) },
@@ -127,6 +145,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-title"
 				label={ __( 'ページのタイトル', 'wp-neco' ) }
 				value={ display.title ?? 'inherit' }
 				options={ SHOW_HIDE }
@@ -135,6 +154,7 @@ function PageDisplayPanel() {
 			<SelectControl
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
+				className="neco-setting-page-display-footer"
 				label={ __( 'フッター', 'wp-neco' ) }
 				value={ display.footer ?? 'inherit' }
 				options={ SHOW_HIDE }
@@ -152,8 +172,151 @@ function PageDisplayPanel() {
 	);
 }
 
+const SITE_SHOW_HIDE = [
+	{ value: 'inherit', label: __( 'サイトの設定に従う', 'wp-neco' ) },
+	...SHOW_HIDE.slice( 1 ),
+];
+
+const DISPLAY_KEYS: Array< keyof Display > = [
+	'header',
+	'logo',
+	'nav',
+	'transparentHeader',
+	'title',
+	'footer',
+];
+
+const TEMPLATE_LABELS: Record< keyof Display, string > = {
+	header: __( 'ヘッダー', 'wp-neco' ),
+	logo: __( 'ロゴ・サイト名', 'wp-neco' ),
+	nav: __( 'メニュー', 'wp-neco' ),
+	transparentHeader: __( 'ヘッダーを透明にして重ねる', 'wp-neco' ),
+	title: __( 'ページのタイトル', 'wp-neco' ),
+	footer: __( 'フッター', 'wp-neco' ),
+};
+
+/**
+ * Template defaults (site editor, wp_template). Stored per template slug on the server and
+ * used for every page shown with this template unless the page sets its own value.
+ */
+function TemplateDisplayPanel() {
+	const templateId = useSelect( ( select: any ) => {
+		const editor = select( 'core/editor' );
+		return editor?.getCurrentPostType?.() === 'wp_template'
+			? String( editor.getCurrentPostId?.() ?? '' )
+			: '';
+	}, [] );
+	const [ values, setValues ] = useState< Record< string, string > >( {} );
+	const [ error, setError ] = useState( '' );
+
+	useEffect( () => {
+		if ( ! templateId ) {
+			return;
+		}
+		apiFetch( {
+			path: `/neco/v1/template?template=${ encodeURIComponent(
+				templateId
+			) }`,
+		} )
+			.then( ( response: any ) => setValues( response?.values || {} ) )
+			.catch( () =>
+				setError( __( '設定を読み込めませんでした。', 'wp-neco' ) )
+			);
+	}, [ templateId ] );
+
+	if ( ! templateId ) {
+		return null;
+	}
+	const valueOf = ( key: keyof Display ) =>
+		values[ `page.display.${ key }` ] ?? 'inherit';
+	const set = ( key: keyof Display, value: string ) => {
+		const id = `page.display.${ key }`;
+		const previous = values;
+		const next = { ...values, [ id ]: value };
+		if ( value === 'inherit' ) {
+			delete next[ id ];
+		}
+		setValues( next );
+		setError( '' );
+		apiFetch( {
+			path: '/neco/v1/template',
+			method: 'POST',
+			data:
+				value === 'inherit'
+					? { template: templateId, id, reset: true }
+					: { template: templateId, id, value },
+		} )
+			.then( ( response: any ) => setValues( response?.values || {} ) )
+			.catch( () => {
+				setValues( previous );
+				setError( __( '保存できませんでした。', 'wp-neco' ) );
+			} );
+	};
+	const headerHidden = valueOf( 'header' ) === 'hide';
+
+	return (
+		<PluginDocumentSettingPanel
+			name="neco-template-display"
+			title={ __( 'このテンプレートの表示（WP-NECO）', 'wp-neco' ) }
+			className="neco-template-display"
+		>
+			<p className="description">
+				{ __(
+					'このテンプレートで表示するページの既定値です。ページごとの設定があれば、そちらが優先されます。変更はすぐに保存されます。',
+					'wp-neco'
+				) }
+			</p>
+			{ error && (
+				<Notice status="error" isDismissible={ false }>
+					{ error }
+				</Notice>
+			) }
+			{ DISPLAY_KEYS.map( ( key ) => (
+				<SelectControl
+					key={ key }
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ TEMPLATE_LABELS[ key ] }
+					disabled={
+						headerHidden &&
+						[ 'logo', 'nav', 'transparentHeader' ].includes( key )
+					}
+					value={ valueOf( key ) }
+					options={
+						key === 'transparentHeader'
+							? [
+									{
+										value: 'inherit',
+										label: __(
+											'サイトの設定に従う',
+											'wp-neco'
+										),
+									},
+									{
+										value: 'on',
+										label: __( '透明にする', 'wp-neco' ),
+									},
+									{
+										value: 'off',
+										label: __( '透明にしない', 'wp-neco' ),
+									},
+							  ]
+							: SITE_SHOW_HIDE
+					}
+					onChange={ ( value: string ) => set( key, value ) }
+				/>
+			) ) }
+		</PluginDocumentSettingPanel>
+	);
+}
+
 if ( config.canEditPage ) {
 	registerPlugin( 'neco-page-display', { render: PageDisplayPanel } );
+}
+if ( config.canEditHeader ) {
+	registerPlugin( 'neco-template-display', {
+		render: TemplateDisplayPanel,
+	} );
 }
 
 /* ------------------------------------------------------------------ Header behaviour */

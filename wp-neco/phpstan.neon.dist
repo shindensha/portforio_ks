@@ -1,0 +1,13 @@
+# Static analysis (design §13.3). WordPress functions come from szepeviktor/phpstan-wordpress.
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+	level: 5
+	paths:
+		- plugin/src
+		- plugin/wp-neco-core.php
+		- theme/functions.php
+		- theme/inc
+	bootstrapFiles:
+		- tests/ci/phpstan-bootstrap.php
+	treatPhpDocTypesAsCertain: false

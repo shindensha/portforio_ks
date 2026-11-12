@@ -1,0 +1,206 @@
+<?php
+/**
+ * Tablet / mobile sizes set with drag adjustment (F10, design §7.1.5).
+ *
+ * The PC value stays in the block's own attribute (core block supports, image width…).
+ * `necoSize` holds values for smaller screens:
+ *   { "tablet": { "paddingTop": "var:preset|spacing|s" }, "mobile": { "width": "240px" } }
+ * They are printed as breakpoint rules for the block's stable class (StyleCompiler).
+ *
+ * Core writes the PC value as an inline style, which a class rule cannot override. For the
+ * properties that have a device value, the inline declaration is moved into a PC rule of the
+ * same selector when rendering (saved markup is not changed), so the breakpoint rules that
+ * follow it apply on smaller screens.
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Core\Style;
+
+use WPNeco\Core\Security\Sanitizer;
+use WP_HTML_Tag_Processor;
+
+defined( 'ABSPATH' ) || exit;
+
+final class DeviceSizes {
+
+	public const ATTRIBUTE = 'necoSize';
+	public const DEVICES   = array( 'tablet', 'mobile' );
+
+	private StyleCompiler $styles;
+
+	public function __construct( StyleCompiler $styles ) {
+		$this->styles = $styles;
+	}
+
+	public function hooks(): void {
+		// After StableId adds the block's class (priority 9).
+		add_filter( 'render_block', array( $this, 'render' ), 10, 2 );
+	}
+
+	/**
+	 * Where a size applies for a block type.
+	 *
+	 * @return array{property:string,target:string,inline:string[]}|null target: "" (wrapper) or "img".
+	 */
+	public static function target( string $block_name, string $key ): ?array {
+		$sides = array(
+			'paddingTop'    => 'padding-top',
+			'paddingRight'  => 'padding-right',
+			'paddingBottom' => 'padding-bottom',
+			'paddingLeft'   => 'padding-left',
+			'marginTop'     => 'margin-top',
+			'marginBottom'  => 'margin-bottom',
+		);
+		if ( isset( $sides[ $key ] ) ) {
+			$shorthand = 0 === strpos( $key, 'padding' ) ? 'padding' : 'margin';
+			return array(
+				'property' => $sides[ $key ],
+				'target'   => '',
+				'inline'   => array( $sides[ $key ], $shorthand ),
+			);
+		}
+		if ( 'core/image' === $block_name && in_array( $key, array( 'width', 'height' ), true ) ) {
+			return array(
+				'property' => $key,
+				'target'   => 'img',
+				'inline'   => array( $key ),
+			);
+		}
+		if ( 'core/column' === $block_name && 'width' === $key ) {
+			return array(
+				'property' => 'flex-basis',
+				'target'   => '',
+				'inline'   => array( 'flex-basis' ),
+			);
+		}
+		if ( 'neco/container' === $block_name && 'gap' === $key ) {
+			return array(
+				'property' => '--neco-gap',
+				'target'   => '',
+				'inline'   => array( '--neco-gap' ),
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Clean device values: device => key => CSS value.
+	 *
+	 * @param mixed $raw
+	 * @return array<string,array<string,string>>
+	 */
+	public static function sanitize( $raw, string $block_name ): array {
+		$out = array();
+		if ( ! is_array( $raw ) ) {
+			return $out;
+		}
+		foreach ( self::DEVICES as $device ) {
+			if ( empty( $raw[ $device ] ) || ! is_array( $raw[ $device ] ) ) {
+				continue;
+			}
+			foreach ( $raw[ $device ] as $key => $value ) {
+				if ( ! is_string( $key ) || null === self::target( $block_name, $key ) ) {
+					continue;
+				}
+				$length = Sanitizer::length( $value, array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw', 'svh', 'dvh' ) ) );
+				if ( null !== $length ) {
+					$out[ $device ][ $key ] = $length;
+				}
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * @param string              $html
+	 * @param array<string,mixed> $block
+	 */
+	public function render( $html, array $block ): string {
+		$html  = (string) $html;
+		$attrs = $block['attrs'] ?? array();
+		if ( '' === $html || empty( $attrs[ self::ATTRIBUTE ] ) ) {
+			return $html;
+		}
+		$id = StableId::from_attrs( $attrs );
+		if ( '' === $id ) {
+			return $html;
+		}
+		$name   = (string) ( $block['blockName'] ?? '' );
+		$values = self::sanitize( $attrs[ self::ATTRIBUTE ], $name );
+		if ( ! $values ) {
+			return $html;
+		}
+
+		// Properties with a device value, grouped by element.
+		$by_target = array();
+		foreach ( $values as $keys ) {
+			foreach ( array_keys( $keys ) as $key ) {
+				$target                       = self::target( $name, $key );
+				$by_target[ $target['target'] ] = array_merge( $by_target[ $target['target'] ] ?? array(), $target['inline'] );
+			}
+		}
+
+		// Move the PC inline declarations of those properties into a PC rule.
+		$processor = new WP_HTML_Tag_Processor( $html );
+		foreach ( array( '', 'img' ) as $target ) {
+			if ( empty( $by_target[ $target ] ) ) {
+				continue;
+			}
+			$found = 'img' === $target ? $processor->next_tag( 'img' ) : $processor->next_tag();
+			if ( ! $found ) {
+				continue;
+			}
+			$style = $processor->get_attribute( 'style' );
+			if ( ! is_string( $style ) || '' === $style ) {
+				continue;
+			}
+			[ $kept, $moved ] = self::split_style( $style, array_unique( $by_target[ $target ] ) );
+			if ( $moved ) {
+				$this->styles->add_block_rules( $id, $moved, array( 'settingId' => 'studio.dragSize', 'layer' => 'block' ), 'base', 'img' === $target ? ' img' : '' );
+				if ( '' === $kept ) {
+					$processor->remove_attribute( 'style' );
+				} else {
+					$processor->set_attribute( 'style', $kept );
+				}
+			}
+		}
+		$html = $processor->get_updated_html();
+
+		foreach ( $values as $device => $keys ) {
+			$rules = array();
+			foreach ( $keys as $key => $value ) {
+				$target                                              = self::target( $name, $key );
+				$rules[ $target['target'] ][ $target['property'] ] = $value;
+			}
+			foreach ( $rules as $target => $declarations ) {
+				$this->styles->add_block_rules( $id, $declarations, array( 'settingId' => 'studio.dragSize', 'layer' => 'block' ), $device, 'img' === $target ? ' img' : '' );
+			}
+		}
+		return $html;
+	}
+
+	/**
+	 * Split an inline style into what stays inline and the declarations to move.
+	 *
+	 * @param string[] $properties
+	 * @return array{0:string,1:array<string,string>}
+	 */
+	public static function split_style( string $style, array $properties ): array {
+		$kept  = array();
+		$moved = array();
+		foreach ( explode( ';', $style ) as $declaration ) {
+			$declaration = trim( $declaration );
+			if ( '' === $declaration || false === strpos( $declaration, ':' ) ) {
+				continue;
+			}
+			[ $property, $value ] = array_map( 'trim', explode( ':', $declaration, 2 ) );
+			if ( in_array( strtolower( $property ), $properties, true ) ) {
+				$moved[ strtolower( $property ) ] = $value;
+			} else {
+				$kept[] = $property . ':' . $value;
+			}
+		}
+		return array( implode( ';', $kept ), $moved );
+	}
+}

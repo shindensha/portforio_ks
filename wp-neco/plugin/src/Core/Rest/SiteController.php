@@ -1,6 +1,7 @@
 <?php
 /**
  * GET/POST neco/v1/site — site-level settings stored by WP-NECO.
+ * GET/POST neco/v1/template — per-template defaults (template layer, design §6.2 / §7.8.3).
  *
  * @package WPNeco
  */
@@ -46,6 +47,76 @@ final class SiteController extends BaseController {
 				),
 			)
 		);
+		$template_arg = array(
+			'type'      => 'string',
+			'required'  => true,
+			'maxLength' => 200,
+		);
+		$this->route(
+			'/template',
+			WP_REST_Server::READABLE,
+			array( $this, 'show_template' ),
+			$this->require_cap( 'neco_edit_site_design' ),
+			array( 'template' => $template_arg )
+		);
+		$this->route(
+			'/template',
+			WP_REST_Server::CREATABLE,
+			array( $this, 'update_template' ),
+			$this->require_cap( 'neco_edit_site_design' ),
+			array(
+				'template' => $template_arg,
+				'id'       => array(
+					'type'      => 'string',
+					'required'  => true,
+					'maxLength' => 120,
+				),
+				'value'    => array(
+					'type' => array( 'string', 'number', 'boolean', 'object' ),
+				),
+				'reset'    => array(
+					'type'    => 'boolean',
+					'default' => false,
+				),
+			)
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function show_template( WP_REST_Request $request ) {
+		$template = (string) $request['template'];
+		if ( '' === Store::template_slug( $template ) ) {
+			return new \WP_Error( 'neco_template', __( '対象のテンプレートが正しくありません。', 'wp-neco' ), array( 'status' => 400 ) );
+		}
+		return array(
+			'template' => Store::template_slug( $template ),
+			'values'   => (object) $this->store->template_values( $template ),
+		);
+	}
+
+	/**
+	 * @return array<string,mixed>|\WP_Error
+	 */
+	public function update_template( WP_REST_Request $request ) {
+		$id = (string) $request['id'];
+		if ( ! $request['reset'] && null === $request['value'] ) {
+			return new \WP_Error( 'neco_invalid_value', __( '値を指定してください。', 'wp-neco' ), array( 'status' => 400 ) );
+		}
+		$template = (string) $request['template'];
+		$result   = $this->store->write( $id, 'template', $request['reset'] ? null : $request['value'], 0, $template );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		Plugin::instance()->logger()->log(
+			'settings.template',
+			array(
+				'setting'  => $id,
+				'template' => Store::template_slug( $template ),
+			)
+		);
+		return $this->show_template( $request );
 	}
 
 	/**

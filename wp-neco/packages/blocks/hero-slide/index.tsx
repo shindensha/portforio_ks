@@ -44,20 +44,35 @@ const POSITION_LABEL: Record< string, string > = {
 	'bottom right': '右下',
 };
 
+function focal( point: any ): string {
+	return `${ Math.round( ( point?.x ?? 0.5 ) * 100 ) }% ${ Math.round(
+		( point?.y ?? 0.5 ) * 100
+	) }%`;
+}
+
 function slideStyle( attributes: any ): Record< string, string > {
-	return {
+	const style: Record< string, string > = {
 		'--neco-overlay-color': attributes.overlayColor || '#000000',
 		'--neco-overlay-opacity': String( attributes.overlayOpacity ?? 0.35 ),
-		'--neco-focal': `${ Math.round(
-			( attributes.focalPoint?.x ?? 0.5 ) * 100
-		) }% ${ Math.round( ( attributes.focalPoint?.y ?? 0.5 ) * 100 ) }%`,
+		'--neco-focal': focal( attributes.focalPoint ),
 	};
+	// Only when set, so slides saved before the mobile settings keep the same markup.
+	if ( attributes.mobileFocalPoint && attributes.mobileMediaUrl ) {
+		style[ '--neco-focal-mobile' ] = focal( attributes.mobileFocalPoint );
+	}
+	return style;
 }
 
 function positionClass( attributes: any ): string {
-	return `is-position-${ String(
+	const base = `is-position-${ String(
 		attributes.contentPosition || 'center center'
 	).replace( ' ', '-' ) }`;
+	const mobile = POSITIONS.includes( attributes.mobileContentPosition )
+		? ` is-mobile-position-${ String(
+				attributes.mobileContentPosition
+		  ).replace( ' ', '-' ) }`
+		: '';
+	return base + mobile;
 }
 
 function Media( { attributes }: { attributes: any } ) {
@@ -240,6 +255,26 @@ function Edit( { attributes, setAttributes }: any ) {
 							/>
 						</MediaUploadCheck>
 					) }
+					{ attributes.mediaType === 'image' &&
+						attributes.mobileMediaUrl && (
+							<FocalPointPicker
+								__nextHasNoMarginBottom
+								label={ __(
+									'スマホ用の画像の中心',
+									'wp-neco'
+								) }
+								url={ attributes.mobileMediaUrl }
+								value={
+									attributes.mobileFocalPoint || {
+										x: 0.5,
+										y: 0.5,
+									}
+								}
+								onChange={ ( mobileFocalPoint: any ) =>
+									setAttributes( { mobileFocalPoint } )
+								}
+							/>
+						) }
 				</PanelBody>
 				<PanelBody
 					title={ __( '重ねる色', 'wp-neco' ) }
@@ -270,7 +305,7 @@ function Edit( { attributes, setAttributes }: any ) {
 				</PanelBody>
 				<PanelBody
 					title={ __( '文字の位置', 'wp-neco' ) }
-					initialOpen={ false }
+					initialOpen={ Boolean( attributes.mobileContentPosition ) }
 				>
 					<SelectControl
 						__nextHasNoMarginBottom
@@ -283,6 +318,30 @@ function Edit( { attributes, setAttributes }: any ) {
 						} ) ) }
 						onChange={ ( contentPosition: string ) =>
 							setAttributes( { contentPosition } )
+						}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						className="neco-hero-slide__mobile-position"
+						label={ __( 'スマホでの位置', 'wp-neco' ) }
+						help={ __(
+							'画面幅781px以下で使います。エディター上部のプレビューを「モバイル」にすると確認できます。',
+							'wp-neco'
+						) }
+						value={ attributes.mobileContentPosition || '' }
+						options={ [
+							{
+								value: '',
+								label: __( 'PCと同じ', 'wp-neco' ),
+							},
+							...POSITIONS.map( ( value ) => ( {
+								value,
+								label: POSITION_LABEL[ value ],
+							} ) ),
+						] }
+						onChange={ ( mobileContentPosition: string ) =>
+							setAttributes( { mobileContentPosition } )
 						}
 					/>
 				</PanelBody>
