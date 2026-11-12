@@ -20,7 +20,7 @@
 | parallax-studio | **要確認 1件** | 外部URLは YouTube／Vimeo の埋め込みと Google Fonts。出典表記はない。ただし登場アニメーションの名前（`bounce-in`、`jack-in-the-box`、`roll-in`、`puff-in`、`tracking-out` など）が、公開されているアニメーション集（Animate.css＝MIT、Animista 等）の命名と似ている。キーフレームの中身が一致するかは未照合 | WP-NECO ではキーフレームを設計書の仕様から新しく書く（M1）。名前は効果の内容を表す一般的な語のため、辞書IDとしては継続使用。旧 `frontend.css` は製品に含めない |
 | quick-inserter-3dan | 見つからず | 外部URLなし | 対応不要 |
 | midashi-designs | 見つからず | 外部URLなし | 対応不要 |
-| plamo3-drafts | **第三者コードあり（表示あり）** | `assets/wllama.mjs`（約329KB、圧縮済み）と `assets/wllama.wasm`（約9.2MB）。先頭コメントに「MIT-licensed wllama 3.12.0 library segment from the PLaMo 3 Translate WebGPU demo」とあり、`LICENSE-wllama.txt`（MIT、© 2024 Xuan Son NGUYEN）と `LICENSE-llama.cpp.txt` を同梱。モデルは Hugging Face の公式配布元の固定リビジョンを参照 | **M2 で公式リリース版に置き換える。** 現在のファイルは「公開デモから取り出した一部」で、公式リリースと同一かを確認できない。wllama の公式配布物（npm）から取得し、版・取得元・ハッシュをここに記録、ライセンス全文を `plugin/licenses/` に置く |
+| plamo3-drafts | **第三者コードあり（表示あり）** | `assets/wllama.mjs`（約329KB、圧縮済み）と `assets/wllama.wasm`（約9.2MB）。先頭コメントに「MIT-licensed wllama 3.12.0 library segment from the PLaMo 3 Translate WebGPU demo」とあり、`LICENSE-wllama.txt`（MIT、© 2024 Xuan Son NGUYEN）と `LICENSE-llama.cpp.txt` を同梱。モデルは Hugging Face の公式配布元の固定リビジョンを参照 | **M2 で公式リリース版に置き換える。** 現在のファイルは「公開デモから取り出した一部」で、公式リリースと同一かを確認できない。wllama の公式配布物（npm）から取得し、版・取得元・ハッシュをここに記録、ライセンス全文を `plugin/licenses/` に置く → **2026-11-12 対応済み**（下の「wllama の取得記録」） |
 | plamo3-local-8b | モデルのライセンスのみ | `LICENSE-ja.txt`／`LICENSE-en.txt`（PLaMo Community License）、チャットテンプレート。実行ファイルとモデルは無い | 高品質モード（D-37）では llama.cpp 公式リリースの `llama-server` を利用者が取得する手順にする。チャットテンプレートはモデル配布物の一部のため、モデルと一緒に取得させる |
 | html-ne | 対象外（製品に含めない） | 同梱：Electron、Chromium、Monaco Editor、jQuery（各ライセンス文書あり）。元ソースなし | 仕様だけを参考にして WP 用に新規に書く（D-09）。`app.asar` 内の依存関係の確認は、機能を移植する M2 の前に行う |
 
@@ -34,7 +34,7 @@
 | 日付 | 対象 | 内容 |
 | --- | --- | --- |
 | （M1） | Motion のキーフレーム | 新規に作成したことの記録 |
-| （M2） | wllama | 取得元URL、版、ハッシュ、ライセンス |
+| 2026-11-12 | wllama | 公式 npm リリースに置き換え済み（下の「wllama の取得記録」） |
 | （M2） | HTML-NE の `app.asar` | 依存関係の一覧 |
 | （RC） | 配布ZIP | 同梱物とライセンスの最終確認 |
 
@@ -42,5 +42,23 @@
 
 | ライブラリ | 場所 | ライセンス | 用途・扱い |
 | --- | --- | --- | --- |
-| wllama（3.12.0 開発ビルド、PLaMo 3 対応）＋ llama.cpp（WebAssembly） | `plugin/modules/translate/vendor/wllama/` | MIT（`LICENSE-wllama.txt`、`LICENSE-llama.cpp.txt`） | ブラウザー内での翻訳推論（設計書 §7.5.1、D-11）。ライブラリとして改変せずに同梱し、WP-NECO 側のコードは新規に書いた（旧「PLaMo 3 Translation Drafts」のプラグインコードは流用していない）。配布物に含める場合は二つのライセンス文を同梱する。 |
+| wllama 3.13.0（公式 npm リリース）＋ llama.cpp b12211-7d7f028（WebAssembly、wllama に内蔵） | `plugin/modules/translate/vendor/wllama/` | MIT（`LICENSE-wllama.txt`、`LICENSE-llama.cpp.txt`。同じ文書を `plugin/licenses/` にも置く） | ブラウザー内での翻訳推論（設計書 §7.5.1、D-11）。公式配布物を改変せずに同梱し、WP-NECO 側のコードは新規に書いた（旧「PLaMo 3 Translation Drafts」のプラグインコードは流用していない）。 |
 | PLaMo 3 Translate（0.8B / 8B） | 同梱しない | PLaMo Community License | モデルは利用者のブラウザー（0.8B）または PC（8B）が公式の配布元から取得する。初回に利用条件の確認画面を表示する。 |
+
+## wllama の取得記録（2026-11-12）
+
+M1 時点の「PLaMo 3 Translate WebGPU デモから取り出した 3.12.0 開発ビルド」を、公式 npm リリースに置き換えた。
+
+| 項目 | 内容 |
+| --- | --- |
+| パッケージ | `@wllama/wllama` 3.13.0（npm、2026-11-08 公開、license: MIT） |
+| 取得元 | `https://registry.npmjs.org/@wllama/wllama/-/wllama-3.13.0.tgz` |
+| tarball の integrity（npm 公表値） | `sha512-ZvoRdQAn+E+18EvQ9qS036gudiI9rbZRBJgG/qNICPPwrA0Y6SMMdbziz/j7K/0WxcbJlhaRraVIYsnEy732NA==` |
+| tarball の SHA-256 | `a9eaac205ff9a1d6fdbea395a48652bd5febc56511a7b66b736d862bf726d2d5` |
+| `wllama.mjs` | tarball の `package/esm/index.js` をそのまま改名。SHA-256 `fffd95c16ca191f31f4303664a05189c43d0cb20c52b67276c04e8857b138b64`。Worker のコードは内蔵（別ファイル不要） |
+| `wllama.wasm` | tarball の `package/esm/wasm/wllama.wasm`。SHA-256 `79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780` |
+| 内蔵の llama.cpp | `LIBLLAMA_VERSION = "b12211-7d7f028"`。WASM に `plamo3` のモデル定義が含まれることを確認 |
+| ライセンス | `LICENSE-wllama.txt` は tarball の `package/LICENCE`（MIT、© 2024 Xuan Son NGUYEN）。llama.cpp は npm パッケージにライセンス文書が含まれないため、llama.cpp 公式リポジトリの MIT ライセンス（© 2023-2026 The ggml authors）を `LICENSE-llama.cpp.txt` として置く |
+| API の照合 | WP-NECO が使う `new Wllama({ default: wasmUrl }, { allowOffline, logger })`、`LoggerWithoutDebug`、`setCompat`、`loadModelFromUrl`（`n_ctx`・`n_parallel`・`ctx_shift`・`signal`・`progressCallback`）、`createCompletion`（`abortSignal`）、`exit` が 3.13.0 の型定義にあることを確認 |
+
+`vendor/` は `.gitignore` の対象だが、`plugin/modules/translate/vendor/` だけを例外にして Git に含める。更新するときは同じ手順で取得し、この表を書き換える。

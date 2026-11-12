@@ -30,3 +30,6 @@ desktop.ini
 
 # local machine settings
 .env.local
+
+# third-party runtime shipped with the plugin (see docs/provenance.md)
+!plugin/modules/translate/vendor/
