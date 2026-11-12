@@ -33,11 +33,11 @@ final class RestController extends BaseController {
 	public function index(): array {
 		return array_map(
 			static fn( array $ad ): array => array(
-				'id'      => $ad['id'],
-				'name'    => $ad['name'],
-				'type'    => $ad['type'],
-				'enabled' => $ad['enabled'],
-				'devices' => $ad['devices'],
+				'id'        => $ad['id'],
+				'name'      => $ad['name'],
+				'type'      => $ad['type'],
+				'enabled'   => $ad['enabled'],
+				'devices'   => $ad['devices'],
 				'minHeight' => $ad['minHeight'],
 			),
 			Ads::all()

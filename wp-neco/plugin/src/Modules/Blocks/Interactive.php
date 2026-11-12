@@ -33,6 +33,32 @@ final class Interactive {
 		add_filter( 'render_block_neco/slider', array( self::class, 'slider' ), 10, 2 );
 		add_filter( 'render_block_neco/flip-card', array( self::class, 'flip_card' ), 10, 2 );
 		add_filter( 'render_block_neco/modal', array( self::class, 'modal' ), 10, 2 );
+		add_filter( 'render_block_neco/calculator', array( self::class, 'client_values' ), 10, 2 );
+		add_filter( 'render_block_neco/frames', array( self::class, 'client_values' ), 10, 2 );
+	}
+
+	/**
+	 * Preserve saved fallback values whose derived state exists only in JavaScript.
+	 *
+	 * @param string $html Saved HTML.
+	 * @param array  $block Parsed block.
+	 * @return string
+	 */
+	public static function client_values( string $html, array $block ): string {
+		$tags = new WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag() ) {
+			if ( 'neco/calculator' === ( $block['blockName'] ?? '' ) ) {
+				$value = $tags->get_attribute( 'data-wp-text' );
+				if ( in_array( $value, array( 'state.result', 'state.inputValue' ), true ) ) {
+					$tags->remove_attribute( 'data-wp-text' );
+					$tags->set_attribute( 'data-wp-watch', 'callbacks.' . ( 'state.result' === $value ? 'renderResult' : 'renderInput' ) );
+				}
+			} elseif ( 'state.src' === $tags->get_attribute( 'data-wp-bind--src' ) ) {
+				$tags->remove_attribute( 'data-wp-bind--src' );
+				$tags->set_attribute( 'data-wp-watch', 'callbacks.renderFrame' );
+			}
+		}
+		return $tags->get_updated_html();
 	}
 
 	/**

@@ -45,6 +45,13 @@ final class Guard {
 	private static ?array $result = null;
 
 	/**
+	 * Whether this form's verification service failed; consumed by score().
+	 *
+	 * @var bool
+	 */
+	private static bool $verification_unavailable = false;
+
+	/**
 	 * Attach hooks.
 	 */
 	public static function hooks(): void {
@@ -72,18 +79,20 @@ final class Guard {
 	 * @return array{guestLimit:int,userLimit:int,window:int,minSeconds:int,maxLinks:int,words:string[],hold:int,spam:int,proxies:string[],turnstile:bool,siteKey:string}
 	 */
 	public static function settings(): array {
-		$raw = get_option( self::OPTION, array() );
-		$raw = is_array( $raw ) ? $raw : array();
+		$raw         = get_option( self::OPTION, array() );
+		$raw         = is_array( $raw ) ? $raw : array();
+		$word_parts  = preg_split( '/[\r\n,]+/', (string) ( $raw['words'] ?? '' ) );
+		$proxy_parts = preg_split( '/[\s,]+/', (string) ( $raw['proxies'] ?? '' ) );
 		return array(
 			'guestLimit' => max( 1, min( 100, (int) ( $raw['guestLimit'] ?? 5 ) ) ),
 			'userLimit'  => max( 1, min( 500, (int) ( $raw['userLimit'] ?? 20 ) ) ),
 			'window'     => max( 60, min( 3600, (int) ( $raw['window'] ?? 600 ) ) ),
 			'minSeconds' => max( 0, min( 60, (int) ( $raw['minSeconds'] ?? 4 ) ) ),
 			'maxLinks'   => max( 0, min( 20, (int) ( $raw['maxLinks'] ?? 2 ) ) ),
-			'words'      => array_values( array_filter( array_map( 'trim', preg_split( '/[\r\n,]+/', (string) ( $raw['words'] ?? '' ) ) ?: array() ) ) ),
+			'words'      => array_values( array_filter( array_map( 'trim', is_array( $word_parts ) ? $word_parts : array() ) ) ),
 			'hold'       => max( 1, min( 20, (int) ( $raw['hold'] ?? 3 ) ) ),
 			'spam'       => max( 2, min( 30, (int) ( $raw['spam'] ?? 6 ) ) ),
-			'proxies'    => array_values( array_filter( array_map( 'trim', preg_split( '/[\s,]+/', (string) ( $raw['proxies'] ?? '' ) ) ?: array() ), static fn( string $ip ): bool => (bool) filter_var( $ip, FILTER_VALIDATE_IP ) ) ),
+			'proxies'    => array_values( array_filter( array_map( 'trim', is_array( $proxy_parts ) ? $proxy_parts : array() ), static fn( string $ip ): bool => (bool) filter_var( $ip, FILTER_VALIDATE_IP ) ) ),
 			'turnstile'  => ! empty( $raw['turnstile'] ) && '' !== (string) ( $raw['siteKey'] ?? '' ) && Plugin::instance()->secrets()->has( 'antispam.turnstile' ),
 			'siteKey'    => sanitize_text_field( (string) ( $raw['siteKey'] ?? '' ) ),
 		);
@@ -186,6 +195,8 @@ final class Guard {
 	 * Standard form: rate limit, then Turnstile.
 	 */
 	public static function form_gate(): void {
+		self::$result                   = null;
+		self::$verification_unavailable = false;
 		if ( ! self::take() ) {
 			wp_die(
 				esc_html__( '短い時間にコメントが続いたため、受け付けを一時停止しています。数分後にもう一度送信してください。', 'wp-neco' ),
@@ -213,11 +224,7 @@ final class Guard {
 			);
 		}
 		if ( null === $check ) {
-			self::$result = array(
-				'score'   => 0,
-				'reasons' => array( 'turnstile-unavailable' ),
-				'hold'    => true,
-			);
+			self::$verification_unavailable = true;
 		}
 	}
 
@@ -292,16 +299,19 @@ final class Guard {
 	 * @return array<string,mixed>
 	 */
 	public static function score( array $data ): array {
-		$type = (string) ( $data['comment_type'] ?? 'comment' );
+		// A rejected comment never reaches comment_post; do not reuse its score in a batch.
+		self::$result = null;
+		$type         = (string) ( $data['comment_type'] ?? 'comment' );
 		if ( ! in_array( $type, array( '', 'comment' ), true ) ) {
 			return $data;
 		}
-		$s       = self::settings();
-		$score   = self::$result['score'] ?? 0;
-		$reasons = self::$result['reasons'] ?? array();
-		$hold    = self::$result['hold'] ?? false;
-		$text    = (string) ( $data['comment_content'] ?? '' );
-		$is_form = ! wp_is_serving_rest_request();
+		$s                              = self::settings();
+		$score                          = 0;
+		$hold                           = self::$verification_unavailable;
+		$reasons                        = $hold ? array( 'turnstile-unavailable' ) : array();
+		self::$verification_unavailable = false;
+		$text                           = (string) ( $data['comment_content'] ?? '' );
+		$is_form                        = ! wp_is_serving_rest_request();
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- read-only signals of the core comment form.
 		if ( $is_form ) {
 			if ( ! empty( $_POST['neco_hp'] ) ) {
@@ -319,7 +329,7 @@ final class Guard {
 				$reasons[] = 'bad-token';
 			} else {
 				// Missing (cached form without the field, or a bot): weak signal only.
-				$score    += 1;
+				++$score;
 				$reasons[] = 'no-token';
 			}
 		}
@@ -436,7 +446,7 @@ final class Guard {
 			'duplicate'             => __( '同じ内容が続いた', 'wp-neco' ),
 			'turnstile-unavailable' => __( '確認サービスに接続できず保留', 'wp-neco' ),
 		);
-		$words = array_map( static fn( string $code ): string => $labels[ $code ] ?? $code, (array) ( $meta['reasons'] ?? array() ) );
+		$words  = array_map( static fn( string $code ): string => $labels[ $code ] ?? $code, (array) ( $meta['reasons'] ?? array() ) );
 		/* translators: 1: score, 2: reasons */
 		echo esc_html( sprintf( __( '点数 %1$d：%2$s', 'wp-neco' ), (int) ( $meta['score'] ?? 0 ), implode( '、', $words ) ) );
 	}

@@ -54,7 +54,7 @@ final class LinkResolver {
 		// Parse real attributes, including whitespace and unquoted values; skip block comments.
 		$html = new \WP_HTML_Tag_Processor( $content );
 		while ( $html->next_tag() ) {
-			$url = $html->get_attribute( 'href' );
+			$url    = $html->get_attribute( 'href' );
 			$target = is_string( $url ) ? $rewrite( $url ) : null;
 			if ( null !== $target ) {
 				$html->set_attribute( 'href', $target );
@@ -156,7 +156,7 @@ final class LinkResolver {
 		}
 		$fragment = (string) wp_parse_url( $absolute, PHP_URL_FRAGMENT );
 		$target   = (string) get_permalink( $translations[ $lang ] );
-		$query = array();
+		$query    = array();
 		parse_str( (string) wp_parse_url( $absolute, PHP_URL_QUERY ), $query );
 		foreach ( array( 'p', 'page_id', 'attachment_id', 'name', 'pagename', 'post_type', 'lang', 'preview', 'preview_id', 'preview_nonce' ) as $key ) {
 			unset( $query[ $key ] );
@@ -206,20 +206,23 @@ final class LinkResolver {
 		}
 		// Collect stable IDs before saves remove their pending meta (offsets would shift).
 		$waiting = array();
-		$page = 1;
+		$page    = 1;
 		do {
-			$batch = get_posts( array(
-				'post_type'      => 'any',
-				'post_status'    => 'any',
-				'posts_per_page' => 100,
-				'paged'          => $page++,
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
-				'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set of drafts.
-				'fields'         => 'ids',
-			) );
+			$batch = get_posts(
+				array(
+					'post_type'      => 'any',
+					'post_status'    => 'any',
+					'posts_per_page' => 100,
+					'paged'          => $page++,
+					'orderby'        => 'ID',
+					'order'          => 'ASC',
+					'meta_key'       => self::PENDING_META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- small set of drafts.
+				'fields'             => 'ids',
+				)
+			);
 			array_push( $waiting, ...$batch );
-		} while ( 100 === count( $batch ) );
+			$batch_count = count( $batch );
+		} while ( 100 === $batch_count );
 		foreach ( $waiting as $id ) {
 			$targets = array_map( 'intval', (array) get_post_meta( $id, self::PENDING_META, true ) );
 			if ( ! array_intersect( $targets, $sources ) || Languages::of_post( $id ) !== $lang ) {

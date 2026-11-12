@@ -71,12 +71,26 @@ final class SiteMotion {
 		return array(
 			'cursor'      => Sanitizer::enum( $raw['cursor'] ?? 'off', array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ) ) ?? 'off',
 			'cursorColor' => Sanitizer::color( $raw['cursorColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
-			'cursorSize'  => (int) ( Sanitizer::number( $raw['cursorSize'] ?? 32, array( 'min' => 8, 'max' => 120, 'integer' => true ) ) ?? 32 ),
+			'cursorSize'  => (int) ( Sanitizer::number(
+				$raw['cursorSize'] ?? 32,
+				array(
+					'min'     => 8,
+					'max'     => 120,
+					'integer' => true,
+				)
+			) ?? 32 ),
 			'hideSystem'  => ! empty( $raw['hideSystem'] ),
 			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array( 'off', 'logo', 'spinner', 'bar' ) ) ?? 'off',
 			'loaderColor' => Sanitizer::color( $raw['loaderColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
 			'loaderBg'    => Sanitizer::color( $raw['loaderBg'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
-			'loaderMax'   => (int) ( Sanitizer::number( $raw['loaderMax'] ?? 1500, array( 'min' => 300, 'max' => 5000, 'integer' => true ) ) ?? 1500 ),
+			'loaderMax'   => (int) ( Sanitizer::number(
+				$raw['loaderMax'] ?? 1500,
+				array(
+					'min'     => 300,
+					'max'     => 5000,
+					'integer' => true,
+				)
+			) ?? 1500 ),
 			'loaderOnce'  => ! isset( $raw['loaderOnce'] ) || ! empty( $raw['loaderOnce'] ),
 			'transition'  => Sanitizer::enum( $raw['transition'] ?? 'off', array( 'off', 'fade', 'slide', 'zoom' ) ) ?? 'off',
 		);
@@ -94,11 +108,11 @@ final class SiteMotion {
 				'slide' => '@keyframes neco-vt-out{to{opacity:0;transform:translateY(-24px)}}@keyframes neco-vt-in{from{opacity:0;transform:translateY(24px)}}',
 				'zoom'  => '@keyframes neco-vt-out{to{opacity:0;transform:scale(.98)}}@keyframes neco-vt-in{from{opacity:0;transform:scale(1.02)}}',
 			);
-			$css .= '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}' . $keyframes[ $s['transition'] ]
+			$css      .= '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}' . $keyframes[ $s['transition'] ]
 				. '::view-transition-old(root){animation:neco-vt-out .28s cubic-bezier(.33,1,.68,1) both}::view-transition-new(root){animation:neco-vt-in .36s cubic-bezier(.33,1,.68,1) both}}';
 		}
 		if ( 'off' !== $s['loader'] ) {
-			$css .= '.neco-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:' . $s['loaderBg'] . ';pointer-events:none;transition:opacity .35s ease,visibility .35s}'
+			$css .= '.neco-loader{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:' . $s['loaderBg'] . ';pointer-events:none;transition:opacity .35s ease,visibility .35s}'
 				. '.neco-loader.is-done{opacity:0;visibility:hidden}'
 				. '.neco-loader__spinner{width:42px;height:42px;border:3px solid color-mix(in srgb,' . $s['loaderColor'] . ' 25%,transparent);border-top-color:' . $s['loaderColor'] . ';border-radius:50%;animation:neco-spin .8s linear infinite}'
 				. '.neco-loader__bar{position:absolute;top:0;left:0;height:3px;width:100%;background:' . $s['loaderColor'] . ';transform-origin:left;animation:neco-bar 1.2s ease-in-out infinite}'
@@ -144,7 +158,7 @@ final class SiteMotion {
 		}
 		printf( '<div class="neco-loader" aria-hidden="true">%s</div>', $inner ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		$script = sprintf(
-			'(function(){var l=document.currentScript.previousElementSibling,o=%1$s,k="neco-loaded";if(!l)return;try{if(o&&sessionStorage.getItem(k)){l.remove();return}}catch(e){}var d=false;function done(){if(d)return;d=true;l.classList.add("is-done");try{sessionStorage.setItem(k,"1")}catch(e){}setTimeout(function(){l.remove()},400)}if(matchMedia("(prefers-reduced-motion: reduce)").matches){l.remove();return}document.addEventListener("DOMContentLoaded",done,{once:true});addEventListener("load",done,{once:true});addEventListener("error",done,{once:true});setTimeout(done,%2$d)})();',
+			'(function(){var l=document.currentScript.previousElementSibling,o=%1$s,k="neco-loaded";if(!l)return;try{if(o&&sessionStorage.getItem(k)){l.remove();return}}catch(e){}var d=false;function done(){if(d)return;d=true;l.classList.add("is-done");try{sessionStorage.setItem(k,"1")}catch(e){}setTimeout(function(){l.remove()},400)}if(matchMedia("(prefers-reduced-motion: reduce)").matches){l.remove();return}document.addEventListener("DOMContentLoaded",done,{once:true});addEventListener("load",done,{once:true});addEventListener("error",done,{once:true});setTimeout(done,%2$d);l.style.display="grid"})();',
 			$s['loaderOnce'] ? 'true' : 'false',
 			$s['loaderMax']
 		);

@@ -42,7 +42,7 @@ final class Ads {
 				'map_meta_cap'    => false,
 			)
 		);
-		add_filter( 'map_meta_cap', array( self::class, 'map_meta_cap' ), 10, 2 );
+		add_filter( 'map_meta_cap', array( self::class, 'map_meta_cap' ), 10, 3 );
 	}
 
 	/**
@@ -50,11 +50,13 @@ final class Ads {
 	 *
 	 * @param string[] $caps Primitive caps.
 	 * @param string   $cap  Requested cap.
+	 * @param int      $user_id User being checked.
 	 * @return string[]
 	 */
-	public static function map_meta_cap( array $caps, string $cap ): array {
+	public static function map_meta_cap( array $caps, string $cap, int $user_id ): array {
 		if ( preg_match( '/^(edit|read|delete|publish)_(others_|private_|published_)?neco_ads?$/', $cap ) || 'create_neco_ads' === $cap ) {
-			return array( 'neco_manage_ads' );
+			// Primitive caps are not mapped recursively by WP_User::has_cap().
+			return array_merge( array( 'neco_manage_ads' ), map_meta_cap( 'unfiltered_html', $user_id ) );
 		}
 		return $caps;
 	}
@@ -187,12 +189,15 @@ final class Ads {
 		if ( ! $ad || ! $ad['enabled'] ) {
 			return '';
 		}
+		if ( is_admin() || is_preview() || wp_is_serving_rest_request() ) {
+			return '<div class="neco-ad-slot__placeholder">' . esc_html( $ad['name'] ) . '</div>';
+		}
 		if ( 'adsense' === $ad['type'] ) {
 			if ( '' === $ad['client'] || '' === $ad['slot'] ) {
 				return '';
 			}
 			static $library = array();
-			$code = '';
+			$code           = '';
 			if ( empty( $library[ $ad['client'] ] ) ) {
 				$library[ $ad['client'] ] = true;
 				$code                    .= '<script async src="' . esc_url( 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . $ad['client'] ) . '" crossorigin="anonymous"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- AdSense requires this tag in place.

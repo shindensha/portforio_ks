@@ -40,9 +40,9 @@ $neco_unit   = mb_substr( sanitize_text_field( (string) ( $attributes['unit'] ??
 $neco_svg    = Chart::svg( $neco_data, $neco_type, (int) ( $attributes['height'] ?? 320 ), $neco_colors, ! empty( $attributes['values'] ), $neco_id, $neco_title, $neco_unit );
 $neco_legend = '';
 if ( ! empty( $attributes['legend'] ) ) {
-	$neco_names  = in_array( $neco_type, array( 'pie', 'donut' ), true ) ? $neco_data['labels'] : $neco_data['series'];
+	$neco_names   = in_array( $neco_type, array( 'pie', 'donut' ), true ) ? $neco_data['labels'] : $neco_data['series'];
 	$neco_palette = $neco_colors ? $neco_colors : Chart::COLORS;
-	$neco_legend = '<ul class="neco-chart__legend" aria-hidden="true">';
+	$neco_legend  = '<ul class="neco-chart__legend" aria-hidden="true">';
 	foreach ( $neco_names as $neco_i => $neco_name ) {
 		$neco_legend .= '<li><i style="background:' . esc_attr( $neco_palette[ $neco_i % count( $neco_palette ) ] ) . '"></i>' . esc_html( $neco_name ) . '</li>';
 	}

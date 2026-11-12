@@ -242,7 +242,7 @@ final class Module extends BaseModule {
 	 * @return array<string,mixed>
 	 */
 	public static function guides(): array {
-		$read = static function ( string $name ): array {
+		$read  = static function ( string $name ): array {
 			$file = NECO_DIR . 'data/guides/' . $name . '.json';
 			$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
 			return is_array( $data ) ? $data : array();

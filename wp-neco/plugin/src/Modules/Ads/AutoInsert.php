@@ -146,7 +146,7 @@ final class AutoInsert {
 		$candidates = array();
 		$h2         = 0;
 		foreach ( $blocks as $index => $block ) {
-			$name = (string) ( $block['blockName'] ?? '' );
+			$name  = (string) ( $block['blockName'] ?? '' );
 			$is_h2 = in_array( $name, array( 'core/heading', 'neco/heading' ), true ) && 2 === (int) ( $block['attrs']['level'] ?? 2 );
 			if ( $is_h2 ) {
 				++$h2;
@@ -164,7 +164,7 @@ final class AutoInsert {
 					}
 					break;
 				case 'nth-h2':
-					if ( $is_h2 && $h2 >= $rules['nth'] && 0 === ( $h2 - $rules['nth'] ) % max( 1, $rules['nth'] ) ) {
+					if ( $is_h2 && $h2 === $rules['nth'] ) {
 						$candidates[] = $index;
 					}
 					break;

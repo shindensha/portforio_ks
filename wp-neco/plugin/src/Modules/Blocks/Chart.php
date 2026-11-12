@@ -69,7 +69,7 @@ final class Chart {
 				if ( null !== $found ) {
 					return;
 				}
-				if ( 'neco/table' === ( $block['blockName'] ?? '' ) && $neco_id === ( $block['attrs']['necoId'] ?? '' ) ) {
+				if ( 'neco/table' === ( $block['blockName'] ?? '' ) && ( $block['attrs']['necoId'] ?? '' ) === $neco_id ) {
 					$found = $block['attrs']['data']['cells'] ?? array();
 					return;
 				}
@@ -91,7 +91,7 @@ final class Chart {
 			$rows[] = $row;
 		}
 		if ( preg_match( '/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i', trim( $range ), $m ) ) {
-			$col = static function ( string $letters ): int {
+			$col  = static function ( string $letters ): int {
 				$n = 0;
 				foreach ( str_split( strtoupper( $letters ) ) as $ch ) {
 					$n = $n * 26 + ( ord( $ch ) - 64 );
@@ -177,13 +177,13 @@ final class Chart {
 	 * SVG for a dataset.
 	 *
 	 * @param array{labels:string[],series:string[],values:array<int,array<int,float>>} $data   Dataset.
-	 * @param string                                                                     $type   Chart type.
-	 * @param int                                                                        $height Height.
-	 * @param string[]                                                                   $colors Colours.
-	 * @param bool                                                                       $values Show values.
-	 * @param string                                                                     $id     Unique id for aria.
-	 * @param string                                                                     $title  Title.
-	 * @param string                                                                     $unit   Unit.
+	 * @param string                                                                    $type   Chart type.
+	 * @param int                                                                       $height Height.
+	 * @param string[]                                                                  $colors Colours.
+	 * @param bool                                                                      $values Show values.
+	 * @param string                                                                    $id     Unique id for aria.
+	 * @param string                                                                    $title  Title.
+	 * @param string                                                                    $unit   Unit.
 	 */
 	public static function svg( array $data, string $type, int $height, array $colors, bool $values, string $id, string $title, string $unit ): string {
 		$w      = self::W;
@@ -337,9 +337,9 @@ final class Chart {
 						$svg .= sprintf( '<text x="%1$.1f" y="%2$.1f" class="neco-chart__value">%3$s</text>', $left + $size + 4, $y + $bh / 2 + 4, esc_html( self::fmt( $v ) ) );
 					}
 				} elseif ( $stacked ) {
-					$x    = $left + $band * $l + ( $band - $inner ) / 2;
-					$y    = $top_pad + $ph - $offset - $size;
-					$svg .= sprintf( '<rect x="%1$.1f" y="%2$.1f" width="%3$.1f" height="%4$.1f" fill="%5$s"><title>%6$s</title></rect>', $x, $y, $inner, $size, $color( $s ), $tip );
+					$x       = $left + $band * $l + ( $band - $inner ) / 2;
+					$y       = $top_pad + $ph - $offset - $size;
+					$svg    .= sprintf( '<rect x="%1$.1f" y="%2$.1f" width="%3$.1f" height="%4$.1f" fill="%5$s"><title>%6$s</title></rect>', $x, $y, $inner, $size, $color( $s ), $tip );
 					$offset += $size;
 				} else {
 					$bw   = $inner / $n;
@@ -359,7 +359,7 @@ final class Chart {
 	 * Screen-reader table of the data.
 	 *
 	 * @param array{labels:string[],series:string[],values:array<int,array<int,float>>} $data Dataset.
-	 * @param string                                                                     $unit Unit.
+	 * @param string                                                                    $unit Unit.
 	 */
 	public static function table( array $data, string $unit ): string {
 		$html = '<table class="screen-reader-text"><thead><tr><th scope="col"></th>';
