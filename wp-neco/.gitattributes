@@ -6,3 +6,4 @@
 *.webp binary
 *.wasm binary
 *.woff2 binary
+*.ps1 text eol=crlf
