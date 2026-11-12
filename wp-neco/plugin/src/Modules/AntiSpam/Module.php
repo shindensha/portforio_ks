@@ -26,4 +26,11 @@ final class Module extends BaseModule {
 			( new SettingsScreen() )->hooks();
 		}
 	}
+
+	/**
+	 * Switched off: remove counters, duplicate markers, stored reasons and the cleanup event.
+	 */
+	public function deactivate(): void {
+		Guard::purge_all();
+	}
 }

@@ -33,6 +33,12 @@ foreach ( array( 'neco_log', 'neco_tr_jobs', 'neco_tr_items', 'neco_tr_memory' )
 	$wpdb->query( 'DROP TABLE IF EXISTS `' . $wpdb->prefix . $neco_table . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange -- One-time uninstall of a fixed plugin table; no result is cached.
 }
 
+// Short-lived AntiSpam markers and stored spam reasons (design §11.7).
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- one-time uninstall.
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_neco_dup_' ) . '%', $wpdb->esc_like( '_transient_timeout_neco_dup_' ) . '%' ) );
+delete_metadata( 'comment', 0, '_neco_spam', '', true );
+wp_clear_scheduled_hook( 'neco_antispam_cleanup' );
+
 // User settings of WP-NECO (agreement to send data to an AI provider).
 delete_metadata( 'user', 0, '_neco_assist_consent', '', true );
 

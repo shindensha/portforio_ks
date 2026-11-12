@@ -36,6 +36,11 @@ final class Guard {
 	public const META       = '_neco_spam';
 	public const COUNTER    = 'neco_rl_';
 	public const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+	public const DUPLICATE  = 'neco_dup_';
+
+	/** Retention (design §11.7): sender identifiers at most 24 hours, reasons at most 30 days. */
+	public const COUNTER_TTL = DAY_IN_SECONDS;
+	public const REASON_TTL  = 30 * DAY_IN_SECONDS;
 
 	/**
 	 * Result of the current comment's checks (reasons and score).
@@ -67,6 +72,9 @@ final class Guard {
 		if ( ! wp_next_scheduled( 'neco_antispam_cleanup' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'neco_antispam_cleanup' );
 		}
+		add_filter( 'wp_privacy_personal_data_exporters', array( self::class, 'register_exporter' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( self::class, 'register_eraser' ) );
+		add_action( 'admin_init', array( self::class, 'privacy_policy' ) );
 		if ( is_admin() ) {
 			add_filter( 'manage_edit-comments_columns', array( self::class, 'column' ) );
 			add_action( 'manage_comments_custom_column', array( self::class, 'column_value' ), 10, 2 );
@@ -185,10 +193,192 @@ final class Guard {
 		$current = (int) floor( time() / $s['window'] );
 		$names   = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s LIMIT 5000", $wpdb->esc_like( self::COUNTER ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- cleanup of counters.
 		foreach ( $names as $name ) {
-			if ( preg_match( '/^' . preg_quote( self::COUNTER, '/' ) . '(\d+)_/', $name, $m ) && (int) $m[1] < $current - 1 ) {
+			if ( ! preg_match( '/^' . preg_quote( self::COUNTER, '/' ) . '(\d+)_/', $name, $m ) ) {
+				continue;
+			}
+			// Past windows, and anything older than 24 hours even if the window setting changed.
+			$started = (int) $m[1] * $s['window'];
+			if ( (int) $m[1] < $current - 1 || time() - $started > self::COUNTER_TTL ) {
 				$wpdb->delete( $wpdb->options, array( 'option_name' => $name ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- cleanup of counters.
 			}
 		}
+		self::purge_reasons( false );
+	}
+
+	/**
+	 * Delete stored reasons: only expired ones (30 days), or all of them.
+	 *
+	 * @param bool $all Delete every reason (module stopped / uninstall).
+	 * @return int Deleted rows.
+	 */
+	public static function purge_reasons( bool $all ): int {
+		global $wpdb;
+		if ( $all ) {
+			return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->commentmeta} WHERE meta_key = %s", self::META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- bulk purge.
+		}
+		$deleted = 0;
+		$rows    = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, comment_id, meta_value FROM {$wpdb->commentmeta} WHERE meta_key = %s LIMIT 2000", self::META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- batch of reason rows.
+		foreach ( $rows as $row ) {
+			if ( self::expired( maybe_unserialize( $row->meta_value ), (int) $row->comment_id ) ) {
+				delete_metadata_by_mid( 'comment', (int) $row->meta_id );
+				++$deleted;
+			}
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Whether a stored reason is past its retention (older entries without a time use the
+	 * comment date).
+	 *
+	 * @param mixed $meta       Stored reason.
+	 * @param int   $comment_id Comment id.
+	 */
+	public static function expired( $meta, int $comment_id ): bool {
+		$at = is_array( $meta ) && isset( $meta['at'] ) ? (int) $meta['at'] : 0;
+		if ( ! $at ) {
+			$comment = get_comment( $comment_id );
+			$at      = $comment ? (int) strtotime( $comment->comment_date_gmt . ' UTC' ) : 0;
+		}
+		return ! $at || time() - $at > self::REASON_TTL;
+	}
+
+	/**
+	 * The module is switched off: remove short-term counters, duplicate markers, reasons and
+	 * the cleanup event (design §11.7).
+	 */
+	public static function purge_all(): void {
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( self::COUNTER ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- purge counters.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_' . self::DUPLICATE ) . '%', $wpdb->esc_like( '_transient_timeout_' . self::DUPLICATE ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- purge duplicate markers.
+		self::purge_reasons( true );
+		wp_clear_scheduled_hook( 'neco_antispam_cleanup' );
+		wp_cache_flush_group( 'transient' );
+	}
+
+	/* ------------------------------------------------------------------ Privacy */
+
+	/**
+	 * Personal data exporter registration.
+	 *
+	 * @param array<string,mixed> $exporters Exporters.
+	 * @return array<string,mixed>
+	 */
+	public static function register_exporter( array $exporters ): array {
+		$exporters['wp-neco-antispam'] = array(
+			'exporter_friendly_name' => __( 'WP-NECO スパム判定の理由', 'wp-neco' ),
+			'callback'               => array( self::class, 'export' ),
+		);
+		return $exporters;
+	}
+
+	/**
+	 * Personal data eraser registration.
+	 *
+	 * @param array<string,mixed> $erasers Erasers.
+	 * @return array<string,mixed>
+	 */
+	public static function register_eraser( array $erasers ): array {
+		$erasers['wp-neco-antispam'] = array(
+			'eraser_friendly_name' => __( 'WP-NECO スパム判定の理由', 'wp-neco' ),
+			'callback'             => array( self::class, 'erase' ),
+		);
+		return $erasers;
+	}
+
+	/**
+	 * Comments of an email address (one page).
+	 *
+	 * @param string $email Email.
+	 * @param int    $page  Page.
+	 * @return \WP_Comment[]
+	 */
+	private static function comments_of( string $email, int $page ): array {
+		return get_comments(
+			array(
+				'author_email' => $email,
+				'number'       => 100,
+				'paged'        => max( 1, $page ),
+				'meta_key'     => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- privacy request, bounded.
+				'status'       => 'all',
+			)
+		);
+	}
+
+	/**
+	 * Export the reasons stored for an email's comments.
+	 *
+	 * @param string $email Email.
+	 * @param int    $page  Page.
+	 * @return array{data:array<int,array<string,mixed>>,done:bool}
+	 */
+	public static function export( string $email, int $page = 1 ): array {
+		$items    = array();
+		$comments = self::comments_of( $email, $page );
+		foreach ( $comments as $comment ) {
+			$meta = get_comment_meta( (int) $comment->comment_ID, self::META, true );
+			if ( ! is_array( $meta ) || self::expired( $meta, (int) $comment->comment_ID ) ) {
+				continue;
+			}
+			$items[] = array(
+				'group_id'    => 'wp-neco-antispam',
+				'group_label' => __( 'WP-NECO スパム判定', 'wp-neco' ),
+				'item_id'     => 'neco-spam-' . $comment->comment_ID,
+				'data'        => array(
+					array(
+						'name'  => __( 'コメント', 'wp-neco' ),
+						'value' => (string) $comment->comment_ID,
+					),
+					array(
+						'name'  => __( '点数', 'wp-neco' ),
+						'value' => (string) (int) ( $meta['score'] ?? 0 ),
+					),
+					array(
+						'name'  => __( '理由', 'wp-neco' ),
+						'value' => implode( ', ', array_map( 'strval', (array) ( $meta['reasons'] ?? array() ) ) ),
+					),
+				),
+			);
+		}
+		return array(
+			'data' => $items,
+			'done' => count( $comments ) < 100,
+		);
+	}
+
+	/**
+	 * Erase the reasons stored for an email's comments.
+	 *
+	 * @param string $email Email.
+	 * @param int    $page  Page.
+	 * @return array{items_removed:bool,items_retained:bool,messages:string[],done:bool}
+	 */
+	public static function erase( string $email, int $page = 1 ): array {
+		unset( $page );
+		$removed  = false;
+		$comments = self::comments_of( $email, 1 );
+		foreach ( $comments as $comment ) {
+			$removed = delete_comment_meta( (int) $comment->comment_ID, self::META ) || $removed;
+		}
+		return array(
+			'items_removed'  => $removed,
+			'items_retained' => false,
+			'messages'       => array(),
+			'done'           => count( $comments ) < 100,
+		);
+	}
+
+	/**
+	 * Text for the site's privacy policy guide.
+	 */
+	public static function privacy_policy(): void {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+		wp_add_privacy_policy_content(
+			'WP-NECO スパム対策',
+			'<p>' . esc_html__( 'コメントの送信回数を数えるため、ログイン中の利用者は利用者 ID、ゲストは IP アドレスからサイト固有の方法で作った識別子を、最長24時間保存します（IP アドレスそのものは保存しません）。スパム判定の理由（点数と理由の種類）はコメントにひも付けて最長30日保存し、その後自動で削除します。理由にはコメント本文・IP アドレス・確認用のトークンは含みません。Cloudflare Turnstile を有効にしている場合は、確認のため Cloudflare にトークンを送ります（IP アドレスは送りません）。', 'wp-neco' ) . '</p>'
+		);
 	}
 
 	/**
@@ -349,7 +539,7 @@ final class Guard {
 			$score    += min( 6, $words * 3 );
 			$reasons[] = 'words';
 		}
-		$hash = 'neco_dup_' . md5( mb_strtolower( preg_replace( '/\s+/u', '', $text ) ) );
+		$hash = self::DUPLICATE . md5( mb_strtolower( preg_replace( '/\s+/u', '', $text ) ) );
 		if ( mb_strlen( $text ) >= 8 ) {
 			if ( get_transient( $hash ) ) {
 				$score    += 3;
@@ -403,6 +593,7 @@ final class Guard {
 			array(
 				'score'   => (int) self::$result['score'],
 				'reasons' => self::$result['reasons'],
+				'at'      => time(),
 			)
 		);
 		self::$result = null;
@@ -432,7 +623,8 @@ final class Guard {
 			return;
 		}
 		$meta = get_comment_meta( $comment_id, self::META, true );
-		if ( ! is_array( $meta ) ) {
+		if ( ! is_array( $meta ) || self::expired( $meta, $comment_id ) ) {
+			// Expired reasons are no longer shown (removed by the daily cleanup).
 			echo '—';
 			return;
 		}
