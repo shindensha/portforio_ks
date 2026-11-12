@@ -363,6 +363,11 @@ $ok( 'caps: subscriber has no WP-NECO capability', ! array_filter( array_keys( g
 
 /* ------------------------------------------------------------------ Cleanup */
 
+$navigation_html = do_blocks( '<!-- wp:navigation /-->' );
+$check( 'navigation: page-list fallback is not a direct child UL of another UL', preg_match( '~<ul\b[^>]*>\s*<ul\b~', $navigation_html ), 0 );
+$standalone_list = do_blocks( '<!-- wp:page-list /-->' );
+$ok( 'navigation: standalone page list keeps its UL wrapper', 1 === preg_match( '~^\s*<ul\b~', $standalone_list ) );
+
 wp_delete_post( $post_id, true );
 if ( ! is_wp_error( $subscriber ) ) {
 	require_once ABSPATH . 'wp-admin/includes/user.php';

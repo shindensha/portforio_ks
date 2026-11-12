@@ -45,7 +45,7 @@ final class Module extends BaseModule {
 		remove_action( 'wp_head', 'wp_print_font_faces', 50 );
 		add_action( 'wp_head', array( $this, 'print_font_faces' ), 50 );
 
-		( new FontsScreen( $this->usage ) )->hooks();
+		( new FontsScreen() )->hooks();
 	}
 
 	/** @return array{google:bool} */
