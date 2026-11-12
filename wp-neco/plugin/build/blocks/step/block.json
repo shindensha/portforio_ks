@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/step",
+	"version": "0.1.0",
+	"title": "WP-NECO ステップの項目",
+	"category": "neco",
+	"icon": "editor-ol",
+	"description": "ステップの1つの手順です。",
+	"keywords": [
+		"step",
+		"ステップ"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"parent": [
+		"neco/steps"
+	]
+}

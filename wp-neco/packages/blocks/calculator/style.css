@@ -1,0 +1,101 @@
+/* WP-NECO シミュレーター. */
+.wp-block-neco-calculator {
+	padding: var(--wp--preset--spacing--l, 1.5rem);
+	border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+	border-radius: var(--wp--custom--radius--l, 16px);
+}
+
+.neco-calc__inputs {
+	display: grid;
+	gap: 1rem;
+	margin: 0;
+}
+
+.neco-calc__field {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.neco-calc__field label {
+	font-weight: 600;
+	font-size: 0.9em;
+}
+
+.neco-calc__control {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.neco-calc__control input[type="number"],
+.neco-calc__control select {
+	flex: 1;
+	min-width: 0;
+	padding: 0.55em 0.75em;
+	border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.neco-calc__control input[type="range"] {
+	flex: 1;
+	accent-color: var(--wp--preset--color--accent-1, #0f6b5c);
+}
+
+.neco-calc__value {
+	min-width: 3em;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.neco-calc__outputs {
+	display: grid;
+	gap: 0.5rem;
+	margin: 1.5rem 0 0;
+	padding-top: 1rem;
+	border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.neco-calc__outputs > div {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 1rem;
+}
+
+.neco-calc__outputs dt {
+	font-size: 0.9em;
+}
+
+.neco-calc__outputs dd {
+	margin: 0;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.neco-calc__outputs .is-emphasis dd {
+	color: var(--wp--preset--color--accent-1, #0f6b5c);
+	font-size: 1.75em;
+}
+
+.neco-calc__note {
+	margin: 1rem 0 0;
+	font-size: 0.8em;
+	opacity: 0.75;
+}
+
+.neco-calc__edit-item {
+	display: grid;
+	gap: 8px;
+	padding-bottom: 12px;
+	margin-bottom: 12px;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.neco-calc__edit-row {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 6px;
+}

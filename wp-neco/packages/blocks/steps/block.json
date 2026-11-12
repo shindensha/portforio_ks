@@ -1,0 +1,57 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/steps",
+	"version": "0.1.0",
+	"title": "WP-NECO ステップ",
+	"category": "neco",
+	"icon": "editor-ol",
+	"description": "手順を1つずつ切り替えて表示します。前へ・次へと手順の一覧で移動できます。JavaScript がない環境ではすべての手順を順に表示します。",
+	"keywords": [
+		"steps",
+		"wizard",
+		"stepper",
+		"ステップ",
+		"手順",
+		"ウィザード"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"showNumbers": {
+			"type": "boolean",
+			"default": true
+		},
+		"showProgress": {
+			"type": "boolean",
+			"default": true
+		},
+		"nextLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"prevLabel": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true,
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

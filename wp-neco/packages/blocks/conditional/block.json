@@ -1,0 +1,69 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/conditional",
+	"version": "0.1.0",
+	"title": "WP-NECO 条件付き表示",
+	"category": "neco",
+	"icon": "visibility",
+	"description": "ログイン状態・言語・期間・画面幅などの条件に合うときだけ、中のブロックを表示します。",
+	"keywords": [
+		"conditional",
+		"visibility",
+		"条件",
+		"表示",
+		"ログイン",
+		"期間"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"login": {
+			"type": "string",
+			"enum": [
+				"any",
+				"in",
+				"out"
+			],
+			"default": "any"
+		},
+		"roles": {
+			"type": "array",
+			"default": []
+		},
+		"languages": {
+			"type": "array",
+			"default": []
+		},
+		"from": {
+			"type": "string",
+			"default": ""
+		},
+		"until": {
+			"type": "string",
+			"default": ""
+		},
+		"devices": {
+			"type": "array",
+			"default": [
+				"desktop",
+				"tablet",
+				"mobile"
+			]
+		},
+		"postTypes": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

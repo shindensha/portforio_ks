@@ -1,0 +1,22 @@
+/* WP-NECO パラパラ. */
+.wp-block-neco-frames {
+	margin-inline: auto;
+}
+
+.wp-block-neco-frames .neco-frames__img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.neco-frames__empty {
+	padding: 2rem;
+	border: 1px dashed currentColor;
+	text-align: center;
+	opacity: 0.7;
+}
+
+.neco-frames__count {
+	font-size: 12px;
+	opacity: 0.6;
+}

@@ -1,0 +1,103 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/chart",
+	"version": "0.1.0",
+	"title": "WP-NECO グラフ",
+	"category": "neco",
+	"icon": "chart-bar",
+	"description": "表のデータや入力したデータから、棒・折れ線・円などのグラフを作ります。グラフはサーバーで SVG として作られ、読み上げ用の表も付きます。",
+	"keywords": [
+		"chart",
+		"graph",
+		"bar",
+		"pie",
+		"グラフ",
+		"棒グラフ",
+		"円グラフ"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"source": {
+			"type": "string",
+			"enum": [
+				"manual",
+				"table"
+			],
+			"default": "manual"
+		},
+		"csv": {
+			"type": "string",
+			"default": "項目,2024,2025\n4月,120,150\n5月,90,170\n6月,140,160"
+		},
+		"tableId": {
+			"type": "string",
+			"default": ""
+		},
+		"range": {
+			"type": "string",
+			"default": ""
+		},
+		"type": {
+			"type": "string",
+			"enum": [
+				"bar",
+				"hbar",
+				"stacked",
+				"line",
+				"area",
+				"pie",
+				"donut"
+			],
+			"default": "bar"
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"legend": {
+			"type": "boolean",
+			"default": true
+		},
+		"values": {
+			"type": "boolean",
+			"default": false
+		},
+		"height": {
+			"type": "number",
+			"default": 320
+		},
+		"colors": {
+			"type": "array",
+			"default": []
+		},
+		"unit": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"center",
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId",
+		"postType"
+	]
+}

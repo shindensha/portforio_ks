@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/filter-list",
+	"version": "0.1.0",
+	"title": "WP-NECO 絞り込み一覧",
+	"category": "neco",
+	"icon": "filter",
+	"description": "投稿をカテゴリーやタグのボタンで絞り込み、並べ替え・キーワードで探せる一覧です。",
+	"keywords": [
+		"filter",
+		"list",
+		"posts",
+		"絞り込み",
+		"一覧",
+		"フィルター"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"postType": {
+			"type": "string",
+			"default": "post"
+		},
+		"taxonomy": {
+			"type": "string",
+			"default": "category"
+		},
+		"count": {
+			"type": "number",
+			"default": 24
+		},
+		"columns": {
+			"type": "number",
+			"default": 3
+		},
+		"showImage": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"showExcerpt": {
+			"type": "boolean",
+			"default": true
+		},
+		"search": {
+			"type": "boolean",
+			"default": true
+		},
+		"sort": {
+			"type": "boolean",
+			"default": true
+		},
+		"terms": {
+			"type": "array",
+			"default": []
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true,
+		"color": {
+			"background": true,
+			"text": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

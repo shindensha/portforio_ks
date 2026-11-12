@@ -1,0 +1,85 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/dynamic-field",
+	"version": "0.1.0",
+	"title": "WP-NECO 動的データ",
+	"category": "neco",
+	"icon": "database",
+	"description": "投稿のタイトル・日付・著者・カテゴリー・カスタムフィールドなどを、書式を付けて表示します。",
+	"keywords": [
+		"dynamic",
+		"field",
+		"meta",
+		"動的",
+		"カスタムフィールド",
+		"投稿情報"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"field": {
+			"type": "string",
+			"default": "date"
+		},
+		"metaKey": {
+			"type": "string",
+			"default": ""
+		},
+		"format": {
+			"type": "string",
+			"default": ""
+		},
+		"prefix": {
+			"type": "string",
+			"default": ""
+		},
+		"suffix": {
+			"type": "string",
+			"default": ""
+		},
+		"link": {
+			"type": "boolean",
+			"default": false
+		},
+		"tag": {
+			"type": "string",
+			"enum": [
+				"p",
+				"span",
+				"div",
+				"h2",
+				"h3",
+				"h4"
+			],
+			"default": "p"
+		},
+		"fallback": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId",
+		"postType"
+	]
+}

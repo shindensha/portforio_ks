@@ -1,0 +1,29 @@
+/* WP-NECO 条件付き表示. Screen-width conditions. */
+@media (min-width: 1024px) {
+	.wp-block-neco-conditional.is-hidden-desktop {
+		display: none;
+	}
+}
+
+@media (min-width: 782px) and (max-width: 1023px) {
+	.wp-block-neco-conditional.is-hidden-tablet {
+		display: none;
+	}
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-conditional.is-hidden-mobile {
+		display: none;
+	}
+}
+
+.wp-block-neco-conditional.is-editing {
+	padding: 0.5rem;
+	outline: 1px dashed rgba(217, 122, 58, 0.6);
+}
+
+.neco-cond__label {
+	margin: 0 0 0.5rem;
+	color: #b4561e;
+	font-size: 12px;
+}

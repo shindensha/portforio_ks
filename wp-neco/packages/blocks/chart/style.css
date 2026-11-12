@@ -1,0 +1,73 @@
+/* WP-NECO グラフ. */
+.wp-block-neco-chart {
+	margin-inline: 0;
+}
+
+.neco-chart__title {
+	margin-bottom: 0.5rem;
+	font-weight: 700;
+}
+
+.neco-chart__svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.neco-chart__grid {
+	stroke: currentColor;
+	stroke-opacity: 0.12;
+}
+
+.neco-chart__axis,
+.neco-chart__value {
+	fill: currentColor;
+	font-size: 12px;
+	opacity: 0.75;
+}
+
+.neco-chart__value {
+	opacity: 1;
+	font-weight: 600;
+}
+
+.neco-chart__on {
+	fill: #fff;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.neco-chart__hole {
+	fill: var(--wp--preset--color--base, #fff);
+}
+
+.neco-chart__total {
+	fill: currentColor;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.neco-chart__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875em;
+}
+
+.neco-chart__legend i {
+	display: inline-block;
+	width: 0.8em;
+	height: 0.8em;
+	margin-right: 0.35em;
+	border-radius: 2px;
+	vertical-align: -0.05em;
+}
+
+.neco-chart__empty {
+	padding: 1.5rem;
+	border: 1px dashed currentColor;
+}

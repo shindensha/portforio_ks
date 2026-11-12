@@ -1,0 +1,70 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/frames",
+	"version": "0.1.0",
+	"title": "WP-NECO パラパラ",
+	"category": "neco",
+	"icon": "images-alt2",
+	"description": "連番画像をパラパラ漫画のように再生します（自動・ホバー・スクロール）。動きを減らす設定や読み込み前は最初のコマが静止画で表示されます。",
+	"keywords": [
+		"frames",
+		"sprite",
+		"animation",
+		"パラパラ",
+		"連番",
+		"コマ送り"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"frames": {
+			"type": "array",
+			"default": []
+		},
+		"fps": {
+			"type": "number",
+			"default": 12
+		},
+		"loop": {
+			"type": "boolean",
+			"default": true
+		},
+		"trigger": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"inview",
+				"hover",
+				"scroll"
+			],
+			"default": "inview"
+		},
+		"alt": {
+			"type": "string",
+			"default": ""
+		},
+		"pingPong": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"left",
+			"center",
+			"right",
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

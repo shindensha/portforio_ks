@@ -1,0 +1,62 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/video",
+	"version": "0.1.0",
+	"title": "WP-NECO インタラクティブ動画",
+	"category": "neco",
+	"icon": "video-alt3",
+	"description": "動画の指定した時点に説明やボタンを表示し、必要なら一時停止します。チャプター一覧から移動もできます。",
+	"keywords": [
+		"video",
+		"interactive",
+		"chapters",
+		"動画",
+		"チャプター",
+		"説明"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"src": {
+			"type": "string",
+			"default": ""
+		},
+		"id": {
+			"type": "number",
+			"default": 0
+		},
+		"poster": {
+			"type": "string",
+			"default": ""
+		},
+		"cues": {
+			"type": "array",
+			"default": []
+		},
+		"showChapters": {
+			"type": "boolean",
+			"default": true
+		},
+		"caption": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

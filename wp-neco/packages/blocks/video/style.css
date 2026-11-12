@@ -1,0 +1,128 @@
+/* WP-NECO インタラクティブ動画. */
+.wp-block-neco-video {
+	margin-inline: 0;
+}
+
+.neco-ivideo__stage {
+	position: relative;
+}
+
+.neco-ivideo__stage video {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--wp--custom--radius--m, 8px);
+	background: #000;
+}
+
+.neco-ivideo__layer {
+	position: absolute;
+	inset: auto 1rem 4rem;
+	display: flex;
+	justify-content: flex-start;
+	pointer-events: none;
+}
+
+.neco-ivideo__cue {
+	max-width: min(28rem, 100%);
+	padding: 1rem 1.25rem;
+	border-radius: var(--wp--custom--radius--m, 8px);
+	background: rgba(0, 0, 0, 0.72);
+	color: #fff;
+	pointer-events: auto;
+	animation: neco-cue-in 0.3s ease both;
+}
+
+.neco-ivideo__cue[hidden] {
+	display: none;
+}
+
+.neco-ivideo__cue p {
+	margin: 0.25rem 0 0;
+	font-size: 0.9em;
+}
+
+.neco-ivideo__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.6rem;
+}
+
+.neco-ivideo__actions:empty {
+	display: none;
+}
+
+.neco-ivideo__button,
+.neco-ivideo__resume {
+	padding: 0.4em 1em;
+	border: 0;
+	border-radius: 999px;
+	background: #fff;
+	color: #111;
+	font: inherit;
+	font-size: 0.875em;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.neco-ivideo__chapters {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-ivideo__chapters li {
+	padding: 0.35rem 0;
+	border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.neco-ivideo__chapters button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	text-align: left;
+	cursor: pointer;
+}
+
+.neco-ivideo__chapters button.is-active {
+	color: var(--wp--preset--color--accent-1, #0f6b5c);
+}
+
+.neco-ivideo__time {
+	display: inline-block;
+	min-width: 3.2em;
+	font-variant-numeric: tabular-nums;
+	opacity: 0.7;
+}
+
+.neco-ivideo__chapter-text {
+	display: block;
+	margin-left: 3.4em;
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.neco-ivideo__cue-edit {
+	display: grid;
+	gap: 8px;
+	padding: 8px 0 12px;
+	border-bottom: 1px solid #e0e0e0;
+}
+
+.neco-ivideo__empty {
+	padding: 2rem;
+	border: 1px dashed currentColor;
+	text-align: center;
+}
+
+@keyframes neco-cue-in {
+	from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-ivideo__cue { animation: none; }
+}

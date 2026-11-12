@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/panorama",
+	"version": "0.1.0",
+	"title": "WP-NECO 360度ビューア",
+	"category": "neco",
+	"icon": "visibility",
+	"description": "360度パノラマ写真（正距円筒図法）をドラッグや矢印キーで見回します。WebGL が使えない環境では横に流せる写真として表示します。",
+	"keywords": [
+		"panorama",
+		"360",
+		"vr",
+		"パノラマ",
+		"全天球",
+		"ビューア"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"url": {
+			"type": "string",
+			"default": ""
+		},
+		"id": {
+			"type": "number",
+			"default": 0
+		},
+		"alt": {
+			"type": "string",
+			"default": ""
+		},
+		"height": {
+			"type": "string",
+			"default": "60vh"
+		},
+		"autoRotate": {
+			"type": "boolean",
+			"default": false
+		},
+		"startYaw": {
+			"type": "number",
+			"default": 0
+		},
+		"caption": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

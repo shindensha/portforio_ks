@@ -33,6 +33,7 @@ final class Module extends BaseModule {
 	 */
 	public function register(): void {
 		add_action( 'init', array( $this, 'register_blocks' ) );
+		add_action( 'init', array( PostData::class, 'register_source' ) );
 		add_filter( 'block_categories_all', array( self::class, 'category' ) );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_previews' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
@@ -59,6 +60,33 @@ final class Module extends BaseModule {
 		$asset = require $asset_file;
 		wp_enqueue_script( 'neco-blocks-editor', NECO_URL . 'build/blocks-editor.js', $asset['dependencies'] ?? array(), $asset['version'] ?? NECO_VERSION, true );
 		wp_set_script_translations( 'neco-blocks-editor', 'wp-neco', NECO_DIR . 'languages' );
+		// Data for the M3 blocks' editors (conditional display: languages and roles).
+		$languages = array();
+		if ( function_exists( 'pll_languages_list' ) ) {
+			foreach ( (array) pll_languages_list( array( 'fields' => '' ) ) as $language ) {
+				if ( is_object( $language ) ) {
+					$languages[] = array(
+						'slug' => (string) $language->slug,
+						'name' => (string) $language->name,
+					);
+				}
+			}
+		}
+		$roles = array();
+		foreach ( wp_roles()->roles as $slug => $role ) {
+			$roles[ $slug ] = translate_user_role( (string) $role['name'] );
+		}
+		wp_add_inline_script(
+			'wp-blocks',
+			'window.necoBlocks = ' . wp_json_encode(
+				array(
+					'languages' => $languages,
+					'roles'     => $roles,
+				),
+				JSON_HEX_TAG | JSON_UNESCAPED_UNICODE
+			) . ';',
+			'before'
+		);
 	}
 
 	/**

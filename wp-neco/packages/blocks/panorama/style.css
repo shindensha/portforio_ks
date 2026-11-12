@@ -1,0 +1,87 @@
+/* WP-NECO 360度ビューア. */
+.wp-block-neco-panorama {
+	position: relative;
+	margin-inline: 0;
+}
+
+.neco-pano__view {
+	position: relative;
+	height: var(--neco-pano-h, 60vh);
+	overflow-x: auto;
+	overflow-y: hidden;
+	background: #111;
+	border-radius: var(--wp--custom--radius--m, 8px);
+}
+
+.neco-pano__view > img {
+	display: block;
+	height: 100%;
+	width: auto;
+	max-width: none;
+}
+
+.neco-pano__view:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent-2, #3858e9);
+	outline-offset: 2px;
+}
+
+.wp-block-neco-panorama.is-neco-ready .neco-pano__view {
+	overflow: hidden;
+	touch-action: none;
+}
+
+.wp-block-neco-panorama.is-neco-ready .neco-pano__img {
+	visibility: hidden;
+}
+
+.neco-pano__canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+}
+
+.neco-pano__canvas:active {
+	cursor: grabbing;
+}
+
+.neco-pano__controls {
+	position: absolute;
+	right: 12px;
+	top: 12px;
+	display: flex;
+	gap: 6px;
+}
+
+.neco-pano__controls[hidden] {
+	display: none;
+}
+
+.neco-pano__controls button {
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.55);
+	color: #fff;
+	font-size: 18px;
+	cursor: pointer;
+}
+
+.neco-pano__controls button:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.neco-pano__empty {
+	padding: 2rem;
+	color: #fff;
+	text-align: center;
+}
+
+.neco-pano__caption {
+	margin-top: 0.5em;
+	font-size: 0.875em;
+	opacity: 0.8;
+}

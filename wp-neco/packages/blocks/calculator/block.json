@@ -1,0 +1,87 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/calculator",
+	"version": "0.1.0",
+	"title": "WP-NECO シミュレーター",
+	"category": "neco",
+	"icon": "calculator",
+	"description": "入力した数値に応じて、料金や見積もりなどの結果を計算して表示します（四則演算と関数の式）。",
+	"keywords": [
+		"calculator",
+		"simulator",
+		"estimate",
+		"シミュレーター",
+		"見積もり",
+		"計算"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"inputs": {
+			"type": "array",
+			"default": [
+				{
+					"key": "price",
+					"label": "単価",
+					"type": "number",
+					"default": 1000,
+					"min": 0,
+					"max": 1000000,
+					"step": 100,
+					"suffix": "円"
+				},
+				{
+					"key": "qty",
+					"label": "数量",
+					"type": "range",
+					"default": 3,
+					"min": 1,
+					"max": 20,
+					"step": 1,
+					"suffix": "個"
+				}
+			]
+		},
+		"outputs": {
+			"type": "array",
+			"default": [
+				{
+					"label": "合計（税込）",
+					"formula": "round(price * qty * 1.1)",
+					"decimals": 0,
+					"prefix": "",
+					"suffix": "円",
+					"emphasis": true
+				}
+			]
+		},
+		"note": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"interactivity": true,
+		"color": {
+			"background": true,
+			"text": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

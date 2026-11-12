@@ -1,0 +1,5 @@
+/* WP-NECO 動的データ. */
+.wp-block-neco-dynamic-field.is-field-categories .neco-field__value,
+.wp-block-neco-dynamic-field.is-field-tags .neco-field__value {
+	font-weight: 600;
+}
