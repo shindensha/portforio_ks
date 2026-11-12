@@ -110,6 +110,47 @@ final class Translatable {
 			'neco/slider'         => array( 'label' => 'text' ),
 			'neco/post-cards'     => array( 'emptyText' => 'text' ),
 			'neco/breadcrumbs'    => array( 'homeLabel' => 'text' ),
+			// M3 blocks.
+			'neco/steps'          => array(
+				'nextLabel' => 'text',
+				'prevLabel' => 'text',
+			),
+			'neco/step'           => array( 'title' => 'rich' ),
+			'neco/video'          => array(
+				'caption'            => 'rich',
+				'cues[*].title'      => 'text',
+				'cues[*].text'       => 'text',
+				'cues[*].buttonText' => 'text',
+			),
+			'neco/calculator'     => array(
+				'note'                       => 'rich',
+				'inputs[*].label'            => 'text',
+				'inputs[*].suffix'           => 'text',
+				'inputs[*].options[*].label' => 'text',
+				'outputs[*].label'           => 'text',
+				'outputs[*].prefix'          => 'text',
+				'outputs[*].suffix'          => 'text',
+			),
+			'neco/frames'         => array( 'alt' => 'text' ),
+			'neco/panorama'       => array(
+				'alt'     => 'text',
+				'caption' => 'rich',
+			),
+			// The CSV data of a chart is not translated (labels and numbers share cells);
+			// translate a chart that uses a table by translating the table.
+			'neco/chart'          => array(
+				'title' => 'text',
+				'unit'  => 'text',
+			),
+			'neco/dynamic-field'  => array(
+				'prefix'   => 'text',
+				'suffix'   => 'text',
+				'fallback' => 'text',
+			),
+			// Blocks without own text: declared so they are not reported as skipped.
+			'neco/filter-list'    => array(),
+			'neco/conditional'    => array(),
+			'neco/ad-slot'        => array(),
 		);
 		foreach ( $defaults as $name => $attributes ) {
 			self::register( $name, array( 'attributes' => $attributes ) );
