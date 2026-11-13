@@ -23,3 +23,13 @@
 	height: 100%;
 	margin: 0;
 }
+
+/* Editor background of a slide (drawn as a CSS background). */
+.wp-block-neco-hero-slide .neco-hero-slide__editor-bg {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}

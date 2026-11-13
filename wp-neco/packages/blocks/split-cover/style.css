@@ -87,3 +87,19 @@
 	.wp-block-neco-split-cover.has-mobile-text-center .neco-split__text { text-align: center; }
 	.wp-block-neco-split-cover.has-mobile-text-right .neco-split__text { text-align: right; }
 }
+
+/*
+ * Headings and text share one width with the other cover-type blocks (hero, section):
+ * design studio "見出し・文章の幅" (--wp--custom--block--text-width). Placed by the text
+ * alignment of the block.
+ */
+.wp-block-neco-split-cover .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	max-width: var(--wp--custom--block--text-width, 760px);
+	margin-inline: 0 auto;
+}
+.wp-block-neco-split-cover.has-text-center .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	margin-inline: auto;
+}
+.wp-block-neco-split-cover.has-text-right .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	margin-inline: auto 0;
+}

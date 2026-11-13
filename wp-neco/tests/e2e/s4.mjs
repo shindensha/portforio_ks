@@ -27,7 +27,7 @@ try {
     page.getByText("下書きに保存しました", { exact: true }).waitFor();
   await page.goto(`${BASE}/wp-admin/admin.php?page=neco-design-studio`);
   await page.locator(".neco-brand").waitFor();
-  t.check("studio exposes all design studio fields (S4 + remaining items)", (await api()).fields.length, 89);
+  t.check("studio exposes all design studio fields (S4 + remaining items)", (await api()).fields.length, 90);
   t.check(
     "generated brand palette has no contrast warnings",
     await page.locator(".neco-brand .is-ng").count(),

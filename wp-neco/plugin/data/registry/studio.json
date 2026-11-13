@@ -2794,6 +2794,47 @@
 				]
 			},
 			"since": "0.2.0"
+		},
+		{
+			"id": "studio.layout.textWidth",
+			"label": "見出し・文章の幅（ヒーロー・カバーの中）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"ch"
+			],
+			"min": 320,
+			"max": 1600,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.block.textWidth"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 18,
+				"css": {
+					"var": "--wp--custom--block--text-width"
+				}
+			},
+			"description": "ヒーロー・シェイプカバー・スプリット・ピン止めの中の見出しや文章の最大の幅です。すべて同じ幅にそろいます。",
+			"search": {
+				"synonyms": [
+					"文章の幅",
+					"見出しの幅",
+					"テキスト 幅",
+					"ヒーロー 幅"
+				],
+				"cssNames": [
+					"max-width"
+				]
+			},
+			"since": "0.2.0"
 		}
 	]
 }

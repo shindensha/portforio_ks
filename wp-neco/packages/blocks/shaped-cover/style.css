@@ -135,3 +135,19 @@
 		background-attachment: scroll;
 	}
 }
+
+/*
+ * Headings and text share one width with the other cover-type blocks (hero, section):
+ * design studio "見出し・文章の幅" (--wp--custom--block--text-width). Placed by the text
+ * alignment of the block.
+ */
+.wp-block-neco-shaped-cover .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	max-width: var(--wp--custom--block--text-width, 760px);
+	margin-inline: 0 auto;
+}
+.wp-block-neco-shaped-cover.has-text-center .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	margin-inline: auto;
+}
+.wp-block-neco-shaped-cover.has-text-right .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	margin-inline: auto 0;
+}

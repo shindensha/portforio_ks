@@ -71,7 +71,8 @@ video.neco-hero-slide__media {
 }
 
 .neco-hero-slide__content > * {
-	max-width: 40rem;
+	/* Same text width as the other cover-type blocks (design studio "見出し・文章の幅"). */
+	max-width: var(--wp--custom--block--text-width, 760px);
 }
 
 /* Content position. Explicit classes so the mobile class never matches the PC rules. */

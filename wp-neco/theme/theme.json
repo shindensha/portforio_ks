@@ -315,7 +315,8 @@
 			"block": {
 				"sectionPadY": "clamp(2rem, 1.6rem + 2vw, 3.5rem)",
 				"sectionPadX": "clamp(16px, 4vw, 40px)",
-				"boxPad": "clamp(1rem, 0.85rem + 0.75vw, 1.5rem)"
+				"boxPad": "clamp(1rem, 0.85rem + 0.75vw, 1.5rem)",
+				"textWidth": "760px"
 			},
 			"text": {
 				"inline": "0px"

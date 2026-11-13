@@ -155,6 +155,50 @@ function Media( { attributes }: { attributes: any } ) {
 	return null;
 }
 
+/**
+ * Background in the editor: the image is drawn as a CSS background, so the editor's image
+ * handling (lazy loading, responsive sources, image resets of the canvas) cannot leave a
+ * broken image there. The saved markup (Media) is unchanged.
+ *
+ * @param props
+ * @param props.attributes
+ */
+function EditorMedia( { attributes }: { attributes: any } ) {
+	const show = ( attributes.backgrounds || [] ).filter(
+		( item: any ) => item && item.url
+	);
+	const url =
+		attributes.mediaType !== 'video' && show.length > 1
+			? show[ 0 ].url
+			: attributes.mediaUrl;
+	if ( attributes.mediaType === 'video' && attributes.mediaUrl ) {
+		return <Media attributes={ attributes } />;
+	}
+	if ( ! url ) {
+		return null;
+	}
+	// The editor canvas is a separate document; a relative address would be read against
+	// it, so it is made absolute against the editor screen first.
+	let absolute = String( url );
+	try {
+		absolute = new window.URL( absolute, window.location.href ).href;
+	} catch {
+		// Keep the stored address.
+	}
+	return (
+		<span
+			className="neco-hero-slide__media neco-hero-slide__editor-bg"
+			style={ {
+				backgroundImage: `url(${ JSON.stringify( absolute ) })`,
+				backgroundSize: 'cover',
+				backgroundPosition: 'var(--neco-focal, 50% 50%)',
+				backgroundRepeat: 'no-repeat',
+			} }
+			aria-hidden="true"
+		/>
+	);
+}
+
 function Edit( { attributes, setAttributes }: any ) {
 	const blockProps = useBlockProps( {
 		className: `neco-hero-slide ${ positionClass( attributes ) }`,
@@ -467,7 +511,7 @@ function Edit( { attributes, setAttributes }: any ) {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<Media attributes={ attributes } />
+				<EditorMedia attributes={ attributes } />
 				<span className="neco-hero-slide__overlay" aria-hidden="true" />
 				<div { ...innerBlocksProps } />
 			</div>
