@@ -1113,7 +1113,7 @@
 		},
 		{
 			"id": "studio.layout.contentSize",
-			"label": "本文の幅",
+			"label": "コンテンツの幅（PC）",
 			"group": "studio",
 			"level": "basic",
 			"type": "length",
@@ -1136,7 +1136,12 @@
 				"synonyms": [
 					"本文 幅",
 					"記事の幅",
-					"コンテンツ幅"
+					"コンテンツ幅",
+					"文章の幅",
+					"見出しの幅",
+					"テキスト 幅",
+					"ヒーロー 幅",
+					"ブロックの幅"
 				],
 				"cssNames": [
 					"max-width"
@@ -1144,10 +1149,22 @@
 			},
 			"units": [
 				"px",
+				"vw",
 				"rem"
 			],
-			"min": 480,
-			"max": 1200
+			"min": 320,
+			"max": 2400,
+			"unitRanges": {
+				"vw": [
+					30,
+					100
+				],
+				"rem": [
+					20,
+					150
+				]
+			},
+			"description": "本文・画像や表など通常のブロック・ヒーローやカバーの中の見出しと文章を、すべてこの幅に揃えます。px のほか、画面幅に対する割合（例：85vw）でも指定できます。"
 		},
 		{
 			"id": "studio.layout.wideSize",
@@ -2796,50 +2813,8 @@
 			"since": "0.2.0"
 		},
 		{
-			"id": "studio.layout.textWidth",
-			"label": "見出し・文章の幅（PC・ヒーローやカバーの中）",
-			"group": "studio",
-			"level": "basic",
-			"type": "length",
-			"units": [
-				"px",
-				"vw",
-				"rem",
-				"ch"
-			],
-			"min": 200,
-			"max": 2000,
-			"scopes": [
-				"site"
-			],
-			"storage": {
-				"site": "globalStyles:settings.custom.block.textWidth"
-			},
-			"studio": {
-				"section": "shape",
-				"control": "length",
-				"order": 18,
-				"css": {
-					"var": "--wp--custom--block--text-width"
-				}
-			},
-			"description": "ヒーロー・シェイプカバー・スプリット・ピン止めの中の見出しや文章の最大の幅です。px のほか、画面幅に対する割合（例：85vw）でも指定できます。文字の塊は常にブロックの中央に置かれます。",
-			"search": {
-				"synonyms": [
-					"文章の幅",
-					"見出しの幅",
-					"テキスト 幅",
-					"ヒーロー 幅"
-				],
-				"cssNames": [
-					"max-width"
-				]
-			},
-			"since": "0.2.0"
-		},
-		{
 			"id": "studio.layout.textWidthMobile",
-			"label": "見出し・文章の幅（スマホ）",
+			"label": "コンテンツの幅（スマホ）",
 			"group": "studio",
 			"level": "basic",
 			"type": "length",
@@ -2849,7 +2824,7 @@
 				"rem"
 			],
 			"min": 50,
-			"max": 800,
+			"max": 100,
 			"scopes": [
 				"site"
 			],
@@ -2859,12 +2834,12 @@
 			"studio": {
 				"section": "shape",
 				"control": "length",
-				"order": 19,
+				"order": 10,
 				"css": {
 					"var": "--wp--custom--block--text-width-mobile"
 				}
 			},
-			"description": "スマホ表示での、ヒーローやカバーの中の見出し・文章の幅です。画面幅に対する割合（例：95vw）で指定すると、画面の端からの余白が決まります。",
+			"description": "スマホ表示（画面幅781px以下）での、本文・通常のブロック・ヒーローやカバーの中の文字の幅です。画面幅に対する割合（例：95vw）で指定すると、残りが左右の余白になります。",
 			"search": {
 				"synonyms": [
 					"スマホ 文章の幅",
@@ -2875,7 +2850,17 @@
 					"max-width"
 				]
 			},
-			"since": "0.2.0"
+			"since": "0.2.0",
+			"unitRanges": {
+				"px": [
+					200,
+					800
+				],
+				"rem": [
+					12,
+					50
+				]
+			}
 		}
 	]
 }

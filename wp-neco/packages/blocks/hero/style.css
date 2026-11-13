@@ -17,7 +17,7 @@
 	position: relative;
 	display: flex;
 	min-height: var(--neco-hero-min-height, 70vh);
-	--neco-text-w: var(--wp--custom--block--text-width, 760px);
+	--neco-text-w: var(--wp--style--global--content-size, 760px);
 	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) min(var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px)), max(0px, calc((100vw - var(--neco-text-w)) / 2)));
 	overflow: hidden;
 	color: #fff;
@@ -26,7 +26,6 @@
 
 @media (max-width: 781px) {
 	.neco-hero-slide {
-		--neco-text-w: var(--wp--custom--block--text-width-mobile, 92vw);
 		min-height: var(--neco-hero-min-height-mobile, var(--neco-hero-min-height, 60svh));
 	}
 }

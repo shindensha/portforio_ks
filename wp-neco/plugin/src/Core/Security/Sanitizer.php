@@ -172,7 +172,7 @@ final class Sanitizer {
 			if ( ! in_array( $unit, $units, true ) ) {
 				return null;
 			}
-			$number = self::number( $m[1], $spec );
+			$number = self::number( $m[1], self::unit_limits( $unit, $units, $spec ) );
 			return null === $number ? null : rtrim( rtrim( number_format( (float) $number, 4, '.', '' ), '0' ), '.' ) . $unit;
 		}
 		// Math functions built from numbers, units, operators and var() references only.
@@ -180,6 +180,36 @@ final class Sanitizer {
 			return $value;
 		}
 		return null;
+	}
+
+	/**
+	 * The min/max that apply to a length in the given unit.
+	 *
+	 * A field's min/max are written for its first unit (usually px). Another unit
+	 * uses its own range from "unitRanges" when given; otherwise viewport and
+	 * percent units are kept within 0-100 and rem/em are converted from px, so
+	 * "85vw" is not clamped by a px minimum such as 200.
+	 *
+	 * @param string              $unit  Unit of the value.
+	 * @param string[]            $units Allowed units.
+	 * @param array<string,mixed> $spec  Field constraints.
+	 * @return array<string,mixed>
+	 */
+	private static function unit_limits( string $unit, array $units, array $spec ): array {
+		$ranges = isset( $spec['unitRanges'] ) && is_array( $spec['unitRanges'] ) ? $spec['unitRanges'] : array();
+		if ( isset( $ranges[ $unit ] ) && is_array( $ranges[ $unit ] ) && 2 === count( $ranges[ $unit ] ) ) {
+			$range = array_values( $ranges[ $unit ] );
+			return array_merge( $spec, array( 'min' => $range[0], 'max' => $range[1] ) );
+		}
+		$base = isset( $spec['units'] ) && is_array( $spec['units'] ) && $spec['units'] ? (string) reset( $spec['units'] ) : 'px';
+		if ( $unit === $base ) {
+			return $spec;
+		}
+		unset( $spec['min'], $spec['max'] );
+		if ( in_array( $unit, array( 'vw', 'vh', 'svh', 'dvh', 'lvh', 'vmin', 'vmax', '%' ), true ) ) {
+			return array_merge( $spec, array( 'min' => 0, 'max' => 100 ) );
+		}
+		return $spec;
 	}
 
 	/**

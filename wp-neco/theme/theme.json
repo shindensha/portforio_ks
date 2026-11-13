@@ -316,7 +316,6 @@
 				"sectionPadY": "clamp(2rem, 1.6rem + 2vw, 3.5rem)",
 				"sectionPadX": "clamp(16px, 4vw, 40px)",
 				"boxPad": "clamp(1rem, 0.85rem + 0.75vw, 1.5rem)",
-				"textWidth": "760px",
 				"textWidthMobile": "92vw"
 			},
 			"text": {
@@ -334,8 +333,8 @@
 			"padding": {
 				"top": "0",
 				"bottom": "0",
-				"left": "var(--wp--custom--layout--gutter)",
-				"right": "var(--wp--custom--layout--gutter)"
+				"left": "min(var(--wp--custom--layout--gutter), max(0px, calc((100vw - var(--wp--style--global--content-size)) / 2)))",
+				"right": "min(var(--wp--custom--layout--gutter), max(0px, calc((100vw - var(--wp--style--global--content-size)) / 2)))"
 			}
 		},
 		"typography": {

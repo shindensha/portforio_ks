@@ -16,6 +16,14 @@ add_action(
 	}
 );
 
+// The shared content width (PC / phone). Also loaded inside the editor canvas.
+add_action(
+	'enqueue_block_assets',
+	static function (): void {
+		wp_enqueue_style( 'neco-theme-layout-width', NECO_THEME_URI . '/assets/css/layout-width.css', array(), NECO_THEME_VERSION );
+	}
+);
+
 add_action(
 	'init',
 	static function (): void {

@@ -105,7 +105,7 @@ final class Registry {
 			'group'       => isset( $definition['group'] ) && is_string( $definition['group'] ) ? $definition['group'] : 'general',
 			'level'       => in_array( $definition['level'] ?? '', self::LEVELS, true ) ? $definition['level'] : 'basic',
 			'type'        => $type,
-			'spec'        => array_intersect_key( $definition, array_flip( array( 'units', 'min', 'max', 'options', 'maxLength' ) ) ),
+			'spec'        => array_intersect_key( $definition, array_flip( array( 'units', 'min', 'max', 'unitRanges', 'options', 'maxLength' ) ) ),
 			'default'     => $definition['default'] ?? null,
 			'scopes'      => $scopes,
 			'responsive'  => ! empty( $definition['responsive'] ),

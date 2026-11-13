@@ -146,14 +146,9 @@
  */
 .wp-block-neco-shaped-cover {
 	/* Width of headings and text (design studio "見出し・文章の幅" PC / スマホ). */
-	--neco-text-w: var(--wp--custom--block--text-width, 760px);
+	--neco-text-w: var(--wp--style--global--content-size, 760px);
 	/* Side space: narrower when the text is set wider than the screen allows. */
 	--neco-side: min(var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px)), max(0px, calc((100vw - var(--neco-text-w)) / 2)));
-}
-@media (max-width: 781px) {
-	.wp-block-neco-shaped-cover {
-		--neco-text-w: var(--wp--custom--block--text-width-mobile, 92vw);
-	}
 }
 .wp-block-neco-shaped-cover .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
 	max-width: var(--neco-text-w);
