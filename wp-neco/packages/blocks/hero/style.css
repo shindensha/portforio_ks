@@ -312,3 +312,13 @@ video.neco-hero-slide__media {
 		animation: none;
 	}
 }
+
+.neco-hero-slide > .neco-hero__bg-pause {
+	position: absolute;
+	bottom: 12px;
+	left: 12px;
+	z-index: 3;
+}
+.neco-hero-slide.is-bg-paused .neco-hero-slide__bgshow > .neco-hero-slide__media {
+	animation-play-state: paused;
+}

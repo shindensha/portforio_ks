@@ -89,6 +89,14 @@
 		"rowMin": {
 			"type": "string",
 			"default": "12rem"
+		},
+		"gridDirection": {
+			"type": "string",
+			"enum": [
+				"row",
+				"column"
+			],
+			"default": "row"
 		}
 	},
 	"supports": {

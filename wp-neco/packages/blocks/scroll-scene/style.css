@@ -76,6 +76,11 @@
 	min-height: var(--neco-scene-stage, 100svh);
 }
 
+/* The editor puts backgrounds beside the inner-block stage, inside this frame. */
+.wp-block-neco-scroll-scene.is-editing.has-backgrounds .neco-scene__frame {
+	min-height: var(--neco-scene-stage, 100svh);
+}
+
 .neco-scene__bgs {
 	position: absolute;
 	inset: 0;

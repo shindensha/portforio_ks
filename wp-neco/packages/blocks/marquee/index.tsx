@@ -6,11 +6,15 @@
 import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
 import {
+	BlockControls,
 	InspectorControls,
 	useBlockProps,
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 import {
+	Dropdown,
+	ToolbarButton,
+	ToolbarGroup,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -39,6 +43,30 @@ function props( attributes: any ) {
 	};
 }
 
+function SpeedControl( {
+	value,
+	onChange,
+}: {
+	value: number;
+	onChange: ( speed: number ) => void;
+} ) {
+	return (
+		<RangeControl
+			__nextHasNoMarginBottom
+			__next40pxDefaultSize
+			label={ __( '流れる速度（1周の秒数）', 'wp-neco' ) }
+			help={ __(
+				'小さいほど速く、大きいほどゆっくり流れます。',
+				'wp-neco'
+			) }
+			min={ 4 }
+			max={ 120 }
+			value={ value }
+			onChange={ ( speed?: number ) => onChange( speed ?? 30 ) }
+		/>
+	);
+}
+
 function Edit( { attributes, setAttributes }: any ) {
 	const blockProps = useBlockProps( props( attributes ) );
 	const innerBlocksProps = useInnerBlocksProps(
@@ -55,19 +83,36 @@ function Edit( { attributes, setAttributes }: any ) {
 	);
 	return (
 		<>
+			<BlockControls>
+				<ToolbarGroup>
+					<Dropdown
+						renderToggle={ ( { isOpen, onToggle } ) => (
+							<ToolbarButton
+								onClick={ onToggle }
+								aria-expanded={ isOpen }
+								label={ __( '流れる速度を調整', 'wp-neco' ) }
+							>
+								{ __( '流れる速度', 'wp-neco' ) }
+							</ToolbarButton>
+						) }
+						renderContent={ () => (
+							<div style={ { width: 280, padding: 16 } }>
+								<SpeedControl
+									value={ attributes.speed }
+									onChange={ ( speed ) =>
+										setAttributes( { speed } )
+									}
+								/>
+							</div>
+						) }
+					/>
+				</ToolbarGroup>
+			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'マーキー', 'wp-neco' ) }>
-					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( '1周にかかる秒数', 'wp-neco' ) }
-						help={ __( '大きいほどゆっくり流れます。', 'wp-neco' ) }
-						min={ 4 }
-						max={ 120 }
+					<SpeedControl
 						value={ attributes.speed }
-						onChange={ ( speed?: number ) =>
-							setAttributes( { speed: speed ?? 30 } )
-						}
+						onChange={ ( speed ) => setAttributes( { speed } ) }
 					/>
 					<SelectControl
 						__nextHasNoMarginBottom

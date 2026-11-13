@@ -550,6 +550,26 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 	if ( ! element || ! position ) {
 		return null;
 	}
+	// Preserve the native inserter in empty Groups/containers as well as text lines.
+	// Once a drag has begun, keep its handle mounted until pointer-up.
+	if (
+		! drag.current &&
+		Array.from(
+			element.querySelectorAll( '.block-list-appender button' )
+		).some( ( button ) => {
+			const r = rectOf( button, offset );
+			return (
+				r.width > 0 &&
+				r.height > 0 &&
+				position.x >= r.left - 8 &&
+				position.x <= r.left + r.width + 8 &&
+				position.y >= r.top - 8 &&
+				position.y <= r.top + r.height + 8
+			);
+		} )
+	) {
+		return null;
+	}
 	const stored = storedValue( attributes, spec, device );
 	const own = device === 'base' || stored !== undefined;
 	const label = sprintf(
@@ -804,6 +824,17 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 	if ( isTyping || ! specs.length ) {
 		return null;
 	}
+	const element = blockElement( clientId );
+	// An empty text line belongs to the core inserter. Corner and spacing handles
+	// otherwise cover its + button, even though the font handle is already hidden.
+	if (
+		element?.matches(
+			'[data-type="core/paragraph"], [data-type="core/heading"]'
+		) &&
+		! element.textContent?.replace( /[\u200B-\u200D\uFEFF]/g, '' ).trim()
+	) {
+		return null;
+	}
 	// Keep the handles inside the canvas area so they never cover the toolbars or sidebar.
 	const frameRect = canvas().frame?.getBoundingClientRect();
 	const clip = frameRect
@@ -821,7 +852,7 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 			( device === 'base' || ! spec.baseOnly ) &&
 			! spec.hideOn?.includes( device )
 	);
-	const element = blockElement( clientId );
+
 	const first =
 		element && shown[ 0 ]
 			? handlePosition( element, shown[ 0 ], {

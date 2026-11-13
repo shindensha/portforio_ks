@@ -1,5 +1,7 @@
 # docs
 
+ブロックの操作・表示10項目の修正：[`block-usability-fixes-2026-11-13.md`](block-usability-fixes-2026-11-13.md)。
+
 利用者向けの使い方ガイド：[`user-guide.md`](user-guide.md)。
 
 S3・S4の検査・修正と設計差分：[`s3-s4-audit-2026-11-13.md`](s3-s4-audit-2026-11-13.md)。

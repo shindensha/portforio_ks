@@ -387,13 +387,19 @@ try {
 
 	// Entrance animations (Motion): armed below the fold, played when scrolled into view.
 	const draw = gpage.locator( 'main .wp-block-neco-heading' ).nth( 7 );
-	t.check( 'heading anim: waits below the fold', await draw.evaluate( ( el ) => [ el.classList.contains( 'is-neco-armed' ), getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity ] ), [ true, '0' ] );
+	// Offscreen entrances now wait in place as pending; armed is applied when they play.
+	t.check( 'heading anim: waits below the fold', await draw.evaluate( ( el ) => [
+		el.classList.contains( 'is-neco-pending' ),
+		el.classList.contains( 'is-neco-in' ),
+		getComputedStyle( el ).visibility,
+		el.getBoundingClientRect().top > window.innerHeight,
+	] ), [ true, false, 'hidden', true ] );
 	await draw.scrollIntoViewIfNeeded();
 	await gpage.waitForFunction( () => document.querySelectorAll( 'main .wp-block-neco-heading.is-neco-done' ).length >= 2, null, { timeout: 8000 } );
 	t.check(
 		'heading anim: finished with text and line fully visible',
-		await draw.evaluate( ( el ) => [ getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity, getComputedStyle( el, '::after' ).opacity, getComputedStyle( el, '::after' ).scale ] ),
-		[ '1', '1', 'none' ]
+		await draw.evaluate( ( el ) => [ getComputedStyle( el ).visibility, getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity, getComputedStyle( el, '::after' ).opacity, getComputedStyle( el, '::after' ).scale ] ),
+		[ 'visible', '1', '1', 'none' ]
 	);
 	const chars = gpage.locator( 'main .wp-block-neco-heading' ).nth( 8 );
 	t.check(

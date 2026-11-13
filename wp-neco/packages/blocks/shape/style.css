@@ -19,3 +19,12 @@
 		height: var(--neco-shape-height-mobile, 72px);
 	}
 }
+
+.wp-block-neco-shape.has-spacing {
+	margin-block-start: var(--neco-space-d, 0px);
+}
+@media (max-width: 781px) {
+	.wp-block-neco-shape.has-spacing {
+		margin-block-start: var(--neco-space-m, var(--neco-space-d, 0px));
+	}
+}

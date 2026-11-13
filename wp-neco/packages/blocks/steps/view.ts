@@ -99,6 +99,14 @@ store( 'neco/steps', {
 			}
 			const c = getContext< Context >();
 			c.total = list.length;
+			// Hidden steps do not increment CSS counters. Keep the document index
+			// on each step so choosing step 2 or 3 never renumbers it to 1.
+			list.forEach( ( step, index ) =>
+				step.style.setProperty(
+					'--neco-step-number',
+					`"${ index + 1 }"`
+				)
+			);
 			c.titles = list.map( ( step, index ) => ( {
 				index,
 				title:

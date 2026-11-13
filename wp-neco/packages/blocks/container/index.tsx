@@ -2,8 +2,13 @@
  * WP-NECO コンテナ (neco/container) — F10, design §7.8.1.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { registerBlockType, registerBlockVariation } from '@wordpress/blocks';
 import {
+	createBlock,
+	registerBlockType,
+	registerBlockVariation,
+} from '@wordpress/blocks';
+import {
+	InnerBlocks,
 	InspectorControls,
 	useBlockProps,
 	useInnerBlocksProps,
@@ -17,8 +22,8 @@ import {
 	ToggleControl,
 	Notice,
 } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { dispatch, useSelect } from '@wordpress/data';
+import { useEffect, useState } from '@wordpress/element';
 import { useRefEffect } from '@wordpress/compose';
 import metadata from './block.json';
 import {
@@ -46,8 +51,42 @@ const DEVICE_LABEL: Record< Device, string > = {
 	mobile: 'スマホ',
 };
 
-function Edit( { attributes, setAttributes, isSelected }: any ) {
+function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 	const attrs = attributes as ContainerAttributes;
+	const children = useSelect(
+		( s: any ) => s( 'core/block-editor' ).getBlocks( clientId ),
+		[ clientId ]
+	);
+	const editingMode = useSelect(
+		( s: any ) =>
+			s( 'core/block-editor' ).getBlockEditingMode?.( clientId ),
+		[ clientId ]
+	);
+	useEffect( () => {
+		if ( [ 'disabled', 'contentOnly' ].includes( editingMode ) ) {
+			return;
+		}
+		// Old containers used bare empty Groups, which open another layout picker.
+		// Fill only those empty cells; never replace a cell that already has content.
+		for ( const child of children ) {
+			if (
+				child.name === 'core/group' &&
+				! child.innerBlocks.length &&
+				! child.attributes.layout?.type
+			) {
+				const actions = dispatch( 'core/block-editor' ) as any;
+				actions.updateBlockAttributes( child.clientId, {
+					layout: { type: 'constrained' },
+				} );
+				actions.replaceInnerBlocks(
+					child.clientId,
+					[ createBlock( 'core/paragraph' ) ],
+					false
+				);
+			}
+		}
+	}, [ children, editingMode ] );
+
 	const deviceType = useSelect(
 		( select: any ) =>
 			select( 'core/editor' )?.getDeviceType?.() ?? 'Desktop',
@@ -76,10 +115,29 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 	const blockProps = useBlockProps( { ref, className, style } );
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		template: [
-			[ 'core/group', {} ],
-			[ 'core/group', {} ],
+			[
+				'core/group',
+				{ layout: { type: 'constrained' } },
+				[
+					[
+						'core/paragraph',
+						{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+					],
+				],
+			],
+			[
+				'core/group',
+				{ layout: { type: 'constrained' } },
+				[
+					[
+						'core/paragraph',
+						{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+					],
+				],
+			],
 		],
 		templateLock: false,
+		renderAppender: isSelected ? InnerBlocks.ButtonBlockAppender : false,
 	} );
 
 	const setRatios = ( ratios: number[] | undefined ) => {
@@ -139,6 +197,43 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 						}
 					/>
 					{ attrs.mode === 'grid' && ! attrs.bento && (
+						<SelectControl
+							label={ __( '分割の向き', 'wp-neco' ) }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							value={ attrs.gridDirection || 'row' }
+							options={ [
+								{
+									value: 'row',
+									label: __( '左右に分割', 'wp-neco' ),
+								},
+								{
+									value: 'column',
+									label: __( '上下に分割', 'wp-neco' ),
+								},
+							] }
+							onChange={ ( gridDirection: string ) =>
+								setAttributes( { gridDirection } )
+							}
+						/>
+					) }
+					{ attrs.mode === 'grid' &&
+						! attrs.bento &&
+						attrs.gridDirection === 'column' && (
+							<TextControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __(
+									'上下分割の最小の高さ',
+									'wp-neco'
+								) }
+								value={ attrs.rowMin }
+								onChange={ ( rowMin: string ) =>
+									setAttributes( { rowMin } )
+								}
+							/>
+						) }
+					{ attrs.mode === 'grid' && ! attrs.bento && (
 						<>
 							<Notice
 								status="info"
@@ -157,7 +252,11 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 							<RangeControl
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
-								label={ __( '列の数', 'wp-neco' ) }
+								label={
+									attrs.gridDirection === 'column'
+										? __( '行の数', 'wp-neco' )
+										: __( '列の数', 'wp-neco' )
+								}
 								value={ current.length }
 								min={ 1 }
 								max={ 6 }
@@ -173,7 +272,11 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 							<TextControl
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
-								label={ __( '列の比率', 'wp-neco' ) }
+								label={
+									attrs.gridDirection === 'column'
+										? __( '行の比率', 'wp-neco' )
+										: __( '列の比率', 'wp-neco' )
+								}
 								help={ __(
 									'例：1:2、1:1:1。ブロック上の境目をドラッグしても変えられます。',
 									'wp-neco'
@@ -354,6 +457,7 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 				{ showHandles && (
 					<RatioHandles
 						container={ element }
+						axis={ attrs.gridDirection === 'column' ? 'y' : 'x' }
 						ratios={ current }
 						onPreview={ setPreview }
 						onChange={ ( ratios ) => {
@@ -388,11 +492,71 @@ registerBlockVariation( 'neco/container', {
 	icon: 'grid-view',
 	attributes: { mode: 'grid', bento: 'a' },
 	innerBlocks: [
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
+		[
+			'core/group',
+			{
+				className: 'is-style-neco-card',
+				layout: { type: 'constrained' },
+			},
+			[
+				[
+					'core/paragraph',
+					{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+				],
+			],
+		],
+		[
+			'core/group',
+			{
+				className: 'is-style-neco-card',
+				layout: { type: 'constrained' },
+			},
+			[
+				[
+					'core/paragraph',
+					{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+				],
+			],
+		],
+		[
+			'core/group',
+			{
+				className: 'is-style-neco-card',
+				layout: { type: 'constrained' },
+			},
+			[
+				[
+					'core/paragraph',
+					{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+				],
+			],
+		],
+		[
+			'core/group',
+			{
+				className: 'is-style-neco-card',
+				layout: { type: 'constrained' },
+			},
+			[
+				[
+					'core/paragraph',
+					{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+				],
+			],
+		],
+		[
+			'core/group',
+			{
+				className: 'is-style-neco-card',
+				layout: { type: 'constrained' },
+			},
+			[
+				[
+					'core/paragraph',
+					{ placeholder: __( 'ここに内容を追加', 'wp-neco' ) },
+				],
+			],
+		],
 	],
 	scope: [ 'inserter', 'transform' ],
 	isActive: ( attributes: any ) => Boolean( attributes.bento ),

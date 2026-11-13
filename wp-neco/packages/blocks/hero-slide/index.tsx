@@ -17,7 +17,9 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	ToggleControl,
 } from '@wordpress/components';
+import { useEffect, useState } from '@wordpress/element';
 import metadata from './block.json';
 
 const POSITIONS = [
@@ -162,11 +164,35 @@ function Media( { attributes }: { attributes: any } ) {
  *
  * @param props
  * @param props.attributes
+ * @param props.preview
  */
-function EditorMedia( { attributes }: { attributes: any } ) {
+function EditorMedia( {
+	attributes,
+	preview = false,
+}: {
+	attributes: any;
+	preview?: boolean;
+} ) {
 	const show = ( attributes.backgrounds || [] ).filter(
 		( item: any ) => item && item.url
 	);
+	const [ index, setIndex ] = useState( 0 );
+	const imagesKey = show.map( ( item: any ) => item.url ).join( '\n' );
+	useEffect( () => {
+		setIndex( 0 );
+		if (
+			! preview ||
+			show.length < 2 ||
+			window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+		) {
+			return;
+		}
+		const timer = window.setInterval(
+			() => setIndex( ( current ) => ( current + 1 ) % show.length ),
+			Math.max( 2000, Number( attributes.bgInterval ) || 5000 )
+		);
+		return () => window.clearInterval( timer );
+	}, [ preview, imagesKey, attributes.bgInterval, show.length ] );
 	const url =
 		attributes.mediaType !== 'video' && show.length > 1
 			? show[ 0 ].url
@@ -176,6 +202,28 @@ function EditorMedia( { attributes }: { attributes: any } ) {
 	}
 	if ( ! url ) {
 		return null;
+	}
+	if ( attributes.mediaType !== 'video' && show.length > 1 ) {
+		return (
+			<div className="neco-hero-slide__bgshow" aria-hidden="true">
+				{ show.map( ( item: any, i: number ) => (
+					<span
+						key={ `${ item.url }-${ i }` }
+						className={ `neco-hero-slide__media neco-hero-slide__editor-bg${
+							i === index ? ' is-active' : ''
+						}` }
+						style={ {
+							backgroundImage: `url(${ JSON.stringify(
+								new window.URL( item.url, window.location.href )
+									.href
+							) })`,
+							backgroundSize: 'cover',
+							backgroundPosition: 'var(--neco-focal, 50% 50%)',
+						} }
+					/>
+				) ) }
+			</div>
+		);
 	}
 	// The editor canvas is a separate document; a relative address would be read against
 	// it, so it is made absolute against the editor screen first.
@@ -199,7 +247,13 @@ function EditorMedia( { attributes }: { attributes: any } ) {
 	);
 }
 
-function Edit( { attributes, setAttributes }: any ) {
+function Edit( { attributes, setAttributes, isSelected }: any ) {
+	const [ preview, setPreview ] = useState( false );
+	useEffect( () => {
+		if ( ! isSelected ) {
+			setPreview( false );
+		}
+	}, [ isSelected ] );
 	const blockProps = useBlockProps( {
 		className: `neco-hero-slide ${ positionClass( attributes ) }`,
 		style: slideStyle( attributes ),
@@ -240,6 +294,7 @@ function Edit( { attributes, setAttributes }: any ) {
 							value={ attributes.mediaId }
 							onSelect={ ( media: any ) =>
 								setAttributes( {
+									backgrounds: [],
 									mediaId: media.id,
 									mediaUrl: media.url,
 									mediaType:
@@ -288,16 +343,26 @@ function Edit( { attributes, setAttributes }: any ) {
 							value={ ( attributes.backgrounds || [] ).map(
 								( item: any ) => item.id
 							) }
-							onSelect={ ( media: any[] ) =>
+							onSelect={ ( media: any[] ) => {
+								const images = Array.isArray( media )
+									? media
+									: [];
 								setAttributes( {
-									backgrounds: ( media || [] ).map(
+									backgrounds: images.map(
 										( item: any ) => ( {
 											id: item.id,
 											url: item.url,
 										} )
 									),
-								} )
-							}
+									...( images.length
+										? {
+												mediaType: 'image',
+												mediaId: images[ 0 ].id,
+												mediaUrl: images[ 0 ].url,
+										  }
+										: {} ),
+								} );
+							} }
 							render={ ( { open }: any ) => (
 								<div className="neco-hero-slide__media-control">
 									<Button
@@ -333,6 +398,17 @@ function Edit( { attributes, setAttributes }: any ) {
 							) }
 						/>
 					</MediaUploadCheck>
+					{ ( attributes.backgrounds || [] ).length > 1 && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'編集画面でスライドショーをプレビュー',
+								'wp-neco'
+							) }
+							checked={ preview }
+							onChange={ setPreview }
+						/>
+					) }
 					{ ( attributes.backgrounds || [] ).length > 1 && (
 						<RangeControl
 							__nextHasNoMarginBottom
@@ -511,7 +587,7 @@ function Edit( { attributes, setAttributes }: any ) {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				<EditorMedia attributes={ attributes } />
+				<EditorMedia attributes={ attributes } preview={ preview } />
 				<span className="neco-hero-slide__overlay" aria-hidden="true" />
 				<div { ...innerBlocksProps } />
 			</div>

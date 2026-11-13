@@ -12,8 +12,14 @@ import {
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { SHAPES, boundary, colorCss, type ShapeType } from '../shared/design';
-import { ColorField } from '../shared/controls';
+import {
+	SHAPES,
+	boundary,
+	colorCss,
+	spacingVars,
+	type ShapeType,
+} from '../shared/design';
+import { SpacingControls, ColorField } from '../shared/controls';
 import metadata from './block.json';
 import './style.css';
 
@@ -75,8 +81,17 @@ function Shape( { attributes }: { attributes: any } ) {
 
 function props( attributes: any ) {
 	return {
-		className: attributes.flip ? 'is-flipped' : undefined,
+		className:
+			[
+				attributes.flip ? 'is-flipped' : '',
+				Object.keys( spacingVars( attributes.spacing ) ).length
+					? 'has-spacing'
+					: '',
+			]
+				.filter( Boolean )
+				.join( ' ' ) || undefined,
 		style: {
+			...spacingVars( attributes.spacing ),
 			'--neco-shape-height': `${ attributes.height }px`,
 			'--neco-shape-height-mobile': `${
 				attributes.mobileHeight || Math.round( attributes.height * 0.6 )
@@ -92,6 +107,10 @@ function Edit( { attributes, setAttributes }: any ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'シェイプ', 'wp-neco' ) }>
+					<SpacingControls
+						value={ attributes.spacing }
+						onChange={ ( spacing ) => setAttributes( { spacing } ) }
+					/>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

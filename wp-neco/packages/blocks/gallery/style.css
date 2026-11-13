@@ -1,11 +1,19 @@
 /* WP-NECO ギャラリー */
 @import "../shared/lightbox.css";
 
+/* Core also uses is-layout-grid on wrappers. Our layout belongs to the list. */
+.wp-block-neco-gallery {
+	display: block;
+	min-width: 0;
+}
+
 .wp-block-neco-gallery .neco-gallery__list {
 	--cols: var(--neco-gallery-columns, 3);
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	width: 100%;
+	box-sizing: border-box;
 	gap: var(--neco-gallery-gap, 0.75rem);
 }
 
@@ -13,6 +21,11 @@
 	.wp-block-neco-gallery .neco-gallery__list {
 		--cols: var(--neco-gallery-columns-mobile, 2);
 	}
+}
+
+.wp-block-neco-gallery .neco-gallery__item {
+	margin: 0;
+	min-width: 0;
 }
 
 .wp-block-neco-gallery .neco-gallery__figure {
@@ -42,6 +55,7 @@
 
 /* Masonry: CSS columns keep the reading order top to bottom per column. */
 .wp-block-neco-gallery.is-layout-masonry .neco-gallery__list {
+	display: block;
 	columns: var(--cols);
 	column-gap: var(--neco-gallery-gap, 0.75rem);
 }
@@ -53,11 +67,13 @@
 
 .wp-block-neco-gallery.is-layout-grid .neco-gallery__list {
 	display: grid;
+	grid-auto-flow: row;
 	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 }
 
 .wp-block-neco-gallery.is-layout-slider .neco-gallery__list {
 	display: grid;
+	grid-template-columns: none;
 	grid-auto-flow: column;
 	grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--neco-gallery-gap, 0.75rem)) / var(--cols));
 	overflow-x: auto;

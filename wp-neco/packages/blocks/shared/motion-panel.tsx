@@ -4,12 +4,14 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
+	Button,
 	Notice,
 	PanelBody,
 	RangeControl,
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
 import { getFx, motionActive, setFx } from './fx';
 
 export function MotionPanel( {
@@ -17,6 +19,10 @@ export function MotionPanel( {
 	setAttributes,
 	blurReveal = true,
 }: any ) {
+	const clientId = useSelect(
+		( s: any ) => s( 'core/block-editor' ).getSelectedBlockClientId(),
+		[]
+	);
 	if ( ! motionActive() ) {
 		return (
 			<PanelBody title={ __( '動き', 'wp-neco' ) } initialOpen={ false }>
@@ -114,6 +120,25 @@ export function MotionPanel( {
 					)
 				}
 			/>
+			{ bg && (
+				<Button
+					variant="secondary"
+					onClick={ () =>
+						window.dispatchEvent(
+							new window.CustomEvent( 'neco:preview-bg', {
+								detail: {
+									clientId,
+									strength: Number(
+										bg.params?.strength ?? 25
+									),
+								},
+							} )
+						)
+					}
+				>
+					{ __( '背景パララックスを再生', 'wp-neco' ) }
+				</Button>
+			) }
 			{ bg && (
 				<RangeControl
 					__nextHasNoMarginBottom

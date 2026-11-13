@@ -14,6 +14,7 @@ function canvasElement( clientId: string ): HTMLElement | null {
 }
 
 const timers = new Map< string, number >();
+const backgroundPreviews = new Map< string, () => void >();
 
 export function previewReveal( clientId: string, totalMs: number ): void {
 	const el = canvasElement( clientId );
@@ -47,6 +48,60 @@ export function previewLoop( clientId: string, on: boolean ): void {
 	const el = canvasElement( clientId );
 	el?.classList.toggle( 'is-neco-visible', on );
 }
+
+/**
+ * One requested preview of the same background travel used on the public page.
+ * @param clientId
+ * @param strength
+ */
+export function previewBackground( clientId: string, strength = 25 ): void {
+	const el = canvasElement( clientId );
+	if (
+		! el ||
+		window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+	) {
+		return;
+	}
+	backgroundPreviews.get( clientId )?.();
+	const previous = el.style.getPropertyValue( '--neco-bgpx-y' );
+	let frame = 0;
+	const stop = () => {
+		window.cancelAnimationFrame( frame );
+		if ( previous ) {
+			el.style.setProperty( '--neco-bgpx-y', previous );
+		} else {
+			el.style.removeProperty( '--neco-bgpx-y' );
+		}
+		backgroundPreviews.delete( clientId );
+	};
+	backgroundPreviews.set( clientId, stop );
+	const start = window.performance.now();
+	const travel =
+		( el.getBoundingClientRect().height *
+			0.12 *
+			( Number.isFinite( strength ) ? strength : 25 ) ) /
+		100;
+	const loop = ( now: number ) => {
+		const p = Math.min( 1, ( now - start ) / 1800 );
+		if ( ! el.isConnected || p === 1 ) {
+			stop();
+			return;
+		}
+		el.style.setProperty(
+			'--neco-bgpx-y',
+			`${ Math.sin( p * Math.PI * 2 ) * travel }px`
+		);
+		frame = window.requestAnimationFrame( loop );
+	};
+	frame = window.requestAnimationFrame( loop );
+}
+
+window.addEventListener( 'neco:preview-bg', ( event ) => {
+	const id = ( event as CustomEvent ).detail?.clientId;
+	if ( typeof id === 'string' ) {
+		previewBackground( id, ( event as CustomEvent ).detail?.strength );
+	}
+} );
 
 /* ---------------------------------------------------------------- candidate preview */
 

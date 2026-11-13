@@ -224,6 +224,17 @@
 	will-change: translate;
 }
 
+/* Split cover and image/text box use a clipped media column, not a full background. */
+.neco-sc-bgpx > .neco-cover__media {
+	overflow: hidden;
+}
+
+.neco-sc-bgpx > .neco-cover__media > img {
+	translate: 0 var(--neco-bgpx-y, 0px);
+	scale: 1.25;
+	will-change: translate;
+}
+
 /* Background blur and text, driven by scroll (runtime writes --neco-sr-p, 0 → 1). Before the
    runtime runs the text stays visible. */
 .neco-sc-blur-reveal.is-neco-sr > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
@@ -334,7 +345,8 @@
 		--neco-px-o: 1 !important;
 	}
 
-	.neco-sc-bgpx > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
+	.neco-sc-bgpx > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg),
+	.neco-sc-bgpx > .neco-cover__media > img {
 		translate: none;
 		scale: none;
 	}

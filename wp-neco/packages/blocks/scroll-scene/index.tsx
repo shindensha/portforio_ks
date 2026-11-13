@@ -24,7 +24,16 @@ import './style.css';
 
 function Edit( { attributes: a, setAttributes }: any ) {
 	const blockProps = useBlockProps( {
-		className: `is-editing${ a.stack ? ' is-stacked' : '' }`,
+		className: `is-editing${ a.stack ? ' is-stacked' : '' }${
+			a.backgrounds?.length ? ' has-backgrounds' : ''
+		}`,
+		style: {
+			'--neco-scene-stage': /^\d+(\.\d+)?(px|vh|svh|dvh|lvh|rem|%)$/.test(
+				a.stageHeight
+			)
+				? a.stageHeight
+				: '100svh',
+		} as Record< string, string >,
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'neco-scene__stage' },
