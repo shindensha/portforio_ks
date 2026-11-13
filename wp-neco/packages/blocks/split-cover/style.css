@@ -89,17 +89,21 @@
 }
 
 /*
- * Headings and text share one width with the other cover-type blocks (hero, section):
- * design studio "見出し・文章の幅" (--wp--custom--block--text-width). Placed by the text
- * alignment of the block.
+ * Headings and text share one width with the other cover-type blocks: design studio
+ * "見出し・文章の幅" (PC / スマホ; px or a share of the screen such as 85vw). The text column
+ * always sits in the middle of the block, so left-aligned text is not pushed to one side;
+ * the text alignment applies inside it.
  */
+.wp-block-neco-split-cover {
+	/* Width of headings and text (design studio "見出し・文章の幅" PC / スマホ). */
+	--neco-text-w: var(--wp--custom--block--text-width, 760px);
+}
+@media (max-width: 781px) {
+	.wp-block-neco-split-cover {
+		--neco-text-w: var(--wp--custom--block--text-width-mobile, 92vw);
+	}
+}
 .wp-block-neco-split-cover .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
-	max-width: var(--wp--custom--block--text-width, 760px);
-	margin-inline: 0 auto;
-}
-.wp-block-neco-split-cover.has-text-center .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	max-width: var(--neco-text-w);
 	margin-inline: auto;
-}
-.wp-block-neco-split-cover.has-text-right .neco-split__text > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
-	margin-inline: auto 0;
 }

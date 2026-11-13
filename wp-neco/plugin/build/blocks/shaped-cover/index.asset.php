@@ -7,5 +7,5 @@
 		'wp-compose',
 		'wp-i18n'
 	),
-	'version' => 'd15851e043e3d2182980'
+	'version' => 'e67329a3529c7c0af219'
 );

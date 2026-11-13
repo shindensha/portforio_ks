@@ -61,11 +61,13 @@
 	width: 100%;
 	max-width: var(--neco-cover-width, 1200px);
 	margin-inline: auto;
-	padding-inline: var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
+	/* Narrower side space when the text is set wider than the screen allows. */
+	padding-inline: var(--neco-side);
 }
 
 .wp-block-neco-shaped-cover.is-text-only > .neco-cover__inner {
 	grid-template-columns: minmax(0, 1fr);
+	max-width: max(var(--neco-cover-width, 1200px), calc(var(--neco-text-w) + var(--neco-side) * 2));
 }
 
 .wp-block-neco-shaped-cover.is-image-right .neco-cover__media {
@@ -137,17 +139,23 @@
 }
 
 /*
- * Headings and text share one width with the other cover-type blocks (hero, section):
- * design studio "見出し・文章の幅" (--wp--custom--block--text-width). Placed by the text
- * alignment of the block.
+ * Headings and text share one width with the other cover-type blocks: design studio
+ * "見出し・文章の幅" (PC / スマホ; px or a share of the screen such as 85vw). The text column
+ * always sits in the middle of the block, so left-aligned text is not pushed to one side;
+ * the text alignment applies inside it.
  */
+.wp-block-neco-shaped-cover {
+	/* Width of headings and text (design studio "見出し・文章の幅" PC / スマホ). */
+	--neco-text-w: var(--wp--custom--block--text-width, 760px);
+	/* Side space: narrower when the text is set wider than the screen allows. */
+	--neco-side: min(var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px)), max(0px, calc((100vw - var(--neco-text-w)) / 2)));
+}
+@media (max-width: 781px) {
+	.wp-block-neco-shaped-cover {
+		--neco-text-w: var(--wp--custom--block--text-width-mobile, 92vw);
+	}
+}
 .wp-block-neco-shaped-cover .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
-	max-width: var(--wp--custom--block--text-width, 760px);
-	margin-inline: 0 auto;
-}
-.wp-block-neco-shaped-cover.has-text-center .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
+	max-width: var(--neco-text-w);
 	margin-inline: auto;
-}
-.wp-block-neco-shaped-cover.has-text-right .neco-cover__content > :is(h1, h2, h3, h4, h5, h6, p, ul, ol, .wp-block-heading, .wp-block-buttons, .wp-block-neco-heading, .wp-block-quote) {
-	margin-inline: auto 0;
 }

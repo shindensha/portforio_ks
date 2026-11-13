@@ -17,7 +17,8 @@
 	position: relative;
 	display: flex;
 	min-height: var(--neco-hero-min-height, 70vh);
-	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
+	--neco-text-w: var(--wp--custom--block--text-width, 760px);
+	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) min(var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px)), max(0px, calc((100vw - var(--neco-text-w)) / 2)));
 	overflow: hidden;
 	color: #fff;
 	isolation: isolate;
@@ -25,6 +26,7 @@
 
 @media (max-width: 781px) {
 	.neco-hero-slide {
+		--neco-text-w: var(--wp--custom--block--text-width-mobile, 92vw);
 		min-height: var(--neco-hero-min-height-mobile, var(--neco-hero-min-height, 60svh));
 	}
 }
@@ -66,13 +68,13 @@ video.neco-hero-slide__media {
 	position: relative;
 	z-index: 2;
 	width: 100%;
-	max-width: var(--wp--style--global--wide-size, 1200px);
+	max-width: max(var(--wp--style--global--wide-size, 1200px), var(--neco-text-w));
 	margin-inline: auto;
 }
 
 .neco-hero-slide__content > * {
 	/* Same text width as the other cover-type blocks (design studio "見出し・文章の幅"). */
-	max-width: var(--wp--custom--block--text-width, 760px);
+	max-width: var(--neco-text-w);
 }
 
 /* Content position. Explicit classes so the mobile class never matches the PC rules. */
