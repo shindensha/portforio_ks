@@ -17,7 +17,7 @@
 	position: relative;
 	display: flex;
 	min-height: var(--neco-hero-min-height, 70vh);
-	padding: var(--wp--preset--spacing--xl) var(--wp--custom--layout--gutter, 24px);
+	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
 	overflow: hidden;
 	color: #fff;
 	isolation: isolate;
@@ -33,7 +33,9 @@
 .neco-hero-slide__media {
 	position: absolute;
 	inset: 0;
-	z-index: -2;
+	/* Layers inside the slide: media 0, overlay 1, content 2 (no negative z-index, which
+	   the editor canvas can paint under the page background). */
+	z-index: 0;
 	width: 100%;
 	height: 100%;
 }
@@ -54,13 +56,15 @@ video.neco-hero-slide__media {
 .neco-hero-slide__overlay {
 	position: absolute;
 	inset: 0;
-	z-index: -1;
+	z-index: 1;
 	background: var(--neco-overlay-color, #000);
 	opacity: var(--neco-overlay-opacity, 0.35);
 	pointer-events: none;
 }
 
 .neco-hero-slide__content {
+	position: relative;
+	z-index: 2;
 	width: 100%;
 	max-width: var(--wp--style--global--wide-size, 1200px);
 	margin-inline: auto;
@@ -272,4 +276,37 @@ video.neco-hero-slide__media {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* ---------- Background slideshow inside one slide ---------- */
+
+.neco-hero-slide__bgshow {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+}
+
+.neco-hero-slide__bgshow .neco-hero-slide__media {
+	opacity: 0;
+	transition: opacity 1.2s ease;
+}
+
+.neco-hero-slide__bgshow .neco-hero-slide__media.is-active {
+	opacity: 1;
+	animation: neco-hero-bg-zoom calc(var(--neco-bg-interval, 5000ms) + 1200ms) linear both;
+}
+
+@keyframes neco-hero-bg-zoom {
+	from { scale: 1; }
+	to { scale: 1.06; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-hero-slide__bgshow .neco-hero-slide__media {
+		transition: none;
+	}
+	.neco-hero-slide__bgshow .neco-hero-slide__media.is-active {
+		animation: none;
+	}
 }

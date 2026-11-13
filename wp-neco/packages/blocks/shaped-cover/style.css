@@ -61,7 +61,7 @@
 	width: 100%;
 	max-width: var(--neco-cover-width, 1200px);
 	margin-inline: auto;
-	padding-inline: var(--wp--style--root--padding-right, 24px);
+	padding-inline: var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
 }
 
 .wp-block-neco-shaped-cover.is-text-only > .neco-cover__inner {

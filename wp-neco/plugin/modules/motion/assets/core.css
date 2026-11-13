@@ -343,3 +343,9 @@
 		transition: none;
 	}
 }
+
+/* Waiting for the viewport (runtime): hidden at the resting place, so the visibility check
+   sees the real position. The starting state is applied just before it plays. */
+.neco-rv.is-neco-pending:not(.is-neco-in) {
+	visibility: hidden;
+}

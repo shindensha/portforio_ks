@@ -75,7 +75,7 @@
 }
 
 .neco-pano__empty {
-	padding: 2rem;
+	padding: var(--wp--custom--block--box-pad, 1.5rem);
 	color: #fff;
 	text-align: center;
 }

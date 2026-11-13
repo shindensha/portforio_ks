@@ -79,3 +79,12 @@
 :where(table) {
 	font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Left and right space of text blocks (design studio "文字ブロックの左右の余白"): paragraphs,
+ * headings, lists and quotes placed in the content area or in a group, all at once.
+ * Default 0 (the content width and the screen's side space still apply).
+ */
+:where(.is-layout-constrained, .is-layout-flow) > :is(p, h1, h2, h3, h4, h5, h6, ul, ol, .wp-block-quote, .wp-block-neco-heading) {
+	padding-inline: var(--wp--custom--text--inline, 0px);
+}

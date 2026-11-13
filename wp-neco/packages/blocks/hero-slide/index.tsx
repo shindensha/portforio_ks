@@ -75,7 +75,49 @@ function positionClass( attributes: any ): string {
 	return base + mobile;
 }
 
+/**
+ * Background slideshow: several images that cross-fade behind the slide's content.
+ * @param root0
+ * @param root0.attributes
+ */
+function BackgroundShow( { attributes }: { attributes: any } ) {
+	const list: Array< { id?: number; url: string } > = (
+		attributes.backgrounds || []
+	).filter( ( item: any ) => item && item.url );
+	return (
+		<div
+			className="neco-hero-slide__bgshow"
+			data-neco-interval={ attributes.bgInterval || 5000 }
+			style={
+				{
+					'--neco-bg-interval': `${
+						attributes.bgInterval || 5000
+					}ms`,
+				} as any
+			}
+			aria-hidden="true"
+		>
+			{ list.map( ( item, i ) => (
+				<img
+					key={ `${ item.url }-${ i }` }
+					className={ `neco-hero-slide__media${
+						i === 0 ? ' is-active' : ''
+					}${ item.id ? ` wp-image-${ item.id }` : '' }` }
+					src={ item.url }
+					alt=""
+				/>
+			) ) }
+		</div>
+	);
+}
+
 function Media( { attributes }: { attributes: any } ) {
+	if (
+		attributes.mediaType !== 'video' &&
+		( attributes.backgrounds || [] ).length > 1
+	) {
+		return <BackgroundShow attributes={ attributes } />;
+	}
 	if ( attributes.mediaType === 'video' && attributes.mediaUrl ) {
 		return (
 			<video
@@ -194,6 +236,84 @@ function Edit( { attributes, setAttributes }: any ) {
 							) }
 						/>
 					</MediaUploadCheck>
+					<MediaUploadCheck>
+						<MediaUpload
+							allowedTypes={ [ 'image' ] }
+							multiple
+							gallery
+							value={ ( attributes.backgrounds || [] ).map(
+								( item: any ) => item.id
+							) }
+							onSelect={ ( media: any[] ) =>
+								setAttributes( {
+									backgrounds: ( media || [] ).map(
+										( item: any ) => ( {
+											id: item.id,
+											url: item.url,
+										} )
+									),
+								} )
+							}
+							render={ ( { open }: any ) => (
+								<div className="neco-hero-slide__media-control">
+									<Button
+										variant="secondary"
+										onClick={ open }
+									>
+										{ ( attributes.backgrounds || [] )
+											.length > 1
+											? __(
+													'スライドショーの画像を変更',
+													'wp-neco'
+											  )
+											: __(
+													'複数の画像で背景をスライドショーにする',
+													'wp-neco'
+											  ) }
+									</Button>
+									{ ( attributes.backgrounds || [] ).length >
+										0 && (
+										<Button
+											variant="link"
+											isDestructive
+											onClick={ () =>
+												setAttributes( {
+													backgrounds: [],
+												} )
+											}
+										>
+											{ __( '外す', 'wp-neco' ) }
+										</Button>
+									) }
+								</div>
+							) }
+						/>
+					</MediaUploadCheck>
+					{ ( attributes.backgrounds || [] ).length > 1 && (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'画像を切り替える間隔（秒）',
+								'wp-neco'
+							) }
+							help={ __(
+								'2枚以上選ぶと、文字はそのままで背景だけが順に切り替わります（ゆっくり拡大しながらフェード）。動きを減らす設定の閲覧者には1枚目だけを表示します。',
+								'wp-neco'
+							) }
+							value={ ( attributes.bgInterval || 5000 ) / 1000 }
+							min={ 2 }
+							max={ 20 }
+							step={ 0.5 }
+							onChange={ ( seconds?: number ) =>
+								setAttributes( {
+									bgInterval: Math.round(
+										( seconds || 5 ) * 1000
+									),
+								} )
+							}
+						/>
+					) }
 					{ attributes.mediaType === 'image' &&
 						attributes.mediaUrl && (
 							<FocalPointPicker

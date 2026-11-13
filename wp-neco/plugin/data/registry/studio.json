@@ -2635,6 +2635,165 @@
 				"cssNames": []
 			},
 			"since": "0.2.0"
+		},
+		{
+			"id": "studio.layout.sectionPadY",
+			"label": "セクションの上下の余白",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"vh"
+			],
+			"min": 0,
+			"max": 320,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.block.sectionPadY"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 14,
+				"css": {
+					"var": "--wp--custom--block--section-pad-y"
+				}
+			},
+			"description": "セクション・ヒーロー・カバー・ピン止め・スプリットなど、区画のブロックの上下の内側の余白です。",
+			"search": {
+				"synonyms": [
+					"セクション 余白",
+					"上下の余白",
+					"区画 余白"
+				],
+				"cssNames": [
+					"padding"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.layout.sectionPadX",
+			"label": "セクションの左右の余白",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"vw"
+			],
+			"min": 0,
+			"max": 200,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.block.sectionPadX"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 15,
+				"css": {
+					"var": "--wp--custom--block--section-pad-x"
+				}
+			},
+			"description": "区画のブロックの左右の内側の余白です。",
+			"search": {
+				"synonyms": [
+					"セクション 左右",
+					"左右の余白"
+				],
+				"cssNames": [
+					"padding"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.layout.boxPad",
+			"label": "箱の内側の余白",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem"
+			],
+			"min": 0,
+			"max": 160,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.block.boxPad"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 16,
+				"css": {
+					"var": "--wp--custom--block--box-pad"
+				}
+			},
+			"description": "カード・比較表・シミュレーター・投稿カード・画像＋文章ボックスなど、箱型のブロックの内側の余白です。",
+			"search": {
+				"synonyms": [
+					"カード 余白",
+					"箱 余白",
+					"パディング"
+				],
+				"cssNames": [
+					"padding"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.layout.textInline",
+			"label": "文字ブロックの左右の余白",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"units": [
+				"px",
+				"rem",
+				"em",
+				"vw"
+			],
+			"min": 0,
+			"max": 200,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.text.inline"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "length",
+				"order": 17,
+				"css": {
+					"var": "--wp--custom--text--inline"
+				}
+			},
+			"description": "本文やグループの中の段落・見出し・リスト・引用の左右に、まとめて余白を付けます。",
+			"search": {
+				"synonyms": [
+					"文字 左右 余白",
+					"段落 左右",
+					"テキスト 余白"
+				],
+				"cssNames": [
+					"padding"
+				]
+			},
+			"since": "0.2.0"
 		}
 	]
 }

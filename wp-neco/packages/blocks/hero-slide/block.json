@@ -62,6 +62,14 @@
 		"mobileContentPosition": {
 			"type": "string",
 			"default": ""
+		},
+		"backgrounds": {
+			"type": "array",
+			"default": []
+		},
+		"bgInterval": {
+			"type": "number",
+			"default": 5000
 		}
 	},
 	"supports": {

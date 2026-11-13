@@ -49,7 +49,7 @@
 	width: 100%;
 	max-width: var(--neco-pinned-width, 960px);
 	margin-inline: auto;
-	padding: 64px var(--wp--style--root--padding-right, 24px);
+	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
 	will-change: transform, opacity;
 }
 

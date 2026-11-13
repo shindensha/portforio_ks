@@ -403,6 +403,18 @@ export function BrandKit( { data, valueOf, applyMany }: Props ) {
 						applyMany( {
 							'studio.layout.blockGap': `var:preset|spacing|${ row[ 0 ] }`,
 							'studio.layout.gutter': row[ 1 ],
+							'studio.layout.sectionPadY': [
+								'2rem',
+								'3rem',
+								'4rem',
+								'5.5rem',
+							][ step ?? 1 ],
+							'studio.layout.boxPad': [
+								'1rem',
+								'1.5rem',
+								'2rem',
+								'2.5rem',
+							][ step ?? 1 ],
 						} );
 					} }
 				/>

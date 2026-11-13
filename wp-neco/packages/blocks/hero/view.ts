@@ -35,6 +35,30 @@ function setup( hero: HTMLElement ): void {
 			video.removeAttribute( 'autoplay' );
 		} );
 	}
+	// Background slideshows inside slides (several images behind the same content).
+	hero.querySelectorAll< HTMLElement >( '.neco-hero-slide__bgshow' ).forEach(
+		( show ) => {
+			const images = Array.from(
+				show.querySelectorAll< HTMLElement >( 'img' )
+			);
+			if ( images.length < 2 || reduce ) {
+				return;
+			}
+			const interval = Math.max(
+				2000,
+				Number( show.dataset.necoInterval ) || 5000
+			);
+			let index = 0;
+			window.setInterval( () => {
+				if ( document.hidden ) {
+					return;
+				}
+				images[ index ].classList.remove( 'is-active' );
+				index = ( index + 1 ) % images.length;
+				images[ index ].classList.add( 'is-active' );
+			}, interval );
+		}
+	);
 	if ( slides.length < 2 ) {
 		return;
 	}

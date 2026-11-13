@@ -63,7 +63,7 @@
 
 .wp-block-neco-image-text-box .neco-box__panel {
 	box-sizing: border-box;
-	padding: var(--neco-box-pad, 48px);
+	padding: var(--neco-box-pad, var(--wp--custom--block--box-pad, 48px));
 	border-radius: var(--neco-box-radius, 12px);
 	background: var(--neco-box-fill, var(--wp--preset--color--accent-1, #0f6b5c));
 	color: var(--neco-box-text, #fff);
@@ -79,15 +79,15 @@
 
 /* Full-width panel: a coloured band; the photo sticks out above and below it. */
 .wp-block-neco-image-text-box.is-full-panel {
-	margin-block: calc(var(--neco-box-pad, 48px) * 1.5);
-	padding: var(--neco-box-pad, 48px);
+	margin-block: calc(var(--neco-box-pad, var(--wp--custom--block--box-pad, 48px)) * 1.5);
+	padding: var(--neco-box-pad, var(--wp--custom--block--box-pad, 48px));
 	border-radius: var(--neco-box-radius, 12px);
 	background: var(--neco-box-fill, var(--wp--preset--color--accent-1, #0f6b5c));
 	color: var(--neco-box-text, #fff);
 }
 
 .wp-block-neco-image-text-box.is-full-panel > .neco-cover__media {
-	margin-block: calc(-1.5 * var(--neco-box-pad, 48px));
+	margin-block: calc(-1.5 * var(--neco-box-pad, var(--wp--custom--block--box-pad, 48px)));
 }
 
 .wp-block-neco-image-text-box.is-full-panel > .neco-cover__content {
@@ -135,7 +135,7 @@
 	}
 
 	.wp-block-neco-image-text-box.is-full-panel > .neco-cover__media {
-		margin-block: calc(-1.5 * var(--neco-box-pad, 48px)) 0;
+		margin-block: calc(-1.5 * var(--neco-box-pad, var(--wp--custom--block--box-pad, 48px))) 0;
 	}
 
 	.wp-block-neco-image-text-box.is-full-panel > .neco-cover__content {

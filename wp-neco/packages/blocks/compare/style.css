@@ -16,7 +16,7 @@
 	display: flex;
 	flex-direction: column;
 	margin: 0;
-	padding: var(--wp--preset--spacing--m, 1.25rem);
+	padding: var(--wp--custom--block--box-pad, 1.5rem);
 	border: 1px solid var(--wp--preset--color--border, #d6dfe4);
 	border-radius: var(--wp--custom--radius--m, 12px);
 	background: var(--wp--preset--color--base, #fff);

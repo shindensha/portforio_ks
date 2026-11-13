@@ -238,8 +238,9 @@ const revealObserver =
 							entry.isIntersecting ||
 							entry.boundingClientRect.bottom < 0
 						) {
-							revealObserver?.unobserve( el );
-							play( el );
+							// Waiting elements sit at their resting place (only hidden), so
+							// the observer sees where they really are.
+							reveal( el );
 						}
 					}
 				},
@@ -251,9 +252,41 @@ const revealObserver =
 		  )
 		: null;
 
+/**
+ * Play a waiting entrance now (take the starting state, then play).
+ *
+ * @param el Element.
+ */
+function reveal( el: HTMLElement ): void {
+	revealObserver?.unobserve( el );
+	if ( el.classList.contains( 'is-neco-pending' ) ) {
+		el.classList.remove( 'is-neco-pending' );
+		el.classList.add( 'is-neco-armed' );
+		void el.offsetWidth;
+	}
+	play( el );
+}
+
+/**
+ * Entrances that are already on the screen when the page opens play at once, including
+ * the lower part of the first screen (the observer only starts them above the
+ * "revealStart" line, which is meant for scrolling).
+ */
+function revealFirstScreen(): void {
+	const height = window.innerHeight || document.documentElement.clientHeight;
+	document
+		.querySelectorAll< HTMLElement >( '.neco-rv.is-neco-pending' )
+		.forEach( ( el ) => {
+			const rect = el.getBoundingClientRect();
+			if ( rect.top < height && rect.bottom > 0 && rect.height > 0 ) {
+				reveal( el );
+			}
+		} );
+}
+
 function finish( el: HTMLElement ): void {
 	el.classList.add( 'is-neco-in', 'is-neco-done' );
-	el.classList.remove( 'is-neco-armed' );
+	el.classList.remove( 'is-neco-armed', 'is-neco-pending' );
 	// Jump any entrance transition that is still running to its end, so the final state
 	// never depends on the animation clock (it is frozen while a page is not rendered).
 	for ( const animation of el.getAnimations?.( { subtree: true } ) ?? [] ) {
@@ -337,6 +370,12 @@ function setupReveal( el: HTMLElement ): void {
 		play( el );
 		return;
 	}
+	// Entrances that start outside the element's box (slides from 100%, light speed, …)
+	// would be moved out of a clipping parent (a hero, a cover) while waiting, and the
+	// observer would never see them enter. Until they are reached they only stay hidden at
+	// their resting place ("pending"); the starting state is applied when they play.
+	el.classList.remove( 'is-neco-armed' );
+	el.classList.add( 'is-neco-pending' );
 	revealObserver.observe( el );
 }
 
@@ -1079,6 +1118,9 @@ function init(): void {
 		requestUpdate();
 	}
 	startSpecial();
+	revealFirstScreen();
+	// Late layout (web fonts, images without size) can move elements onto the first screen.
+	window.addEventListener( 'load', revealFirstScreen, { once: true } );
 	// Coming back through bfcache: show everything in its final state.
 	window.addEventListener( 'pageshow', ( event ) => {
 		if ( event.persisted ) {

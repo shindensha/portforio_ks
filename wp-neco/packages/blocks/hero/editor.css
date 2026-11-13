@@ -9,3 +9,17 @@
 	align-items: center;
 	margin-bottom: 12px;
 }
+
+/* The editor's image resets (height: auto, max-width) must not shrink the slide background. */
+.wp-block-neco-hero-slide.neco-hero-slide {
+	isolation: isolate;
+}
+
+.wp-block-neco-hero-slide :is(img.neco-hero-slide__media, video.neco-hero-slide__media) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	margin: 0;
+}

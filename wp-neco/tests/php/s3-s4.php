@@ -21,7 +21,7 @@ $draft_id = 0;
 try {
  $fields = $c->fields();
  $check( 'compiler flushes before core emits the style store', has_action( 'wp_enqueue_scripts', array( $p->styles(), 'flush' ) ) < has_action( 'wp_enqueue_scripts', 'wp_enqueue_stored_styles' ) );
- $check( '85 design studio fields registered', count( $fields ) === 85 );
+ $check( '89 design studio fields registered', count( $fields ) === 89 );
  $check( 'focus colour is registered', isset( $fields['studio.button.focusColor'] ) );
  $check( 'focus path allowed', null !== Location::parse( 'globalStyles:styles.elements.button.:focus.outline.color' ) );
  foreach ( array( 'globalStyles:styles.elements.button.:active.color.text', 'option:neco_site.:focus.x', 'globalStyles:styles.elements.button.:hover>body.color.text' ) as $bad ) {

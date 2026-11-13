@@ -43,7 +43,7 @@
 	justify-content: center;
 	box-sizing: border-box;
 	min-width: 0;
-	padding: calc(var(--neco-top) + var(--neco-pad, 64px)) var(--neco-pad, 64px) calc(var(--neco-bottom) + var(--neco-pad, 64px));
+	padding: calc(var(--neco-top) + var(--neco-pad, var(--wp--custom--block--section-pad-y, 64px))) var(--neco-pad, var(--wp--custom--block--section-pad-y, 64px)) calc(var(--neco-bottom) + var(--neco-pad, var(--wp--custom--block--section-pad-y, 64px)));
 }
 
 .wp-block-neco-split-cover.is-valign-top > .neco-cover__content { justify-content: flex-start; }

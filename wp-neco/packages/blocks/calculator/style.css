@@ -1,6 +1,6 @@
 /* WP-NECO シミュレーター. */
 .wp-block-neco-calculator {
-	padding: var(--wp--preset--spacing--l, 1.5rem);
+	padding: var(--wp--custom--block--box-pad, 1.5rem);
 	border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 	border-radius: var(--wp--custom--radius--l, 16px);
 }

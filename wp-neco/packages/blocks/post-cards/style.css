@@ -37,7 +37,7 @@
 	flex: 1;
 	flex-direction: column;
 	gap: 0.4rem;
-	padding: var(--wp--preset--spacing--m, 1rem);
+	padding: var(--wp--custom--block--box-pad, 1.5rem);
 }
 
 .wp-block-neco-post-cards .neco-post-card__meta {

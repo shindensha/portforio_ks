@@ -10,7 +10,7 @@
 }
 
 .neco-frames__empty {
-	padding: 2rem;
+	padding: var(--wp--custom--block--box-pad, 1.5rem);
 	border: 1px dashed currentColor;
 	text-align: center;
 	opacity: 0.7;

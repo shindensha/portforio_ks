@@ -311,6 +311,14 @@
 			},
 			"neco": {
 				"schema": 1
+			},
+			"block": {
+				"sectionPadY": "clamp(2rem, 1.6rem + 2vw, 3.5rem)",
+				"sectionPadX": "clamp(16px, 4vw, 40px)",
+				"boxPad": "clamp(1rem, 0.85rem + 0.75vw, 1.5rem)"
+			},
+			"text": {
+				"inline": "0px"
 			}
 		}
 	},
@@ -544,6 +552,16 @@
 				"typography": {
 					"fontSize": "var(--wp--preset--font-size--s)",
 					"lineHeight": "1.6"
+				}
+			},
+			"core/cover": {
+				"spacing": {
+					"padding": {
+						"top": "var(--wp--custom--block--section-pad-y)",
+						"bottom": "var(--wp--custom--block--section-pad-y)",
+						"left": "var(--wp--custom--block--section-pad-x)",
+						"right": "var(--wp--custom--block--section-pad-x)"
+					}
 				}
 			}
 		}
