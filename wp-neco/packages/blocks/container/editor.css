@@ -66,3 +66,29 @@
 .neco-container__device {
 	margin: 0 0 16px;
 }
+
+.wp-block-neco-container > .block-list-appender {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	z-index: 6;
+}
+.neco-container__handle.is-axis-y {
+	top: auto;
+	bottom: auto;
+	left: 0;
+	right: 0;
+	width: auto;
+	height: 16px;
+	margin-left: 0;
+	margin-top: -8px;
+	cursor: row-resize;
+}
+.neco-container__handle.is-axis-y::before {
+	top: 7px;
+	bottom: auto;
+	left: 0;
+	right: 0;
+	width: auto;
+	height: 2px;
+}

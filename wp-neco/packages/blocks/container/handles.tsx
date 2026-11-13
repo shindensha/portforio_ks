@@ -11,6 +11,7 @@ import { useRefEffect } from '@wordpress/compose';
 interface Props {
 	container: HTMLElement | null;
 	ratios: number[];
+	axis?: 'x' | 'y';
 	onChange: ( ratios: number[] ) => void;
 	onPreview: ( ratios: number[] | null ) => void;
 }
@@ -40,18 +41,22 @@ export function moveBoundary(
 	return next;
 }
 
-function columnEdges( container: HTMLElement ): number[] {
+function columnEdges( container: HTMLElement, axis: 'x' | 'y' ): number[] {
 	const view = container.ownerDocument.defaultView;
 	if ( ! view ) {
 		return [];
 	}
 	const style = view.getComputedStyle( container );
-	const tracks = style.gridTemplateColumns
+	const tracks = (
+		axis === 'y' ? style.gridTemplateRows : style.gridTemplateColumns
+	)
 		.split( ' ' )
 		.map( ( track ) => parseFloat( track ) )
 		.filter( ( n ) => Number.isFinite( n ) );
-	const gap = parseFloat( style.columnGap ) || 0;
-	const padding = parseFloat( style.paddingLeft ) || 0;
+	const gap =
+		parseFloat( axis === 'y' ? style.rowGap : style.columnGap ) || 0;
+	const padding =
+		parseFloat( axis === 'y' ? style.paddingTop : style.paddingLeft ) || 0;
 	const edges: number[] = [];
 	let x = padding;
 	tracks.forEach( ( width, index ) => {
@@ -67,6 +72,7 @@ function columnEdges( container: HTMLElement ): number[] {
 export function RatioHandles( {
 	container,
 	ratios,
+	axis = 'x',
 	onChange,
 	onPreview,
 }: Props ) {
@@ -82,7 +88,7 @@ export function RatioHandles( {
 		if ( ! container ) {
 			return;
 		}
-		const update = () => setEdges( columnEdges( container ) );
+		const update = () => setEdges( columnEdges( container, axis ) );
 		update();
 		const view = container.ownerDocument.defaultView as any;
 		const observer = view?.ResizeObserver
@@ -90,14 +96,19 @@ export function RatioHandles( {
 			: null;
 		observer?.observe( container );
 		return () => observer?.disconnect();
-	}, [ container, ratios ] );
+	}, [ container, ratios, axis ] );
 
 	const trackWidths = (): number[] => {
 		if ( ! container ) {
 			return [];
 		}
 		const view = container.ownerDocument.defaultView;
-		return ( view?.getComputedStyle( container ).gridTemplateColumns || '' )
+		const style = view?.getComputedStyle( container );
+		return (
+			( axis === 'y'
+				? style?.gridTemplateRows
+				: style?.gridTemplateColumns ) || ''
+		)
 			.split( ' ' )
 			.map( ( track ) => parseFloat( track ) )
 			.filter( ( n ) => Number.isFinite( n ) );
@@ -111,7 +122,7 @@ export function RatioHandles( {
 			const widths = trackWidths();
 			drag.current = {
 				index,
-				startX: event.clientX,
+				startX: axis === 'y' ? event.clientY : event.clientX,
 				widths: [ widths[ index ], widths[ index + 1 ] ],
 			};
 			( event.target as HTMLElement ).setPointerCapture(
@@ -125,7 +136,11 @@ export function RatioHandles( {
 		}
 		const { index, startX, widths } = drag.current;
 		const pair = widths[ 0 ] + widths[ 1 ];
-		const share = ( widths[ 0 ] + ( event.clientX - startX ) ) / pair;
+		const share =
+			( widths[ 0 ] +
+				( ( axis === 'y' ? event.clientY : event.clientX ) -
+					startX ) ) /
+			pair;
 		live.current = moveBoundary( ratios, index, share );
 		onPreview( live.current );
 	};
@@ -141,17 +156,21 @@ export function RatioHandles( {
 
 	// Keys are handled with a native listener on the handle: the editor's own arrow-key
 	// navigation listens natively on an ancestor and would otherwise run first and move focus.
-	const latest = useRef( { ratios, onChange } );
-	latest.current = { ratios, onChange };
+	const latest = useRef( { ratios, onChange, axis } );
+	latest.current = { ratios, onChange, axis };
 	const keyRef = useRefEffect( ( node: HTMLElement ) => {
 		const handler = ( event: KeyboardEvent ) => {
 			const index = Number( node.dataset.index );
-			const { ratios: current, onChange: commit } = latest.current;
+			const {
+				ratios: current,
+				onChange: commit,
+				axis: currentAxis,
+			} = latest.current;
 			const directions: Record< string, number > = {
 				ArrowLeft: -1,
 				ArrowRight: 1,
-				ArrowDown: -1,
-				ArrowUp: 1,
+				ArrowDown: currentAxis === 'y' ? 1 : -1,
+				ArrowUp: currentAxis === 'y' ? -1 : 1,
 			};
 			if ( event.key === 'Home' || event.key === 'End' ) {
 				event.preventDefault();
@@ -205,22 +224,40 @@ export function RatioHandles( {
 				return (
 					<div
 						key={ index }
-						className="neco-container__handle"
-						style={ { left: `${ left }px` } }
+						className={ `neco-container__handle is-axis-${ axis }` }
+						style={
+							axis === 'y'
+								? { top: `${ left }px` }
+								: { left: `${ left }px` }
+						}
 						role="separator"
-						aria-orientation="vertical"
+						aria-orientation={
+							axis === 'y' ? 'horizontal' : 'vertical'
+						}
 						aria-valuemin={ MIN_SHARE * 100 }
 						aria-valuemax={ ( 1 - MIN_SHARE ) * 100 }
 						aria-valuenow={ share }
-						aria-label={ sprintf(
-							/* translators: 1, 2: column numbers */
-							__(
-								'列%1$dと列%2$dの境目（左の列の割合）',
-								'wp-neco'
-							),
-							index + 1,
-							index + 2
-						) }
+						aria-label={
+							axis === 'y'
+								? sprintf(
+										/* translators: 1, 2: row numbers. */
+										__(
+											'行%1$dと行%2$dの境目（上の行の割合）',
+											'wp-neco'
+										),
+										index + 1,
+										index + 2
+								  )
+								: sprintf(
+										/* translators: 1, 2: column numbers. */
+										__(
+											'列%1$dと列%2$dの境目（左の列の割合）',
+											'wp-neco'
+										),
+										index + 1,
+										index + 2
+								  )
+						}
 						tabIndex={ 0 }
 						contentEditable={ false }
 						onPointerDown={ onPointerDown( index ) }

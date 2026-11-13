@@ -31,12 +31,12 @@ try {
 	await page.waitForSelector( 'p[data-neco-split="chars-inline"].is-neco-done', { timeout: 8000 } );
 	t.check( 'typing: last character visible', await page.$eval( 'p[data-neco-split="chars-inline"]', ( p ) => getComputedStyle( [ ...p.querySelectorAll( '.neco-rv-unit' ) ].pop() ).opacity ), '1' );
 
-	// Below the fold: armed (hidden) until scrolled into view, then plays.
-	t.ok( 'flip: armed before scrolling', ( await classesOf( page, '#neco-flip' ).then( () => page.$eval( '#neco-flip', ( p ) => p.parentElement.className ) ) ).includes( 'is-neco-armed' ) );
-	t.check( 'flip: hidden before scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).opacity ), '0' );
+	// Below the fold: pending in place (hidden) until scrolled into view, then plays.
+	t.ok( 'flip: pending before scrolling', ( await classesOf( page, '#neco-flip' ).then( () => page.$eval( '#neco-flip', ( p ) => p.parentElement.className ) ) ).includes( 'is-neco-pending' ) );
+	t.check( 'flip: hidden before scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).visibility ), 'hidden' );
 	await page.$eval( '#neco-flip', ( el ) => el.scrollIntoView( { block: 'center' } ) );
 	await page.waitForFunction( () => document.getElementById( 'neco-flip' ).parentElement.classList.contains( 'is-neco-done' ), null, { timeout: 8000 } );
-	t.check( 'flip: visible after scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).opacity ), '1' );
+	t.check( 'flip: visible after scrolling', await page.$eval( '#neco-flip', ( p ) => [ getComputedStyle( p.parentElement ).opacity, getComputedStyle( p.parentElement ).visibility ] ), [ '1', 'visible' ] );
 	t.check( 'flip: no transform left at rest', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).transform ), 'none' );
 
 	// Stagger: children appear in turn and end visible.

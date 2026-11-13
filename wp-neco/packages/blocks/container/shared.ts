@@ -7,6 +7,7 @@ export type Ratios = Partial< Record< Device, number[] > >;
 
 export interface ContainerAttributes {
 	mode: 'grid' | 'flex';
+	gridDirection?: 'row' | 'column';
 	ratios: Ratios;
 	gap: string;
 	alignItems: 'stretch' | 'start' | 'center' | 'end';
@@ -87,6 +88,10 @@ export function classesAndStyle( attributes: ContainerAttributes ): {
 				style[ '--neco-row-min' ] = attributes.rowMin;
 			}
 		} else {
+			if ( attributes.gridDirection === 'column' ) {
+				classes.push( 'is-grid-rows' );
+				style[ '--neco-row-min' ] = attributes.rowMin || '12rem';
+			}
 			( [ 'base', 'tablet', 'mobile' ] as Device[] ).forEach(
 				( device ) => {
 					const value = template( attributes.ratios?.[ device ] );

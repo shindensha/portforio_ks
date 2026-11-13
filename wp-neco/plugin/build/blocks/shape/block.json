@@ -49,12 +49,18 @@
 		"label": {
 			"type": "string",
 			"default": ""
+		},
+		"spacing": {
+			"type": "object"
 		}
 	},
 	"supports": {
 		"anchor": true,
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true
 		}

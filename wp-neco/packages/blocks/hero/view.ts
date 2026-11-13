@@ -49,8 +49,27 @@ function setup( hero: HTMLElement ): void {
 				Number( show.dataset.necoInterval ) || 5000
 			);
 			let index = 0;
+			let paused = false;
+			const slide = show.closest< HTMLElement >( '.neco-hero-slide' );
+			const pause = button(
+				'neco-hero__button neco-hero__bg-pause',
+				'背景の切り替えを一時停止',
+				'Ⅱ'
+			);
+			pause.setAttribute( 'aria-pressed', 'false' );
+			pause.addEventListener( 'click', () => {
+				paused = ! paused;
+				pause.setAttribute( 'aria-pressed', String( paused ) );
+				pause.setAttribute(
+					'aria-label',
+					paused ? '背景の切り替えを再開' : '背景の切り替えを一時停止'
+				);
+				pause.textContent = paused ? '▶' : 'Ⅱ';
+				slide?.classList.toggle( 'is-bg-paused', paused );
+			} );
+			slide?.appendChild( pause );
 			window.setInterval( () => {
-				if ( document.hidden ) {
+				if ( document.hidden || paused || slide?.inert ) {
 					return;
 				}
 				images[ index ].classList.remove( 'is-active' );

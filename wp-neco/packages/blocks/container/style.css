@@ -112,3 +112,20 @@
 .wp-block-neco-container.is-mode-flex.is-direction-row > * {
 	flex: 1 1 14rem;
 }
+
+/* A vertical split uses the same device ratios for rows, preserving content order. */
+.wp-block-neco-container.is-mode-grid.is-grid-rows {
+	min-height: var(--neco-row-min, 12rem);
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-rows: var(--neco-cols-base, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+	.wp-block-neco-container.is-mode-grid.is-grid-rows {
+		grid-template-rows: var(--neco-cols-tablet, var(--neco-cols-base, minmax(0, 1fr)));
+	}
+}
+@media (max-width: 781px) {
+	.wp-block-neco-container.is-mode-grid.is-grid-rows {
+		grid-template-rows: var(--neco-cols-mobile, var(--neco-cols-tablet, var(--neco-cols-base, minmax(0, 1fr))));
+	}
+}
