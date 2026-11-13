@@ -136,3 +136,63 @@
 .wp-block-neco-hotspot [hidden] {
 	display: none !important;
 }
+
+/* Editor: the image with draggable markers (see Stage in index.tsx). */
+.wp-block-neco-hotspot .neco-hotspot__stage {
+	position: relative;
+	touch-action: none;
+	user-select: none;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__stage.is-placing {
+	cursor: crosshair;
+	outline: 2px dashed var(--neco-hotspot-color, #0f6b5c);
+	outline-offset: 2px;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__handle {
+	position: absolute;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	margin: -16px 0 0 -16px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--neco-hotspot-color, #0f6b5c);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+	cursor: grab;
+	touch-action: none;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__handle::before {
+	content: attr(data-label);
+}
+
+.wp-block-neco-hotspot.is-marker-dot .neco-hotspot__handle {
+	width: 18px;
+	height: 18px;
+	margin: -9px 0 0 -9px;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__handle.is-dragging {
+	cursor: grabbing;
+	scale: 1.15;
+}
+
+.wp-block-neco-hotspot .neco-hotspot__handle.is-active,
+.wp-block-neco-hotspot .neco-hotspot__handle:focus-visible {
+	outline: 3px solid #fff;
+	box-shadow: 0 0 0 5px var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-hotspot__editor-item.is-active {
+	padding-inline-start: 8px;
+	border-inline-start: 3px solid var(--wp-admin-theme-color, #3858e9);
+}

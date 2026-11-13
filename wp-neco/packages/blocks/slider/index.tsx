@@ -4,18 +4,25 @@
  * previous / next, dots, autoplay with a pause button, and keyboard support.
  */
 import { __ } from '@wordpress/i18n';
-import { registerBlockType } from '@wordpress/blocks';
+import { createBlock, registerBlockType } from '@wordpress/blocks';
 import {
+	BlockControls,
 	InspectorControls,
 	useBlockProps,
 	useInnerBlocksProps,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
+	Button,
 	PanelBody,
 	RangeControl,
 	TextControl,
 	ToggleControl,
+	ToolbarButton,
+	ToolbarGroup,
 } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useState } from '@wordpress/element';
 import { presetToCss } from '../container/shared';
 import metadata from './block.json';
 import './style.css';
@@ -41,15 +48,48 @@ function props( a: any ) {
 	};
 }
 
-function Edit( { attributes: a, setAttributes }: any ) {
+const MAX_SLIDES = 30;
+
+const newSlide = () =>
+	createBlock( 'core/group', { className: 'neco-slide' }, [
+		createBlock( 'core/paragraph' ),
+	] );
+
+function Edit( { attributes: a, setAttributes, clientId }: any ) {
+	// Editing view: all slides in rows (no sideways scrolling). 「横並びで確認」 shows the
+	// real one-row slider.
+	const [ preview, setPreview ] = useState( false );
+	const slideIds: string[] = useSelect(
+		( select: any ) =>
+			select( blockEditorStore ).getBlockOrder( clientId ) as string[],
+		[ clientId ]
+	);
+	const { insertBlocks, removeBlocks } = useDispatch(
+		blockEditorStore
+	) as any;
+	const count = slideIds.length;
+	const setCount = ( next: number ) => {
+		const target = Math.max( 1, Math.min( MAX_SLIDES, next ) );
+		if ( target > count ) {
+			insertBlocks(
+				Array.from( { length: target - count }, newSlide ),
+				count,
+				clientId,
+				false
+			);
+		} else if ( target < count ) {
+			removeBlocks( slideIds.slice( target ), false );
+		}
+	};
 	const blockProps = useBlockProps( {
 		style: props( a ).style,
-		className: 'is-editing',
+		className: `is-editing${ preview ? ' is-previewing' : '' }`,
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'neco-slider__track' },
 		{
 			orientation: 'horizontal',
+			renderAppender: false,
 			template: [
 				[
 					'core/group',
@@ -90,8 +130,54 @@ function Edit( { attributes: a, setAttributes }: any ) {
 	);
 	return (
 		<>
+			<BlockControls>
+				<ToolbarGroup>
+					<ToolbarButton
+						icon="plus"
+						label={ __( 'スライドを追加', 'wp-neco' ) }
+						onClick={ () => setCount( count + 1 ) }
+						disabled={ count >= MAX_SLIDES }
+					/>
+					<ToolbarButton
+						icon="minus"
+						label={ __( '最後のスライドを削除', 'wp-neco' ) }
+						onClick={ () => setCount( count - 1 ) }
+						disabled={ count <= 1 }
+					/>
+					<ToolbarButton
+						icon={ preview ? 'grid-view' : 'slides' }
+						label={
+							preview
+								? __( '並べて編集', 'wp-neco' )
+								: __( '横並びで確認', 'wp-neco' )
+						}
+						showTooltip
+						isPressed={ preview }
+						onClick={ () => setPreview( ! preview ) }
+					>
+						{ preview
+							? __( '並べて編集', 'wp-neco' )
+							: __( '横並びで確認', 'wp-neco' ) }
+					</ToolbarButton>
+				</ToolbarGroup>
+			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'スライダー', 'wp-neco' ) }>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'スライドの枚数', 'wp-neco' ) }
+						help={ __(
+							'減らすと、最後のスライドから削除します（取り消しで戻せます）。',
+							'wp-neco'
+						) }
+						min={ 1 }
+						max={ MAX_SLIDES }
+						value={ count }
+						onChange={ ( value?: number ) =>
+							value !== undefined && setCount( value )
+						}
+					/>
 					{ range(
 						'perView',
 						__( '一度に見せる枚数（PC）', 'wp-neco' ),
@@ -167,6 +253,18 @@ function Edit( { attributes: a, setAttributes }: any ) {
 			</InspectorControls>
 			<div { ...blockProps }>
 				<div { ...innerBlocksProps } />
+				{ ! preview && (
+					<div className="neco-slider__editor-bar">
+						<Button
+							variant="secondary"
+							icon="plus"
+							onClick={ () => setCount( count + 1 ) }
+							disabled={ count >= MAX_SLIDES }
+						>
+							{ __( 'スライドを追加', 'wp-neco' ) }
+						</Button>
+					</div>
+				) }
 			</div>
 		</>
 	);

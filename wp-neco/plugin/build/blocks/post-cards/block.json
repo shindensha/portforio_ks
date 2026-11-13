@@ -7,7 +7,14 @@
 	"category": "neco-data",
 	"icon": "grid-view",
 	"description": "最新の投稿をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
-	"keywords": [ "posts", "latest posts", "投稿", "記事", "カード", "新着" ],
+	"keywords": [
+		"posts",
+		"latest posts",
+		"投稿",
+		"記事",
+		"カード",
+		"新着"
+	],
 	"textdomain": "wp-neco",
 	"attributes": {
 		"count": {
@@ -36,6 +43,14 @@
 		"columnsMobile": {
 			"type": "number",
 			"default": 1
+		},
+		"rows": {
+			"type": "number",
+			"default": 0
+		},
+		"rowsMobile": {
+			"type": "number",
+			"default": 0
 		},
 		"showImage": {
 			"type": "boolean",
@@ -73,7 +88,10 @@
 	"supports": {
 		"anchor": true,
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true,
 			"padding": true

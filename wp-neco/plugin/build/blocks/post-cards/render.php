@@ -18,8 +18,19 @@ $neco_orders = array(
 	'modified-desc' => array( 'modified', 'DESC' ),
 	'random'        => array( 'rand', 'ASC' ),
 );
-$neco_order  = $neco_orders[ (string) ( $attributes['order'] ?? 'date-desc' ) ] ?? $neco_orders['date-desc'];
-$neco_count  = max( 1, min( 24, (int) ( $attributes['count'] ?? 6 ) ) );
+$neco_order   = $neco_orders[ (string) ( $attributes['order'] ?? 'date-desc' ) ] ?? $neco_orders['date-desc'];
+$neco_columns = max( 1, min( 6, (int) ( $attributes['columns'] ?? 3 ) ) );
+$neco_mobile  = max( 1, min( 3, (int) ( $attributes['columnsMobile'] ?? 1 ) ) );
+$neco_rows    = max( 0, min( 6, (int) ( $attributes['rows'] ?? 0 ) ) );
+$neco_rows_m  = max( 0, min( 12, (int) ( $attributes['rowsMobile'] ?? 0 ) ) );
+$neco_count   = max( 1, min( 24, (int) ( $attributes['count'] ?? 6 ) ) );
+// Rows (optional): PC shows columns × rows cards, phones columnsMobile × rowsMobile (or the
+// same number as PC). One query fetches the larger number; extra cards are hidden per device.
+$neco_limit_pc     = $neco_rows ? $neco_columns * $neco_rows : $neco_count;
+$neco_limit_mobile = $neco_rows_m ? $neco_mobile * $neco_rows_m : $neco_limit_pc;
+if ( $neco_rows || $neco_rows_m ) {
+	$neco_count = max( 1, min( 36, max( $neco_limit_pc, $neco_limit_mobile ) ) );
+}
 $neco_args   = array(
 	'post_type'           => 'post',
 	'post_status'         => 'publish',
@@ -37,8 +48,6 @@ if ( ! empty( $attributes['excludeCurrent'] ) && is_singular( 'post' ) ) {
 }
 $neco_query   = new WP_Query( $neco_args );
 $neco_level   = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
-$neco_columns = max( 1, min( 6, (int) ( $attributes['columns'] ?? 3 ) ) );
-$neco_mobile  = max( 1, min( 3, (int) ( $attributes['columnsMobile'] ?? 1 ) ) );
 $neco_length  = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
 
 $neco_wrapper = get_block_wrapper_attributes(
@@ -58,7 +67,15 @@ while ( $neco_query->have_posts() ) {
 	$neco_id    = get_the_ID();
 	$neco_link  = get_permalink( $neco_id );
 	$neco_title = get_the_title( $neco_id );
-	echo '<li class="neco-post-cards__item"><article class="neco-post-card">';
+	$neco_index  = (int) $neco_query->current_post;
+	$neco_hidden = array();
+	if ( $neco_index >= $neco_limit_pc ) {
+		$neco_hidden[] = 'is-hidden-pc';
+	}
+	if ( $neco_index >= $neco_limit_mobile ) {
+		$neco_hidden[] = 'is-hidden-mobile';
+	}
+	echo '<li class="' . esc_attr( trim( 'neco-post-cards__item ' . implode( ' ', $neco_hidden ) ) ) . '"><article class="neco-post-card">';
 	if ( ! empty( $attributes['showImage'] ) && has_post_thumbnail( $neco_id ) ) {
 		echo '<div class="neco-post-card__media">' . get_the_post_thumbnail(
 			$neco_id,

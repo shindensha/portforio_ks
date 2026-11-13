@@ -52,7 +52,8 @@ final class Chart {
 	}
 
 	/**
-	 * Rows of a WP-NECO table block found by necoId in the given content.
+	 * Rows of a table block (WP-NECO テーブル or the standard table block) found by necoId in
+	 * the given content.
 	 *
 	 * @param string $content Post content.
 	 * @param string $neco_id necoId of the table.
@@ -69,8 +70,9 @@ final class Chart {
 				if ( null !== $found ) {
 					return;
 				}
-				if ( 'neco/table' === ( $block['blockName'] ?? '' ) && ( $block['attrs']['necoId'] ?? '' ) === $neco_id ) {
-					$found = $block['attrs']['data']['cells'] ?? array();
+				$name = (string) ( $block['blockName'] ?? '' );
+				if ( in_array( $name, array( 'neco/table', 'core/table' ), true ) && ( $block['attrs']['necoId'] ?? '' ) === $neco_id ) {
+					$found = self::block_rows( $block );
 					return;
 				}
 				if ( ! empty( $block['innerBlocks'] ) ) {
@@ -82,14 +84,7 @@ final class Chart {
 		if ( ! is_array( $found ) ) {
 			return array();
 		}
-		$rows = array();
-		foreach ( $found as $r ) {
-			$row = array();
-			foreach ( (array) $r as $cell ) {
-				$row[] = is_array( $cell ) ? trim( wp_strip_all_tags( html_entity_decode( (string) ( $cell['text'] ?? '' ), ENT_QUOTES ) ) ) : '';
-			}
-			$rows[] = $row;
-		}
+		$rows = $found;
 		if ( preg_match( '/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/i', trim( $range ), $m ) ) {
 			$col  = static function ( string $letters ): int {
 				$n = 0;
@@ -106,6 +101,36 @@ final class Chart {
 				static fn( array $row ): array => array_slice( $row, min( $c1, $c2 ), abs( $c2 - $c1 ) + 1 ),
 				array_slice( $rows, min( $r1, $r2 ), abs( $r2 - $r1 ) + 1 )
 			);
+		}
+		return $rows;
+	}
+
+	/**
+	 * Cell texts of a parsed table block, row by row. WP-NECO テーブル keeps its cells in the
+	 * block attributes; the standard table block keeps them only in its HTML.
+	 *
+	 * @param array<string,mixed> $block Parsed block (parse_blocks()).
+	 * @return array<int,array<int,string>>
+	 */
+	public static function block_rows( array $block ): array {
+		$text = static fn( string $html ): string => trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( strip_tags( (string) preg_replace( '#<br\s*/?>#i', ' ', $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		$rows = array();
+		if ( 'neco/table' === ( $block['blockName'] ?? '' ) ) {
+			foreach ( (array) ( $block['attrs']['data']['cells'] ?? array() ) as $r ) {
+				$row = array();
+				foreach ( (array) $r as $cell ) {
+					$row[] = is_array( $cell ) ? $text( (string) ( $cell['text'] ?? '' ) ) : '';
+				}
+				$rows[] = $row;
+			}
+			return $rows;
+		}
+		$html = (string) ( $block['innerHTML'] ?? '' );
+		if ( preg_match_all( '#<tr\b[^>]*>(.*?)</tr>#is', $html, $trs ) ) {
+			foreach ( $trs[1] as $tr ) {
+				preg_match_all( '#<t[hd]\b[^>]*>(.*?)</t[hd]>#is', $tr, $cells );
+				$rows[] = array_map( $text, $cells[1] );
+			}
 		}
 		return $rows;
 	}

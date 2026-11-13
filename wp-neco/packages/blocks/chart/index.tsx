@@ -4,7 +4,11 @@
  */
 import { __ } from '@wordpress/i18n';
 import { registerBlockType } from '@wordpress/blocks';
-import { InspectorControls, useBlockProps } from '@wordpress/block-editor';
+import {
+	InspectorControls,
+	useBlockProps,
+	store as blockEditorStore,
+} from '@wordpress/block-editor';
 import {
 	PanelBody,
 	RangeControl,
@@ -13,8 +17,10 @@ import {
 	TextareaControl,
 	ToggleControl,
 } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useMemo } from '@wordpress/element';
 import ServerSideRender from '@wordpress/server-side-render';
+import { applyRange, findTables, newNecoId, toCsv } from './tables';
 import metadata from './block.json';
 import './style.css';
 
@@ -29,33 +35,44 @@ const TYPES = [
 ];
 
 function Edit( { attributes: a, setAttributes }: any ) {
-	// WP-NECO tables on this page (with a stable id) to choose from.
-	const tables = useSelect( ( s: any ) => {
-		const out: Array< { value: string; label: string } > = [];
-		const walk = ( blocks: any[] ) =>
-			blocks.forEach( ( b: any ) => {
-				if ( b.name === 'neco/table' && b.attributes?.necoId ) {
-					const first = b.attributes.data?.cells?.[ 0 ]
-						?.map( ( c: any ) =>
-							String( c?.text || '' ).replace( /<[^>]+>/g, '' )
-						)
-						.filter( Boolean )
-						.slice( 0, 3 )
-						.join( ' / ' );
-					out.push( {
-						value: b.attributes.necoId,
-						label: `${
-							b.attributes.caption?.replace( /<[^>]+>/g, '' ) ||
-							first ||
-							b.attributes.necoId
-						}`,
-					} );
-				}
-				walk( b.innerBlocks || [] );
-			} );
-		walk( s( 'core/block-editor' ).getBlocks() );
-		return out;
-	}, [] );
+	// Tables on this page (WP-NECO テーブル and the standard table block). A table gets its
+	// stable id (necoId) when it is chosen here, so new tables are listed too.
+	const allBlocks = useSelect(
+		( select: any ) => select( blockEditorStore ).getBlocks(),
+		[]
+	);
+	const tables = useMemo( () => findTables( allBlocks ), [ allBlocks ] );
+	const { updateBlockAttributes } = useDispatch( blockEditorStore ) as any;
+	const chosen = tables.find( ( t ) => a.tableId && t.necoId === a.tableId );
+	const options = tables.map( ( t ) => ( {
+		value: t.necoId || `client:${ t.clientId }`,
+		label: t.label,
+	} ) );
+	if ( a.tableId && ! chosen ) {
+		options.push( {
+			value: a.tableId,
+			label: __( '（保存済みの表）', 'wp-neco' ),
+		} );
+	}
+	const chooseTable = ( value: string ) => {
+		if ( value.startsWith( 'client:' ) ) {
+			const clientId = value.slice( 7 );
+			const id = newNecoId();
+			updateBlockAttributes( clientId, { necoId: id } );
+			setAttributes( { tableId: id } );
+			return;
+		}
+		setAttributes( { tableId: value } );
+	};
+	// The preview uses the table as it is in the editor now (also before saving).
+	const previewAttributes =
+		a.source === 'table' && chosen
+			? {
+					...a,
+					source: 'manual',
+					csv: toCsv( applyRange( chosen.rows, a.range ) ),
+			  }
+			: a;
 	return (
 		<>
 			<InspectorControls>
@@ -73,7 +90,7 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							{
 								value: 'table',
 								label: __(
-									'このページの WP-NECO テーブル',
+									'このページの表（WP-NECO テーブル・表ブロック）',
 									'wp-neco'
 								),
 							},
@@ -108,14 +125,20 @@ function Edit( { attributes: a, setAttributes }: any ) {
 										label: tables.length
 											? __( '（選択）', 'wp-neco' )
 											: __(
-													'このページにテーブルがありません',
+													'このページに表がありません',
 													'wp-neco'
 											  ),
 									},
-									...tables,
+									...options,
 								] }
-								onChange={ ( tableId: string ) =>
-									setAttributes( { tableId } )
+								onChange={ chooseTable }
+								help={
+									tables.length
+										? undefined
+										: __(
+												'WP-NECO テーブルか、標準の「表」ブロックをこのページに追加すると選べます。',
+												'wp-neco'
+										  )
 								}
 							/>
 							<TextControl
@@ -201,7 +224,11 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...useBlockProps() }>
-				<ServerSideRender block="neco/chart" attributes={ a } />
+				<ServerSideRender
+					block="neco/chart"
+					attributes={ previewAttributes }
+					httpMethod="POST"
+				/>
 			</div>
 		</>
 	);

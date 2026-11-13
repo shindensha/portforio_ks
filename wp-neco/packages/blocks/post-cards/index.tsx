@@ -38,17 +38,26 @@ function Edit( { attributes: a, setAttributes }: any ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( '表示する投稿', 'wp-neco' ) }>
-					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( '件数', 'wp-neco' ) }
-						min={ 1 }
-						max={ 24 }
-						value={ a.count }
-						onChange={ ( count?: number ) =>
-							setAttributes( { count: count ?? 6 } )
-						}
-					/>
+					{ a.rows > 0 || a.rowsMobile > 0 ? (
+						<p className="components-base-control__help">
+							{ __(
+								'件数は「列数 × 行数」で決まります（下の「カード」で設定）。',
+								'wp-neco'
+							) }
+						</p>
+					) : (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '件数', 'wp-neco' ) }
+							min={ 1 }
+							max={ 24 }
+							value={ a.count }
+							onChange={ ( count?: number ) =>
+								setAttributes( { count: count ?? 6 } )
+							}
+						/>
+					) }
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -133,6 +142,36 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							setAttributes( {
 								columnsMobile: columnsMobile ?? 1,
 							} )
+						}
+					/>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '行数（PC）', 'wp-neco' ) }
+						help={ __(
+							'0 は「件数」どおり。たとえば 3列で 2行にすると 6件を2段に並べます。',
+							'wp-neco'
+						) }
+						min={ 0 }
+						max={ 6 }
+						value={ a.rows }
+						onChange={ ( rows?: number ) =>
+							setAttributes( { rows: rows ?? 0 } )
+						}
+					/>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '行数（スマホ）', 'wp-neco' ) }
+						help={ __(
+							'0 は PC と同じ件数。スマホで見せる件数を「列数（スマホ）× 行数」にします。',
+							'wp-neco'
+						) }
+						min={ 0 }
+						max={ 12 }
+						value={ a.rowsMobile }
+						onChange={ ( rowsMobile?: number ) =>
+							setAttributes( { rowsMobile: rowsMobile ?? 0 } )
 						}
 					/>
 					{ toggle(

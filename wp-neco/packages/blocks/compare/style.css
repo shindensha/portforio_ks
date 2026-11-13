@@ -83,3 +83,18 @@
 		scroll-snap-align: center;
 	}
 }
+
+/* Editor only: the 「列を追加」 appender sits in its own row under the columns. */
+.wp-block-neco-compare > .block-list-appender {
+	grid-row: 2;
+	grid-column: 1;
+	justify-self: start;
+	position: static;
+	margin: 0;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-compare.is-mobile-stack > .block-list-appender {
+		grid-row: auto;
+	}
+}

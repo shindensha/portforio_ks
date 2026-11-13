@@ -12,6 +12,17 @@
 	.wp-block-neco-post-cards .neco-post-cards__list {
 		grid-template-columns: repeat(var(--neco-post-cards-columns-mobile, 1), minmax(0, 1fr));
 	}
+
+	.wp-block-neco-post-cards .neco-post-cards__item.is-hidden-mobile {
+		display: none;
+	}
+}
+
+/* 行数: cards beyond columns × rows are left out on that device. */
+@media (min-width: 782px) {
+	.wp-block-neco-post-cards .neco-post-cards__item.is-hidden-pc {
+		display: none;
+	}
 }
 
 .wp-block-neco-post-cards .neco-post-card {
