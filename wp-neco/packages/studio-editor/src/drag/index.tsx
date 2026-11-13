@@ -10,6 +10,7 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
+import { useSelect } from '@wordpress/data';
 import { Fragment, useEffect, useState } from '@wordpress/element';
 import {
 	BlockControls,
@@ -214,6 +215,53 @@ function DeviceStyle( {
 	return css ? <style data-neco-size={ clientId }>{ css }</style> : null;
 }
 
+/**
+ * The height handle of a parent shown for its child (a hero's slide fills the hero, so the
+ * bottom handle stretches the hero).
+ *
+ * @param props
+ * @param props.clientId   Selected child.
+ * @param props.parentName Parent block that owns the height.
+ */
+function ParentHeight( {
+	clientId,
+	parentName,
+}: {
+	clientId: string;
+	parentName: string;
+} ) {
+	const parent = useSelect(
+		( s: any ) => {
+			const editor = s( 'core/block-editor' );
+			const id = editor.getBlockParentsByBlockName(
+				clientId,
+				parentName,
+				true
+			)?.[ 0 ];
+			return id
+				? {
+						id: id as string,
+						attributes: editor.getBlockAttributes( id ) || {},
+				  }
+				: null;
+		},
+		[ clientId, parentName ]
+	);
+	if ( ! parent ) {
+		return null;
+	}
+	const specs = specsOf( parentName, parent.attributes ).filter(
+		( spec ) => spec.key === 'minHeight'
+	);
+	return specs.length ? (
+		<DragOverlay
+			clientId={ parent.id }
+			specs={ specs }
+			attributes={ parent.attributes }
+		/>
+	) : null;
+}
+
 const withDragAdjust = createHigherOrderComponent(
 	( BlockEdit: any ) => ( props: any ) => {
 		const on = useEnabled();
@@ -236,7 +284,8 @@ const withDragAdjust = createHigherOrderComponent(
 		if (
 			! specs.length &&
 			! FOCAL_BLOCKS.includes( props.name ) &&
-			! canOffset( props.clientId )
+			! canOffset( props.clientId ) &&
+			props.name !== 'neco/hero-slide'
 		) {
 			return <BlockEdit { ...props } />;
 		}
@@ -293,6 +342,12 @@ const withDragAdjust = createHigherOrderComponent(
 						clientId={ props.clientId }
 						specs={ specs }
 						attributes={ props.attributes }
+					/>
+				) }
+				{ on && props.name === 'neco/hero-slide' && (
+					<ParentHeight
+						clientId={ props.clientId }
+						parentName="neco/hero"
 					/>
 				) }
 			</Fragment>

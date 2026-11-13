@@ -519,6 +519,44 @@ function TypeTool( ctx: ToolContext ) {
 
 /* ------------------------------------------------------------------ height */
 
+/** Inner blocks whose height is their parent's (the parent block name). */
+const HEIGHT_FROM_PARENT: Record< string, string > = {
+	'neco/hero-slide': 'neco/hero',
+};
+
+/**
+ * The parent that owns the height of the selected block, as a tool context.
+ *
+ * @param ctx Tool context of the selected block.
+ */
+export function heightOwner(
+	ctx: ToolContext
+): { ctx: ToolContext; target: HeightTarget } | null {
+	const parentName = HEIGHT_FROM_PARENT[ ctx.blockName ];
+	if ( ! parentName ) {
+		return null;
+	}
+	const editor = select( 'core/block-editor' ) as any;
+	const parentId = editor.getBlockParentsByBlockName(
+		ctx.clientId,
+		parentName,
+		true
+	)?.[ 0 ];
+	const target = parentId ? heightTarget( parentName ) : null;
+	if ( ! parentId || ! target ) {
+		return null;
+	}
+	return {
+		target,
+		ctx: {
+			...ctx,
+			clientId: parentId,
+			blockName: parentName,
+			attributes: editor.getBlockAttributes( parentId ) || {},
+		},
+	};
+}
+
 const HEIGHTS: Array< [ string | undefined, string ] > = [
 	[ undefined, __( '自動（中身に合わせる）', 'wp-neco' ) ],
 	[ '100svh', __( '画面の高さいっぱい（100%）', 'wp-neco' ) ],
@@ -613,8 +651,10 @@ function ShapeTool( ctx: ToolContext ) {
 	};
 	const offsetOk = canOffset( ctx.clientId );
 	const height = heightTarget( blockName );
+	// A hero's slide fills the hero: its "高さ" is the hero's own.
+	const owner = heightOwner( ctx );
 	const offset = attributes.necoFx?.static?.offset || {};
-	if ( ! canRadius && ! canShadow && ! offsetOk && ! height ) {
+	if ( ! canRadius && ! canShadow && ! offsetOk && ! height && ! owner ) {
 		return (
 			<div className="neco-bar-tool">
 				<Note>
@@ -637,6 +677,9 @@ function ShapeTool( ctx: ToolContext ) {
 	return (
 		<div className="neco-bar-tool">
 			{ height && <HeightChoice ctx={ ctx } target={ height } /> }
+			{ ! height && owner && (
+				<HeightChoice ctx={ owner.ctx } target={ owner.target } />
+			) }
 			{ canRadius && corners && (
 				<div className="neco-bar-field">
 					<span className="neco-bar-field__label">
@@ -820,7 +863,8 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 				Boolean( border?.radius ) ||
 				Boolean( getBlockSupport( ctx.blockName, 'shadow' ) ) ||
 				canOffset( ctx.clientId ) ||
-				Boolean( heightTarget( ctx.blockName ) )
+				Boolean( heightTarget( ctx.blockName ) ) ||
+				Boolean( heightOwner( ctx ) )
 			);
 		},
 		render: ( ctx ) => <ShapeTool { ...ctx } />,
