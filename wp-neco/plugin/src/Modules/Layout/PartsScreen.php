@@ -65,9 +65,9 @@ final class PartsScreen {
 	/**
 	 * Checkbox list.
 	 *
-	 * @param string               $name    Field name.
-	 * @param array<string,string> $options Options.
-	 * @param array<int,mixed>     $checked Checked values.
+	 * @param string                  $name    Field name.
+	 * @param array<array-key,string> $options Options.
+	 * @param array<int,mixed>        $checked Checked values.
 	 */
 	private static function checks( string $name, array $options, array $checked ): string {
 		$html = '';
@@ -84,8 +84,8 @@ final class PartsScreen {
 		if ( ! current_user_can( 'neco_edit_site_design' ) ) {
 			return;
 		}
-		$rules  = PartRules::rules();
-		$pages  = array(
+		$rules = PartRules::rules();
+		$pages = array(
 			'front'    => __( 'トップページ', 'wp-neco' ),
 			'blog'     => __( '投稿一覧', 'wp-neco' ),
 			'singular' => __( '個別ページ全般', 'wp-neco' ),
@@ -95,7 +95,7 @@ final class PartsScreen {
 			'search'   => __( '検索結果', 'wp-neco' ),
 			'404'      => __( '404', 'wp-neco' ),
 		);
-		$types  = array();
+		$types = array();
 		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
 			if ( 'attachment' !== $type->name ) {
 				$types[ $type->name ] = $type->label;

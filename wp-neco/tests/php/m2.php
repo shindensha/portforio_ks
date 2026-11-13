@@ -37,6 +37,7 @@ foreach ( array( 'code', 'assist', 'translate' ) as $module_id ) {
 		$p->modules()->set_enabled( $module_id, true, $p );
 	}
 }
+$p->modules()->load_enabled( $p );
 Translatable::register_defaults();
 
 try {

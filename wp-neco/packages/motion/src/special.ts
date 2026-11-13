@@ -21,7 +21,6 @@ export function setupLens( el: HTMLElement ): void {
 	lens.setAttribute( 'aria-hidden', 'true' );
 	el.appendChild( lens );
 	const move = ( event: PointerEvent ) => {
-		const box = el.getBoundingClientRect();
 		const rect = img.getBoundingClientRect();
 		const x = event.clientX - rect.left;
 		const y = event.clientY - rect.top;
@@ -29,6 +28,7 @@ export function setupLens( el: HTMLElement ): void {
 			el.classList.remove( 'is-neco-lens' );
 			return;
 		}
+		const box = el.getBoundingClientRect();
 		el.classList.add( 'is-neco-lens' );
 		const size = lens.offsetWidth || 160;
 		lens.style.left = `${ event.clientX - box.left }px`;
@@ -57,8 +57,14 @@ export function setupMagnetic( el: HTMLElement ): void {
 		const rect = el.getBoundingClientRect();
 		const dx = event.clientX - ( rect.left + rect.width / 2 );
 		const dy = event.clientY - ( rect.top + rect.height / 2 );
-		el.style.setProperty( '--neco-mag-x', `${ ( dx * strength ).toFixed( 1 ) }px` );
-		el.style.setProperty( '--neco-mag-y', `${ ( dy * strength ).toFixed( 1 ) }px` );
+		el.style.setProperty(
+			'--neco-mag-x',
+			`${ ( dx * strength ).toFixed( 1 ) }px`
+		);
+		el.style.setProperty(
+			'--neco-mag-y',
+			`${ ( dy * strength ).toFixed( 1 ) }px`
+		);
 	} );
 	el.addEventListener( 'pointerleave', () => {
 		el.style.setProperty( '--neco-mag-x', '0px' );
@@ -66,13 +72,20 @@ export function setupMagnetic( el: HTMLElement ): void {
 	} );
 }
 
-/** Flip cards also turn on tap (touch) — a tap on a link or button keeps its own action. */
+/**
+ * Flip cards also turn on tap (touch) — a tap on a link or button keeps its own action.
+ * @param el
+ */
 export function setupFlip( el: HTMLElement ): void {
 	if ( ! el.classList.contains( 'neco-hv-flip' ) ) {
 		return;
 	}
 	el.addEventListener( 'click', ( event ) => {
-		if ( ( event.target as Element ).closest( 'a, button, input, select, textarea' ) ) {
+		if (
+			( event.target as Element ).closest(
+				'a, button, input, select, textarea'
+			)
+		) {
 			return;
 		}
 		el.classList.toggle( 'is-flipped' );
@@ -99,7 +112,11 @@ function requestUpdate(): void {
 	}
 }
 
-/** Progress (0…1) of an element passing through the viewport. */
+/**
+ * Progress (0…1) of an element passing through the viewport.
+ * @param el
+ * @param sticky
+ */
 function passing( el: HTMLElement, sticky = false ): number {
 	const rect = el.getBoundingClientRect();
 	const vh = window.innerHeight || 1;
@@ -107,7 +124,10 @@ function passing( el: HTMLElement, sticky = false ): number {
 		const distance = Math.max( 1, rect.height - vh );
 		return Math.min( 1, Math.max( 0, -rect.top / distance ) );
 	}
-	return Math.min( 1, Math.max( 0, ( vh - rect.top ) / ( vh + rect.height ) ) );
+	return Math.min(
+		1,
+		Math.max( 0, ( vh - rect.top ) / ( vh + rect.height ) )
+	);
 }
 
 function setupDraw( el: HTMLElement ): void {
@@ -171,7 +191,10 @@ function setupMarquee( el: HTMLElement ): void {
 	el.appendChild( track );
 	el.classList.add( 'is-neco-sp-ready' );
 	const width = original.getBoundingClientRect().width || 400;
-	el.style.setProperty( '--neco-mq-dur', `${ ( width / speed ).toFixed( 2 ) }s` );
+	el.style.setProperty(
+		'--neco-mq-dur',
+		`${ ( width / speed ).toFixed( 2 ) }s`
+	);
 }
 
 function setupScrollVideo( el: HTMLElement ): void {
@@ -242,7 +265,10 @@ export function setupSpecial( el: HTMLElement ): void {
 	if ( reduce.matches ) {
 		return;
 	}
-	if ( ( el.dataset.necoOff ?? '' ).split( ' ' ).includes( 'sp' ) && mobile.matches ) {
+	if (
+		( el.dataset.necoOff ?? '' ).split( ' ' ).includes( 'sp' ) &&
+		mobile.matches
+	) {
 		return;
 	}
 	if ( el.classList.contains( 'neco-sp-line-draw' ) ) {

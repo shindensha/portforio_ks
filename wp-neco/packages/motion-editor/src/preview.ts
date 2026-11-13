@@ -2,7 +2,7 @@
  * Plays effects inside the editor canvas on request. The canvas stays still otherwise
  * (design §7.2.6: "編集キャンバスは通常静止し、再生ボタンでプレビュー").
  */
-import { forceHover } from '../../editor-core/src/hover-mirror';
+import { forceHover, HOVER_CLASS } from '../../editor-core/src/hover-mirror';
 import type { Output } from './fx';
 
 function canvasElement( clientId: string ): HTMLElement | null {
@@ -75,6 +75,9 @@ export function previewCandidate(
 		return;
 	}
 	const className = el.className;
+	const forcedChildren = Array.from(
+		el.querySelectorAll( `.${ HOVER_CLASS }` )
+	);
 	const style = el.getAttribute( 'style' );
 	const saved: Array< [ string, string ] > = [];
 	for ( const attr of Array.from( el.attributes ) ) {
@@ -113,6 +116,9 @@ export function previewCandidate(
 		window.clearTimeout( timer );
 		forceHover( el, false );
 		el.className = className;
+		forcedChildren.forEach( ( child ) =>
+			child.classList.add( HOVER_CLASS )
+		);
 		if ( style === null ) {
 			el.removeAttribute( 'style' );
 		} else {

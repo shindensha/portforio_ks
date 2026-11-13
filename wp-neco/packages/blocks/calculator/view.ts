@@ -22,9 +22,10 @@ const { state } = store( 'neco/calculator', {
 			const value = evaluate( c.formula || '0', c.values );
 			return value === null
 				? '—'
-				: `${ c.prefix || '' }${ formatNumber( value, c.decimals || 0 ) }${
-						c.suffix || ''
-				  }`;
+				: `${ c.prefix || '' }${ formatNumber(
+						value,
+						c.decimals || 0
+				  ) }${ c.suffix || '' }`;
 		},
 		get inputValue(): string {
 			const c = getContext< Context >();

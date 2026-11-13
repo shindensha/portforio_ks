@@ -53,7 +53,9 @@ function allBlocks(): any[] {
 }
 
 function plain( html: unknown ): string {
-	return String( html ?? '' ).replace( /<[^>]+>/g, '' ).trim();
+	return String( html ?? '' )
+		.replace( /<[^>]+>/g, '' )
+		.trim();
 }
 
 /** Checks that only need block data and the editor canvas. */
@@ -63,8 +65,15 @@ function staticChecks(): Issue[] {
 	// Alternative text.
 	for ( const b of blocks ) {
 		const key = IMAGE_BLOCKS[ b.name ];
-		const hasImage = b.attributes?.url || b.attributes?.mediaUrl || b.attributes?.frames?.length;
-		if ( key && hasImage && ! String( b.attributes?.[ key ] || '' ).trim() ) {
+		const hasImage =
+			b.attributes?.url ||
+			b.attributes?.mediaUrl ||
+			b.attributes?.frames?.length;
+		if (
+			key &&
+			hasImage &&
+			! String( b.attributes?.[ key ] || '' ).trim()
+		) {
 			// Cover images are decorative unless they carry meaning; report as info.
 			issues.push( {
 				kind: 'alt',
@@ -77,31 +86,45 @@ function staticChecks(): Issue[] {
 			} );
 		}
 		if ( b.name === 'neco/gallery' ) {
-			const missing = ( b.attributes?.images || [] ).filter( ( i: any ) => ! i.alt ).length;
+			const missing = ( b.attributes?.images || [] ).filter(
+				( i: any ) => ! i.alt
+			).length;
 			if ( missing ) {
 				issues.push( {
 					kind: 'alt',
 					level: 'error',
 					clientId: b.clientId,
-					message: sprintf( 'ギャラリーの %d 枚に代替テキストがありません。', missing ),
+					message: sprintf(
+						'ギャラリーの %d 枚に代替テキストがありません。',
+						missing
+					),
 				} );
 			}
 		}
 	}
 	// Headings.
 	const headings = blocks
-		.filter( ( b ) => b.name === 'core/heading' || b.name === 'neco/heading' )
+		.filter(
+			( b ) => b.name === 'core/heading' || b.name === 'neco/heading'
+		)
 		.map( ( b ) => ( {
 			level: Number( b.attributes?.level ) || 2,
 			clientId: b.clientId,
 			text: plain( b.attributes?.content ),
 		} ) );
 	issues.push( ...headingSkips( headings ) );
-	if ( blocks.some( ( b ) => ( b.name === 'core/heading' || b.name === 'neco/heading' ) && Number( b.attributes?.level ) === 1 ) ) {
+	if (
+		blocks.some(
+			( b ) =>
+				( b.name === 'core/heading' || b.name === 'neco/heading' ) &&
+				Number( b.attributes?.level ) === 1
+		)
+	) {
 		issues.push( {
 			kind: 'heading',
 			level: 'info',
-			message: '本文に H1 があります。多くのテーマではページのタイトルが H1 なので、本文の見出しは H2 から始めるのがおすすめです。',
+			message:
+				'本文に H1 があります。多くのテーマではページのタイトルが H1 なので、本文の見出しは H2 から始めるのがおすすめです。',
 		} );
 	}
 	// Effects.
@@ -115,25 +138,44 @@ function staticChecks(): Issue[] {
 			moving++;
 		}
 		for ( const item of items ) {
-			cost += effects.find( ( e: any ) => e.id === item.effect )?.cost ?? 1;
+			cost +=
+				effects.find( ( e: any ) => e.id === item.effect )?.cost ?? 1;
 		}
 	}
 	if ( cost > 40 || moving > 25 ) {
 		issues.push( {
 			kind: 'effects',
 			level: 'warning',
-			message: sprintf( '動きのあるブロックが %1$d 個（負荷の目安 %2$d）あります。多すぎると重く感じられ、読みにくくなります。重要な箇所に絞ってください。', moving, cost ),
+			message: sprintf(
+				'動きのあるブロックが %1$d 個（負荷の目安 %2$d）あります。多すぎると重く感じられ、読みにくくなります。重要な箇所に絞ってください。',
+				moving,
+				cost
+			),
 		} );
 	}
 	// Contrast (editor canvas, current width).
 	const doc = canvasDoc();
 	const seen = new Set< string >();
 	for ( const b of blocks ) {
-		if ( ! [ 'core/paragraph', 'core/heading', 'core/list', 'core/button', 'neco/heading', 'core/quote' ].includes( b.name ) || seen.size > 300 ) {
+		if (
+			! [
+				'core/paragraph',
+				'core/heading',
+				'core/list',
+				'core/button',
+				'neco/heading',
+				'core/quote',
+			].includes( b.name ) ||
+			seen.size > 300
+		) {
 			continue;
 		}
 		const el = doc.getElementById( `block-${ b.clientId }` );
-		const target = ( b.name === 'core/button' ? el?.querySelector( '.wp-block-button__link' ) : el ) as HTMLElement | null;
+		const target = (
+			b.name === 'core/button'
+				? el?.querySelector( '.wp-block-button__link' )
+				: el
+		) as HTMLElement | null;
 		if ( ! target || ! plain( target.textContent ) ) {
 			continue;
 		}
@@ -143,7 +185,14 @@ function staticChecks(): Issue[] {
 		if ( ! fg || ! bg ) {
 			continue;
 		}
-		const ratio = contrast( fg[ 3 ] < 1 ? [ 0, 1, 2 ].map( ( i ) => fg[ i ] * fg[ 3 ] + bg[ i ] * ( 1 - fg[ 3 ] ) ) : fg, bg );
+		const ratio = contrast(
+			fg[ 3 ] < 1
+				? [ 0, 1, 2 ].map(
+						( i ) => fg[ i ] * fg[ 3 ] + bg[ i ] * ( 1 - fg[ 3 ] )
+				  )
+				: fg,
+			bg
+		);
 		const need = required( style );
 		seen.add( b.clientId );
 		if ( ratio < need ) {
@@ -151,32 +200,49 @@ function staticChecks(): Issue[] {
 				kind: 'contrast',
 				level: 'error',
 				clientId: b.clientId,
-				message: sprintf( 'コントラスト比 %1$s:1（必要 %2$s:1）：「%3$s」', ratio.toFixed( 2 ), String( need ), plain( target.textContent ).slice( 0, 24 ) ),
+				message: sprintf(
+					'コントラスト比 %1$s:1（必要 %2$s:1）：「%3$s」',
+					ratio.toFixed( 2 ),
+					String( need ),
+					plain( target.textContent ).slice( 0, 24 )
+				),
 			} );
 		}
 	}
 	// Fonts installed but not used on this page or in the site styles.
 	const settings = ( select( 'core/block-editor' ) as any ).getSettings?.();
 	const families: any[] = [
-		...( settings?.__experimentalFeatures?.typography?.fontFamilies?.theme || [] ),
-		...( settings?.__experimentalFeatures?.typography?.fontFamilies?.custom || [] ),
+		...( settings?.__experimentalFeatures?.typography?.fontFamilies
+			?.theme || [] ),
+		...( settings?.__experimentalFeatures?.typography?.fontFamilies
+			?.custom || [] ),
 	];
 	const globalStyles = JSON.stringify( settings?.__experimentalStyles || {} );
 	const content = JSON.stringify( blocks.map( ( b ) => b.attributes ) );
 	const unused = families.filter(
-		( f ) => f.slug && ! content.includes( f.slug ) && ! globalStyles.includes( `font-family|${ f.slug }` ) && ! globalStyles.includes( `--font-family--${ f.slug }` )
+		( f ) =>
+			f.slug &&
+			! content.includes( f.slug ) &&
+			! globalStyles.includes( `font-family|${ f.slug }` ) &&
+			! globalStyles.includes( `--font-family--${ f.slug }` )
 	);
 	if ( unused.length ) {
 		issues.push( {
 			kind: 'fonts',
 			level: 'info',
-			message: sprintf( 'このページとサイトのスタイルで使っていない書体：%s（公開ページでは使った書体だけを読み込むので、表示速度への影響はありません。不要ならフォントライブラリから削除できます）', unused.map( ( f ) => f.name ).join( '、' ) ),
+			message: sprintf(
+				'このページとサイトのスタイルで使っていない書体：%s（公開ページでは使った書体だけを読み込むので、表示速度への影響はありません。不要ならフォントライブラリから削除できます）',
+				unused.map( ( f ) => f.name ).join( '、' )
+			),
 		} );
 	}
 	return issues;
 }
 
-/** Overflow at phone width, measured in an off-screen 390px preview. */
+/**
+ * Overflow at phone width, measured in an off-screen 390px preview.
+ * @param frame
+ */
 function overflowChecks( frame: HTMLIFrameElement | null ): Issue[] {
 	const doc = frame?.contentDocument;
 	if ( ! doc ) {
@@ -188,15 +254,33 @@ function overflowChecks( frame: HTMLIFrameElement | null ): Issue[] {
 		const rect = el.getBoundingClientRect();
 		if ( rect.width > 0 && rect.right > width + 2 && issues.length < 20 ) {
 			const clientId = el.getAttribute( 'data-block' ) || undefined;
-			const name = clientId ? ( select( 'core/block-editor' ) as any ).getBlockName( clientId ) : '';
-			const title = name ? ( select( 'core/blocks' ) as any ).getBlockType( name )?.title || name : '';
+			const name = clientId
+				? ( select( 'core/block-editor' ) as any ).getBlockName(
+						clientId
+				  )
+				: '';
+			const title = name
+				? ( select( 'core/blocks' ) as any ).getBlockType( name )
+						?.title || name
+				: '';
 			// Report the outermost overflowing block only.
-			if ( ! issues.some( ( i ) => i.clientId && el.closest( `[data-block="${ i.clientId }"]` ) ) ) {
+			if (
+				! issues.some(
+					( i ) =>
+						i.clientId &&
+						el.closest( `[data-block="${ i.clientId }"]` )
+				)
+			) {
 				issues.push( {
 					kind: 'overflow',
 					level: 'warning',
 					clientId,
-					message: sprintf( 'スマホ幅（%1$dpx）で「%2$s」が %3$dpx はみ出す可能性があります。', width, title, Math.round( rect.right - width ) ),
+					message: sprintf(
+						'スマホ幅（%1$dpx）で「%2$s」が %3$dpx はみ出す可能性があります。',
+						width,
+						title,
+						Math.round( rect.right - width )
+					),
 				} );
 			}
 		}
@@ -215,7 +299,9 @@ export function QualityPanel( { compact = false }: { compact?: boolean } ) {
 		setBlocks( ( select( 'core/block-editor' ) as any ).getBlocks() );
 		// Wait for the off-screen phone preview to lay out.
 		window.setTimeout( () => {
-			const frame = document.querySelector< HTMLIFrameElement >( '.neco-quality__probe iframe' );
+			const frame = document.querySelector< HTMLIFrameElement >(
+				'.neco-quality__probe iframe'
+			);
 			setIssues( [ ...base, ...overflowChecks( frame ) ] );
 			setBlocks( null );
 			setRunning( false );
@@ -231,11 +317,16 @@ export function QualityPanel( { compact = false }: { compact?: boolean } ) {
 		<div className="neco-quality">
 			{ ! compact && (
 				<p className="components-base-control__help">
-					{ __( 'コントラスト（WCAG 2.2 AA）、代替テキスト、見出しの構造、スマホでのはみ出し、動きの量、使っていない書体を確認します。', 'wp-neco' ) }
+					{ __(
+						'コントラスト（WCAG 2.2 AA）、代替テキスト、見出しの構造、スマホでのはみ出し、動きの量、使っていない書体を確認します。',
+						'wp-neco'
+					) }
 				</p>
 			) }
 			<Button variant="secondary" onClick={ run } disabled={ running }>
-				{ running ? __( '確認中…', 'wp-neco' ) : __( 'チェックする', 'wp-neco' ) }
+				{ running
+					? __( '確認中…', 'wp-neco' )
+					: __( 'チェックする', 'wp-neco' ) }
 			</Button>
 			{ running && <Spinner /> }
 			{ blocks && (
@@ -253,7 +344,10 @@ export function QualityPanel( { compact = false }: { compact?: boolean } ) {
 						<p className="neco-quality__summary">
 							{ sprintf(
 								/* translators: 1: errors, 2: warnings, 3: notes */
-								__( '要修正 %1$d・注意 %2$d・参考 %3$d', 'wp-neco' ),
+								__(
+									'要修正 %1$d・注意 %2$d・参考 %3$d',
+									'wp-neco'
+								),
 								counts.error || 0,
 								counts.warning || 0,
 								counts.info || 0
@@ -269,10 +363,17 @@ export function QualityPanel( { compact = false }: { compact?: boolean } ) {
 									<Button
 										variant="link"
 										onClick={ () =>
-											( dispatch( 'core/block-editor' ) as any ).selectBlock( issue.clientId )
+											(
+												dispatch(
+													'core/block-editor'
+												) as any
+											 ).selectBlock( issue.clientId )
 										}
 									>
-										{ __( 'このブロックを選ぶ', 'wp-neco' ) }
+										{ __(
+											'このブロックを選ぶ',
+											'wp-neco'
+										) }
 									</Button>
 								) }
 							</li>

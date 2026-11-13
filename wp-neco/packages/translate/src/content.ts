@@ -33,7 +33,12 @@ function blocksApi(): any {
 	return ( window as any ).wp?.blocks;
 }
 
-/** Walk an attribute path with [*] wildcards and collect setters. */
+/**
+ * Walk an attribute path with [*] wildcards and collect setters.
+ * @param root
+ * @param path
+ * @param rich
+ */
 function pathFields( root: any, path: string, rich: boolean ): Field[] {
 	const steps = path
 		.replace( /\[\*\]/g, '.*' )
@@ -76,7 +81,11 @@ function pathFields( root: any, path: string, rich: boolean ): Field[] {
 	return out;
 }
 
-/** Fields of query-sourced attributes (core/table body, core/gallery images…), following their schema. */
+/**
+ * Fields of query-sourced attributes (core/table body, core/gallery images…), following their schema.
+ * @param value
+ * @param schema
+ */
 function queryFields( value: any, schema: any ): Field[] {
 	const out: Field[] = [];
 	if ( ! Array.isArray( value ) || ! schema ) {
@@ -97,7 +106,10 @@ function queryFields( value: any, schema: any ): Field[] {
 	return out;
 }
 
-/** Translatable fields of one block (not including inner blocks). Null when the block is skipped. */
+/**
+ * Translatable fields of one block (not including inner blocks). Null when the block is skipped.
+ * @param block
+ */
 export function fieldsOf( block: any ): Field[] | null {
 	const declared = declarations()[ block.name ];
 	if ( declared ) {
@@ -156,6 +168,16 @@ export interface Result {
 /**
  * Translate a list of strings: memory hits first, then the engine. Rich strings keep inline
  * markup through placeholders, with a text-node fallback.
+ * @param items
+ * @param options
+ * @param options.engine
+ * @param options.source
+ * @param options.target
+ * @param options.glossary
+ * @param options.memory
+ * @param options.signal
+ * @param options.progress
+ * @param options.hash
  */
 async function translateAll(
 	items: Array< { text: string; rich: boolean } >,
@@ -243,7 +265,10 @@ async function translateAll(
 	return out;
 }
 
-/** SHA-1 of trimmed text (matches the server's Memory::hash). */
+/**
+ * SHA-1 of trimmed text (matches the server's Memory::hash).
+ * @param text
+ */
 export async function sha1( text: string ): Promise< string > {
 	const bytes = new TextEncoder().encode( text.trim() );
 	const digest = await crypto.subtle.digest( 'SHA-1', bytes );
@@ -256,9 +281,19 @@ export async function sha1( text: string ): Promise< string > {
  * Translate a post.
  *
  * @param post             Source title, excerpt and content.
+ * @param post.title
+ * @param post.excerpt
+ * @param post.content
  * @param options          Engine, languages, glossary, memory lookup, progress.
  * @param options.only     Top-level block indexes to translate (others are taken from `keepFrom`).
  * @param options.keepFrom Existing translation content (same structure as the source).
+ * @param options.engine
+ * @param options.source
+ * @param options.target
+ * @param options.glossary
+ * @param options.lookup
+ * @param options.signal
+ * @param options.progress
  */
 export async function translatePost(
 	post: { title: string; excerpt: string; content: string },

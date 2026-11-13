@@ -161,6 +161,16 @@ function Edit( { attributes, setAttributes }: any ) {
 	// Saved before the markup was stored at edit time: public pages show a plain link.
 	const needsRefresh = isOembed && ! attributes.html;
 
+	const embedDescription = attributes.facade
+		? __(
+				'公開ページでは、クリックすると提供元から読み込みます（編集画面では読み込みません）。',
+				'wp-neco'
+		  )
+		: __(
+				'公開ページで埋め込み表示されます（編集画面では読み込みません）。',
+				'wp-neco'
+		  );
+
 	return (
 		<>
 			<BlockControls>
@@ -387,15 +397,7 @@ function Edit( { attributes, setAttributes }: any ) {
 											'公開ページではリンクとして表示します。',
 											'wp-neco'
 									  )
-									: attributes.facade
-									? __(
-											'公開ページでは、クリックすると提供元から読み込みます（編集画面では読み込みません）。',
-											'wp-neco'
-									  )
-									: __(
-											'公開ページで埋め込み表示されます（編集画面では読み込みません）。',
-											'wp-neco'
-									  ) }
+									: embedDescription }
 							</span>
 						</span>
 					</div>

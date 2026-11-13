@@ -13,7 +13,6 @@ import { createHigherOrderComponent } from '@wordpress/compose';
 import { Fragment, useEffect, useState } from '@wordpress/element';
 import { BlockControls, InspectorControls } from '@wordpress/block-editor';
 import {
-	PanelBody,
 	SelectControl,
 	ToggleControl,
 	ToolbarButton,

@@ -36,7 +36,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 	const [ ads, setAds ] = useState< Ad[] | null >( null );
 	const [ error, setError ] = useState( false );
 	useEffect( () => {
-		cache = cache || ( apiFetch( { path: '/neco/v1/ads' } ) as Promise< Ad[] > );
+		cache =
+			cache ||
+			( apiFetch( { path: '/neco/v1/ads' } ) as Promise< Ad[] > );
 		cache.then( setAds ).catch( () => {
 			cache = null;
 			setError( true );
@@ -58,12 +60,24 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				{ value: '', label: __( '（選択）', 'wp-neco' ) },
 				...( ads || [] ).map( ( x ) => ( {
 					value: String( x.id ),
-					label: `${ x.name }${ x.enabled ? '' : __( '（無効）', 'wp-neco' ) }`,
+					label: `${ x.name }${
+						x.enabled ? '' : __( '（無効）', 'wp-neco' )
+					}`,
 				} ) ),
 			] }
-			onChange={ ( v: string ) => setAttributes( { adId: Number( v ) || 0 } ) }
+			onChange={ ( v: string ) =>
+				setAttributes( { adId: Number( v ) || 0 } )
+			}
 		/>
 	);
+	const emptyInstructions =
+		ads && ! ads.length
+			? __(
+					'広告がまだ登録されていません。管理者が「WP-NECO → 広告」で登録します。',
+					'wp-neco'
+			  )
+			: __( '表示する広告を選んでください。', 'wp-neco' );
+
 	return (
 		<>
 			<InspectorControls>
@@ -87,7 +101,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				{ ad ? (
 					<div
 						className="neco-ad-slot__placeholder"
-						style={ { minHeight: Math.max( 90, ad.minHeight || 0 ) } }
+						style={ {
+							minHeight: Math.max( 90, ad.minHeight || 0 ),
+						} }
 					>
 						<strong>{ __( '広告', 'wp-neco' ) }</strong>
 						<span>
@@ -100,7 +116,10 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						</span>
 						{ ! ad.enabled && (
 							<span className="neco-ad-slot__off">
-								{ __( 'この広告は無効のため、公開ページには表示されません。', 'wp-neco' ) }
+								{ __(
+									'この広告は無効のため、公開ページには表示されません。',
+									'wp-neco'
+								) }
 							</span>
 						) }
 					</div>
@@ -110,10 +129,11 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						label={ __( 'WP-NECO 広告枠', 'wp-neco' ) }
 						instructions={
 							error
-								? __( '広告の一覧を読み込めませんでした（権限がない可能性があります）。', 'wp-neco' )
-								: ads && ! ads.length
-								? __( '広告がまだ登録されていません。管理者が「WP-NECO → 広告」で登録します。', 'wp-neco' )
-								: __( '表示する広告を選んでください。', 'wp-neco' )
+								? __(
+										'広告の一覧を読み込めませんでした（権限がない可能性があります）。',
+										'wp-neco'
+								  )
+								: emptyInstructions
 						}
 					>
 						{ ads && ads.length > 0 && picker }

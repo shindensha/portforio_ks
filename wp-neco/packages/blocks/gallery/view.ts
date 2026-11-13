@@ -13,13 +13,17 @@ store( 'neco/gallery', {
 				return;
 			}
 			const { ref } = getElement();
-			const gallery = ref?.closest< HTMLElement >( '.wp-block-neco-gallery' );
+			const gallery = ref?.closest< HTMLElement >(
+				'.wp-block-neco-gallery'
+			);
 			if ( ! gallery || ! ref ) {
 				return;
 			}
 			event.preventDefault();
 			const links = Array.from(
-				gallery.querySelectorAll< HTMLAnchorElement >( '.neco-gallery__link' )
+				gallery.querySelectorAll< HTMLAnchorElement >(
+					'.neco-gallery__link'
+				)
 			);
 			const items = links.map( ( link ) => ( {
 				src: link.href,

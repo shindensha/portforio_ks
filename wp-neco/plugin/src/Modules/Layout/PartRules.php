@@ -143,7 +143,7 @@ final class PartRules {
 				}
 			}
 		}
-		if ( '' === $target || $target === ( $attrs['slug'] ?? '' ) ) {
+		if ( '' === $target || ( $attrs['slug'] ?? '' ) === $target ) {
 			return $block;
 		}
 		// Only parts of the same area of the active theme (or saved customizations of it).

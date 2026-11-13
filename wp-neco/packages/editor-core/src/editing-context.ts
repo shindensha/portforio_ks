@@ -95,7 +95,7 @@ export function ensureEditingContext(): void {
 	w.__necoEditingContext = true;
 	register( makeStore() );
 	let last = '';
-	subscribe( () => {
+	const synchronize = () => {
 		const type =
 			( select( 'core/editor' ) as any )?.getDeviceType?.() ?? 'Desktop';
 		if ( type === last ) {
@@ -105,7 +105,9 @@ export function ensureEditingContext(): void {
 		( dispatch( EDITING_CONTEXT ) as any ).setDevice(
 			DEVICE_OF[ type ] ?? 'base'
 		);
-	} );
+	};
+	synchronize();
+	subscribe( synchronize );
 }
 
 function dualPreviewShowsPhone(): boolean {
