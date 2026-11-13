@@ -73,6 +73,10 @@ final class Location {
 			}
 			return new self( $kind, $b[1], explode( '.', $b[2] ) );
 		}
+		// Theme JSON element hover/focus styles are explicit paths, not arbitrary selectors.
+		if ( 'globalStyles' === $kind && preg_match( '/^styles\.elements\.[A-Za-z0-9_-]+\.:(?:hover|focus)(?:\.[A-Za-z0-9_-]+)+$/', $rest ) ) {
+			return new self( $kind, '', explode( '.', $rest ) );
+		}
 		if ( ! preg_match( '/^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/', $rest ) ) {
 			return null;
 		}

@@ -186,7 +186,10 @@ final class Module extends BaseModule {
 		$order = array_flip( array_merge( ...array_values( array_column( self::CATEGORIES, 'blocks' ) ) ) );
 		usort(
 			$folders,
-			static fn( string $a, string $b ): int => ( $order[ $a ] ?? PHP_INT_MAX ) <=> ( $order[ $b ] ?? PHP_INT_MAX ) ?: strcmp( $a, $b )
+			static function ( string $a, string $b ) use ( $order ): int {
+				$position = ( $order[ $a ] ?? PHP_INT_MAX ) <=> ( $order[ $b ] ?? PHP_INT_MAX );
+				return 0 !== $position ? $position : strcmp( $a, $b );
+			}
 		);
 		return $folders;
 	}
@@ -196,23 +199,23 @@ final class Module extends BaseModule {
 	 * they are shown (blocks are registered in this order). "neco" stays for compatibility.
 	 */
 	public const CATEGORIES = array(
-		'neco-layout' => array(
+		'neco-layout'      => array(
 			'title'  => 'WP-NECO：レイアウト',
 			'blocks' => array( 'section', 'container', 'card', 'image-text-box', 'split-cover', 'shaped-cover', 'shape', 'layer', 'layer-item', 'pinned' ),
 		),
-		'neco-hero' => array(
+		'neco-hero'        => array(
 			'title'  => 'WP-NECO：ヒーロー・演出',
 			'blocks' => array( 'hero', 'hero-slide', 'scroll-scene', 'marquee', 'frames' ),
 		),
-		'neco-text' => array(
+		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
 			'blocks' => array( 'heading', 'steps', 'step', 'timeline', 'timeline-item' ),
 		),
-		'neco-media' => array(
+		'neco-media'       => array(
 			'title'  => 'WP-NECO：画像・動画',
 			'blocks' => array( 'gallery', 'slider', 'before-after', 'hotspot', 'panorama', 'video', 'smart-embed' ),
 		),
-		'neco-data' => array(
+		'neco-data'        => array(
 			'title'  => 'WP-NECO：表・データ',
 			'blocks' => array( 'table', 'compare', 'compare-column', 'chart', 'calculator', 'post-cards', 'filter-list', 'dynamic-field' ),
 		),
@@ -220,7 +223,7 @@ final class Module extends BaseModule {
 			'title'  => 'WP-NECO：開閉・切り替え',
 			'blocks' => array( 'modal', 'flip-card', 'conditional' ),
 		),
-		'neco-site' => array(
+		'neco-site'        => array(
 			'title'  => 'WP-NECO：サイト・ナビ・広告',
 			'blocks' => array( 'mega-menu', 'language-switcher', 'breadcrumbs', 'ad-slot' ),
 		),

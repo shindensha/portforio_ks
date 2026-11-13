@@ -10,7 +10,9 @@ import { lazy, Suspense } from '@wordpress/element';
 import { comment as icon } from '@wordpress/icons';
 import './editor.css';
 
-const Panel = lazy( () => import( /* webpackChunkName: "neco-assist-panel" */ './panel' ) );
+const Panel = lazy(
+	() => import( /* webpackChunkName: "neco-assist-panel" */ './panel' )
+);
 
 function Plugin() {
 	return (

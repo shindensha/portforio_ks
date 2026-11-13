@@ -8,10 +8,12 @@ const require = createRequire( import.meta.url );
 const axeSource = readFileSync( require.resolve( 'axe-core/axe.min.js' ), 'utf8' );
 const accessibility = async page => { await page.addScriptTag( { content: axeSource } ); return page.evaluate( async () => ( await window.axe.run( document, { resultTypes: [ 'violations' ] } ) ).violations.filter( v => [ 'serious', 'critical' ].includes( v.impact ) ).map( v => `${ v.id }: ${ v.nodes.map( n => n.target.join( ' ' ) ).join( ', ' ) }` ) ); };
 const t = runner( 'WP-NECO M2 browser checks' );
+const modulesBefore=wpEval('echo base64_encode(serialize(get_option("neco_modules",null)));');
 const browser = await launch();
 const cleanup = [];
 let clientId;
 try {
+ wpEval(String.raw`wp_set_current_user((int)get_users(array('role'=>'administrator','number'=>1,'fields'=>'ID'))[0]);$p=WPNeco\Plugin::instance();$p->modules()->set_enabled('code',true,$p);`);
  const context = await browser.newContext( { viewport: { width: 1500, height: 1000 } } );
  await context.addCookies( adminCookies() );
  const page = await context.newPage();
@@ -156,6 +158,9 @@ try {
  t.ok( 'refused client save preserves the text', wpEval( `echo get_post(${ clientPage })->post_content;` ).includes( '<p>Edited text</p>' ) );
  const clientEditor = await client.newPage();
  await openEditor( clientEditor, `${ BASE }/wp-admin/post.php?post=${ clientPage }&action=edit` );
+ t.check( 'client editor starts with easy UI mode', await clientEditor.evaluate( () => window.necoEditor.defaultUiMode ), 'easy' );
+ await clientEditor.waitForFunction( () => document.body.classList.contains( 'neco-ui-easy' ) );
+ t.ok( 'client easy UI class is applied on opening', true );
  t.check( 'client editor is content-only', await clientEditor.evaluate( () => window.wp.data.select( 'core/block-editor' ).getSettings().templateLock ), 'contentOnly' );
  const clientInput = clientEditor.frameLocator( 'iframe[name="editor-canvas"]' ).locator( 'p[contenteditable="true"]' ).first();
  await clientInput.fill( 'Saved through the client editor' );
@@ -173,5 +178,6 @@ try {
  for ( const id of cleanup ) { try { wp( 'post', 'delete', id, '--force' ); } catch {} }
  if ( clientId ) { try { wp( 'user', 'delete', clientId, '--yes' ); } catch {} }
  await browser.close();
+ wpEval(`$state=unserialize(base64_decode('${modulesBefore}'));if($state===null)delete_option('neco_modules');else update_option('neco_modules',$state);`);
  t.done();
 }

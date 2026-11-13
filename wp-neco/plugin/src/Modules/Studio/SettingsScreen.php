@@ -138,9 +138,9 @@ final class SettingsScreen {
 		$shortcuts = Plugin::instance()->resolver()->resolve( 'studio.shortcuts.modifier' );
 		$modifier  = (string) ( $shortcuts['value'] ?? 'access' );
 		$options   = array(
-			'access'       => __( 'Shift＋Alt（Mac は Control＋Option）＋ 文字', 'wp-neco' ),
+			'access'     => __( 'Shift＋Alt（Mac は Control＋Option）＋ 文字', 'wp-neco' ),
 			'primaryAlt' => __( 'Ctrl＋Alt（Mac は ⌘＋Option）＋ 文字', 'wp-neco' ),
-			'off'          => __( '使わない', 'wp-neco' ),
+			'off'        => __( '使わない', 'wp-neco' ),
 		);
 		echo '<h2>' . esc_html__( 'キーボードショートカット', 'wp-neco' ) . '</h2>';
 		echo '<p>' . esc_html__( 'E：動き、F：プリセット、J：一言で直す、W：PC とスマホの切り替え、Q：通常とホバーの切り替え（WordPress の既存のショートカットと重ならない文字にしています）。組み合わせるキーを選びます。', 'wp-neco' ) . '</p>';

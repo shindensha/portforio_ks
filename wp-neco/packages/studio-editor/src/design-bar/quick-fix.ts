@@ -13,6 +13,8 @@ import { put } from '../drag/model';
 export interface Proposal {
 	label: string;
 	changes: Record< string, unknown >;
+	/** Attributes against which this proposal was computed. */
+	before?: Record< string, any >;
 }
 
 export interface Tokens {
@@ -36,7 +38,7 @@ const DOWN = /小さく|小さめ|縮小|小さい/;
 const WIDER = /広く|広げ|ゆったり|空け|あけ|増や|ゆとり|離/;
 const NARROWER = /狭く|狭め|詰め|つめ|減ら|近づけ|くっつけ/;
 const REMOVE =
-	/なし|無し|消し|消して|外し|外して|取っ|とって|やめ|止め|とめ|いらない|不要/;
+	/なし|無し|なく|無く|消し|消して|外し|外して|取っ|とって|やめ|止め|とめ|いらない|不要/;
 
 function supports( name: string, path: string ): boolean {
 	return Boolean( getBlockSupport( name, path ) );
@@ -517,7 +519,7 @@ const mood: Rule = ( phrase, ctx ) => {
 				  }
 				: null,
 		].filter( Boolean ) as Proposal[];
-		return parts.length ? merge( parts, '上品に' ) : null;
+		return parts.length ? merge( parts, '上品に', ctx.attributes ) : null;
 	}
 	if ( /元気|ポップ|にぎやか|楽しげ/.test( phrase ) ) {
 		const parts = [
@@ -525,7 +527,7 @@ const mood: Rule = ( phrase, ctx ) => {
 			radius( 'もっと丸く', ctx ),
 			motion( '弾むように', ctx ),
 		].filter( Boolean ) as Proposal[];
-		return parts.length ? merge( parts, '元気に' ) : null;
+		return parts.length ? merge( parts, '元気に', ctx.attributes ) : null;
 	}
 	return null;
 };
@@ -559,14 +561,17 @@ function deepMerge( a: any, b: any ): any {
 	return out;
 }
 
-function merge( parts: Proposal[], label: string ): Proposal {
-	let changes: Record< string, unknown > = {};
-	for ( const part of parts ) {
-		changes = deepMerge( changes, part.changes );
-	}
+function merge(
+	parts: Proposal[],
+	label: string,
+	attributes: Record< string, any >
+): Proposal {
 	return {
 		label: `${ label }（${ parts.map( ( p ) => p.label ).join( '、' ) }）`,
-		changes,
+		changes: combined(
+			parts.map( ( part ) => ( { ...part, before: attributes } ) ),
+			attributes
+		),
 	};
 }
 
@@ -593,9 +598,9 @@ export function interpret(
 		for ( const rule of RULES ) {
 			const proposal = rule( phrase, { ...ctx, attributes } );
 			if ( proposal ) {
-				proposals.push( proposal );
+				proposals.push( { ...proposal, before: attributes } );
 				// Later phrases build on the earlier ones (e.g. two style changes).
-				attributes = deepMerge( attributes, proposal.changes );
+				attributes = { ...attributes, ...proposal.changes };
 				matched = true;
 				break;
 			}
@@ -608,16 +613,107 @@ export function interpret(
 }
 
 /**
- * All proposals as one set of attribute changes.
- *
- * @param proposals Proposals to apply.
+ * Only the changed leaves, including removals from a full attribute snapshot.
+ * @param before
+ * @param after
  */
-export function combined( proposals: Proposal[] ): Record< string, unknown > {
-	// Each proposal was computed on top of the previous ones, so a later value of an
-	// attribute already contains the earlier changes.
+function difference( before: any, after: any ): any {
+	if (
+		! before ||
+		typeof before !== 'object' ||
+		Array.isArray( before ) ||
+		! after ||
+		typeof after !== 'object' ||
+		Array.isArray( after )
+	) {
+		return after;
+	}
+	const patch: Record< string, unknown > = {};
+	for ( const key of new Set( [
+		...Object.keys( before ),
+		...Object.keys( after ),
+	] ) ) {
+		if (
+			JSON.stringify( before[ key ] ) !== JSON.stringify( after[ key ] )
+		) {
+			patch[ key ] = difference( before[ key ], after[ key ] );
+		}
+	}
+	return patch;
+}
+
+/**
+ * Effects are keyed items: a later proposal must not bring back an unchecked effect.
+ *
+ * @param before  Attributes when the proposal was prepared.
+ * @param after   Proposed effects.
+ * @param current Effects after the checked proposals so far.
+ */
+function effectPatch( before: any, after: any, current: any ): any {
+	const delta = difference( before, after );
+	if ( ! after || typeof after !== 'object' ) {
+		return delta;
+	}
+	const patch = { ...delta };
+	const identity = ( item: any ) => item.id || item.effect;
+	for ( const group of [ 'anim', 'interact' ] ) {
+		if ( ! Array.isArray( after[ group ] ) ) {
+			continue;
+		}
+		const old = before?.[ group ] || [];
+		const proposed = after[ group ];
+		let list = ( current?.[ group ] || [] ).filter(
+			( item: any ) =>
+				! old.some(
+					( previous: any ) =>
+						identity( previous ) === identity( item ) &&
+						! proposed.some(
+							( next: any ) =>
+								identity( next ) === identity( item )
+						)
+				)
+		);
+		for ( const item of proposed ) {
+			const previous = old.find(
+				( candidate: any ) => identity( candidate ) === identity( item )
+			);
+			if ( JSON.stringify( previous ) !== JSON.stringify( item ) ) {
+				list = list.filter(
+					( candidate: any ) =>
+						identity( candidate ) !== identity( item )
+				);
+				list.push( item );
+			}
+		}
+		patch[ group ] = list;
+	}
+	patch.v = after.v || 1;
+	return patch;
+}
+
+/**
+ * Apply only checked proposals, preserving unrelated attributes and styles.
+ *
+ * @param proposals  Proposals to apply.
+ * @param attributes Current block attributes.
+ */
+export function combined(
+	proposals: Proposal[],
+	attributes: Record< string, any > = {}
+): Record< string, unknown > {
 	const changes: Record< string, unknown > = {};
 	for ( const proposal of proposals ) {
-		Object.assign( changes, proposal.changes );
+		for ( const [ key, value ] of Object.entries( proposal.changes ) ) {
+			const current = Object.prototype.hasOwnProperty.call( changes, key )
+				? changes[ key ]
+				: attributes[ key ];
+			const before = proposal.before?.[ key ];
+			const patch =
+				key === 'necoFx'
+					? effectPatch( before, value, current )
+					: difference( before, value );
+			changes[ key ] = deepMerge( current, patch );
+		}
 	}
 	return changes;
 }

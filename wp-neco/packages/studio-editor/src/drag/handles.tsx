@@ -148,7 +148,6 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 	if ( ! target || ! view ) {
 		return 0;
 	}
-	const style = view.getComputedStyle( target );
 	switch ( spec.key ) {
 		case 'width':
 			if ( spec.unit === '%' ) {
@@ -162,12 +161,18 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 		case 'height':
 			return target.getBoundingClientRect().height;
 		case 'gap':
-			return parseFloat( style.columnGap ) || 0;
+			return parseFloat( view.getComputedStyle( target ).columnGap ) || 0;
 		case 'radius':
-			return parseFloat( style.borderTopLeftRadius ) || 0;
+			return (
+				parseFloat(
+					view.getComputedStyle( target ).borderTopLeftRadius
+				) || 0
+			);
 		case 'blockGap': {
 			const gap = parseFloat(
-				spec.axis === 'x' ? style.columnGap : style.rowGap
+				spec.axis === 'x'
+					? view.getComputedStyle( target ).columnGap
+					: view.getComputedStyle( target ).rowGap
 			);
 			if ( gap ) {
 				return gap;
@@ -181,7 +186,9 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 		default:
 			return (
 				parseFloat(
-					style.getPropertyValue( CSS_PROPERTY[ spec.key ] )
+					view
+						.getComputedStyle( target )
+						.getPropertyValue( CSS_PROPERTY[ spec.key ] )
 				) || 0
 			);
 	}
@@ -283,9 +290,9 @@ function rectOf( node: Element, offset: { x: number; y: number } ): Box {
 /**
  * Position of a handle (centre) in the parent document.
  *
- * @param element Block element.
- * @param spec    Size spec.
- * @param offset  Canvas frame offset.
+ * @param element  Block element.
+ * @param spec     Size spec.
+ * @param offset   Canvas frame offset.
  * @param offset.x
  * @param offset.y
  */
@@ -373,6 +380,10 @@ function handlePosition(
 				area: { ...box, top: box.top + box.height - 1, height: 2 },
 			};
 		case 'fontSize':
+			// Empty text blocks expose the core inserter in this corner.
+			if ( ! target.textContent?.trim() ) {
+				return null;
+			}
 			return {
 				x: box.left + box.width - 12,
 				y: box.top + box.height - 12,
@@ -467,14 +478,7 @@ interface HandleProps {
 	tick: number;
 }
 
-function Handle( {
-	clientId,
-	spec,
-	device,
-	tokens,
-	attributes,
-	tick,
-}: HandleProps ) {
+function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 	const [ active, setActive ] = useState< string | null >( null );
 	const [ guide, setGuide ] = useState< number | null >( null );
 	const drag = useRef< {
@@ -487,8 +491,6 @@ function Handle( {
 	const frameRect = frame?.getBoundingClientRect();
 	const offset = { x: frameRect?.left ?? 0, y: frameRect?.top ?? 0 };
 	const position = element ? handlePosition( element, spec, offset ) : null;
-	// eslint-disable-next-line @typescript-eslint/no-unused-expressions
-	tick; // Re-render on every animation frame tick while the block is selected.
 	if ( ! element || ! position ) {
 		return null;
 	}
@@ -668,15 +670,19 @@ interface OverlayProps {
 	attributes: Record< string, any >;
 }
 
-/** Handles for the selected block, drawn above the canvas and kept in place every frame. */
+/**
+ * Handles for the selected block, drawn above the canvas and kept in place every frame.
+ * @param root0
+ * @param root0.clientId
+ * @param root0.specs
+ * @param root0.attributes
+ */
 export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 	const device = useDevice();
 	const [ rawTokens ] = useSettings( 'spacing.spacingSizes' ) as [
 		any[] | undefined,
 	];
-	const [ rawFontSizes ] = useSettings( 'typography.fontSizes' ) as [
-		any,
-	];
+	const [ rawFontSizes ] = useSettings( 'typography.fontSizes' ) as [ any ];
 	const [ tokens, setTokens ] = useState< Token[] >( [] );
 	const [ fontTokens, setFontTokens ] = useState< Token[] >( [] );
 	const [ tick, setTick ] = useState( 0 );

@@ -240,7 +240,8 @@ export function diagnose( el: HTMLElement | null ): Finding[] {
 /**
  * Build the context sections for the current selection.
  *
- * @param mode Assist mode.
+ * @param mode     Assist mode.
+ * @param question
  */
 export async function buildContext(
 	mode: string,

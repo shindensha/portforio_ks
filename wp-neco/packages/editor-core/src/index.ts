@@ -21,23 +21,27 @@ startUiMode();
 
 // Command palette block transforms clone their icons as React elements. Normalize the
 // Dashicon names accepted by block.json so selected NECO blocks cannot break the palette.
-addFilter( 'blocks.registerBlockType', 'neco/command-icons', ( settings: any, name: string ) => {
-	if ( ! name.startsWith( 'neco/' ) ) {
-		return settings;
+addFilter(
+	'blocks.registerBlockType',
+	'neco/command-icons',
+	( settings: any, name: string ) => {
+		if ( ! name.startsWith( 'neco/' ) ) {
+			return settings;
+		}
+		const icon = settings.icon;
+		const source = typeof icon === 'string' ? icon : icon?.src;
+		if ( typeof source !== 'string' ) {
+			return settings;
+		}
+		return {
+			...settings,
+			icon: {
+				...( typeof icon === 'object' ? icon : {} ),
+				src: createElement( Dashicon, { icon: source as any } ),
+			},
+		};
 	}
-	const icon = settings.icon;
-	const source = typeof icon === 'string' ? icon : icon?.src;
-	if ( typeof source !== 'string' ) {
-		return settings;
-	}
-	return {
-		...settings,
-		icon: {
-			...( typeof icon === 'object' ? icon : {} ),
-			src: createElement( Dashicon, { icon: source as any } ),
-		},
-	};
-} );
+);
 
 let registryPromise: Promise< unknown > | null = null;
 

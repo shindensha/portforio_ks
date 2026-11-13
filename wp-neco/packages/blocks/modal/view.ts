@@ -14,8 +14,9 @@ function dialogOf( el: Element | null | undefined ): HTMLDialogElement | null {
 	return (
 		el
 			?.closest( '.wp-block-neco-modal' )
-			?.querySelector< HTMLDialogElement >( 'dialog.neco-modal__dialog' ) ||
-		null
+			?.querySelector< HTMLDialogElement >(
+				'dialog.neco-modal__dialog'
+			) || null
 	);
 }
 
@@ -23,7 +24,11 @@ store( 'neco/modal', {
 	actions: {
 		open() {
 			const dialog = dialogOf( getElement().ref );
-			if ( dialog && typeof dialog.showModal === 'function' && ! dialog.open ) {
+			if (
+				dialog &&
+				typeof dialog.showModal === 'function' &&
+				! dialog.open
+			) {
 				dialog.showModal();
 			}
 		},

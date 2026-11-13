@@ -217,6 +217,15 @@ $custom       = str_replace(
 	(string) $theme_header
 );
 $ok( 'fixture: custom header markup prepared', $custom !== $theme_header );
+$existing_parts = get_posts( array(
+	'post_type' => 'wp_template_part', 'name' => 'header', 'posts_per_page' => 1,
+	'tax_query' => array( array( 'taxonomy' => 'wp_theme', 'field' => 'name', 'terms' => get_stylesheet() ) ),
+) );
+$part_before = $existing_parts ? $existing_parts[0] : null;
+if ( $part_before ) {
+	$part_id = $part_before->ID;
+	wp_update_post( array( 'ID' => $part_id, 'post_content' => wp_slash( $custom ) ) );
+} else {
 $part_id   = wp_insert_post(
 	array(
 		'post_type'    => 'wp_template_part',
@@ -233,6 +242,8 @@ $part_id   = wp_insert_post(
 wp_set_object_terms( $part_id, get_stylesheet(), 'wp_theme' );
 wp_set_object_terms( $part_id, 'header', 'wp_template_part_area' );
 
+}
+
 $html = $fetch( $plain );
 $ok( 'header: sticky class', false !== strpos( $html, 'neco-header--sticky' ) );
 $ok( 'header: shrink class', false !== strpos( $html, 'neco-header--shrink' ) );
@@ -242,7 +253,11 @@ $ok( 'header: assets loaded', false !== strpos( $html, 'layout/assets/header.css
 
 update_post_meta( $plain, '_neco_page', array( 'display' => array( 'transparentHeader' => 'on' ) ) );
 $ok( 'header: page adds transparency', false !== strpos( $fetch( $plain ), 'neco-header--transparent' ) );
-wp_delete_post( $part_id, true );
+if ( $part_before ) {
+	wp_update_post( array( 'ID' => $part_id, 'post_content' => wp_slash( $part_before->post_content ) ) );
+} else {
+	wp_delete_post( $part_id, true );
+}
 
 /* ------------------------------------------------------------------ F07 post list */
 

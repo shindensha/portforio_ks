@@ -22,6 +22,7 @@ import { dispatch, useSelect } from '@wordpress/data';
 import { Button, Dropdown } from '@wordpress/components';
 import { PluginMoreMenuItem } from '@wordpress/editor';
 import { useCommand } from '@wordpress/commands';
+import { styles } from '@wordpress/icons';
 import {
 	chooseDevice,
 	chooseEditState,
@@ -145,7 +146,11 @@ function usePosition( clientId: string ): Position | null {
 			if ( rect ) {
 				const minTop = Math.max( 0, frameRect.top ) + 8;
 				const maxTop =
-					Math.min( window.innerHeight, frameRect.bottom ) - 52;
+					Math.min( window.innerHeight, frameRect.bottom ) -
+					( document
+						.querySelector( '.neco-bar' )
+						?.getBoundingClientRect().height ?? 44 ) -
+					8;
 				const top = Math.min(
 					Math.max( rect.bottom + offsetY + GAP, minTop ),
 					maxTop
@@ -317,6 +322,7 @@ function Bar( { clientId }: { clientId: string } ) {
 								<Button
 									size="compact"
 									icon={ tool.icon }
+									label={ tool.label }
 									aria-expanded={ isOpen }
 									isPressed={ isOpen }
 									disabled={ disabled }
@@ -448,26 +454,34 @@ function Bar( { clientId }: { clientId: string } ) {
 /** Mounted once per editor: follows the selected block. */
 export function DesignBarHost() {
 	const on = useEnabled();
-	const { clientId, multi, typing, visual } = useSelect( ( s: any ) => {
-		const editor = s( 'core/block-editor' );
-		const mode =
-			s( 'core/editor' )?.getEditorMode?.() ??
-			s( 'core/edit-post' )?.getEditorMode?.() ??
-			'visual';
-		return {
-			clientId: editor.getSelectedBlockClientId() as string | null,
-			multi: editor.getMultiSelectedBlockClientIds().length > 1,
-			typing: editor.isTyping(),
-			visual: mode === 'visual',
-		};
-	}, [] );
+	const { clientId, multi, typing, visual, canDesign } = useSelect(
+		( s: any ) => {
+			const editor = s( 'core/block-editor' );
+			const mode =
+				s( 'core/editor' )?.getEditorMode?.() ??
+				s( 'core/edit-post' )?.getEditorMode?.() ??
+				'visual';
+			return {
+				clientId: editor.getSelectedBlockClientId() as string | null,
+				multi: editor.getMultiSelectedBlockClientIds().length > 1,
+				typing: editor.isTyping(),
+				visual: mode === 'visual',
+				canDesign: ! [ 'disabled', 'contentOnly' ].includes(
+					editor.getBlockEditingMode?.(
+						editor.getSelectedBlockClientId()
+					)
+				),
+			};
+		},
+		[]
+	);
 
 	useCommand( {
 		name: 'neco/design-bar',
 		label: on
 			? __( 'WP-NECO：デザインバーを隠す', 'wp-neco' )
 			: __( 'WP-NECO：デザインバーを表示', 'wp-neco' ),
-		icon: 'admin-appearance' as any,
+		icon: styles,
 		callback: ( { close }: { close: () => void } ) => {
 			close();
 			setDesignBarEnabled( ! on );
@@ -485,7 +499,7 @@ export function DesignBarHost() {
 		</PluginMoreMenuItem>
 	);
 
-	if ( ! on || ! clientId || multi || typing || ! visual ) {
+	if ( ! on || ! clientId || multi || typing || ! visual || ! canDesign ) {
 		return menu;
 	}
 	return (

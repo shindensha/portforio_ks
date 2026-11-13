@@ -80,6 +80,13 @@ final class Changeset {
 	private Store $store;
 
 	/**
+	 * Preview patch computed before installing theme filters.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private array $preview_patch = array();
+
+	/**
 	 * Initialize the dependencies.
 	 *
 	 * @param Registry $registry Settings registry.
@@ -177,7 +184,7 @@ final class Changeset {
 				return null === $number ? null : (string) $number;
 			case 'ms':
 				$ms = Sanitizer::number(
-					is_string( $value ) ? (int) $value : $value,
+					is_string( $value ) && preg_match( '/^\d+(?:ms)?$/', $value ) ? (int) $value : ( is_int( $value ) ? $value : null ),
 					array(
 						'min'     => $spec['min'] ?? 0,
 						'max'     => $spec['max'] ?? 5000,
@@ -186,7 +193,7 @@ final class Changeset {
 				);
 				return null === $ms ? null : $ms . 'ms';
 			case 'boolean':
-				return (bool) $value;
+				return is_bool( $value ) ? $value : null;
 			case 'enum':
 				return Sanitizer::enum( $value, array_map( 'strval', $spec['options'] ?? array() ) );
 		}
@@ -318,6 +325,7 @@ final class Changeset {
 		$post = $this->active();
 		if ( $post ) {
 			wp_clear_scheduled_hook( self::CRON, array( $post->ID ) );
+			wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
 			wp_delete_post( $post->ID, true );
 		}
 	}
@@ -371,16 +379,35 @@ final class Changeset {
 	 * @param \WP_Post $post Draft.
 	 * @param int      $timestamp Unix time in the future.
 	 */
-	public static function schedule( \WP_Post $post, int $timestamp ): void {
-		wp_clear_scheduled_hook( self::CRON, array( $post->ID ) );
-		wp_schedule_single_event( $timestamp, self::CRON, array( $post->ID ) );
-		update_post_meta( $post->ID, self::SCHEDULE_META, $timestamp );
-		wp_update_post(
+	public static function schedule( \WP_Post $post, int $timestamp ) {
+		$result = wp_update_post(
 			array(
-				'ID'          => $post->ID,
-				'post_status' => 'future',
-			)
+				'ID'            => $post->ID,
+				'post_status'   => 'future',
+				'edit_date'     => true,
+				'post_date_gmt' => gmdate( 'Y-m-d H:i:s', $timestamp ),
+				'post_date'     => get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $timestamp ) ),
+			),
+			true
 		);
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		// Core must not mark this post published before our settings have been applied.
+		wp_clear_scheduled_hook( 'publish_future_post', array( $post->ID ) );
+		wp_clear_scheduled_hook( self::CRON, array( $post->ID ) );
+		$result = wp_schedule_single_event( $timestamp, self::CRON, array( $post->ID ), true );
+		if ( is_wp_error( $result ) ) {
+			wp_update_post(
+				array(
+					'ID'          => $post->ID,
+					'post_status' => 'draft',
+				)
+			);
+			return $result;
+		}
+		update_post_meta( $post->ID, self::SCHEDULE_META, $timestamp );
+		return true;
 	}
 
 	/**
@@ -399,9 +426,35 @@ final class Changeset {
 	 */
 	public function run_scheduled( $post_id ): void {
 		$post = get_post( (int) $post_id );
-		if ( $post instanceof \WP_Post && self::POST_TYPE === $post->post_type && 'future' === $post->post_status ) {
+		if ( $post instanceof \WP_Post && self::POST_TYPE === $post->post_type && 'future' === $post->post_status && self::scheduled( $post ) <= time() ) {
 			$this->publish( $post, false );
 		}
+	}
+
+	/**
+	 * Validate the entire draft before publication or scheduling; never silently drop fields.
+	 *
+	 * @param \WP_Post $post Draft.
+	 * @param bool     $check_caps Check the acting user's capabilities.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public function publication_changes( \WP_Post $post, bool $check_caps = true ) {
+		if ( self::POST_TYPE !== $post->post_type || ! in_array( $post->post_status, array( 'draft', 'future' ), true ) ) {
+			return new WP_Error( 'neco_studio_draft', __( '有効な下書きがありません。', 'wp-neco' ), array( 'status' => 400 ) );
+		}
+		$fields = $this->fields();
+		$out    = array();
+		foreach ( self::changes( $post ) as $id => $value ) {
+			$clean = isset( $fields[ $id ] ) ? self::sanitize( $fields[ $id ], $value ) : null;
+			if ( null === $clean ) {
+				return new WP_Error( 'neco_studio_value', __( '下書きに無効な設定があります。', 'wp-neco' ), array( 'status' => 400 ) );
+			}
+			if ( $check_caps && ! self::can_edit( $fields[ $id ] ) ) {
+				return new WP_Error( 'neco_studio_forbidden', __( 'この下書きのすべての項目を公開する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
+			}
+			$out[ $id ] = $clean;
+		}
+		return $out;
 	}
 
 	/* ------------------------------------------------------------------ apply */
@@ -410,9 +463,10 @@ final class Changeset {
 	 * Partial theme.json (user origin) for the Global Styles changes.
 	 *
 	 * @param array<string,mixed> $changes Changes.
+	 * @param string              $variant Preview-only style variation slug.
 	 * @return array<string,mixed>
 	 */
-	public function theme_json_patch( array $changes ): array {
+	public function theme_json_patch( array $changes, string $variant = '' ): array {
 		$fields  = $this->fields();
 		$patch   = array();
 		$palette = array();
@@ -433,6 +487,25 @@ final class Changeset {
 		if ( $palette && class_exists( '\WP_Theme_JSON_Resolver' ) ) {
 			$merged  = \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
 			$entries = (array) Location::dig( $merged, array( 'settings', 'color', 'palette', 'theme' ) );
+			if ( '' !== $variant ) {
+				foreach ( \WP_Theme_JSON_Resolver::get_style_variations() as $variation ) {
+					$slug = sanitize_title( (string) ( $variation['slug'] ?? $variation['title'] ?? '' ) );
+					if ( $slug !== $variant ) {
+						continue;
+					}
+					$base = (array) Location::dig( $variation, array( 'settings', 'color', 'palette' ) );
+					$base = $base['theme'] ?? $base['custom'] ?? $base;
+					foreach ( $entries as $index => $entry ) {
+						foreach ( $base as $color ) {
+							if ( is_array( $entry ) && is_array( $color ) && ( $entry['slug'] ?? '' ) === ( $color['slug'] ?? '' ) ) {
+								$entries[ $index ] = array_replace( $entry, $color );
+							}
+						}
+					}
+					break;
+				}
+			}
+
 			foreach ( $entries as $index => $entry ) {
 				if ( is_array( $entry ) && isset( $palette[ $entry['slug'] ?? '' ] ) ) {
 					$entries[ $index ]['color'] = $palette[ $entry['slug'] ];
@@ -475,9 +548,9 @@ final class Changeset {
 	 * @return true|WP_Error
 	 */
 	public function publish( \WP_Post $post, bool $check_caps = true ) {
-		$changes = self::changes( $post );
-		if ( $check_caps ) {
-			$changes = $this->clean( $changes );
+		$changes = $this->publication_changes( $post, $check_caps );
+		if ( is_wp_error( $changes ) ) {
+			return $changes;
 		}
 
 		// 1. Global Styles: one update of the user's Global Styles post (keeps a revision).
@@ -535,8 +608,11 @@ final class Changeset {
 		delete_post_meta( $post->ID, self::SCHEDULE_META );
 		wp_update_post(
 			array(
-				'ID'          => $post->ID,
-				'post_status' => 'publish',
+				'ID'            => $post->ID,
+				'post_status'   => 'publish',
+				'edit_date'     => true,
+				'post_date'     => current_time( 'mysql' ),
+				'post_date_gmt' => current_time( 'mysql', true ),
 			)
 		);
 		Plugin::instance()->logger()->log(
@@ -572,6 +648,7 @@ final class Changeset {
 		if ( ! $allow ) {
 			return;
 		}
+		$instant = ! empty( $_GET['neco_instant'] );
 		$variant = isset( $_GET['neco_variant'] ) ? sanitize_title( wp_unslash( $_GET['neco_variant'] ) ) : '';
 		$guest   = ! empty( $_GET['neco_guest'] );
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -584,6 +661,13 @@ final class Changeset {
 				unset( $changes[ $id ] );
 			}
 		}
+		// The iframe supplies mapped CSS over postMessage; a clean baseline allows
+		// removing an override without leaving previously saved draft styles behind.
+		// Standalone shared previews render all values on the server.
+		if ( $instant ) {
+			$changes = array_filter( $changes, static fn( $id ): bool => empty( $fields[ $id ]['studio']['css'] ), ARRAY_FILTER_USE_KEY );
+		}
+		$this->preview_patch   = $this->theme_json_patch( $changes, $variant );
 		self::$preview         = $changes;
 		self::$preview_options = array(
 			'variant' => $variant,
@@ -600,6 +684,7 @@ final class Changeset {
 		add_filter( 'wp_theme_json_data_user', array( $this, 'preview_theme_json' ) );
 		foreach ( array_keys( $this->option_changes( $changes ) ) as $option ) {
 			add_filter( 'option_' . $option, array( $this, 'preview_option' ), 10, 2 );
+			add_filter( 'default_option_' . $option, array( $this, 'preview_option' ), 10, 2 );
 		}
 		add_filter( 'show_admin_bar', '__return_false' );
 		add_filter( 'wp_robots', 'wp_robots_no_robots' );
@@ -627,7 +712,7 @@ final class Changeset {
 				}
 			}
 		}
-		$patch = $this->theme_json_patch( self::$preview );
+		$patch = $this->preview_patch;
 		$raw   = array_replace_recursive( $raw, $patch );
 		if ( isset( $patch['settings']['color']['palette']['theme'] ) ) {
 			$raw['settings']['color']['palette']['theme'] = $patch['settings']['color']['palette']['theme'];
@@ -670,7 +755,7 @@ final class Changeset {
 			'window.necoStudioPreview = ' . wp_json_encode(
 				array(
 					'origin' => ( wp_parse_url( admin_url(), PHP_URL_SCHEME ) ?? 'https' ) . '://' . wp_parse_url( admin_url(), PHP_URL_HOST ) . ( wp_parse_url( admin_url(), PHP_URL_PORT ) ? ':' . wp_parse_url( admin_url(), PHP_URL_PORT ) : '' ),
-					'keep'   => array( 'neco_studio', 'neco_share', 'neco_variant', 'neco_guest' ),
+					'keep'   => array( 'neco_studio', 'neco_share', 'neco_variant', 'neco_guest', 'neco_instant' ),
 				)
 			) . ';',
 			'before'

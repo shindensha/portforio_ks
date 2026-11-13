@@ -121,7 +121,7 @@ export function ensureContrast( fg: string, bg: string, ratio = 4.5 ): string {
 		return fg;
 	}
 	const [ L, C, H ] = rgbToOklch( rgb );
-	const darker = luminance( bg ) > 0.4;
+	const darker = contrast( '#000000', bg ) >= contrast( '#ffffff', bg );
 	for ( let i = 1; i <= 40; i++ ) {
 		const next = oklchHex( [
 			Math.min( 1, Math.max( 0, L + ( darker ? -0.02 : 0.02 ) * i ) ),

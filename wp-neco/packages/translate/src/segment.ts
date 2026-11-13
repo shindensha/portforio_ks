@@ -74,8 +74,8 @@ function escapeRegExp( value: string ): string {
 /**
  * Build the segment of a rich text value.
  *
- * @param html          Inline HTML.
- * @param noTranslate   Terms to keep as they are.
+ * @param html        Inline HTML.
+ * @param noTranslate Terms to keep as they are.
  */
 export function toSegment( html: string, noTranslate: string[] = [] ): Segment {
 	const segment: Segment = {
@@ -213,8 +213,6 @@ export function toSegment( html: string, noTranslate: string[] = [] ): Segment {
  * @param segment    Segment of the source.
  */
 export function restore( translated: string, segment: Segment ): string | null {
-	const expectedOpen = Object.keys( segment.open ).map( Number );
-	const expectedSingle = Object.keys( segment.single ).map( Number );
 	const seenOpen: number[] = [];
 	const seenSingle: number[] = [];
 	const stack: number[] = [];
@@ -249,8 +247,8 @@ export function restore( translated: string, segment: Segment ): string | null {
 	out += encode( translated.slice( last ) );
 	if (
 		stack.length ||
-		seenOpen.length !== expectedOpen.length ||
-		seenSingle.length !== expectedSingle.length
+		seenOpen.length !== Object.keys( segment.open ).length ||
+		seenSingle.length !== Object.keys( segment.single ).length
 	) {
 		return null;
 	}

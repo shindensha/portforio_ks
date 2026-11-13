@@ -16,38 +16,34 @@ const MIRROR_ID = 'neco-hover-mirror';
 
 function mirrorRules( rules: CSSRuleList, out: string[] ): void {
 	for ( const rule of Array.from( rules ) ) {
-		if ( rule instanceof CSSStyleRule ) {
-			if ( rule.selectorText.includes( ':hover' ) ) {
-				const selector = rule.selectorText.replace(
-					/:hover\b/g,
-					`.${ HOVER_CLASS }`
-				);
-				out.push( `${ selector } { ${ rule.style.cssText } }` );
-			}
-		} else if ( rule instanceof CSSMediaRule ) {
-			const inner: string[] = [];
-			mirrorRules( rule.cssRules, inner );
-			if ( inner.length ) {
+		// CSS rules belong to the canvas realm; parent-window instanceof checks fail.
+		const styleRule = rule as CSSStyleRule;
+		if ( typeof styleRule.selectorText === 'string' ) {
+			if ( styleRule.selectorText.includes( ':hover' ) ) {
 				out.push(
-					`@media ${ rule.conditionText } { ${ inner.join( '\n' ) } }`
+					styleRule.cssText.replace(
+						styleRule.selectorText,
+						styleRule.selectorText.replace(
+							/:hover\b/g,
+							`.${ HOVER_CLASS }`
+						)
+					)
 				);
 			}
-		} else if (
-			typeof CSSSupportsRule !== 'undefined' &&
-			rule instanceof CSSSupportsRule
-		) {
+			continue;
+		}
+		const group = rule as CSSGroupingRule;
+		if ( group.cssRules ) {
 			const inner: string[] = [];
-			mirrorRules( rule.cssRules, inner );
+			mirrorRules( group.cssRules, inner );
 			if ( inner.length ) {
-				out.push(
-					`@supports ${ rule.conditionText } { ${ inner.join(
-						'\n'
-					) } }`
+				// Retain media/supports/layer/scope conditions and cascade layers.
+				const header = rule.cssText.slice(
+					0,
+					rule.cssText.indexOf( '{' )
 				);
+				out.push( `${ header }{ ${ inner.join( '\n' ) } }` );
 			}
-		} else if ( ( rule as any ).cssRules ) {
-			// @layer and other grouping rules: mirror their content without the wrapper.
-			mirrorRules( ( rule as any ).cssRules, out );
 		}
 	}
 }
@@ -58,31 +54,35 @@ function mirrorRules( rules: CSSRuleList, out: string[] ): void {
  * @param doc Canvas document.
  */
 export function ensureHoverMirror( doc: Document ): void {
-	const sheets = Array.from( doc.styleSheets );
-	const key = String( sheets.length );
 	const existing = doc.getElementById( MIRROR_ID ) as HTMLStyleElement | null;
-	if ( existing && existing.dataset.key === key ) {
-		return;
-	}
 	const out: string[] = [];
-	for ( const sheet of sheets ) {
-		if ( sheet.ownerNode === existing ) {
+	for ( const sheet of [
+		...Array.from( doc.styleSheets ),
+		...doc.adoptedStyleSheets,
+	] ) {
+		if ( sheet.ownerNode === existing || sheet.disabled ) {
 			continue;
 		}
-		let rules: CSSRuleList | null = null;
 		try {
-			rules = sheet.cssRules;
+			const inner: string[] = [];
+			mirrorRules( sheet.cssRules, inner );
+			const media = sheet.media.mediaText;
+			out.push(
+				media
+					? `@media ${ media } { ${ inner.join( '\n' ) } }`
+					: inner.join( '\n' )
+			);
 		} catch {
-			continue; // Cross-origin stylesheet.
-		}
-		if ( rules ) {
-			mirrorRules( rules, out );
+			// Cross-origin stylesheets cannot be inspected.
 		}
 	}
 	const style = existing || doc.createElement( 'style' );
 	style.id = MIRROR_ID;
-	style.dataset.key = key;
-	style.textContent = out.join( '\n' );
+	const text = out.join( '\n' );
+	// Inspect current rules rather than sheet count: CSSOM and text updates keep that count.
+	if ( style.textContent !== text ) {
+		style.textContent = text;
+	}
 	if ( ! existing ) {
 		( doc.head || doc.documentElement ).appendChild( style );
 	}

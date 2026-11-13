@@ -49,7 +49,8 @@ final class StyleCompiler {
 	 */
 	public function hooks(): void {
 		// Core prints the block-supports store in the head for block themes (blocks render before wp_head).
-		add_action( 'wp_enqueue_scripts', array( $this, 'flush' ), 20 );
+		// wp_enqueue_stored_styles runs at 10; collect before core snapshots the store.
+		add_action( 'wp_enqueue_scripts', array( $this, 'flush' ), 9 );
 		add_action( 'wp_footer', array( $this, 'flush_late' ), 1 );
 	}
 

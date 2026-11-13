@@ -143,7 +143,7 @@ function FontSizeControl( {
 	);
 }
 
-export default function Edit( { attributes, setAttributes }: any ) {
+export default function Edit( { attributes, setAttributes, clientId }: any ) {
 	const normalized = useMemo(
 		() => M.normalize( attributes.data ),
 		[ attributes.data ]
@@ -1029,10 +1029,14 @@ export default function Edit( { attributes, setAttributes }: any ) {
 						) }
 					</p>
 					<div className="nt-csv">
-						<label className="components-button is-secondary nt-csv__import">
+						<label
+							htmlFor={ `neco-csv-${ clientId }` }
+							className="components-button is-secondary nt-csv__import"
+						>
 							{ __( 'CSV を読み込む', 'wp-neco' ) }
 							<input
 								type="file"
+								id={ `neco-csv-${ clientId }` }
 								accept=".csv,text/csv"
 								className="screen-reader-text"
 								onChange={ ( event ) => {

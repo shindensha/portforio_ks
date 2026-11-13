@@ -65,6 +65,7 @@ function FieldRow( {
 	changed,
 	tokens,
 	highlight,
+	disabled,
 	onChange,
 	onRevert,
 }: {
@@ -73,6 +74,7 @@ function FieldRow( {
 	changed: boolean;
 	tokens: StudioData[ 'tokens' ];
 	highlight: boolean;
+	disabled: boolean;
 	onChange: ( value: unknown ) => void;
 	onRevert: () => void;
 } ) {
@@ -111,7 +113,7 @@ function FieldRow( {
 					) }
 				</div>
 			) }
-			<fieldset disabled={ ! field.editable }>
+			<fieldset disabled={ disabled || ! field.editable }>
 				<FieldControl
 					field={ field }
 					value={ value }
@@ -160,10 +162,14 @@ export function App() {
 	const [ shareDays, setShareDays ] = useState( '3' );
 	const [ busy, setBusy ] = useState( false );
 	const [ notice, setNotice ] = useState( '' );
+	const [ actionError, setActionError ] = useState( '' );
 	const frame = useRef< HTMLIFrameElement >( null );
 	const scrollY = useRef( 0 );
 	const saveTimer = useRef( 0 );
 	const savedChanges = useRef< Record< string, unknown > >( {} );
+	const wantedChanges = useRef< Record< string, unknown > >( {} );
+	const saveQueue = useRef< Promise< unknown > >( Promise.resolve() );
+	const saveGeneration = useRef( 0 );
 
 	const fields = useMemo( () => data?.fields || [], [ data ] );
 	const byId = useMemo(
@@ -191,6 +197,7 @@ export function App() {
 			}
 			const initial = { ...( next.draft?.changes || {} ) };
 			savedChanges.current = initial;
+			wantedChanges.current = initial;
 			setChanges( initial );
 			setData( next );
 		} catch ( e: any ) {
@@ -230,6 +237,7 @@ export function App() {
 		}
 		const url = new URL( base, window.location.href );
 		url.searchParams.set( 'neco_studio', String( data.draft.id ) );
+		url.searchParams.set( 'neco_instant', '1' );
 		if ( variant ) {
 			url.searchParams.set( 'neco_variant', variant );
 		}
@@ -262,7 +270,11 @@ export function App() {
 
 	useEffect( () => {
 		const onMessage = ( event: MessageEvent ) => {
-			if ( event.origin !== previewOrigin || ! event.data ) {
+			if (
+				event.origin !== previewOrigin ||
+				event.source !== frame.current?.contentWindow ||
+				! event.data
+			) {
 				return;
 			}
 			const message = event.data;
@@ -291,38 +303,68 @@ export function App() {
 
 	/* ---------- changes and saving ---------- */
 	const save = useCallback(
-		async ( next: Record< string, unknown > ) => {
-			setSaveState( 'saving' );
-			try {
-				const result = ( await apiFetch( {
-					path: '/neco/v1/studio/draft',
-					method: 'POST',
-					data: { changes: next },
-				} ) ) as { draft: StudioData[ 'draft' ] };
-				const before = savedChanges.current;
-				savedChanges.current = next;
-				setData( ( current ) =>
-					current ? { ...current, draft: result.draft } : current
-				);
-				setSaveState( 'saved' );
-				// Changes the CSS cannot show need the server: reload the preview.
-				const needsReload = Object.keys( { ...before, ...next } ).some(
-					( id ) =>
-						! same( before[ id ], next[ id ] ) &&
-						byId[ id ] &&
-						! hasInstantCss( byId[ id ] )
-				);
-				if ( needsReload ) {
-					setReloadKey( ( key ) => key + 1 );
+		( next: Record< string, unknown > ): Promise< boolean > => {
+			const generation = saveGeneration.current;
+			const operation = saveQueue.current.then( async () => {
+				if ( generation !== saveGeneration.current ) {
+					return false;
 				}
-			} catch {
-				setSaveState( 'error' );
-			}
+				setSaveState( 'saving' );
+				try {
+					const result = ( await apiFetch( {
+						path: '/neco/v1/studio/draft',
+						method: 'POST',
+						data: { changes: next },
+					} ) ) as { draft: StudioData[ 'draft' ] };
+					if ( generation !== saveGeneration.current ) {
+						return false;
+					}
+					const before = savedChanges.current;
+					savedChanges.current = next;
+					setData( ( current ) =>
+						current ? { ...current, draft: result.draft } : current
+					);
+					setSaveState(
+						same( next, wantedChanges.current )
+							? 'saved'
+							: 'pending'
+					);
+					const needsReload = Object.keys( {
+						...before,
+						...next,
+					} ).some(
+						( id ) =>
+							! same( before[ id ], next[ id ] ) &&
+							byId[ id ] &&
+							! hasInstantCss( byId[ id ] )
+					);
+					if ( needsReload ) {
+						setReloadKey( ( key ) => key + 1 );
+					}
+					return true;
+				} catch {
+					if ( generation === saveGeneration.current ) {
+						setSaveState( 'error' );
+					}
+					return false;
+				}
+			} );
+			saveQueue.current = operation;
+			return operation;
 		},
 		[ byId ]
 	);
 
+	useEffect(
+		() => () => {
+			window.clearTimeout( saveTimer.current );
+			saveGeneration.current++;
+		},
+		[]
+	);
+
 	const update = ( next: Record< string, unknown > ) => {
+		wantedChanges.current = next;
 		setChanges( next );
 		send( { type: 'neco-studio-css', css: instantCss( fields, next ) } );
 		setSaveState( 'pending' );
@@ -371,10 +413,18 @@ export function App() {
 
 	/* ---------- draft actions ---------- */
 	const publish = async () => {
+		setActionError( '' );
 		setBusy( true );
 		window.clearTimeout( saveTimer.current );
 		try {
-			await save( changes );
+			if ( ! ( await save( changes ) ) ) {
+				throw new Error(
+					__(
+						'下書きを保存できませんでした。もう一度お試しください。',
+						'wp-neco'
+					)
+				);
+			}
 			const at = scheduleAt
 				? Math.floor( new Date( scheduleAt ).getTime() / 1000 )
 				: 0;
@@ -401,7 +451,7 @@ export function App() {
 				setReloadKey( ( key ) => key + 1 );
 			}
 		} catch ( e: any ) {
-			setNotice(
+			setActionError(
 				e?.message || __( '公開できませんでした。', 'wp-neco' )
 			);
 		} finally {
@@ -410,9 +460,12 @@ export function App() {
 	};
 
 	const discard = async () => {
+		setActionError( '' );
 		setBusy( true );
 		window.clearTimeout( saveTimer.current );
+		saveGeneration.current++;
 		try {
+			await saveQueue.current;
 			await apiFetch( {
 				path: '/neco/v1/studio/draft',
 				method: 'DELETE',
@@ -421,15 +474,32 @@ export function App() {
 			await load();
 			setReloadKey( ( key ) => key + 1 );
 			setNotice( __( '下書きを破棄しました。', 'wp-neco' ) );
+		} catch ( e: any ) {
+			setActionError(
+				e?.message ||
+					__(
+						'操作を完了できませんでした。もう一度お試しください。',
+						'wp-neco'
+					)
+			);
 		} finally {
 			setBusy( false );
 		}
 	};
 
 	const share = async () => {
+		setActionError( '' );
 		setBusy( true );
+		window.clearTimeout( saveTimer.current );
 		try {
-			await save( changes );
+			if ( ! ( await save( changes ) ) ) {
+				throw new Error(
+					__(
+						'下書きを保存できませんでした。もう一度お試しください。',
+						'wp-neco'
+					)
+				);
+			}
 			const result = ( await apiFetch( {
 				path: '/neco/v1/studio/share',
 				method: 'POST',
@@ -447,19 +517,43 @@ export function App() {
 					  }
 					: current
 			);
+		} catch ( e: any ) {
+			setActionError(
+				e?.message ||
+					__(
+						'操作を完了できませんでした。もう一度お試しください。',
+						'wp-neco'
+					)
+			);
 		} finally {
 			setBusy( false );
 		}
 	};
 
 	const unshare = async () => {
-		await apiFetch( { path: '/neco/v1/studio/share', method: 'DELETE' } );
-		setShareUrl( '' );
-		setData( ( current ) =>
-			current && current.draft
-				? { ...current, draft: { ...current.draft, shareExpires: 0 } }
-				: current
-		);
+		setActionError( '' );
+		setBusy( true );
+		try {
+			await apiFetch( {
+				path: '/neco/v1/studio/share',
+				method: 'DELETE',
+			} );
+			setShareUrl( '' );
+			setData( ( current ) =>
+				current && current.draft
+					? {
+							...current,
+							draft: { ...current.draft, shareExpires: 0 },
+					  }
+					: current
+			);
+		} catch ( e: any ) {
+			setActionError(
+				e?.message || __( 'リンクを停止できませんでした。', 'wp-neco' )
+			);
+		} finally {
+			setBusy( false );
+		}
 	};
 
 	/* ---------- render ---------- */
@@ -568,26 +662,31 @@ export function App() {
 							changed={ field.id in changes }
 							tokens={ data.tokens }
 							highlight={ highlight === field.id }
+							disabled={ busy }
 							onChange={ ( value ) => setValue( field, value ) }
 							onRevert={ () => revert( field.id ) }
 						/>
 					) ) }
-					{ ! q && section === 'header' && (
-						<p className="neco-studio-field__help">
-							<ExternalLink
-								href={
-									links.find( ( link ) =>
-										link.url.includes( 'parts' )
-									)?.url || '#'
-								}
-							>
-								{ __(
-									'ヘッダー・フッターの中身の配置を編集',
-									'wp-neco'
-								) }
-							</ExternalLink>
-						</p>
-					) }
+					{ ! q &&
+						section === 'header' &&
+						links.some( ( link ) =>
+							link.url.includes( 'parts' )
+						) && (
+							<p className="neco-studio-field__help">
+								<ExternalLink
+									href={
+										links.find( ( link ) =>
+											link.url.includes( 'parts' )
+										)?.url || '#'
+									}
+								>
+									{ __(
+										'ヘッダー・フッターの中身の配置を編集',
+										'wp-neco'
+									) }
+								</ExternalLink>
+							</p>
+						) }
 					{ ! q && section === 'advanced' && (
 						<ul className="neco-studio__links">
 							{ links.map( ( link ) => (
@@ -689,6 +788,11 @@ export function App() {
 						size="compact"
 						variant={ picking ? 'primary' : 'secondary' }
 						icon="search"
+						label={
+							picking
+								? __( 'プレビューの要素をクリック', 'wp-neco' )
+								: __( '要素から選ぶ', 'wp-neco' )
+						}
 						aria-pressed={ picking }
 						onClick={ () => setPicking( ! picking ) }
 					>
@@ -828,6 +932,11 @@ export function App() {
 					title={ __( '変更を公開', 'wp-neco' ) }
 					onRequestClose={ () => setDialog( '' ) }
 				>
+					{ actionError && (
+						<Notice status="error" isDismissible={ false }>
+							{ actionError }
+						</Notice>
+					) }
 					<p>
 						{ sprintf(
 							/* translators: %d: number of changes */
@@ -849,6 +958,7 @@ export function App() {
 							'wp-neco'
 						) }
 						value={ scheduleAt }
+						disabled={ busy }
 						onChange={ setScheduleAt }
 					/>
 					<div className="neco-studio__dialog-actions">
@@ -861,6 +971,7 @@ export function App() {
 						<Button
 							variant="primary"
 							isBusy={ busy }
+							disabled={ busy }
 							onClick={ publish }
 						>
 							{ scheduleAt
@@ -876,6 +987,11 @@ export function App() {
 					title={ __( '共有リンク', 'wp-neco' ) }
 					onRequestClose={ () => setDialog( '' ) }
 				>
+					{ actionError && (
+						<Notice status="error" isDismissible={ false }>
+							{ actionError }
+						</Notice>
+					) }
 					<p>
 						{ __(
 							'ログインしていない人にも、この下書きを公開前に見てもらえます。リンクを知っている人は誰でも見られるので、期限を短めにしてください。見るだけで、編集はできません。',
@@ -887,6 +1003,7 @@ export function App() {
 						__next40pxDefaultSize
 						label={ __( '有効期限', 'wp-neco' ) }
 						value={ shareDays }
+						disabled={ busy }
 						options={ [ '1', '3', '7', '14' ].map( ( days ) => ( {
 							value: days,
 							label: sprintf(
@@ -935,6 +1052,7 @@ export function App() {
 						<Button
 							variant="primary"
 							isBusy={ busy }
+							disabled={ busy }
 							onClick={ share }
 						>
 							{ data.draft?.shareExpires
@@ -950,6 +1068,11 @@ export function App() {
 					title={ __( '下書きを破棄', 'wp-neco' ) }
 					onRequestClose={ () => setDialog( '' ) }
 				>
+					{ actionError && (
+						<Notice status="error" isDismissible={ false }>
+							{ actionError }
+						</Notice>
+					) }
 					<p>
 						{ __(
 							'公開していない変更をすべて捨てます。元に戻せません。',
@@ -967,6 +1090,7 @@ export function App() {
 							variant="primary"
 							isDestructive
 							isBusy={ busy }
+							disabled={ busy }
 							onClick={ discard }
 						>
 							{ __( '破棄する', 'wp-neco' ) }
