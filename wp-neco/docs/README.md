@@ -1,5 +1,7 @@
 # docs
 
+利用者向けの使い方ガイド：[`user-guide.md`](user-guide.md)。
+
 S3・S4の検査・修正と設計差分：[`s3-s4-audit-2026-11-13.md`](s3-s4-audit-2026-11-13.md)。
 
 S1追加分・S2の検査と修正：[`s2-audit-2026-11-13.md`](s2-audit-2026-11-13.md)。
