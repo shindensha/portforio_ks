@@ -54,6 +54,7 @@ final class PartsStyle {
 			'card'      => $enum( 'cardStyle', array( 'default', 'shadow', 'border', 'flat' ), 'default' ),
 			'image'     => $length( 'imageRadius', 48 ),
 			'form'      => $length( 'formRadius', 32 ),
+			'hover'     => $enum( 'buttonHover', array( 'none', 'lift', 'press', 'glow', 'shine', 'underline' ), 'none' ),
 			'selection' => isset( $design['selectionColor'] ) ? (string) Sanitizer::color( $design['selectionColor'] ) : '',
 		);
 	}
@@ -123,6 +124,28 @@ final class PartsStyle {
 		}
 		if ( '' !== $v['form'] ) {
 			$css .= "{$scope} :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-radius:{$v['form']}}";
+		}
+		// Site-wide hover of buttons (design C5). Blocks with their own hover effect keep it.
+		$button = ':where(.wp-element-button,.wp-block-button__link):not(:where([class*="neco-hv-"] *, [class*="neco-hv-"]))';
+		switch ( $v['hover'] ) {
+			case 'lift':
+				$css .= "{$button}{transition:translate .2s ease,box-shadow .2s ease}{$button}:is(:hover,:focus-visible){translate:0 -3px;box-shadow:0 8px 18px -8px rgba(0,0,0,.35)}";
+				break;
+			case 'press':
+				$css .= "{$button}{transition:scale .16s cubic-bezier(.34,1.56,.64,1)}{$button}:hover{scale:1.03}{$button}:active{scale:.96}";
+				break;
+			case 'glow':
+				$css .= "{$button}{transition:box-shadow .25s ease}{$button}:is(:hover,:focus-visible){box-shadow:0 0 0 1px color-mix(in srgb,{$accent} 40%,transparent),0 0 22px 4px color-mix(in srgb,{$accent} 45%,transparent)}";
+				break;
+			case 'shine':
+				$css .= "{$button}{position:relative;overflow:hidden}{$button}::after{content:\"\";position:absolute;inset:-10% auto -10% 0;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);translate:-130% 0;pointer-events:none}{$button}:is(:hover,:focus-visible)::after{translate:260% 0;transition:translate .8s cubic-bezier(.22,1,.36,1)}";
+				break;
+			case 'underline':
+				$css .= "{$button}:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}";
+				break;
+		}
+		if ( 'none' !== $v['hover'] ) {
+			$css .= "@media (prefers-reduced-motion:reduce){{$button},{$button}::after{transition:none!important;translate:none!important;scale:none!important}}";
 		}
 		if ( '' !== $v['selection'] ) {
 			$css .= "::selection{background:{$v['selection']};color:var(--wp--preset--color--base,#fff)}";

@@ -65,6 +65,8 @@ export interface FxStatic {
 	mask?: { shape?: string };
 	textMask?: { gradient?: string };
 	glass?: { blur?: number; alpha?: number; edge?: boolean };
+	/** Free placement in a container: offset (px) and stacking order. */
+	offset?: { x?: number; y?: number; z?: number };
 	/** Focal point of an image (0–1), design bar "画像". */
 	focal?: { x?: number; y?: number };
 	/** Colours while hovered (design bar "ホバー"). */
@@ -544,6 +546,16 @@ export function computeOutput(
 	if ( st.filter && FILTER_CSS[ st.filter ] ) {
 		out.classes.push( 'neco-st-filter' );
 		out.style[ '--neco-st-filter' ] = FILTER_CSS[ st.filter ];
+	}
+	if ( st.offset && ( st.offset.x || st.offset.y || st.offset.z ) ) {
+		out.classes.push( 'neco-st-offset' );
+		for ( const axis of [ 'x', 'y', 'z' ] as const ) {
+			const value = st.offset[ axis ];
+			if ( value ) {
+				out.style[ `--neco-o${ axis }` ] =
+					axis === 'z' ? String( value ) : `${ value }px`;
+			}
+		}
 	}
 	if (
 		st.focal &&

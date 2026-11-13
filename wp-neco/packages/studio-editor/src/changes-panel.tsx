@@ -22,6 +22,30 @@ import type { Issue } from './quality';
 
 function kindsOf( attributes: Record< string, any > ): string[] {
 	const kinds: string[] = [];
+	// Look settings of the block itself (what the design bar and the sidebar change).
+	const style = attributes.style || {};
+	if ( attributes.fontSize || style.typography?.fontSize ) {
+		kinds.push( __( '文字の大きさ', 'wp-neco' ) );
+	}
+	if (
+		attributes.textColor ||
+		attributes.backgroundColor ||
+		attributes.gradient ||
+		style.color?.text ||
+		style.color?.background
+	) {
+		kinds.push( __( '色', 'wp-neco' ) );
+	}
+	if (
+		style.spacing?.padding ||
+		style.spacing?.margin ||
+		style.spacing?.blockGap
+	) {
+		kinds.push( __( '余白', 'wp-neco' ) );
+	}
+	if ( style.border?.radius || style.shadow ) {
+		kinds.push( __( '角の丸み・影', 'wp-neco' ) );
+	}
 	const fx = attributes.necoFx;
 	if ( fx?.anim?.length || fx?.interact?.length ) {
 		kinds.push( __( '動き', 'wp-neco' ) );
@@ -81,13 +105,13 @@ export function ChangesPanel() {
 	return (
 		<PluginDocumentSettingPanel
 			name="neco-changes"
-			title={ __( 'このページの WP-NECO の設定', 'wp-neco' ) }
+			title={ __( 'このページで変更した見た目', 'wp-neco' ) }
 			className="neco-changes"
 		>
 			{ ! items.length ? (
 				<p className="components-base-control__help">
 					{ __(
-						'まだ WP-NECO の設定を使っているブロックはありません。',
+						'まだ見た目や動きを変更したブロックはありません。',
 						'wp-neco'
 					) }
 				</p>

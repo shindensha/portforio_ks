@@ -22,6 +22,9 @@ export type SizeKey =
 	| 'gap'
 	| 'fontSize'
 	| 'radius'
+	| 'radiusTopRight'
+	| 'radiusBottomRight'
+	| 'radiusBottomLeft'
 	| 'blockGap';
 
 export interface Spec {
@@ -37,6 +40,8 @@ export interface Spec {
 	tokenKind?: 'spacing' | 'fontSize';
 	/** Only a PC value (no tablet / phone override). */
 	baseOnly?: boolean;
+	/** Corner of a radius handle (drag: all corners; Alt: only this one). */
+	corner?: 'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft';
 	axis: 'x' | 'y';
 	/** Dragging toward this direction grows the value. */
 	sign: 1 | -1;
@@ -114,18 +119,31 @@ export function specsFor(
 		} );
 	}
 	if ( supports.radius ) {
-		specs.push( {
-			key: 'radius',
-			path: [ 'style', 'border', 'radius' ],
-			target: name === 'core/image' ? 'img' : 'wrapper',
-			unit: 'px',
-			tokens: false,
-			axis: 'x',
-			sign: 1,
-			label: '角の丸み',
-			min: 0,
-			max: 400,
-		} );
+		// One handle per corner. Dragging changes all corners; with Alt only that corner
+		// (core's per-corner radius object). Phones / tablets get one value for all corners.
+		const corners: Array< [ SizeKey, Spec[ 'corner' ], 1 | -1, string ] > =
+			[
+				[ 'radius', 'topLeft', 1, '角の丸み（左上）' ],
+				[ 'radiusTopRight', 'topRight', -1, '角の丸み（右上）' ],
+				[ 'radiusBottomRight', 'bottomRight', -1, '角の丸み（右下）' ],
+				[ 'radiusBottomLeft', 'bottomLeft', 1, '角の丸み（左下）' ],
+			];
+		for ( const [ key, corner, sign, label ] of corners ) {
+			specs.push( {
+				key,
+				path: [ 'style', 'border', 'radius' ],
+				target: name === 'core/image' ? 'img' : 'wrapper',
+				unit: 'px',
+				tokens: false,
+				axis: 'x',
+				sign,
+				label,
+				min: 0,
+				max: 400,
+				corner,
+				baseOnly: key !== 'radius',
+			} );
+		}
 	}
 	if ( supports.blockGap ) {
 		specs.push( {
@@ -306,10 +324,17 @@ export function storedValue(
 	) {
 		return `var:preset|font-size|${ attributes.fontSize }`;
 	}
-	const value =
+	let value =
 		device === 'base'
 			? dig( attributes, spec.path )
-			: dig( attributes, [ 'necoSize', device, spec.key ] );
+			: dig( attributes, [
+					'necoSize',
+					device,
+					spec.corner ? 'radius' : spec.key,
+			  ] );
+	if ( spec.corner && value && typeof value === 'object' ) {
+		value = ( value as Record< string, unknown > )[ spec.corner ];
+	}
 	if ( typeof value === 'number' ) {
 		return spec.unit === '%' ? `${ value }%` : `${ value }px`;
 	}
@@ -319,17 +344,54 @@ export function storedValue(
 /**
  * Attribute changes that store `value` (undefined removes it) for a device.
  *
- * @param attributes Block attributes.
- * @param spec       Size spec.
- * @param device     Device.
- * @param value      New value.
+ * @param attributes     Block attributes.
+ * @param spec           Size spec.
+ * @param device         Device.
+ * @param value          New value.
+ * @param options
+ * @param options.single
  */
 export function changesFor(
 	attributes: Record< string, any >,
 	spec: Spec,
 	device: Device,
-	value: string | undefined
+	value: string | undefined,
+	options: { single?: boolean } = {}
 ): Record< string, unknown > {
+	if ( spec.corner ) {
+		if ( device !== 'base' ) {
+			const sizes = put(
+				attributes.necoSize,
+				[ device, 'radius' ],
+				value
+			);
+			return {
+				necoSize: Object.keys( sizes ).length ? sizes : undefined,
+			};
+		}
+		const current = attributes.style?.border?.radius;
+		let radius: unknown = value;
+		if ( options.single ) {
+			const all =
+				current && typeof current === 'object'
+					? { ...current }
+					: {
+							topLeft: current,
+							topRight: current,
+							bottomRight: current,
+							bottomLeft: current,
+					  };
+			all[ spec.corner ] = value;
+			for ( const key of Object.keys( all ) ) {
+				if ( all[ key ] === undefined || all[ key ] === null ) {
+					delete all[ key ];
+				}
+			}
+			radius = Object.keys( all ).length ? all : undefined;
+		}
+		const style = put( attributes.style, [ 'border', 'radius' ], radius );
+		return { style: Object.keys( style ).length ? style : undefined };
+	}
 	if ( device === 'base' && spec.key === 'fontSize' ) {
 		// A font size preset is stored as the block's fontSize slug, like the sidebar does.
 		const match = /^var:preset\|font-size\|([a-z0-9-]+)$/.exec(
@@ -499,6 +561,9 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	gap: '--neco-gap',
 	fontSize: 'font-size',
 	radius: 'border-radius',
+	radiusTopRight: 'border-radius',
+	radiusBottomRight: 'border-radius',
+	radiusBottomLeft: 'border-radius',
 	blockGap: 'gap',
 };
 
@@ -533,6 +598,9 @@ export function deviceCss(
 		.map( ( device ) => {
 			const rules: Record< string, string[] > = {};
 			for ( const spec of specs ) {
+				if ( spec.baseOnly ) {
+					continue;
+				}
 				const value = storedValue( attributes, spec, device );
 				if ( ! value ) {
 					continue;

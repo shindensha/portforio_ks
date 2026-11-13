@@ -55,7 +55,7 @@
 	--neco-rv-ease: var(--neco-rv-ease-user, var(--neco-rv-ease-default, var(--wp--custom--motion--easing--out, cubic-bezier(.22, 1, .36, 1))));
 	--neco-rv-dist: var(--neco-rv-dist-user, var(--wp--custom--motion--reveal--distance, 24px));
 	--neco-rv-stagger: var(--neco-rv-stagger-user, 50ms);
-	--neco-lp-k: var(--neco-lp-k-user, 1);
+	--neco-lp-k: var(--neco-lp-k-user, var(--wp--custom--motion--loop-strength, 1));
 	--neco-lp-dur: var(--neco-lp-dur-user, 3000ms);
 	--neco-lp-delay: var(--neco-lp-delay-user, 0ms);
 	--neco-lp-ease: var(--neco-lp-ease-user, var(--neco-lp-ease-default, ease-in-out));

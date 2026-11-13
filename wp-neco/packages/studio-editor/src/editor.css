@@ -935,6 +935,18 @@
 	border-radius: 2px 50% 50% 50%;
 }
 
+.neco-drag__handle.is-radiusTopRight {
+	border-radius: 50% 2px 50% 50%;
+}
+
+.neco-drag__handle.is-radiusBottomRight {
+	border-radius: 50% 50% 2px 50%;
+}
+
+.neco-drag__handle.is-radiusBottomLeft {
+	border-radius: 50% 50% 50% 2px;
+}
+
 .neco-drag__hint {
 	position: fixed;
 	z-index: 31;
@@ -1138,4 +1150,30 @@
 	align-items: center;
 	gap: 6px;
 	padding: 0 16px 12px;
+}
+
+.neco-offset {
+	position: fixed;
+	z-index: 30;
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	margin-left: -11px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 4px;
+	background: #1e1e1e;
+	color: #fff;
+	font-size: 13px;
+	line-height: 1;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+	cursor: move;
+	touch-action: none;
+}
+
+.neco-offset.is-active,
+.neco-offset:focus-visible {
+	background: var(--wp-admin-theme-color, #3858e9);
+	outline: none;
 }

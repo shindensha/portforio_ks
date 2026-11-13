@@ -61,7 +61,7 @@ function save(
 		clientId,
 		changes
 	);
-	notifyChange( clientId, __( '見せたい位置', 'wp-neco' ) );
+	notifyChange( clientId, __( '見せたい位置', 'wp-neco' ), attributes );
 }
 
 export function FocalHandle( {

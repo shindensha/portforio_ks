@@ -163,9 +163,14 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 		case 'gap':
 			return parseFloat( view.getComputedStyle( target ).columnGap ) || 0;
 		case 'radius':
+		case 'radiusTopRight':
+		case 'radiusBottomRight':
+		case 'radiusBottomLeft':
 			return (
 				parseFloat(
-					view.getComputedStyle( target ).borderTopLeftRadius
+					view
+						.getComputedStyle( target )
+						.getPropertyValue( cornerProperty( spec ) )
 				) || 0
 			);
 		case 'blockGap': {
@@ -201,12 +206,37 @@ export function measure( element: HTMLElement, spec: Spec ): number {
  * @param spec    Size spec.
  * @param px      Size, or null to clear.
  */
-function preview( element: HTMLElement, spec: Spec, px: number | null ): void {
+/**
+ * CSS property of one corner ("border-top-right-radius").
+ * @param spec
+ */
+function cornerProperty( spec: Spec ): string {
+	const corner = ( spec.corner || 'topLeft' ).replace(
+		/[A-Z]/g,
+		( c ) => `-${ c.toLowerCase() }`
+	);
+	return `border-${ corner }-radius`;
+}
+
+function preview(
+	element: HTMLElement,
+	spec: Spec,
+	px: number | null,
+	single = false
+): void {
 	const target = targetOf( element, spec );
 	if ( ! target ) {
 		return;
 	}
 	let property = CSS_PROPERTY[ spec.key ];
+	if ( spec.corner ) {
+		property = single ? cornerProperty( spec ) : 'border-radius';
+		if ( px === null ) {
+			target.style.removeProperty( 'border-radius' );
+			target.style.removeProperty( cornerProperty( spec ) );
+			return;
+		}
+	}
 	if ( spec.key === 'width' && spec.unit === '%' ) {
 		property = 'flex-basis';
 	}
@@ -237,12 +267,14 @@ function preview( element: HTMLElement, spec: Spec, px: number | null ): void {
  * @param spec     Size spec.
  * @param device   Device.
  * @param value    New value, undefined to remove.
+ * @param single
  */
 export function commit(
 	clientId: string,
 	spec: Spec,
 	device: Device,
-	value: string | undefined
+	value: string | undefined,
+	single = false
 ): void {
 	const attributes =
 		( select( 'core/block-editor' ) as any ).getBlockAttributes(
@@ -252,7 +284,8 @@ export function commit(
 		attributes,
 		spec,
 		device,
-		value
+		value,
+		{ single }
 	);
 	const neco = ( window as any ).neco;
 	if (
@@ -267,7 +300,7 @@ export function commit(
 		clientId,
 		changes
 	);
-	notifyChange( clientId, spec.label );
+	notifyChange( clientId, spec.label, attributes );
 }
 
 interface Box {
@@ -384,22 +417,35 @@ function handlePosition(
 			if ( ! target.textContent?.trim() ) {
 				return null;
 			}
+			// Just outside the right edge, clear of the corner (radius) handles.
 			return {
-				x: box.left + box.width - 12,
-				y: box.top + box.height - 12,
+				x: box.left + box.width + 14,
+				y: box.top + box.height / 2,
 				area: { ...box, width: 0, height: 0 },
 			};
-		case 'radius': {
+		case 'radius':
+		case 'radiusTopRight':
+		case 'radiusBottomRight':
+		case 'radiusBottomLeft': {
 			const radius = Math.min(
-				px( 'border-top-left-radius' ),
+				px( cornerProperty( spec ) ),
 				box.width / 2,
 				box.height / 2
 			);
 			const inset = 12 + radius * 0.3;
+			const right =
+				spec.corner === 'topRight' || spec.corner === 'bottomRight';
+			const bottom =
+				spec.corner === 'bottomRight' || spec.corner === 'bottomLeft';
 			return {
-				x: box.left + inset,
-				y: box.top + inset,
-				area: { ...box, width: radius, height: radius },
+				x: right ? box.left + box.width - inset : box.left + inset,
+				y: bottom ? box.top + box.height - inset : box.top + inset,
+				area: {
+					left: right ? box.left + box.width - radius : box.left,
+					top: bottom ? box.top + box.height - radius : box.top,
+					width: radius,
+					height: radius,
+				},
 			};
 		}
 		case 'blockGap': {
@@ -485,6 +531,7 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 		start: number;
 		size: number;
 		last: { value: string; px: number } | null;
+		single?: boolean;
 	} | null >( null );
 	const element = blockElement( clientId );
 	const { frame } = canvas();
@@ -513,6 +560,7 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 			start: spec.axis === 'x' ? event.clientX : event.clientY,
 			size: measure( element, spec ),
 			last: null,
+			single: false,
 		};
 		( event.target as HTMLElement ).setPointerCapture( event.pointerId );
 		document.body.classList.add( 'neco-dragging' );
@@ -559,17 +607,25 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 				}
 			}
 		}
-		preview( element, spec, next.px );
-		setActive( describe( next.value, tokens ) );
+		// Radius: Alt changes only this corner.
+		drag.current.single = Boolean( spec.corner && event.altKey );
+		preview( element, spec, next.px, drag.current.single );
+		setActive(
+			describe( next.value, tokens ) +
+				( drag.current.single
+					? ' ' + __( '（この角だけ）', 'wp-neco' )
+					: '' )
+		);
 	};
 	const onPointerUp = () => {
 		const last = drag.current?.last;
+		const single = Boolean( drag.current?.single );
 		drag.current = null;
 		document.body.classList.remove( 'neco-dragging' );
 		setActive( null );
 		setGuide( null );
 		if ( last ) {
-			commit( clientId, spec, device, last.value );
+			commit( clientId, spec, device, last.value, single );
 		}
 		// Let the editor render the committed value, then drop the preview.
 		window.requestAnimationFrame( () => preview( element, spec, null ) );
@@ -599,7 +655,13 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 			tokens,
 			{ shift: event.shiftKey, alt: event.altKey }
 		);
-		commit( clientId, spec, device, next.value );
+		commit(
+			clientId,
+			spec,
+			device,
+			next.value,
+			Boolean( spec.corner && event.altKey )
+		);
 	};
 
 	return (

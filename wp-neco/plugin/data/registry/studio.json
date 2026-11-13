@@ -2459,6 +2459,182 @@
 				],
 				"cssNames": []
 			}
+		},
+		{
+			"id": "studio.shadow.s",
+			"label": "影（小）",
+			"group": "studio",
+			"level": "advanced",
+			"type": "shadow",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.shadow.presets.theme"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "shadow-preset",
+				"order": 20,
+				"slug": "s",
+				"css": {
+					"var": "--wp--preset--shadow--s"
+				}
+			},
+			"search": {
+				"synonyms": [
+					"影",
+					"シャドウ",
+					"影 小"
+				],
+				"cssNames": [
+					"box-shadow"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.shadow.m",
+			"label": "影（中）",
+			"group": "studio",
+			"level": "advanced",
+			"type": "shadow",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.shadow.presets.theme"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "shadow-preset",
+				"order": 21,
+				"slug": "m",
+				"css": {
+					"var": "--wp--preset--shadow--m"
+				}
+			},
+			"search": {
+				"synonyms": [
+					"影",
+					"シャドウ",
+					"影 中"
+				],
+				"cssNames": [
+					"box-shadow"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.shadow.l",
+			"label": "影（大）",
+			"group": "studio",
+			"level": "advanced",
+			"type": "shadow",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.shadow.presets.theme"
+			},
+			"studio": {
+				"section": "shape",
+				"control": "shadow-preset",
+				"order": 22,
+				"slug": "l",
+				"css": {
+					"var": "--wp--preset--shadow--l"
+				}
+			},
+			"search": {
+				"synonyms": [
+					"影",
+					"シャドウ",
+					"影 大"
+				],
+				"cssNames": [
+					"box-shadow"
+				]
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.motion.loopStrength",
+			"label": "くり返す動きの強さ（サイト全体）",
+			"group": "studio",
+			"level": "basic",
+			"type": "number",
+			"min": 0,
+			"max": 3,
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.motion.loopStrength"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "number",
+				"order": 5,
+				"css": {
+					"var": "--wp--custom--motion--loop-strength"
+				}
+			},
+			"description": "ループの動き（ふわふわ・揺れなど）の大きさの基準です。ブロックごとの「強さ」はこれに掛け合わされます。",
+			"search": {
+				"synonyms": [
+					"ループ 強さ",
+					"揺れ 大きさ",
+					"ふわふわ 強さ"
+				],
+				"cssNames": []
+			},
+			"since": "0.2.0"
+		},
+		{
+			"id": "studio.parts.buttonHover",
+			"label": "ボタンにマウスを重ねたときの動き（サイト全体）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"options": [
+				"none",
+				"lift",
+				"press",
+				"glow",
+				"shine",
+				"underline"
+			],
+			"default": "none",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.buttonHover"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 12,
+				"labels": {
+					"none": "動きなし（色だけ変わる）",
+					"lift": "少し浮く",
+					"press": "押し込む",
+					"glow": "光彩",
+					"shine": "光が走る",
+					"underline": "文字に下線"
+				}
+			},
+			"description": "ブロックごとにホバーの動きを付けていないボタンすべてに使います。",
+			"search": {
+				"synonyms": [
+					"ボタン ホバー 動き",
+					"ボタン マウスオーバー 効果"
+				],
+				"cssNames": []
+			},
+			"since": "0.2.0"
 		}
 	]
 }

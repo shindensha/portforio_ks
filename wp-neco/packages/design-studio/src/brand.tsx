@@ -52,13 +52,52 @@ const ROOM: Array< [ string, string ] > = [
 	[ 'l', 'clamp(16px, 4vw, 40px)' ],
 	[ 'xl', 'clamp(20px, 5vw, 56px)' ],
 ];
-const MOTION: Array< [ string, string, string ] > = [
-	[ '200ms', '400ms', '8px' ],
-	[ '300ms', '600ms', '16px' ],
-	[ '400ms', '800ms', '24px' ],
-	[ '500ms', '1100ms', '40px' ],
-	[ '600ms', '1400ms', '64px' ],
+/** Duration, slow duration, reveal distance, loop strength. */
+const MOTION: Array< [ string, string, string, string ] > = [
+	[ '200ms', '400ms', '8px', '0.5' ],
+	[ '300ms', '600ms', '16px', '0.75' ],
+	[ '400ms', '800ms', '24px', '1' ],
+	[ '500ms', '1100ms', '40px', '1.4' ],
+	[ '600ms', '1400ms', '64px', '1.8' ],
 ];
+
+/**
+ * Shadow presets (小・中・大) for a strength from 0 (none) to 4.
+ *
+ * @param level Strength.
+ */
+function shadowsFor( level: number ): Record< string, string > {
+	if ( level <= 0 ) {
+		return { s: 'none', m: 'none', l: 'none' };
+	}
+	const a = ( base: number ) => Math.round( base * level * 1000 ) / 1000;
+	return {
+		s: `0 1px ${ 2 * level }px rgba(0, 0, 0, ${ a( 0.03 ) })`,
+		m: `0 ${ 2 * level }px ${ 6 * level }px rgba(0, 0, 0, ${ a( 0.04 ) })`,
+		l: `0 ${ 5 * level }px ${ 14 * level }px rgba(0, 0, 0, ${ a( 0.05 ) })`,
+	};
+}
+
+/**
+ * Heading sizes from a body size (px) and a ratio (modular scale): H4 = base × ratio …
+ * H1 = base × ratio⁴, in rem.
+ *
+ * @param base  Body size in px.
+ * @param ratio Ratio between steps.
+ */
+function scaleSizes( base: number, ratio: number ): Record< string, string > {
+	const rem = ( n: number ) =>
+		`${
+			Math.round( ( ( base * Math.pow( ratio, n ) ) / 16 ) * 1000 ) / 1000
+		}rem`;
+	return {
+		'studio.type.bodySize': rem( 0 ),
+		'studio.type.h4Size': rem( 1 ),
+		'studio.type.h3Size': rem( 2 ),
+		'studio.type.h2Size': rem( 3 ),
+		'studio.type.h1Size': rem( 4 ),
+	};
+}
 
 function Swatches( { palette }: { palette: Record< string, string > } ) {
 	return (
@@ -112,6 +151,9 @@ export function BrandKit( { data, valueOf, applyMany }: Props ) {
 	const [ main, setMain ] = useState( current );
 	const [ picking, setPicking ] = useState( false );
 	const [ message, setMessage ] = useState( '' );
+	const [ base, setBase ] = useState( 16 );
+	const [ ratio, setRatio ] = useState( 1.25 );
+	const [ shadowLevel, setShadowLevel ] = useState( 2 );
 	const palette = useMemo( () => paletteFrom( main ), [ main ] );
 	const fonts = new Set( data.tokens.fonts.map( ( font ) => font.slug ) );
 	const fontCss = ( slug: string ) =>
@@ -265,6 +307,43 @@ export function BrandKit( { data, valueOf, applyMany }: Props ) {
 						</button>
 					) ) }
 				</div>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '本文の文字の大きさ（px）', 'wp-neco' ) }
+					value={ base }
+					min={ 14 }
+					max={ 20 }
+					step={ 0.5 }
+					onChange={ ( next?: number ) => {
+						const value = next ?? 16;
+						setBase( value );
+						applyMany( scaleSizes( value, ratio ) );
+					} }
+				/>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __(
+						'見出しとの大きさの比率（控えめ ↔ 大胆）',
+						'wp-neco'
+					) }
+					value={ ratio }
+					min={ 1.1 }
+					max={ 1.6 }
+					step={ 0.025 }
+					onChange={ ( next?: number ) => {
+						const value = next ?? 1.25;
+						setRatio( value );
+						applyMany( scaleSizes( base, value ) );
+					} }
+				/>
+				<p className="neco-studio-field__help">
+					{ __(
+						'2つのスライダーで、本文と H1〜H4 の大きさをまとめて決めます（モジュラースケール）。下の3段階は、テーマの文字サイズから選ぶ方法です。',
+						'wp-neco'
+					) }
+				</p>
 				<p className="neco-studio-field__label">
 					{ __( '見出しのメリハリ', 'wp-neco' ) }
 				</p>
@@ -341,6 +420,26 @@ export function BrandKit( { data, valueOf, applyMany }: Props ) {
 							'motion.duration.base': row[ 0 ],
 							'studio.motion.durationSlow': row[ 1 ],
 							'studio.motion.revealDistance': row[ 2 ],
+							'studio.motion.loopStrength': row[ 3 ],
+						} );
+					} }
+				/>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '影の強さ（なし ↔ はっきり）', 'wp-neco' ) }
+					value={ shadowLevel }
+					min={ 0 }
+					max={ 4 }
+					withInputField={ false }
+					onChange={ ( level?: number ) => {
+						const value = level ?? 2;
+						setShadowLevel( value );
+						const shadows = shadowsFor( value );
+						applyMany( {
+							'studio.shadow.s': shadows.s,
+							'studio.shadow.m': shadows.m,
+							'studio.shadow.l': shadows.l,
 						} );
 					} }
 				/>
@@ -401,6 +500,40 @@ export function BrandKit( { data, valueOf, applyMany }: Props ) {
 											}
 										>
 											{ __( '書体だけ使う', 'wp-neco' ) }
+										</Button>
+										<Button
+											variant="secondary"
+											size="compact"
+											disabled={
+												! Object.keys(
+													variant.radius || {}
+												).length
+											}
+											onClick={ () => {
+												const radius =
+													variant.radius || {};
+												const changes: Record<
+													string,
+													unknown
+												> = {};
+												for ( const slug of [
+													's',
+													'm',
+													'l',
+												] ) {
+													if (
+														radius[ slug ] !==
+														undefined
+													) {
+														changes[
+															`studio.shape.radius-${ slug }`
+														] = radius[ slug ];
+													}
+												}
+												applyMany( changes );
+											} }
+										>
+											{ __( '形だけ使う', 'wp-neco' ) }
 										</Button>
 									</div>
 								</li>

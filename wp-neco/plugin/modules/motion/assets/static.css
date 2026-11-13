@@ -264,3 +264,21 @@
 .neco-st-focal img {
 	object-position: var(--neco-focal, 50% 50%);
 }
+
+/*
+ * Free placement inside a container (design E3): the block keeps its place in the layout
+ * and is moved and stacked from there. Phones get the normal flow, where offsets would
+ * overlap content.
+ */
+.neco-st-offset {
+	position: relative;
+	left: var(--neco-ox, 0px);
+	top: var(--neco-oy, 0px);
+	z-index: var(--neco-oz, auto);
+}
+@media (max-width: 781px) {
+	.neco-st-offset {
+		left: 0;
+		top: 0;
+	}
+}

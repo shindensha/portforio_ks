@@ -70,6 +70,7 @@ export interface StudioData {
 		palette?: Record< string, string >;
 		body?: string;
 		heading?: string;
+		radius?: Record< string, string >;
 	} >;
 	logo?: string;
 	languages: Array< { slug: string } >;

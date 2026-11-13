@@ -7,10 +7,11 @@
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, Modal, SearchControl, Spinner } from '@wordpress/components';
 import { BlockPreview } from '@wordpress/block-editor';
-import { parse } from '@wordpress/blocks';
+import { cloneBlock, createBlock, parse } from '@wordpress/blocks';
 import { dispatch, select, useSelect } from '@wordpress/data';
 import { createPortal, useEffect, useMemo, useState } from '@wordpress/element';
 import { blockElement, canvas } from '../drag/handles';
+import { appliedBlock, loadPresets, type Preset } from '../presets';
 
 const PAGE = 12;
 
@@ -23,6 +24,43 @@ interface Pattern {
 	description?: string;
 	inserter?: boolean;
 	postTypes?: string[];
+	/** WP-NECO structure presets carry ready blocks instead of markup. */
+	blocks?: any[];
+}
+
+const PRESET_CATEGORY = 'neco-structure-presets';
+
+/**
+ * Structure presets (layout with inner blocks) as gallery entries (design E5): built on a
+ * fresh block of the preset's first target, with placeholder content.
+ * @param presets
+ */
+function structurePatterns( presets: Preset[] ): Pattern[] {
+	return presets
+		.filter(
+			( preset ) =>
+				preset.kind !== 'site' &&
+				preset.parts.includes( 'structure' ) &&
+				( preset.structure?.length ?? 0 ) > 0
+		)
+		.map( ( preset ) => {
+			const target =
+				preset.targets.find( ( name ) => name !== '*' ) || 'core/group';
+			try {
+				return {
+					name: `neco-preset/${ preset.id }`,
+					title: preset.name,
+					description: preset.description,
+					content: '',
+					categories: [ PRESET_CATEGORY ],
+					keywords: preset.category,
+					blocks: [ appliedBlock( createBlock( target ), preset ) ],
+				};
+			} catch {
+				return null;
+			}
+		} )
+		.filter( Boolean ) as Pattern[];
 }
 
 function PatternTile( {
@@ -34,7 +72,10 @@ function PatternTile( {
 	phone: boolean;
 	onPick: () => void;
 } ) {
-	const blocks = useMemo( () => parse( pattern.content ), [ pattern ] );
+	const blocks = useMemo(
+		() => pattern.blocks ?? parse( pattern.content ),
+		[ pattern ]
+	);
 	return (
 		<button
 			type="button"
@@ -79,21 +120,42 @@ function Gallery( {
 			} >,
 		};
 	}, [] );
+	const [ presets, setPresets ] = useState< Pattern[] >( [] );
+	useEffect( () => {
+		loadPresets()
+			.then( ( loaded: any ) =>
+				setPresets( structurePatterns( loaded?.presets || [] ) )
+			)
+			.catch( () => setPresets( [] ) );
+	}, [] );
 	const [ query, setQuery ] = useState( '' );
 	const [ category, setCategory ] = useState( '' );
 	const [ phone, setPhone ] = useState( false );
 	const [ limit, setLimit ] = useState( PAGE );
 
 	const usable = useMemo(
-		() =>
-			( patterns || [] ).filter(
+		() => [
+			...presets,
+			...( patterns || [] ).filter(
 				( pattern ) =>
 					pattern.inserter !== false &&
 					( ! pattern.postTypes?.length ||
 						pattern.postTypes.includes( postType ) )
 			),
-		[ patterns, postType ]
+		],
+		[ patterns, presets, postType ]
 	);
+	const chips = [
+		...( presets.length
+			? [
+					{
+						name: PRESET_CATEGORY,
+						label: __( 'WP-NECO の構成プリセット', 'wp-neco' ),
+					},
+			  ]
+			: [] ),
+		...categories,
+	];
 	const used = new Set( usable.flatMap( ( p ) => p.categories || [] ) );
 	const shown = usable.filter( ( pattern ) => {
 		const q = query.trim().toLowerCase();
@@ -158,7 +220,7 @@ function Gallery( {
 					>
 						{ __( 'すべて', 'wp-neco' ) }
 					</button>
-					{ categories
+					{ chips
 						.filter( ( item ) => used.has( item.name ) )
 						.map( ( item ) => (
 							<button
@@ -271,7 +333,9 @@ export function SectionInserter( { clientId }: { clientId: string } ) {
 		const parent = editor.getBlockRootClientId( rootId ) || '';
 		const index = editor.getBlockIndex( rootId );
 		( dispatch( 'core/block-editor' ) as any ).insertBlocks(
-			parse( pattern.content ),
+			pattern.blocks
+				? pattern.blocks.map( ( block ) => cloneBlock( block ) )
+				: parse( pattern.content ),
 			index + 1,
 			parent
 		);

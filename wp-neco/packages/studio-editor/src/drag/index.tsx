@@ -35,6 +35,7 @@ import {
 import { describe, deviceCss, specsFor, storedValue, type Spec } from './model';
 import { supportsFor } from './supports';
 import { FocalHandle, FOCAL_BLOCKS } from './focal';
+import { canOffset, OffsetHandle } from './offset';
 
 const STORAGE_KEY = 'neco-drag-handles';
 const listeners = new Set< ( on: boolean ) => void >();
@@ -232,7 +233,11 @@ const withDragAdjust = createHigherOrderComponent(
 			return <BlockEdit { ...props } />;
 		}
 		const specs = specsOf( props.name, props.attributes );
-		if ( ! specs.length && ! FOCAL_BLOCKS.includes( props.name ) ) {
+		if (
+			! specs.length &&
+			! FOCAL_BLOCKS.includes( props.name ) &&
+			! canOffset( props.clientId )
+		) {
 			return <BlockEdit { ...props } />;
 		}
 		return (
@@ -270,6 +275,12 @@ const withDragAdjust = createHigherOrderComponent(
 						specs={ specs }
 					/>
 				</InspectorControls>
+				{ on && canOffset( props.clientId ) && (
+					<OffsetHandle
+						clientId={ props.clientId }
+						attributes={ props.attributes }
+					/>
+				) }
 				{ on && FOCAL_BLOCKS.includes( props.name ) && (
 					<FocalHandle
 						clientId={ props.clientId }

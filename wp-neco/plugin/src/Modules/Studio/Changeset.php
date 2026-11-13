@@ -172,8 +172,22 @@ final class Changeset {
 				return is_string( $value ) && preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value ) ? strtolower( $value ) : null;
 			case 'color':
 				return Sanitizer::color( $value );
-			case 'font-family':
+			case 'shadow-preset':
+				return Sanitizer::sanitize( 'shadow', $value );
 			case 'font-size':
+				// A theme size, or a length from the brand kit's size sliders.
+				if ( is_string( $value ) && preg_match( '/^var:preset\|font-size\|[a-z0-9-]+$/', $value ) ) {
+					return $value;
+				}
+				return Sanitizer::length(
+					$value,
+					array(
+						'units' => array( 'px', 'rem', 'em' ),
+						'min'   => 8,
+						'max'   => 200,
+					)
+				);
+			case 'font-family':
 			case 'spacing':
 			case 'radius-token':
 				return is_string( $value ) && preg_match( '/^var:(preset|custom)\|[a-z0-9-]+\|[a-z0-9-]+$/', $value ) ? $value : null;
@@ -217,6 +231,14 @@ final class Changeset {
 				foreach ( (array) Location::dig( $merged, array( 'settings', 'color', 'palette', 'theme' ) ) as $entry ) {
 					if ( is_array( $entry ) && ( $entry['slug'] ?? '' ) === ( $definition['studio']['slug'] ?? '' ) ) {
 						return $entry['color'] ?? null;
+					}
+				}
+				return null;
+			}
+			if ( 'shadow-preset' === ( $definition['studio']['control'] ?? '' ) ) {
+				foreach ( (array) Location::dig( $merged, array( 'settings', 'shadow', 'presets', 'theme' ) ) as $entry ) {
+					if ( is_array( $entry ) && ( $entry['slug'] ?? '' ) === ( $definition['studio']['slug'] ?? '' ) ) {
+						return $entry['shadow'] ?? null;
 					}
 				}
 				return null;
@@ -470,6 +492,7 @@ final class Changeset {
 		$fields  = $this->fields();
 		$patch   = array();
 		$palette = array();
+		$shadows = array();
 		foreach ( $changes as $id => $value ) {
 			if ( ! isset( $fields[ $id ] ) ) {
 				continue;
@@ -482,7 +505,22 @@ final class Changeset {
 				$palette[ (string) ( $fields[ $id ]['studio']['slug'] ?? '' ) ] = $value;
 				continue;
 			}
+			if ( 'shadow-preset' === ( $fields[ $id ]['studio']['control'] ?? '' ) ) {
+				$shadows[ (string) ( $fields[ $id ]['studio']['slug'] ?? '' ) ] = $value;
+				continue;
+			}
 			$patch = Location::put( $patch, $location->path, $value );
+		}
+		// Shadow presets: the theme's list with the changed entries (the list is replaced as a whole).
+		if ( $shadows && class_exists( '\WP_Theme_JSON_Resolver' ) ) {
+			$merged  = \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
+			$entries = (array) Location::dig( $merged, array( 'settings', 'shadow', 'presets', 'theme' ) );
+			foreach ( $entries as $index => $entry ) {
+				if ( is_array( $entry ) && isset( $shadows[ $entry['slug'] ?? '' ] ) ) {
+					$entries[ $index ]['shadow'] = $shadows[ $entry['slug'] ];
+				}
+			}
+			$patch = Location::put( $patch, array( 'settings', 'shadow', 'presets', 'theme' ), array_values( $entries ) );
 		}
 		if ( $palette && class_exists( '\WP_Theme_JSON_Resolver' ) ) {
 			$merged  = \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data();
@@ -563,7 +601,10 @@ final class Changeset {
 			$content = json_decode( (string) ( $user['post_content'] ?? '' ), true );
 			$content = is_array( $content ) ? $content : array();
 			$content = array_replace_recursive( $content, $patch );
-			// Lists (the palette) are replaced as a whole, not merged by index.
+			// Lists (the palette, shadow presets) are replaced as a whole, not merged by index.
+			if ( isset( $patch['settings']['shadow']['presets']['theme'] ) ) {
+				$content['settings']['shadow']['presets']['theme'] = $patch['settings']['shadow']['presets']['theme'];
+			}
 			if ( isset( $patch['settings']['color']['palette']['theme'] ) ) {
 				$content['settings']['color']['palette']['theme'] = $patch['settings']['color']['palette']['theme'];
 			}
@@ -714,6 +755,9 @@ final class Changeset {
 		}
 		$patch = $this->preview_patch;
 		$raw   = array_replace_recursive( $raw, $patch );
+		if ( isset( $patch['settings']['shadow']['presets']['theme'] ) ) {
+			$raw['settings']['shadow']['presets']['theme'] = $patch['settings']['shadow']['presets']['theme'];
+		}
 		if ( isset( $patch['settings']['color']['palette']['theme'] ) ) {
 			$raw['settings']['color']['palette']['theme'] = $patch['settings']['color']['palette']['theme'];
 		}

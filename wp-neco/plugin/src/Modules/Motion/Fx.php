@@ -922,6 +922,31 @@ final class Fx {
 			}
 		}
 
+		// Free placement inside a container (design E3): offset in px and stacking order.
+		if ( isset( $raw['offset'] ) && is_array( $raw['offset'] ) ) {
+			$offset = array();
+			foreach ( array(
+				'x' => 2000,
+				'y' => 2000,
+				'z' => 50,
+			) as $axis => $limit ) {
+				$value = Sanitizer::number(
+					$raw['offset'][ $axis ] ?? null,
+					array(
+						'min'     => -$limit,
+						'max'     => $limit,
+						'integer' => true,
+					)
+				);
+				if ( null !== $value && 0 !== (int) $value ) {
+					$offset[ $axis ] = (int) $value;
+				}
+			}
+			if ( $offset ) {
+				$out['offset'] = $offset;
+			}
+		}
+
 		// Colours while hovered / focused (design bar "ホバー" state).
 		if ( isset( $raw['hover'] ) && is_array( $raw['hover'] ) ) {
 			$hover = array();

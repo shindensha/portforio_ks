@@ -81,6 +81,72 @@
 		}
 	}
 
+	/*
+	 * "ホバー状態で表示" (design C5): copies of the page's :hover rules that apply to the class
+	 * neco-studio-hover, added to every button and link, so hover colours and effects can be
+	 * compared side by side without the mouse.
+	 */
+	let hoverStyle = null;
+	function mirror( rules, out ) {
+		for ( let i = 0; i < rules.length; i++ ) {
+			const rule = rules[ i ];
+			if ( typeof rule.selectorText === 'string' ) {
+				if ( rule.selectorText.indexOf( ':hover' ) !== -1 ) {
+					out.push(
+						rule.cssText.replace(
+							rule.selectorText,
+							rule.selectorText.replace(
+								/:hover\b/g,
+								'.neco-studio-hover'
+							)
+						)
+					);
+				}
+			} else if ( rule.cssRules ) {
+				const inner = [];
+				mirror( rule.cssRules, inner );
+				if ( inner.length ) {
+					out.push(
+						rule.cssText.slice( 0, rule.cssText.indexOf( '{' ) ) +
+							'{' +
+							inner.join( '\n' ) +
+							'}'
+					);
+				}
+			}
+		}
+	}
+	function showHover( on ) {
+		if ( on ) {
+			const out = [];
+			for ( let i = 0; i < document.styleSheets.length; i++ ) {
+				const sheet = document.styleSheets[ i ];
+				if ( hoverStyle && sheet.ownerNode === hoverStyle ) {
+					continue;
+				}
+				try {
+					mirror( sheet.cssRules, out );
+				} catch ( e ) {
+					// Cross-origin stylesheet.
+				}
+			}
+			hoverStyle = hoverStyle || document.createElement( 'style' );
+			hoverStyle.textContent = out.join( '\n' );
+			document.head.appendChild( hoverStyle );
+		}
+		document
+			.querySelectorAll(
+				'a, button, .wp-element-button, .wp-block-button__link'
+			)
+			.forEach( function ( node ) {
+				node.classList.toggle( 'neco-studio-hover', on );
+				const block = node.closest( '.wp-block-button' );
+				if ( block ) {
+					block.classList.toggle( 'neco-studio-hover', on );
+				}
+			} );
+	}
+
 	window.addEventListener( 'message', function ( event ) {
 		if (
 			event.origin !== origin ||
@@ -98,6 +164,8 @@
 			}
 		} else if ( data.type === 'neco-studio-scroll' ) {
 			window.scrollTo( 0, Number( data.y ) || 0 );
+		} else if ( data.type === 'neco-studio-hover' ) {
+			showHover( Boolean( data.on ) );
 		} else if ( data.type === 'neco-studio-pick' ) {
 			picking = Boolean( data.on );
 			document.documentElement.classList.toggle(

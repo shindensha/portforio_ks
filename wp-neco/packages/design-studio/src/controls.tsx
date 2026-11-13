@@ -3,7 +3,7 @@
  * Values written are the ones the server accepts (Changeset::sanitize): theme presets stay
  * references (`var:preset|…`), lengths carry their unit, durations end in "ms".
  */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	ColorPalette,
 	RangeControl,
@@ -170,14 +170,54 @@ export function FieldControl( props: Props ) {
 					label={ field.label }
 					hideLabelFromVision
 					value={ String( value ?? '' ) }
-					options={ presetOptions(
-						tokens.sizes,
-						'preset|font-size',
-						( token ) =>
-							`${ token.name || token.slug }（${ token.size }）`
-					) }
+					options={ [
+						...presetOptions(
+							tokens.sizes,
+							'preset|font-size',
+							( token ) =>
+								`${ token.name || token.slug }（${
+									token.size
+								}）`
+						),
+						// A size from the brand kit's sliders (not a theme size).
+						...( typeof value === 'string' &&
+						value &&
+						! value.startsWith( 'var:' )
+							? [
+									{
+										value,
+										label: sprintf(
+											/* translators: %s: CSS size */
+											__( 'カスタム（%s）', 'wp-neco' ),
+											value
+										),
+									},
+							  ]
+							: [] ),
+					] }
 					onChange={ ( next: string ) => next && onChange( next ) }
 				/>
+			);
+		case 'shadow-preset':
+			return (
+				<div className="neco-studio-shadow">
+					<span
+						className="neco-studio-shadow__sample"
+						style={ { boxShadow: String( value || 'none' ) } }
+						aria-hidden="true"
+					/>
+					<TextControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ field.label }
+						hideLabelFromVision
+						value={ String( value ?? '' ) }
+						placeholder="0 4px 12px rgba(0,0,0,.1)"
+						onChange={ ( next: string ) =>
+							next && onChange( next )
+						}
+					/>
+				</div>
 			);
 		case 'spacing':
 			return (

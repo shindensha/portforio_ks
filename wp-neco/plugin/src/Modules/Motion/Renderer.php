@@ -390,6 +390,12 @@ final class Renderer {
 				$classes[] = 'neco-st-textmask';
 				$style[]   = '--neco-textmask:' . $static['textMask'];
 			}
+			if ( isset( $static['offset'] ) ) {
+				$classes[] = 'neco-st-offset';
+				foreach ( $static['offset'] as $axis => $value ) {
+					$style[] = '--neco-o' . $axis . ':' . ( 'z' === $axis ? (int) $value : (int) $value . 'px' );
+				}
+			}
 			if ( isset( $static['focal'] ) ) {
 				$classes[] = 'neco-st-focal';
 				$style[]   = '--neco-focal:' . $static['focal'];

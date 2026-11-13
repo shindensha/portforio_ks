@@ -19,6 +19,7 @@ import {
 	type Spec,
 } from '../drag/model';
 import { notifyChange } from './notify';
+import { canOffset, saveOffset } from '../drag/offset';
 import type {
 	EditDevice,
 	EditState,
@@ -289,7 +290,8 @@ function commitMany(
 	value: string | undefined
 ): void {
 	const editor = select( 'core/block-editor' ) as any;
-	let attributes = { ...( editor.getBlockAttributes( clientId ) || {} ) };
+	const before = editor.getBlockAttributes( clientId ) || {};
+	let attributes = { ...before };
 	const changes: Record< string, unknown > = {};
 	for ( const spec of specs ) {
 		const next = changesFor( attributes, spec, device, value );
@@ -308,7 +310,7 @@ function commitMany(
 		clientId,
 		changes
 	);
-	notifyChange( clientId, __( '余白', 'wp-neco' ) );
+	notifyChange( clientId, __( '余白', 'wp-neco' ), before );
 }
 
 function SpacingTool( ctx: ToolContext ) {
@@ -528,7 +530,9 @@ function ShapeTool( ctx: ToolContext ) {
 			style: Object.keys( next ).length ? next : undefined,
 		} );
 	};
-	if ( ! canRadius && ! canShadow ) {
+	const offsetOk = canOffset( ctx.clientId );
+	const offset = attributes.necoFx?.static?.offset || {};
+	if ( ! canRadius && ! canShadow && ! offsetOk ) {
 		return (
 			<div className="neco-bar-tool">
 				<Note>
@@ -544,8 +548,32 @@ function ShapeTool( ctx: ToolContext ) {
 		typeof style.border?.radius === 'string'
 			? style.border.radius
 			: undefined;
+	const corners =
+		style.border?.radius && typeof style.border.radius === 'object'
+			? ( style.border.radius as Record< string, string > )
+			: null;
 	return (
 		<div className="neco-bar-tool">
+			{ canRadius && corners && (
+				<div className="neco-bar-field">
+					<span className="neco-bar-field__label">
+						{ __( '角ごとの丸み', 'wp-neco' ) }
+					</span>
+					<p className="neco-bar-note">
+						{ sprintf(
+							/* translators: 1: top left radius, 2: top right radius, 3: bottom right radius, 4: bottom left radius */
+							__(
+								'左上 %1$s・右上 %2$s・右下 %3$s・左下 %4$s',
+								'wp-neco'
+							),
+							corners.topLeft || '0',
+							corners.topRight || '0',
+							corners.bottomRight || '0',
+							corners.bottomLeft || '0'
+						) }
+					</p>
+				</div>
+			) }
 			{ canRadius && (
 				<Chips
 					label={ __( '角の丸み', 'wp-neco' ) }
@@ -563,6 +591,14 @@ function ShapeTool( ctx: ToolContext ) {
 					}
 				/>
 			) }
+			{ canRadius && (
+				<Note>
+					{ __(
+						'角のつまみをドラッグすると四隅がそろって変わります。Alt キーを押しながらドラッグすると、その角だけ変わります。上の選択肢を選ぶと四隅がそろいます。',
+						'wp-neco'
+					) }
+				</Note>
+			) }
 			{ canShadow && shadows.length > 0 && (
 				<Chips
 					label={ __( '影', 'wp-neco' ) }
@@ -576,6 +612,63 @@ function ShapeTool( ctx: ToolContext ) {
 					] }
 					onChange={ ( value ) => setStyle( [ 'shadow' ], value ) }
 				/>
+			) }
+			{ offsetOk && (
+				<div className="neco-bar-field">
+					<span className="neco-bar-field__label">
+						{ __( '位置と重なり（コンテナの中）', 'wp-neco' ) }
+					</span>
+					<div className="neco-bar-chips">
+						<button
+							type="button"
+							className="neco-bar-chip"
+							onClick={ () =>
+								saveOffset( ctx.clientId, {
+									z: Math.min( 50, ( offset.z || 0 ) + 1 ),
+								} )
+							}
+						>
+							{ __( '前面へ', 'wp-neco' ) }
+						</button>
+						<button
+							type="button"
+							className="neco-bar-chip"
+							onClick={ () =>
+								saveOffset( ctx.clientId, {
+									z: Math.max( -50, ( offset.z || 0 ) - 1 ),
+								} )
+							}
+						>
+							{ __( '背面へ', 'wp-neco' ) }
+						</button>
+						<button
+							type="button"
+							className="neco-bar-chip"
+							disabled={ ! offset.x && ! offset.y && ! offset.z }
+							onClick={ () =>
+								saveOffset( ctx.clientId, {
+									x: undefined,
+									y: undefined,
+									z: undefined,
+								} )
+							}
+						>
+							{ __( '元の位置に戻す', 'wp-neco' ) }
+						</button>
+					</div>
+					<Note>
+						{ sprintf(
+							/* translators: 1: x offset, 2: y offset, 3: stacking order */
+							__(
+								'ずらし：横 %1$dpx・縦 %2$dpx、重なり順 %3$d。ブロックの上の「✥」をドラッグして動かせます（スマホでは元の位置に表示）。',
+								'wp-neco'
+							),
+							offset.x || 0,
+							offset.y || 0,
+							offset.z || 0
+						) }
+					</Note>
+				</div>
 			) }
 		</div>
 	);
@@ -642,7 +735,8 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 				( getBlockSupport( ctx.blockName, 'border' ) as any );
 			return (
 				Boolean( border?.radius ) ||
-				Boolean( getBlockSupport( ctx.blockName, 'shadow' ) )
+				Boolean( getBlockSupport( ctx.blockName, 'shadow' ) ) ||
+				canOffset( ctx.clientId )
 			);
 		},
 		render: ( ctx ) => <ShapeTool { ...ctx } />,

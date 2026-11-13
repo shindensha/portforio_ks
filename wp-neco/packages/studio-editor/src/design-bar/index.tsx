@@ -18,7 +18,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { applyFilters, addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { createPortal, useEffect, useState } from '@wordpress/element';
-import { dispatch, useSelect } from '@wordpress/data';
+import { dispatch, select, useSelect } from '@wordpress/data';
 import { Button, Dropdown } from '@wordpress/components';
 import { PluginMoreMenuItem } from '@wordpress/editor';
 import { useCommand } from '@wordpress/commands';
@@ -359,10 +359,19 @@ function Bar( { clientId }: { clientId: string } ) {
 									{ tool.render( {
 										...ctx,
 										setAttributes: ( changes ) => {
+											const before =
+												(
+													select(
+														'core/block-editor'
+													) as any
+												 ).getBlockAttributes(
+													clientId
+												) || {};
 											ctx.setAttributes( changes );
 											notifyChange(
 												clientId,
-												tool.label
+												tool.label,
+												before
 											);
 										},
 									} ) }

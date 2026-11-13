@@ -152,6 +152,7 @@ export function App() {
 	const [ variant, setVariant ] = useState( '' );
 	const [ guest, setGuest ] = useState( false );
 	const [ picking, setPicking ] = useState( false );
+	const [ hoverView, setHoverView ] = useState( false );
 	const [ reloadKey, setReloadKey ] = useState( 0 );
 	const [ showChanges, setShowChanges ] = useState( false );
 	const [ dialog, setDialog ] = useState<
@@ -285,6 +286,7 @@ export function App() {
 				} );
 				send( { type: 'neco-studio-scroll', y: scrollY.current } );
 				send( { type: 'neco-studio-pick', on: picking } );
+				send( { type: 'neco-studio-hover', on: hoverView } );
 			} else if ( message.type === 'neco-studio-scrolled' ) {
 				scrollY.current = Number( message.y ) || 0;
 			} else if ( message.type === 'neco-studio-picked' ) {
@@ -295,7 +297,7 @@ export function App() {
 		};
 		window.addEventListener( 'message', onMessage );
 		return () => window.removeEventListener( 'message', onMessage );
-	}, [ previewOrigin, send, fields, changes, picking ] );
+	}, [ previewOrigin, send, fields, changes, picking, hoverView ] );
 
 	useEffect( () => {
 		send( { type: 'neco-studio-pick', on: picking } );
@@ -783,6 +785,18 @@ export function App() {
 						label={ __( 'ログアウト時の表示', 'wp-neco' ) }
 						checked={ guest }
 						onChange={ setGuest }
+					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'ボタン・リンクをホバー状態で表示',
+							'wp-neco'
+						) }
+						checked={ hoverView }
+						onChange={ ( on: boolean ) => {
+							setHoverView( on );
+							send( { type: 'neco-studio-hover', on } );
+						} }
 					/>
 					<Button
 						size="compact"

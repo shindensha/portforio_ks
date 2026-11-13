@@ -501,6 +501,8 @@ final class DesignStudio {
 					'palette' => (object) $palette,
 					'body'    => (string) ( $variation['styles']['typography']['fontFamily'] ?? '' ),
 					'heading' => (string) ( $variation['styles']['elements']['heading']['typography']['fontFamily'] ?? '' ),
+					// Corner radius of the variation, for "形だけ使う".
+					'radius'  => (object) array_map( 'strval', array_filter( (array) ( $variation['settings']['custom']['radius'] ?? array() ), 'is_scalar' ) ),
 				);
 			}
 		}

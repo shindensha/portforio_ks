@@ -72,11 +72,60 @@ function QuickFix( ctx: ToolContext ) {
 		box.current?.querySelector< HTMLInputElement >( 'input' )?.focus();
 	}, [] );
 
+	/*
+	 * Trying the proposals on the block (design E6): the checked changes are shown on the
+	 * block in the canvas without an undo step; "やめる" or closing puts the block back,
+	 * "適用する" keeps them as one undo step.
+	 */
+	const original = useRef< Record< string, any > | null >( null );
+	const tried = useRef< Set< string > >( new Set() );
+	const store = () => dispatch( 'core/block-editor' ) as any;
+	const restore = () => {
+		if ( ! original.current || ! tried.current.size ) {
+			return;
+		}
+		const back: Record< string, unknown > = {};
+		for ( const key of tried.current ) {
+			back[ key ] = original.current[ key ];
+		}
+		store().__unstableMarkNextChangeAsNotPersistent?.();
+		store().updateBlockAttributes( ctx.clientId, back );
+		tried.current = new Set();
+	};
+	useEffect( () => {
+		if ( ! result || ! original.current ) {
+			return;
+		}
+		const picked = result.proposals.filter( ( _, i ) => chosen[ i ] );
+		const changes = picked.length
+			? combined( picked, original.current )
+			: {};
+		const update: Record< string, unknown > = {};
+		for ( const key of tried.current ) {
+			if ( ! ( key in changes ) ) {
+				update[ key ] = original.current[ key ];
+			}
+		}
+		Object.assign( update, changes );
+		if ( ! Object.keys( update ).length ) {
+			return;
+		}
+		tried.current = new Set( Object.keys( changes ) );
+		store().__unstableMarkNextChangeAsNotPersistent?.();
+		store().updateBlockAttributes( ctx.clientId, update );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- the block is fixed while the tool is open.
+	}, [ result, chosen ] );
+	// Closing the popover puts the block back.
+	// eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on close.
+	useEffect( () => () => restore(), [] );
+
 	const run = ( value = text ) => {
+		restore();
 		const attributes =
 			( select( 'core/block-editor' ) as any ).getBlockAttributes(
 				ctx.clientId
 			) || {};
+		original.current = attributes;
 		const next = interpret( value, {
 			name: ctx.blockName,
 			attributes,
@@ -96,16 +145,12 @@ function QuickFix( ctx: ToolContext ) {
 			return;
 		}
 		const picked = result.proposals.filter( ( _, i ) => chosen[ i ] );
+		const base = original.current || {};
+		restore();
 		if ( picked.length ) {
-			ctx.setAttributes(
-				combined(
-					picked,
-					( select( 'core/block-editor' ) as any ).getBlockAttributes(
-						ctx.clientId
-					) || {}
-				)
-			);
+			ctx.setAttributes( combined( picked, base ) );
 		}
+		original.current = null;
 		setResult( null );
 		setText( '' );
 	};
@@ -150,7 +195,10 @@ function QuickFix( ctx: ToolContext ) {
 			{ result && result.proposals.length > 0 && (
 				<div className="neco-bar-field">
 					<span className="neco-bar-field__label">
-						{ __( 'この変更をします', 'wp-neco' ) }
+						{ __(
+							'この変更をします（ブロックで試し中）',
+							'wp-neco'
+						) }
 					</span>
 					{ result.proposals.map( ( proposal, i ) => (
 						<CheckboxControl
@@ -179,7 +227,11 @@ function QuickFix( ctx: ToolContext ) {
 						<Button
 							variant="tertiary"
 							size="compact"
-							onClick={ () => setResult( null ) }
+							onClick={ () => {
+								restore();
+								original.current = null;
+								setResult( null );
+							} }
 						>
 							{ __( 'やめる', 'wp-neco' ) }
 						</Button>
