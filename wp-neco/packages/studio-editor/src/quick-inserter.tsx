@@ -54,7 +54,9 @@ function presetItems( root: string | null ): Item[] {
 	const editor = select( STORE ) as any;
 	const out: Item[] = [];
 	const ranked = [ ...presetCache ]
-		.filter( ( p ) => p.source === 'bundled' && p.kind !== 'site' && ! p.effects )
+		.filter(
+			( p ) => p.source === 'bundled' && p.kind !== 'site' && ! p.effects
+		)
 		.sort(
 			( a, b ) =>
 				Number( b.parts.includes( 'structure' ) ) -
@@ -84,7 +86,11 @@ function presetItems( root: string | null ): Item[] {
 	return out;
 }
 
-/** Insert a block with a preset applied at the insertion point. */
+/**
+ * Insert a block with a preset applied at the insertion point.
+ * @param panel
+ * @param item
+ */
 function insertPreset( panel: Element, item: Item ): void {
 	if ( ! item.preset || ! item.block ) {
 		return;
@@ -101,8 +107,16 @@ function insertPreset( panel: Element, item: Item ): void {
 	const inner = preset.structure?.length
 		? build(
 				preset.structure,
-				{ image: [], heading: [], body: [], button: [], other: [], order: [] },
-				( name, attrs, children ) => createBlock( name, attrs, children )
+				{
+					image: [],
+					heading: [],
+					body: [],
+					button: [],
+					other: [],
+					order: [],
+				},
+				( name, attrs, children ) =>
+					createBlock( name, attrs, children )
 		  )
 		: [];
 	const block = createBlock( item.block, changesFor( {}, preset ), inner );
@@ -115,7 +129,11 @@ function insertPreset( panel: Element, item: Item ): void {
 	) {
 		( dispatch( STORE ) as any ).replaceBlock( selected, block );
 	} else {
-		( dispatch( STORE ) as any ).insertBlock( block, index, root ?? undefined );
+		( dispatch( STORE ) as any ).insertBlock(
+			block,
+			index,
+			root ?? undefined
+		);
 	}
 	// Close the popover.
 	searchInput( panel )?.dispatchEvent(

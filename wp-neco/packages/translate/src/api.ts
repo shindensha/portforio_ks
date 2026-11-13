@@ -66,7 +66,10 @@ export function saveDraft(
 	} );
 }
 
-/** Message of a REST error. */
+/**
+ * Message of a REST error.
+ * @param error
+ */
 export function message( error: any ): string {
 	if ( error?.name === 'AbortError' ) {
 		return '中止しました。';

@@ -55,7 +55,9 @@ store( 'neco/filter-list', {
 		get countText(): string {
 			const c = getContext< Context >();
 			return c.ready
-				? `${ c.items.filter( ( item ) => matches( c, item ) ).length } 件`
+				? `${
+						c.items.filter( ( item ) => matches( c, item ) ).length
+				  } 件`
 				: '';
 		},
 		get isEmpty(): boolean {
@@ -69,10 +71,14 @@ store( 'neco/filter-list', {
 			c.term = c.slug ?? '';
 		},
 		search( event: Event ) {
-			getContext< Context >().q = ( event.target as HTMLInputElement ).value;
+			getContext< Context >().q = (
+				event.target as HTMLInputElement
+			 ).value;
 		},
 		sort( event: Event ) {
-			getContext< Context >().sort = ( event.target as HTMLSelectElement ).value;
+			getContext< Context >().sort = (
+				event.target as HTMLSelectElement
+			 ).value;
 		},
 	},
 	callbacks: {

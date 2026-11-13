@@ -61,13 +61,18 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						allowedTypes={ [ 'video' ] }
 						value={ { id: a.id, url: a.src } }
 						onChange={ ( m ) =>
-							setAttributes( { id: m?.id || 0, src: m?.url || '' } )
+							setAttributes( {
+								id: m?.id || 0,
+								src: m?.url || '',
+							} )
 						}
 					/>
 					<MediaField
 						label={ __( 'ポスター画像（任意）', 'wp-neco' ) }
 						value={ { url: a.poster } }
-						onChange={ ( m ) => setAttributes( { poster: m?.url || '' } ) }
+						onChange={ ( m ) =>
+							setAttributes( { poster: m?.url || '' } )
+						}
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
@@ -110,7 +115,10 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							<TextControl
 								__nextHasNoMarginBottom
 								__next40pxDefaultSize
-								label={ __( 'ボタンの文言（任意）', 'wp-neco' ) }
+								label={ __(
+									'ボタンの文言（任意）',
+									'wp-neco'
+								) }
 								value={ cue.buttonText }
 								onChange={ ( buttonText: string ) =>
 									update( i, { buttonText } )
@@ -134,13 +142,19 @@ function Edit( { attributes: a, setAttributes }: any ) {
 								value={ String( cue.duration ) }
 								onChange={ ( d: string ) =>
 									update( i, {
-										duration: Math.max( 1, Number( d ) || 6 ),
+										duration: Math.max(
+											1,
+											Number( d ) || 6
+										),
 									} )
 								}
 							/>
 							<ToggleControl
 								__nextHasNoMarginBottom
-								label={ __( 'この時点で一時停止する', 'wp-neco' ) }
+								label={ __(
+									'この時点で一時停止する',
+									'wp-neco'
+								) }
 								checked={ cue.pause }
 								onChange={ ( pause: boolean ) =>
 									update( i, { pause } )
@@ -150,7 +164,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 								variant="link"
 								isDestructive
 								onClick={ () =>
-									setCues( cues.filter( ( _, j ) => j !== i ) )
+									setCues(
+										cues.filter( ( _, j ) => j !== i )
+									)
 								}
 							>
 								{ __( 'この時点を削除', 'wp-neco' ) }
@@ -182,7 +198,11 @@ function Edit( { attributes: a, setAttributes }: any ) {
 			</InspectorControls>
 			<figure { ...useBlockProps() }>
 				{ a.src ? (
-					<video src={ a.src } poster={ a.poster || undefined } controls />
+					<video
+						src={ a.src }
+						poster={ a.poster || undefined }
+						controls
+					/>
 				) : (
 					<p className="neco-ivideo__empty">
 						{ __( '右の設定で動画を選んでください。', 'wp-neco' ) }
@@ -201,7 +221,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 										__( '時点 %d', 'wp-neco' ),
 										i + 1
 									) }
-								{ cue.pause ? __( '（一時停止）', 'wp-neco' ) : '' }
+								{ cue.pause
+									? __( '（一時停止）', 'wp-neco' )
+									: '' }
 							</li>
 						) ) }
 					</ol>
@@ -210,7 +232,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 					tagName="figcaption"
 					value={ a.caption }
 					placeholder={ __( 'キャプション（任意）', 'wp-neco' ) }
-					onChange={ ( caption: string ) => setAttributes( { caption } ) }
+					onChange={ ( caption: string ) =>
+						setAttributes( { caption } )
+					}
 				/>
 			</figure>
 		</>
@@ -288,7 +312,10 @@ function Save( { attributes: a }: any ) {
 			{ a.showChapters && cues.length > 0 && (
 				<ol className="neco-ivideo__chapters">
 					{ cues.map( ( cue, i ) => (
-						<li key={ i } data-wp-context={ JSON.stringify( { i } ) }>
+						<li
+							key={ i }
+							data-wp-context={ JSON.stringify( { i } ) }
+						>
 							<button
 								type="button"
 								data-wp-on--click="actions.seek"

@@ -57,8 +57,8 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
 /**
  * Adjustable sizes of a block.
  *
- * @param name     Block name.
- * @param supports Result of hasBlockSupport for spacing.padding / spacing.margin.
+ * @param name             Block name.
+ * @param supports         Result of hasBlockSupport for spacing.padding / spacing.margin.
  * @param supports.padding
  * @param supports.margin
  */
@@ -263,10 +263,10 @@ export function changesFor(
  * Value to store for a dragged size: snapped to a token when close (unless Alt is held),
  * rounded to 10 with Shift, to 1 otherwise.
  *
- * @param spec      Size spec.
- * @param px        Raw size in pixels (percent for % specs).
- * @param tokens    Spacing tokens with their size in pixels.
- * @param modifiers Pressed modifier keys.
+ * @param spec            Size spec.
+ * @param px              Raw size in pixels (percent for % specs).
+ * @param tokens          Spacing tokens with their size in pixels.
+ * @param modifiers       Pressed modifier keys.
  * @param modifiers.shift
  * @param modifiers.alt
  */
@@ -297,8 +297,8 @@ export function snap(
 			};
 		}
 	}
-	const step = modifiers.shift ? 10 : 1;
-	const rounded = Math.round( clamped / step ) * step;
+	const increment = modifiers.shift ? 10 : 1;
+	const rounded = Math.round( clamped / increment ) * increment;
 	return { value: `${ rounded }${ spec.unit }`, px: rounded };
 }
 
@@ -306,11 +306,11 @@ export function snap(
  * Keyboard step: arrows move to the next spacing token (or by 1 when the size has no
  * tokens); Shift moves by 10, Alt by 1 without snapping.
  *
- * @param spec      Size spec.
- * @param current   Current size in pixels (percent for % specs).
- * @param direction +1 grows, -1 shrinks.
- * @param tokens    Spacing tokens.
- * @param modifiers Pressed modifier keys.
+ * @param spec            Size spec.
+ * @param current         Current size in pixels (percent for % specs).
+ * @param direction       +1 grows, -1 shrinks.
+ * @param tokens          Spacing tokens.
+ * @param modifiers       Pressed modifier keys.
  * @param modifiers.shift
  * @param modifiers.alt
  */
@@ -372,7 +372,10 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 	return value;
 }
 
-/** CSS form of a stored value, for live previews in the editor. */
+/**
+ * CSS form of a stored value, for live previews in the editor.
+ * @param value
+ */
 export function cssValue( value: string ): string {
 	const match = /^var:preset\|spacing\|([a-z0-9-]+)$/.exec( value );
 	const slug = match?.[ 1 ].replace( /([0-9])([a-z])/g, '$1-$2' );
@@ -391,14 +394,22 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	gap: '--neco-gap',
 };
 
-
 const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {
 	tablet: '(max-width: 1023px)',
 	mobile: '(max-width: 781px)',
 };
 
-/** Responsive editor rules shared by the main canvas and the phone preview. */
-export function deviceCss( clientId: string, attributes: Record< string, any >, specs: Spec[] ): string {
+/**
+ * Responsive editor rules shared by the main canvas and the phone preview.
+ * @param clientId
+ * @param attributes
+ * @param specs
+ */
+export function deviceCss(
+	clientId: string,
+	attributes: Record< string, any >,
+	specs: Spec[]
+): string {
 	return ( [ 'tablet', 'mobile' ] as const )
 		.map( ( device ) => {
 			const rules: Record< string, string[] > = {};

@@ -50,7 +50,10 @@ export function LanguageNavPanel( { attributes, setAttributes }: any ) {
 						options={ [
 							{
 								value: '',
-								label: __( 'このブロックのメニュー', 'wp-neco' ),
+								label: __(
+									'このブロックのメニュー',
+									'wp-neco'
+								),
 							},
 							...menus.map( ( m: any ) => ( {
 								value: String( m.id ),

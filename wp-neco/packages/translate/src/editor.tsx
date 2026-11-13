@@ -10,7 +10,12 @@ import { lazy, Suspense } from '@wordpress/element';
 import { globe as icon } from '@wordpress/icons';
 import './editor.css';
 
-const Panel = lazy( () => import( /* webpackChunkName: "neco-translate-panel" */ './editor-panel' ) );
+const Panel = lazy(
+	() =>
+		import(
+			/* webpackChunkName: "neco-translate-panel" */ './editor-panel'
+		)
+);
 
 function Plugin() {
 	return (

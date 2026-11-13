@@ -2,6 +2,8 @@
 
 方針は [`editor-customizer-roadmap-2026-11-12.md`](editor-customizer-roadmap-2026-11-12.md) の S2（C1 統合画面、C2 即時プレビューと下書き、C4 ページの種類と状態の切り替え、C6 レジストリの拡充）。決定どおり、管理画面の独立した画面として作った。確認したのは型チェック・ESLint（新しく書いたファイル）・webpack ビルド・`php -l` まで。
 
+検査・修正結果は [`s2-audit-2026-11-13.md`](s2-audit-2026-11-13.md) を参照。
+
 ## 1. 画面（C1）
 
 「WP-NECO → デザインスタジオ」（権限 `neco_edit_site_design`）。`plugin/src/Modules/Studio/DesignStudio.php` と `packages/design-studio/`。

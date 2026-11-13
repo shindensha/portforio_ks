@@ -731,6 +731,7 @@
 /* ---------- Design bar (design S1 / E1) ---------- */
 
 .neco-bar {
+	box-sizing: border-box;
 	position: fixed;
 	z-index: 29; /* Below editor popovers (1000000) and modals, above the canvas. */
 	display: flex;

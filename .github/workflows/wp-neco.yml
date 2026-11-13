@@ -124,9 +124,11 @@ jobs:
         env:
           NECO_E2E_BASE: http://localhost:8080
           NECO_E2E_CHROME: /usr/bin/google-chrome
+          NECO_WP_PATH: ${{ runner.temp }}/wordpress
         run: |
           npm run test:e2e
           node tests/e2e/a11y.mjs
+          bash tests/ci/with-persistent-cache.sh node tests/e2e/s2-cache.mjs
       - name: Upload server log
         if: failure()
         uses: actions/upload-artifact@v4

@@ -18,22 +18,26 @@ export interface Term {
 
 export interface TranslationEngine {
 	id: 'browser' | 'local';
-	load(
+	load: (
 		report: ( message: string ) => void,
 		signal: AbortSignal
-	): Promise< void >;
-	translate(
+	) => Promise< void >;
+	translate: (
 		text: string,
 		source: string,
 		target: string,
 		glossary: Term[],
 		signal: AbortSignal
-	): Promise< string >;
+	) => Promise< string >;
 }
 
 const config = ( window as any ).necoTranslate || {};
 
-/** PLaMo language code from a Polylang slug / locale (lowercase, zh-hans / zh-hant). */
+/**
+ * PLaMo language code from a Polylang slug / locale (lowercase, zh-hans / zh-hant).
+ * @param slug
+ * @param locale
+ */
 export function plamoLang( slug: string, locale = '' ): string {
 	const value = ( slug || locale ).toLowerCase().replace( '_', '-' );
 	if (

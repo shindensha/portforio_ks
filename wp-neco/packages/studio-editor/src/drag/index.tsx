@@ -22,6 +22,7 @@ import {
 	PanelBody,
 	ToolbarButton,
 	ToolbarGroup,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis -- UnitControl is the available WordPress control for typed CSS lengths; isolated here.
 	__experimentalUnitControl as UnitControl,
 } from '@wordpress/components';
 import {
@@ -32,13 +33,7 @@ import {
 	measureTokens,
 	useDevice,
 } from './handles';
-import {
-	describe,
-	deviceCss,
-	specsFor,
-	storedValue,
-	type Spec,
-} from './model';
+import { describe, deviceCss, specsFor, storedValue, type Spec } from './model';
 
 const STORAGE_KEY = 'neco-drag-handles';
 const listeners = new Set< ( on: boolean ) => void >();
@@ -189,8 +184,6 @@ function DevicePanel( {
 		</PanelBody>
 	);
 }
-
-
 
 /**
  * Tablet / mobile values in the editor canvas. The server prints them as rules for the

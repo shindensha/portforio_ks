@@ -14,9 +14,13 @@ export function ProposalCard( { text }: { text: string } ) {
 		return data ? check( data ) : null;
 	}, [ text ] );
 	const [ chosen, setChosen ] = useState< Record< number, boolean > >( () =>
-		Object.fromEntries( ( proposal?.changes || [] ).map( ( c, i ) => [ i, c.ok ] ) )
+		Object.fromEntries(
+			( proposal?.changes || [] ).map( ( c, i ) => [ i, c.ok ] )
+		)
 	);
-	const [ before, setBefore ] = useState< Record< string, any > | null >( null );
+	const [ before, setBefore ] = useState< Record< string, any > | null >(
+		null
+	);
 	if ( ! proposal ) {
 		return null;
 	}
@@ -32,7 +36,9 @@ export function ProposalCard( { text }: { text: string } ) {
 							__nextHasNoMarginBottom
 							disabled={ ! c.ok || Boolean( before ) }
 							checked={ Boolean( chosen[ i ] ) && c.ok }
-							onChange={ ( on: boolean ) => setChosen( { ...chosen, [ i ]: on } ) }
+							onChange={ ( on: boolean ) =>
+								setChosen( { ...chosen, [ i ]: on } )
+							}
 							label={ `${ c.blockTitle }：${ c.label }` }
 							help={ c.ok ? undefined : c.reason }
 						/>
@@ -40,7 +46,11 @@ export function ProposalCard( { text }: { text: string } ) {
 							<Button
 								variant="link"
 								size="small"
-								onClick={ () => ( dispatch( 'core/block-editor' ) as any ).selectBlock( c.clientId ) }
+								onClick={ () =>
+									(
+										dispatch( 'core/block-editor' ) as any
+									 ).selectBlock( c.clientId )
+								}
 							>
 								{ __( '対象を選ぶ', 'wp-neco' ) }
 							</Button>
@@ -55,8 +65,19 @@ export function ProposalCard( { text }: { text: string } ) {
 			) }
 			{ before ? (
 				<>
-					<p className="neco-assist__muted">{ __( '適用しました。保存するまでは元に戻せます（エディターの取り消しでも戻せます）。', 'wp-neco' ) }</p>
-					<Button variant="secondary" onClick={ () => { undo( before ); setBefore( null ); } }>
+					<p className="neco-assist__muted">
+						{ __(
+							'適用しました。保存するまでは元に戻せます（エディターの取り消しでも戻せます）。',
+							'wp-neco'
+						) }
+					</p>
+					<Button
+						variant="secondary"
+						onClick={ () => {
+							undo( before );
+							setBefore( null );
+						} }
+					>
 						{ __( '元に戻す', 'wp-neco' ) }
 					</Button>
 				</>
@@ -64,13 +85,27 @@ export function ProposalCard( { text }: { text: string } ) {
 				valid > 0 && (
 					<Button
 						variant="primary"
-						onClick={ () => setBefore( apply( proposal.changes.filter( ( c, i ) => c.ok && chosen[ i ] ) ) ) }
-						disabled={ ! proposal.changes.some( ( c, i ) => c.ok && chosen[ i ] ) }
+						onClick={ () =>
+							setBefore(
+								apply(
+									proposal.changes.filter(
+										( c, i ) => c.ok && chosen[ i ]
+									)
+								)
+							)
+						}
+						disabled={
+							! proposal.changes.some(
+								( c, i ) => c.ok && chosen[ i ]
+							)
+						}
 					>
 						{ sprintf(
 							/* translators: %d: number of changes */
 							__( '選んだ変更を適用（%d 件）', 'wp-neco' ),
-							proposal.changes.filter( ( c, i ) => c.ok && chosen[ i ] ).length
+							proposal.changes.filter(
+								( c, i ) => c.ok && chosen[ i ]
+							).length
 						) }
 					</Button>
 				)
