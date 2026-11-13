@@ -4,7 +4,7 @@
 	"name": "neco/compare-column",
 	"version": "0.1.0",
 	"title": "WP-NECO 比較表の列",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "column",
 	"description": "比較表の1列（1プラン）。",
 	"keywords": [ "compare column" ],

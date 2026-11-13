@@ -4,7 +4,7 @@
 	"name": "neco/marquee",
 	"version": "0.1.0",
 	"title": "WP-NECO マーキー",
-	"category": "neco",
+	"category": "neco-hero",
 	"icon": "leftright",
 	"description": "文字や画像を横に流し続けます。ポインターやフォーカスで一時停止し、動きを減らす設定の閲覧者には止まった状態で表示します。",
 	"keywords": [ "marquee", "マーキー", "流れる文字", "ティッカー", "ロゴ" ],

@@ -4,7 +4,7 @@
 	"name": "neco/hero-slide",
 	"version": "0.1.0",
 	"title": "WP-NECO スライド",
-	"category": "neco",
+	"category": "neco-hero",
 	"icon": "format-image",
 	"parent": [
 		"neco/hero"

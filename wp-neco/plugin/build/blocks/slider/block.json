@@ -4,7 +4,7 @@
 	"name": "neco/slider",
 	"version": "0.1.0",
 	"title": "WP-NECO スライダー",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "slides",
 	"description": "ブロックを横に並べて1枚ずつ（または複数枚ずつ）切り替えます。前後ボタン・ドット・スワイプ・キーボードに対応し、自動再生時は停止ボタンを表示します。",
 	"keywords": [

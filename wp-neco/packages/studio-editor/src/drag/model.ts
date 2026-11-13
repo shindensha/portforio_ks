@@ -7,6 +7,7 @@
  * Values are CSS lengths ("24px", "50%") or spacing token references
  * ("var:preset|spacing|m") — a value that snapped to a token stays a token reference.
  */
+import { getBlockSupport } from '@wordpress/blocks';
 
 export type Device = 'base' | 'tablet' | 'mobile';
 
@@ -19,7 +20,10 @@ export type SizeKey =
 	| 'marginBottom'
 	| 'width'
 	| 'height'
-	| 'gap';
+	| 'gap'
+	| 'fontSize'
+	| 'radius'
+	| 'blockGap';
 
 export interface Spec {
 	key: SizeKey;
@@ -28,14 +32,30 @@ export interface Spec {
 	/** Where the value applies: the block wrapper or the first image inside it. */
 	target: 'wrapper' | 'img';
 	unit: 'px' | '%';
-	/** Snaps to spacing tokens (and stores token references). */
+	/** Snaps to tokens (and stores token references). */
 	tokens: boolean;
+	/** Which tokens: spacing sizes (default) or font sizes. */
+	tokenKind?: 'spacing' | 'fontSize';
+	/** Only a PC value (no tablet / phone override). */
+	baseOnly?: boolean;
 	axis: 'x' | 'y';
 	/** Dragging toward this direction grows the value. */
 	sign: 1 | -1;
 	label: string;
 	min: number;
 	max: number;
+}
+
+/**
+ * Token reference stored for a size.
+ *
+ * @param spec Size spec.
+ * @param slug Token slug.
+ */
+export function tokenRef( spec: Spec, slug: string ): string {
+	return spec.tokenKind === 'fontSize'
+		? `var:preset|font-size|${ slug }`
+		: `var:preset|spacing|${ slug }`;
 }
 
 /** A dragged size closer than this to a spacing token snaps to it (pixels). */
@@ -64,9 +84,64 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
  */
 export function specsFor(
 	name: string,
-	supports: { padding: boolean; margin: boolean }
+	supports: {
+		padding: boolean;
+		margin: boolean;
+		fontSize?: boolean;
+		radius?: boolean;
+		blockGap?: boolean;
+		gapAxis?: 'x' | 'y';
+	}
 ): Spec[] {
 	const specs: Spec[] = [];
+	// S3: text size, corner radius and the gap between child blocks (design §E3).
+	if ( supports.fontSize ) {
+		specs.push( {
+			key: 'fontSize',
+			path: [ 'style', 'typography', 'fontSize' ],
+			target: 'wrapper',
+			unit: 'px',
+			tokens: true,
+			tokenKind: 'fontSize',
+			axis: 'y',
+			sign: 1,
+			label: '文字の大きさ',
+			min: 8,
+			max: 200,
+		} );
+	}
+	if ( supports.radius ) {
+		specs.push( {
+			key: 'radius',
+			path: [ 'style', 'border', 'radius' ],
+			target: name === 'core/image' ? 'img' : 'wrapper',
+			unit: 'px',
+			tokens: false,
+			axis: 'x',
+			sign: 1,
+			label: '角の丸み',
+			min: 0,
+			max: 400,
+		} );
+	}
+	if ( supports.blockGap ) {
+		specs.push( {
+			key: 'blockGap',
+			path:
+				name === 'core/columns'
+					? [ 'style', 'spacing', 'blockGap', 'left' ]
+					: [ 'style', 'spacing', 'blockGap' ],
+			target: 'wrapper',
+			unit: 'px',
+			tokens: true,
+			axis: supports.gapAxis ?? 'y',
+			sign: 1,
+			label: 'ブロックの間隔',
+			min: 0,
+			max: 300,
+			baseOnly: true,
+		} );
+	}
 	if ( supports.padding ) {
 		for ( const [ key, side, axis, sign, label ] of PADDING ) {
 			specs.push( {
@@ -220,6 +295,14 @@ export function storedValue(
 	spec: Spec,
 	device: Device
 ): string | undefined {
+	if (
+		device === 'base' &&
+		spec.key === 'fontSize' &&
+		typeof attributes.fontSize === 'string' &&
+		attributes.fontSize
+	) {
+		return `var:preset|font-size|${ attributes.fontSize }`;
+	}
 	const value =
 		device === 'base'
 			? dig( attributes, spec.path )
@@ -244,6 +327,19 @@ export function changesFor(
 	device: Device,
 	value: string | undefined
 ): Record< string, unknown > {
+	if ( device === 'base' && spec.key === 'fontSize' ) {
+		// A font size preset is stored as the block's fontSize slug, like the sidebar does.
+		const match = /^var:preset\|font-size\|([a-z0-9-]+)$/.exec( value || '' );
+		const style = put(
+			attributes.style,
+			[ 'typography', 'fontSize' ],
+			match ? undefined : value
+		);
+		return {
+			fontSize: match ? match[ 1 ] : undefined,
+			style: Object.keys( style ).length ? style : undefined,
+		};
+	}
 	if ( device === 'base' ) {
 		const [ root, ...rest ] = spec.path;
 		if ( ! rest.length ) {
@@ -291,7 +387,7 @@ export function snap(
 		}
 		if ( best ) {
 			return {
-				value: `var:preset|spacing|${ best.slug }`,
+				value: tokenRef( spec, best.slug ),
 				px: best.px,
 				token: best,
 			};
@@ -341,7 +437,7 @@ export function step(
 					.find( ( token ) => token.px < current - 0.5 );
 	if ( next ) {
 		return {
-			value: `var:preset|spacing|${ next.slug }`,
+			value: tokenRef( spec, next.slug ),
 			px: next.px,
 			token: next,
 		};
@@ -362,7 +458,7 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 	if ( ! value ) {
 		return '';
 	}
-	const match = /^var:preset\|spacing\|([a-z0-9-]+)$/.exec( value );
+	const match = /^var:preset\|(?:spacing|font-size)\|([a-z0-9-]+)$/.exec( value );
 	if ( match ) {
 		const token = tokens.find( ( item ) => item.slug === match[ 1 ] );
 		return token
@@ -374,9 +470,9 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 
 /** CSS form of a stored value, for live previews in the editor. */
 export function cssValue( value: string ): string {
-	const match = /^var:preset\|spacing\|([a-z0-9-]+)$/.exec( value );
-	const slug = match?.[ 1 ].replace( /([0-9])([a-z])/g, '$1-$2' );
-	return match ? `var(--wp--preset--spacing--${ slug })` : value;
+	const match = /^var:preset\|(spacing|font-size)\|([a-z0-9-]+)$/.exec( value );
+	const slug = match?.[ 2 ].replace( /([0-9])([a-z])/g, '$1-$2' );
+	return match ? `var(--wp--preset--${ match[ 1 ] }--${ slug })` : value;
 }
 
 export const CSS_PROPERTY: Record< SizeKey, string > = {
@@ -389,7 +485,61 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	width: 'width',
 	height: 'height',
 	gap: '--neco-gap',
+	fontSize: 'font-size',
+	radius: 'border-radius',
+	blockGap: 'gap',
 };
+
+/**
+ * What a block supports for the size handles (shared by the handles, the side panel, the
+ * design bar and the dual preview).
+ *
+ * @param name       Block name.
+ * @param attributes Block attributes (for the layout direction of the gap).
+ */
+export function supportsFor(
+	name: string,
+	attributes: Record< string, any > = {}
+): Parameters< typeof specsFor >[ 1 ] {
+	const support = ( path: string ) => Boolean( getBlockSupport( name, path ) );
+	const border: any =
+		getBlockSupport( name, '__experimentalBorder' ) ||
+		getBlockSupport( name, 'border' );
+	const typography: any = getBlockSupport( name, 'typography' );
+	const layout = attributes.layout || {};
+	const row =
+		name === 'core/columns' ||
+		name === 'core/buttons' ||
+		name === 'core/social-links' ||
+		( layout.type === 'flex' && layout.orientation !== 'vertical' );
+	return {
+		padding: support( 'spacing.padding' ),
+		margin: support( 'spacing.margin' ),
+		fontSize: Boolean( typography?.fontSize ) && TEXT_BLOCKS.includes( name ),
+		radius: Boolean( border?.radius ),
+		blockGap:
+			support( 'spacing.blockGap' ) &&
+			[
+				'core/group',
+				'core/columns',
+				'core/buttons',
+				'core/social-links',
+				'core/column',
+			].includes( name ),
+		gapAxis: row ? 'x' : 'y',
+	};
+}
+
+/** Blocks whose text size gets a drag handle. */
+export const TEXT_BLOCKS = [
+	'core/paragraph',
+	'core/heading',
+	'core/list',
+	'core/quote',
+	'core/button',
+	'core/pullquote',
+	'neco/heading',
+];
 
 
 const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {

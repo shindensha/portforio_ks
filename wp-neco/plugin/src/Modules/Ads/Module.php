@@ -52,6 +52,8 @@ final class Module extends BaseModule {
 	public static function register_block(): void {
 		if ( is_readable( NECO_DIR . 'build/blocks/ad-slot/block.json' ) ) {
 			register_block_type( NECO_DIR . 'build/blocks/ad-slot' );
+			// Its inserter category ("サイト・ナビ・広告"), also when the Blocks module is off.
+			add_filter( 'block_categories_all', array( \WPNeco\Modules\Blocks\Module::class, 'category' ) );
 		}
 	}
 }

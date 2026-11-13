@@ -4,7 +4,7 @@
 	"name": "neco/flip-card",
 	"version": "0.1.0",
 	"title": "WP-NECO インタラクティブカード",
-	"category": "neco",
+	"category": "neco-interactive",
 	"icon": "image-rotate",
 	"description": "表と裏の2面を持つカード。クリック（またはホバー）で裏返すか、下に開いて詳細を表示します。",
 	"keywords": [ "flip card", "flip", "カード", "裏返し", "めくる", "展開" ],

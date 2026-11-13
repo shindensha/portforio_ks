@@ -4,7 +4,7 @@
 	"name": "neco/table",
 	"version": "0.1.0",
 	"title": "WP-NECO テーブル",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "editor-table",
 	"description": "表計算ソフトのように範囲選択・結合・配色・サイズ変更ができる表。Excel や Google スプレッドシートからの貼り付けに対応します。",
 	"keywords": [ "table", "表", "テーブル", "excel", "spreadsheet" ],

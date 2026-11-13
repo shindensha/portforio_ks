@@ -4,7 +4,7 @@
 	"name": "neco/mega-menu",
 	"version": "0.1.0",
 	"title": "WP-NECO メガメニュー",
-	"category": "neco",
+	"category": "neco-site",
 	"icon": "menu-alt3",
 	"description": "ヘッダーに置くボタンと、開くと広がる大きなパネル（中には列・リンク・画像など自由にブロックを置けます）。マウスを重ねる／クリックで開き、Esc で閉じます。",
 	"keywords": [

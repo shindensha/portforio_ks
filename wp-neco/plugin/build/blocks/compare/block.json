@@ -4,7 +4,7 @@
 	"name": "neco/compare",
 	"version": "0.1.0",
 	"title": "WP-NECO 比較表",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "columns",
 	"description": "商品や料金プランを列で並べて比較します。おすすめの列を強調できます。",
 	"keywords": [ "compare", "pricing", "比較", "料金表", "プラン" ],

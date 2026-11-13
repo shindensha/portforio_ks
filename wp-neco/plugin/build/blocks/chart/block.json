@@ -4,7 +4,7 @@
 	"name": "neco/chart",
 	"version": "0.1.0",
 	"title": "WP-NECO グラフ",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "chart-bar",
 	"description": "表のデータや入力したデータから、棒・折れ線・円などのグラフを作ります。グラフはサーバーで SVG として作られ、読み上げ用の表も付きます。",
 	"keywords": [

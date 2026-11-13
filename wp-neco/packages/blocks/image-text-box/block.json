@@ -4,7 +4,7 @@
 	"name": "neco/image-text-box",
 	"version": "0.1.0",
 	"title": "WP-NECO 画像＋文章ボックス",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "align-pull-left",
 	"description": "写真と色付きの文章パネルを並べたり重ねたりするボックス。重なり、上下位置、重なり順を PC・スマホ別に調整できます。",
 	"keywords": [

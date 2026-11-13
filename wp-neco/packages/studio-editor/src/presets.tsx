@@ -349,7 +349,7 @@ const SKIP_ATTRS = [
 	'anchor',
 ];
 
-function SaveModal( {
+export function SaveModal( {
 	clientId,
 	name,
 	onClose,
@@ -544,6 +544,49 @@ function EmbeddedFrame( {
 	return <div className={ `${ className } is-embedded` }>{ children }</div>;
 }
 
+/* ---------- Trying a preset on the block (design S3 / E5) ---------- */
+
+let restoreTry: ( () => void ) | null = null;
+let tryTimer = 0;
+
+/**
+ * Show a preset on the block while the pointer is on it, without an undo step. Presets
+ * that rebuild the block's inner structure are only described, not tried.
+ *
+ * @param clientId Block.
+ * @param preset   Preset.
+ */
+export function tryPreset( clientId: string, preset: Preset ): void {
+	window.clearTimeout( tryTimer );
+	tryTimer = window.setTimeout( () => {
+		stopTrying();
+		if ( preset.parts.includes( 'structure' ) && preset.structure?.length ) {
+			return;
+		}
+		const editor = select( 'core/block-editor' ) as any;
+		const before = editor.getBlockAttributes( clientId ) || {};
+		const changes = changesFor( before, preset );
+		const original: Record< string, unknown > = {};
+		for ( const key of Object.keys( changes ) ) {
+			original[ key ] = before[ key ];
+		}
+		const store = dispatch( 'core/block-editor' ) as any;
+		store.__unstableMarkNextChangeAsNotPersistent?.();
+		store.updateBlockAttributes( clientId, changes );
+		restoreTry = () => {
+			store.__unstableMarkNextChangeAsNotPersistent?.();
+			store.updateBlockAttributes( clientId, original );
+		};
+	}, 150 );
+}
+
+/** Put the block back after tryPreset(). */
+export function stopTrying(): void {
+	window.clearTimeout( tryTimer );
+	restoreTry?.();
+	restoreTry = null;
+}
+
 export function PresetPanel( {
 	clientId,
 	name,
@@ -729,6 +772,14 @@ export function PresetPanel( {
 												type="button"
 												className="neco-preset__button"
 												disabled={ needsMotion }
+												onMouseEnter={ () =>
+													tryPreset( clientId, preset )
+												}
+												onFocus={ () =>
+													tryPreset( clientId, preset )
+												}
+												onMouseLeave={ stopTrying }
+												onBlur={ stopTrying }
 												title={
 													needsMotion
 														? __(
@@ -737,9 +788,10 @@ export function PresetPanel( {
 														  )
 														: preset.description
 												}
-												onClick={ () =>
-													setPending( preset )
-												}
+												onClick={ () => {
+													stopTrying();
+													setPending( preset );
+												} }
 											>
 												<Swatch preset={ preset } />
 												<span className="neco-preset__name">

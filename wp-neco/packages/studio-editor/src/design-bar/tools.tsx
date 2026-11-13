@@ -18,6 +18,7 @@ import {
 	type SizeKey,
 	type Spec,
 } from '../drag/model';
+import { notifyChange } from './notify';
 import type {
 	EditDevice,
 	EditState,
@@ -307,6 +308,7 @@ function commitMany(
 		clientId,
 		changes
 	);
+	notifyChange( clientId, __( '余白', 'wp-neco' ) );
 }
 
 function SpacingTool( ctx: ToolContext ) {

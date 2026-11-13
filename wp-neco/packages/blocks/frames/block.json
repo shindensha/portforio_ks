@@ -4,7 +4,7 @@
 	"name": "neco/frames",
 	"version": "0.1.0",
 	"title": "WP-NECO パラパラ",
-	"category": "neco",
+	"category": "neco-hero",
 	"icon": "images-alt2",
 	"description": "連番画像をパラパラ漫画のように再生します（自動・ホバー・スクロール）。動きを減らす設定や読み込み前は最初のコマが静止画で表示されます。",
 	"keywords": [

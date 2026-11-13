@@ -4,7 +4,7 @@
 	"name": "neco/hero",
 	"version": "0.1.0",
 	"title": "WP-NECO ヒーロー",
-	"category": "neco",
+	"category": "neco-hero",
 	"icon": "cover-image",
 	"description": "トップページのメインビジュアル。画像・動画・文字・ボタンのスライドを作り、自動再生・停止・スマホ用の表示を設定できます。",
 	"keywords": [

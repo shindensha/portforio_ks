@@ -180,30 +180,78 @@ final class Module extends BaseModule {
 	 * @return string[] Built block folders.
 	 */
 	public static function folders(): array {
-		$dirs = glob( NECO_DIR . 'build/blocks/*/block.json' );
-		return array_map( static fn( string $file ): string => basename( dirname( $file ) ), is_array( $dirs ) ? $dirs : array() );
+		$dirs    = glob( NECO_DIR . 'build/blocks/*/block.json' );
+		$folders = array_map( static fn( string $file ): string => basename( dirname( $file ) ), is_array( $dirs ) ? $dirs : array() );
+		// Registration order is the order inside each inserter category.
+		$order = array_flip( array_merge( ...array_values( array_column( self::CATEGORIES, 'blocks' ) ) ) );
+		usort(
+			$folders,
+			static fn( string $a, string $b ): int => ( $order[ $a ] ?? PHP_INT_MAX ) <=> ( $order[ $b ] ?? PHP_INT_MAX ) ?: strcmp( $a, $b )
+		);
+		return $folders;
 	}
 
 	/**
-	 * A "WP-NECO" category at the top of the inserter.
+	 * Inserter categories of the WP-NECO blocks, by kind, with the blocks of each in the order
+	 * they are shown (blocks are registered in this order). "neco" stays for compatibility.
+	 */
+	public const CATEGORIES = array(
+		'neco-layout' => array(
+			'title'  => 'WP-NECO：レイアウト',
+			'blocks' => array( 'section', 'container', 'card', 'image-text-box', 'split-cover', 'shaped-cover', 'shape', 'layer', 'layer-item', 'pinned' ),
+		),
+		'neco-hero' => array(
+			'title'  => 'WP-NECO：ヒーロー・演出',
+			'blocks' => array( 'hero', 'hero-slide', 'scroll-scene', 'marquee', 'frames' ),
+		),
+		'neco-text' => array(
+			'title'  => 'WP-NECO：見出し・説明',
+			'blocks' => array( 'heading', 'steps', 'step', 'timeline', 'timeline-item' ),
+		),
+		'neco-media' => array(
+			'title'  => 'WP-NECO：画像・動画',
+			'blocks' => array( 'gallery', 'slider', 'before-after', 'hotspot', 'panorama', 'video', 'smart-embed' ),
+		),
+		'neco-data' => array(
+			'title'  => 'WP-NECO：表・データ',
+			'blocks' => array( 'table', 'compare', 'compare-column', 'chart', 'calculator', 'post-cards', 'filter-list', 'dynamic-field' ),
+		),
+		'neco-interactive' => array(
+			'title'  => 'WP-NECO：開閉・切り替え',
+			'blocks' => array( 'modal', 'flip-card', 'conditional' ),
+		),
+		'neco-site' => array(
+			'title'  => 'WP-NECO：サイト・ナビ・広告',
+			'blocks' => array( 'mega-menu', 'language-switcher', 'breadcrumbs', 'ad-slot' ),
+		),
+	);
+
+	/**
+	 * WP-NECO categories at the top of the inserter, one per kind of block.
 	 *
 	 * @param array<int,array<string,mixed>> $categories Categories.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function category( array $categories ): array {
-		foreach ( $categories as $category ) {
-			if ( 'neco' === ( $category['slug'] ?? '' ) ) {
-				return $categories;
+		$existing = array_column( $categories, 'slug' );
+		$add      = array();
+		foreach ( self::CATEGORIES as $slug => $category ) {
+			if ( ! in_array( $slug, $existing, true ) ) {
+				$add[] = array(
+					'slug'  => $slug,
+					// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- titles listed above.
+					'title' => __( $category['title'], 'wp-neco' ),
+					'icon'  => null,
+				);
 			}
 		}
-		array_unshift(
-			$categories,
-			array(
+		if ( ! in_array( 'neco', $existing, true ) ) {
+			$add[] = array(
 				'slug'  => 'neco',
-				'title' => 'WP-NECO',
+				'title' => __( 'WP-NECO：その他', 'wp-neco' ),
 				'icon'  => null,
-			)
-		);
-		return $categories;
+			);
+		}
+		return array_merge( $add, $categories );
 	}
 }

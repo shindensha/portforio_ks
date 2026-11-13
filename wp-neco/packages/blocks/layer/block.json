@@ -4,7 +4,7 @@
 	"name": "neco/layer",
 	"version": "0.1.0",
 	"title": "WP-NECO レイヤー",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "images-alt2",
 	"description": "画像や文字を自由な位置に重ねて配置するブロック。位置と幅は％で持つので画面幅に合わせて伸縮し、スマホでは縦に並べられます。読み上げ順は並び順のままです。",
 	"keywords": [

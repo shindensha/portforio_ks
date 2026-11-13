@@ -4,7 +4,7 @@
 	"name": "neco/timeline",
 	"version": "0.1.0",
 	"title": "WP-NECO タイムライン",
-	"category": "neco",
+	"category": "neco-text",
 	"icon": "list-view",
 	"description": "年表や沿革を縦の線でつないで並べます。各項目に日付・見出し・本文を置けます。",
 	"keywords": [

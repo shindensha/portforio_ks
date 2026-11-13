@@ -4,7 +4,7 @@
 	"name": "neco/pinned",
 	"version": "0.1.0",
 	"title": "WP-NECO ピン止め",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "sticky",
 	"description": "スクロールの間、画面いっぱいに画像と文字を留め、登場・中間・退出の演出を付けるセクション。動きはモーションモジュールで再生します。",
 	"keywords": [

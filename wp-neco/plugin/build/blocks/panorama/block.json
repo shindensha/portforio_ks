@@ -4,7 +4,7 @@
 	"name": "neco/panorama",
 	"version": "0.1.0",
 	"title": "WP-NECO 360度ビューア",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "visibility",
 	"description": "360度パノラマ写真（正距円筒図法）をドラッグや矢印キーで見回します。WebGL が使えない環境では横に流せる写真として表示します。",
 	"keywords": [

@@ -4,7 +4,7 @@
 	"name": "neco/shape",
 	"version": "0.1.0",
 	"title": "WP-NECO シェイプ",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "art",
 	"description": "波・山・曲線などの図形を SVG で描きます。セクションの区切りや装飾に使えます。",
 	"keywords": [

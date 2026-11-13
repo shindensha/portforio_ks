@@ -4,7 +4,7 @@
 	"name": "neco/gallery",
 	"version": "0.1.0",
 	"title": "WP-NECO ギャラリー",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "format-gallery",
 	"description": "画像を石積み（Masonry）・グリッド・横スライドで並べます。クリックで拡大表示（前後の画像へ移動可能）。",
 	"keywords": [

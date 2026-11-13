@@ -4,7 +4,7 @@
 	"name": "neco/video",
 	"version": "0.1.0",
 	"title": "WP-NECO インタラクティブ動画",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "video-alt3",
 	"description": "動画の指定した時点に説明やボタンを表示し、必要なら一時停止します。チャプター一覧から移動もできます。",
 	"keywords": [

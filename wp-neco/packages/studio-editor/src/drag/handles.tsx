@@ -29,6 +29,10 @@ import {
 	type Spec,
 	type Token,
 } from './model';
+import { notifyChange } from '../design-bar/notify';
+
+/** Remembers that the first-time hint was closed. */
+const HINT_KEY = 'neco-drag-hint';
 
 export const DEVICE_LABEL: Record< Device, string > = {
 	base: 'PC',
@@ -42,6 +46,41 @@ export const DEVICE_LABEL: Record< Device, string > = {
  */
 export function useDevice(): Device {
 	return useEditDevice();
+}
+
+/**
+ * Font size presets with their size in pixels, measured in the canvas (sizes may be fluid).
+ *
+ * @param doc Canvas document.
+ * @param raw Font sizes from the editor settings.
+ */
+export function measureFontTokens(
+	doc: Document,
+	raw: any[] | undefined
+): Token[] {
+	const view = doc.defaultView;
+	if ( ! raw?.length || ! doc.body || ! view ) {
+		return [];
+	}
+	const probe = doc.createElement( 'span' );
+	probe.style.cssText =
+		'position:absolute;visibility:hidden;pointer-events:none;';
+	doc.body.appendChild( probe );
+	const tokens = raw
+		.filter( ( item ) => item && item.slug )
+		.map( ( item ) => {
+			probe.style.fontSize = cssValue(
+				`var:preset|font-size|${ item.slug }`
+			);
+			return {
+				slug: String( item.slug ),
+				name: String( item.name || item.slug ),
+				px: parseFloat( view.getComputedStyle( probe ).fontSize ) || 0,
+			};
+		} )
+		.filter( ( token ) => token.px > 0 );
+	probe.remove();
+	return tokens;
 }
 
 /** Editor canvas document and its frame (the editor may also render without an iframe). */
@@ -124,6 +163,21 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 			return target.getBoundingClientRect().height;
 		case 'gap':
 			return parseFloat( style.columnGap ) || 0;
+		case 'radius':
+			return parseFloat( style.borderTopLeftRadius ) || 0;
+		case 'blockGap': {
+			const gap = parseFloat(
+				spec.axis === 'x' ? style.columnGap : style.rowGap
+			);
+			if ( gap ) {
+				return gap;
+			}
+			// Flow layout: the space is the top margin of the second child.
+			const second = target.children[ 1 ] as HTMLElement | undefined;
+			return second
+				? parseFloat( view.getComputedStyle( second ).marginTop ) || 0
+				: 0;
+		}
 		default:
 			return (
 				parseFloat(
@@ -154,10 +208,16 @@ function preview( element: HTMLElement, spec: Spec, px: number | null ): void {
 		if ( spec.key === 'gap' ) {
 			target.style.removeProperty( 'gap' );
 		}
+		if ( spec.key === 'blockGap' ) {
+			target.style.removeProperty( '--wp--style--block-gap' );
+		}
 		return;
 	}
 	const value = `${ px }${ spec.unit }`;
 	target.style.setProperty( property, value );
+	if ( spec.key === 'blockGap' ) {
+		target.style.setProperty( '--wp--style--block-gap', value );
+	}
 	if ( spec.key === 'gap' ) {
 		target.style.setProperty( 'gap', value );
 	}
@@ -200,6 +260,7 @@ export function commit(
 		clientId,
 		changes
 	);
+	notifyChange( clientId, spec.label );
 }
 
 interface Box {
@@ -311,6 +372,62 @@ function handlePosition(
 				y: box.top + box.height,
 				area: { ...box, top: box.top + box.height - 1, height: 2 },
 			};
+		case 'fontSize':
+			return {
+				x: box.left + box.width - 12,
+				y: box.top + box.height - 12,
+				area: { ...box, width: 0, height: 0 },
+			};
+		case 'radius': {
+			const radius = Math.min(
+				px( 'border-top-left-radius' ),
+				box.width / 2,
+				box.height / 2
+			);
+			const inset = 12 + radius * 0.3;
+			return {
+				x: box.left + inset,
+				y: box.top + inset,
+				area: { ...box, width: radius, height: radius },
+			};
+		}
+		case 'blockGap': {
+			const kids = Array.from( target.children ).filter(
+				( child ) => ( child as HTMLElement ).offsetParent !== null
+			);
+			if ( kids.length < 2 ) {
+				return null;
+			}
+			const a = rectOf( kids[ 0 ], offset );
+			const b = rectOf( kids[ 1 ], offset );
+			if ( spec.axis === 'x' ) {
+				if ( Math.abs( a.top - b.top ) > 4 ) {
+					return null;
+				}
+				const left = a.left + a.width;
+				return {
+					x: ( left + b.left ) / 2,
+					y: box.top + box.height + 12,
+					area: {
+						left,
+						top: box.top,
+						width: Math.max( 0, b.left - left ),
+						height: box.height,
+					},
+				};
+			}
+			const top = a.top + a.height;
+			return {
+				x: box.left + box.width * 0.85,
+				y: ( top + b.top ) / 2,
+				area: {
+					left: box.left,
+					top,
+					width: box.width,
+					height: Math.max( 0, b.top - top ),
+				},
+			};
+		}
 		case 'gap': {
 			const children = Array.from( target.children ).filter(
 				( child ) =>
@@ -359,6 +476,7 @@ function Handle( {
 	tick,
 }: HandleProps ) {
 	const [ active, setActive ] = useState< string | null >( null );
+	const [ guide, setGuide ] = useState< number | null >( null );
 	const drag = useRef< {
 		start: number;
 		size: number;
@@ -412,11 +530,33 @@ function Handle( {
 			const width = parent?.getBoundingClientRect().width || 1;
 			delta = ( delta / width ) * 100;
 		}
-		const next = snap( spec, drag.current.size + delta, tokens, {
+		let next = snap( spec, drag.current.size + delta, tokens, {
 			shift: event.shiftKey,
 			alt: event.altKey,
 		} );
 		drag.current.last = next;
+		// Guide lines: a width that ends near the edge of a neighbouring block snaps to it.
+		setGuide( null );
+		if ( spec.key === 'width' && spec.unit === 'px' && ! event.altKey ) {
+			const target = targetOf( element, spec );
+			const rect = target?.getBoundingClientRect();
+			const siblings = Array.from(
+				element.parentElement?.children || []
+			).filter( ( node ) => node !== element );
+			if ( rect ) {
+				const right = rect.left + next.px;
+				for ( const node of siblings ) {
+					const box = node.getBoundingClientRect();
+					for ( const edge of [ box.left, box.right ] ) {
+						if ( Math.abs( edge - right ) <= 6 ) {
+							const px = Math.round( edge - rect.left );
+							next = { value: `${ px }px`, px };
+							setGuide( edge + offset.x );
+						}
+					}
+				}
+			}
+		}
 		preview( element, spec, next.px );
 		setActive( describe( next.value, tokens ) );
 	};
@@ -425,6 +565,7 @@ function Handle( {
 		drag.current = null;
 		document.body.classList.remove( 'neco-dragging' );
 		setActive( null );
+		setGuide( null );
 		if ( last ) {
 			commit( clientId, spec, device, last.value );
 		}
@@ -461,6 +602,13 @@ function Handle( {
 
 	return (
 		<>
+			{ guide !== null && (
+				<div
+					className="neco-drag__guide"
+					style={ { left: guide } }
+					aria-hidden="true"
+				/>
+			) }
 			<div
 				className={ `neco-drag__area is-${ spec.key }${
 					active ? ' is-active' : ''
@@ -526,8 +674,19 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 	const [ rawTokens ] = useSettings( 'spacing.spacingSizes' ) as [
 		any[] | undefined,
 	];
+	const [ rawFontSizes ] = useSettings( 'typography.fontSizes' ) as [
+		any,
+	];
 	const [ tokens, setTokens ] = useState< Token[] >( [] );
+	const [ fontTokens, setFontTokens ] = useState< Token[] >( [] );
 	const [ tick, setTick ] = useState( 0 );
+	const [ hint, setHint ] = useState( () => {
+		try {
+			return window.localStorage.getItem( HINT_KEY ) !== 'seen';
+		} catch {
+			return false;
+		}
+	} );
 	const isTyping = useSelect(
 		( s: any ) => s( 'core/block-editor' ).isTyping?.() ?? false,
 		[]
@@ -535,7 +694,15 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 
 	useEffect( () => {
 		setTokens( measureTokens( canvas().doc, rawTokens ) );
-	}, [ rawTokens, device ] );
+		const fonts = Array.isArray( rawFontSizes )
+			? rawFontSizes
+			: [
+					...( rawFontSizes?.custom || [] ),
+					...( rawFontSizes?.theme || [] ),
+					...( rawFontSizes?.default || [] ),
+			  ];
+		setFontTokens( measureFontTokens( canvas().doc, fonts ) );
+	}, [ rawTokens, rawFontSizes, device ] );
 
 	useEffect( () => {
 		let frame = 0;
@@ -571,6 +738,18 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 				window.innerHeight - frameRect.bottom
 		  ) }px ${ Math.max( 0, frameRect.left ) }px)`
 		: undefined;
+	// Phone / tablet: only sizes that can differ per device.
+	const shown = specs.filter(
+		( spec ) => device === 'base' || ! spec.baseOnly
+	);
+	const element = blockElement( clientId );
+	const first =
+		element && shown[ 0 ]
+			? handlePosition( element, shown[ 0 ], {
+					x: frameRect?.left ?? 0,
+					y: frameRect?.top ?? 0,
+			  } )
+			: null;
 	return createPortal(
 		<div
 			className="neco-drag"
@@ -578,17 +757,46 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 			data-tick={ tick }
 			style={ { clipPath: clip } }
 		>
-			{ specs.map( ( spec ) => (
+			{ shown.map( ( spec ) => (
 				<Handle
 					key={ spec.key }
 					clientId={ clientId }
 					spec={ spec }
 					device={ device }
-					tokens={ tokens }
+					tokens={
+						spec.tokenKind === 'fontSize' ? fontTokens : tokens
+					}
 					attributes={ attributes }
 					tick={ tick }
 				/>
 			) ) }
+			{ hint && first && (
+				<div
+					className="neco-drag__hint"
+					style={ { left: first.x + 16, top: first.y - 8 } }
+					role="note"
+				>
+					<span>
+						{ __(
+							'丸いつまみをドラッグすると、余白・大きさ・角の丸みなどを変えられます。矢印キーでも動かせます。',
+							'wp-neco'
+						) }
+					</span>
+					<button
+						type="button"
+						onClick={ () => {
+							setHint( false );
+							try {
+								window.localStorage.setItem( HINT_KEY, 'seen' );
+							} catch {
+								// Session only.
+							}
+						} }
+					>
+						{ __( 'わかった', 'wp-neco' ) }
+					</button>
+				</div>
+			) }
 		</div>,
 		document.body
 	);

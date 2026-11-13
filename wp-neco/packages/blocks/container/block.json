@@ -4,7 +4,7 @@
 	"name": "neco/container",
 	"version": "0.1.0",
 	"title": "WP-NECO コンテナ",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "columns",
 	"description": "子ブロックをグリッドやフレックスで並べます。列の比率はドラッグ・数値・キーボードで変更でき、端末ごとに別の比率にできます。",
 	"keywords": [

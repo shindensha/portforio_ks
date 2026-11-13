@@ -4,7 +4,7 @@
 	"name": "neco/filter-list",
 	"version": "0.1.0",
 	"title": "WP-NECO 絞り込み一覧",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "filter",
 	"description": "投稿をカテゴリーやタグのボタンで絞り込み、並べ替え・キーワードで探せる一覧です。",
 	"keywords": [

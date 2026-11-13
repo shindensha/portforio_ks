@@ -4,7 +4,7 @@
 	"name": "neco/card",
 	"version": "0.1.0",
 	"title": "WP-NECO カード",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "id",
 	"description": "画像・見出し・文章・ボタンをまとめたカード。縦・横のレイアウトと、カード全体をリンクにする設定があります。",
 	"keywords": [

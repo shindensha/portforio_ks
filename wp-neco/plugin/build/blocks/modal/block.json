@@ -4,7 +4,7 @@
 	"name": "neco/modal",
 	"version": "0.1.0",
 	"title": "WP-NECO モーダル",
-	"category": "neco",
+	"category": "neco-interactive",
 	"icon": "external",
 	"description": "ボタンを押すと内容を画面中央のダイアログで表示します。Esc や外側のクリックで閉じ、フォーカスはボタンに戻ります。",
 	"keywords": [

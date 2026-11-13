@@ -4,7 +4,7 @@
 	"name": "neco/dynamic-field",
 	"version": "0.1.0",
 	"title": "WP-NECO 動的データ",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "database",
 	"description": "投稿のタイトル・日付・著者・カテゴリー・カスタムフィールドなどを、書式を付けて表示します。",
 	"keywords": [

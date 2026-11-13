@@ -4,7 +4,7 @@
 	"name": "neco/language-switcher",
 	"version": "0.1.0",
 	"title": "WP-NECO 言語切替",
-	"category": "neco",
+	"category": "neco-site",
 	"icon": "translation",
 	"description": "表示中のページの翻訳へ移動するリンクを並べます。Polylang が必要です。",
 	"keywords": [ "language", "switcher", "言語", "多言語", "翻訳", "切替" ],

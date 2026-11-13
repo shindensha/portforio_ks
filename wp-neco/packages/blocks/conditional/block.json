@@ -4,7 +4,7 @@
 	"name": "neco/conditional",
 	"version": "0.1.0",
 	"title": "WP-NECO 条件付き表示",
-	"category": "neco",
+	"category": "neco-interactive",
 	"icon": "visibility",
 	"description": "ログイン状態・言語・期間・画面幅などの条件に合うときだけ、中のブロックを表示します。",
 	"keywords": [

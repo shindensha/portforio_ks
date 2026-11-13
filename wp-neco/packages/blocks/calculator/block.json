@@ -4,7 +4,7 @@
 	"name": "neco/calculator",
 	"version": "0.1.0",
 	"title": "WP-NECO シミュレーター",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "calculator",
 	"description": "入力した数値に応じて、料金や見積もりなどの結果を計算して表示します（四則演算と関数の式）。",
 	"keywords": [

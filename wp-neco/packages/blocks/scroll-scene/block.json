@@ -4,7 +4,7 @@
 	"name": "neco/scroll-scene",
 	"version": "0.2.0",
 	"title": "WP-NECO スクロールシーン",
-	"category": "neco",
+	"category": "neco-hero",
 	"icon": "image-filter",
 	"description": "スクロールの進み具合（0〜100%）に合わせて、中のブロックの動きと背景の切り替えを再生する場面です。中のブロックは通常のブロックなので、翻訳や再編集もそのままできます。",
 	"keywords": [

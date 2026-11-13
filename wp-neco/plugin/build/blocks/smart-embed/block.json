@@ -4,7 +4,7 @@
 	"name": "neco/smart-embed",
 	"version": "0.1.0",
 	"title": "WP-NECO 埋め込み",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "embed-generic",
 	"description": "URL を貼るだけで、動画・SNS・リンクカードの表示方法を自動で選びます。動画はクリックするまで配信元と通信しません。",
 	"keywords": [

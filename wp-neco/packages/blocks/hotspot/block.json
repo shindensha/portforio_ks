@@ -4,7 +4,7 @@
 	"name": "neco/hotspot",
 	"version": "0.1.0",
 	"title": "WP-NECO ホットスポット",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "location",
 	"description": "画像の上に番号付きのマーカーを置き、押すと説明を表示します。マーカーは読み上げ順に並びます。",
 	"keywords": [

@@ -4,7 +4,7 @@
 	"name": "neco/section",
 	"version": "0.1.0",
 	"title": "WP-NECO セクション",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "cover-image",
 	"description": "背景（色・グラデーション・画像・動画）と重ねる色、内容の幅、最小の高さをまとめて管理するセクションです。",
 	"keywords": [ "section", "セクション", "背景", "動画", "帯" ],

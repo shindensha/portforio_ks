@@ -38,6 +38,9 @@ import { blockElement, canvas } from '../drag/handles';
 import { PresetPanel } from '../presets';
 import { openBlockSettings, revealInSidebar } from './reveal';
 import { imageTool } from './image-tool';
+import { lookTool } from './look-tool';
+import { notifyChange } from './notify';
+import { SectionInserter } from './section-inserter';
 import {
 	BUILT_IN_TOOLS,
 	ClearOverride,
@@ -102,6 +105,7 @@ function tools( ctx: ToolContext ): DesignTool[] {
 		imageTool,
 		...BUILT_IN_TOOLS,
 		presetTool,
+		lookTool,
 	] ) as DesignTool[];
 	return list
 		.filter( ( tool ) => ! tool.available || tool.available( ctx ) )
@@ -319,7 +323,16 @@ function Bar( { clientId }: { clientId: string } ) {
 											</span>
 										) }
 									</p>
-									{ tool.render( ctx ) }
+									{ tool.render( {
+										...ctx,
+										setAttributes: ( changes ) => {
+											ctx.setAttributes( changes );
+											notifyChange(
+												clientId,
+												tool.label
+											);
+										},
+									} ) }
 									{ tool.panel &&
 										! (
 											editState === 'hover' &&
@@ -455,6 +468,7 @@ export function DesignBarHost() {
 				<Bar key={ clientId } clientId={ clientId } />,
 				document.body
 			) }
+			<SectionInserter clientId={ clientId } />
 		</>
 	);
 }

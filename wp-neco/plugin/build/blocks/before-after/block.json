@@ -4,7 +4,7 @@
 	"name": "neco/before-after",
 	"version": "0.1.0",
 	"title": "WP-NECO ビフォーアフター",
-	"category": "neco",
+	"category": "neco-media",
 	"icon": "image-flip-horizontal",
 	"description": "2枚の画像を重ね、つまみを動かして違いを比べます。キーボードでも操作できます。",
 	"keywords": [

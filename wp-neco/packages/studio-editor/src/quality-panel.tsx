@@ -57,7 +57,7 @@ function plain( html: unknown ): string {
 }
 
 /** Checks that only need block data and the editor canvas. */
-function staticChecks(): Issue[] {
+export function staticChecks(): Issue[] {
 	const issues: Issue[] = [];
 	const blocks = allBlocks();
 	// Alternative text.

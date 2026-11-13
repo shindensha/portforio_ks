@@ -4,7 +4,7 @@
 	"name": "neco/ad-slot",
 	"version": "0.1.0",
 	"title": "WP-NECO 広告枠",
-	"category": "neco",
+	"category": "neco-site",
 	"icon": "megaphone",
 	"description": "「WP-NECO → 広告」で登録した広告を表示します。エディターでは広告のコードを実行せず、枠だけを表示します。",
 	"keywords": [

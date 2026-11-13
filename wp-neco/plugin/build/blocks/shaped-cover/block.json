@@ -4,7 +4,7 @@
 	"name": "neco/shaped-cover",
 	"version": "0.1.0",
 	"title": "WP-NECO シェイプカバー",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "cover-image",
 	"description": "背景画像・動画の上に写真と文章を重ねるカバー。上下の境界を波や山型に切り抜き、同じ形のブロックどうしを隙間なく連結できます。",
 	"keywords": [

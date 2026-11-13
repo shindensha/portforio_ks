@@ -4,7 +4,7 @@
 	"name": "neco/steps",
 	"version": "0.1.0",
 	"title": "WP-NECO ステップ",
-	"category": "neco",
+	"category": "neco-text",
 	"icon": "editor-ol",
 	"description": "手順を1つずつ切り替えて表示します。前へ・次へと手順の一覧で移動できます。JavaScript がない環境ではすべての手順を順に表示します。",
 	"keywords": [

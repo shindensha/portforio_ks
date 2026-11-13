@@ -4,7 +4,7 @@
 	"name": "neco/layer-item",
 	"version": "0.1.0",
 	"title": "WP-NECO レイヤー項目",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "move",
 	"parent": [
 		"neco/layer"

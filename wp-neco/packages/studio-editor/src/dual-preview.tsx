@@ -20,8 +20,8 @@ import {
 } from '@wordpress/element';
 import { dispatch, useSelect } from '@wordpress/data';
 import { BlockPreview } from '@wordpress/block-editor';
-import { parse, hasBlockSupport } from '@wordpress/blocks';
-import { deviceCss, specsFor } from './drag/model';
+import { parse } from '@wordpress/blocks';
+import { deviceCss, specsFor, supportsFor } from './drag/model';
 import apiFetch from '@wordpress/api-fetch';
 import { Button, ButtonGroup, SelectControl } from '@wordpress/components';
 import {
@@ -214,10 +214,10 @@ function PreviewPanel() {
 		const rules: string[] = [];
 		const walk = ( items: any[] ) => {
 			for ( const block of items ) {
-				const specs = specsFor( block.name, {
-					padding: Boolean( hasBlockSupport( block.name, 'spacing.padding' ) ),
-					margin: Boolean( hasBlockSupport( block.name, 'spacing.margin' ) ),
-				} );
+				const specs = specsFor(
+					block.name,
+					supportsFor( block.name, block.attributes )
+				);
 				rules.push( deviceCss( block.clientId, block.attributes, specs ) );
 				walk( block.innerBlocks || [] );
 			}

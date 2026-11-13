@@ -4,7 +4,7 @@
 	"name": "neco/breadcrumbs",
 	"version": "0.1.0",
 	"title": "WP-NECO パンくず",
-	"category": "neco",
+	"category": "neco-site",
 	"icon": "menu",
 	"description": "表示中のページの位置（ホーム › 親ページ › このページ）を表示します。検索エンジン向けの構造化データも出力します。",
 	"keywords": [

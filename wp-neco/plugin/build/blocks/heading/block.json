@@ -4,7 +4,7 @@
 	"name": "neco/heading",
 	"version": "0.1.0",
 	"title": "WP-NECO 見出しデザイン",
-	"category": "neco",
+	"category": "neco-text",
 	"icon": "heading",
 	"description": "30種類のデザインから選べる見出し（H2〜H4）。サイトのアクセント色に合わせて表示し、自動連番と登場アニメーションに対応します。",
 	"keywords": [

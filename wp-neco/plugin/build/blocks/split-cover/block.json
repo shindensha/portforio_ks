@@ -4,7 +4,7 @@
 	"name": "neco/split-cover",
 	"version": "0.1.0",
 	"title": "WP-NECO スプリット",
-	"category": "neco",
+	"category": "neco-layout",
 	"icon": "columns",
 	"description": "画像と文章を50/50で隙間なく並べるセクション。上下の境界の形と、スマホでの並び順を選べます。",
 	"keywords": [

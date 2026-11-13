@@ -11,7 +11,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { addFilter } from '@wordpress/hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { Fragment, useEffect, useState } from '@wordpress/element';
-import { hasBlockSupport } from '@wordpress/blocks';
 import {
 	BlockControls,
 	InspectorControls,
@@ -37,8 +36,10 @@ import {
 	deviceCss,
 	specsFor,
 	storedValue,
+	supportsFor,
 	type Spec,
 } from './model';
+import { FocalHandle, FOCAL_BLOCKS } from './focal';
 
 const STORAGE_KEY = 'neco-drag-handles';
 const listeners = new Set< ( on: boolean ) => void >();
@@ -74,11 +75,11 @@ function useEnabled(): boolean {
 	return on;
 }
 
-function specsOf( name: string ): Spec[] {
-	return specsFor( name, {
-		padding: Boolean( hasBlockSupport( name, 'spacing.padding' ) ),
-		margin: Boolean( hasBlockSupport( name, 'spacing.margin' ) ),
-	} );
+function specsOf(
+	name: string,
+	attributes: Record< string, any > = {}
+): Spec[] {
+	return specsFor( name, supportsFor( name, attributes ) );
 }
 
 function DevicePanel( {
@@ -230,15 +231,15 @@ const withDragAdjust = createHigherOrderComponent(
 						<DeviceStyle
 							clientId={ props.clientId }
 							attributes={ props.attributes }
-							specs={ specsOf( props.name ) }
+							specs={ specsOf( props.name, props.attributes ) }
 						/>
 					</Fragment>
 				);
 			}
 			return <BlockEdit { ...props } />;
 		}
-		const specs = specsOf( props.name );
-		if ( ! specs.length ) {
+		const specs = specsOf( props.name, props.attributes );
+		if ( ! specs.length && ! FOCAL_BLOCKS.includes( props.name ) ) {
 			return <BlockEdit { ...props } />;
 		}
 		return (
@@ -276,6 +277,13 @@ const withDragAdjust = createHigherOrderComponent(
 						specs={ specs }
 					/>
 				</InspectorControls>
+				{ on && FOCAL_BLOCKS.includes( props.name ) && (
+					<FocalHandle
+						clientId={ props.clientId }
+						name={ props.name }
+						attributes={ props.attributes }
+					/>
+				) }
 				{ on && (
 					<DragOverlay
 						clientId={ props.clientId }

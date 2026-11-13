@@ -4,7 +4,7 @@
 	"name": "neco/post-cards",
 	"version": "0.1.0",
 	"title": "WP-NECO 投稿カード",
-	"category": "neco",
+	"category": "neco-data",
 	"icon": "grid-view",
 	"description": "最新の投稿をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
 	"keywords": [ "posts", "latest posts", "投稿", "記事", "カード", "新着" ],

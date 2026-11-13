@@ -92,6 +92,21 @@ final class DeviceSizes {
 				'inline'   => array( 'flex-basis' ),
 			);
 		}
+		// S3: text size and corner radius per device.
+		if ( 'fontSize' === $key ) {
+			return array(
+				'property' => 'font-size',
+				'target'   => '',
+				'inline'   => array( 'font-size' ),
+			);
+		}
+		if ( 'radius' === $key ) {
+			return array(
+				'property' => 'border-radius',
+				'target'   => 'core/image' === $block_name ? 'img' : '',
+				'inline'   => array( 'border-radius' ),
+			);
+		}
 		if ( 'neco/container' === $block_name && 'gap' === $key ) {
 			return array(
 				'property' => '--neco-gap',

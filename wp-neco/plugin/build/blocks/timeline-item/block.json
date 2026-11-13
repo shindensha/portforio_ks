@@ -4,7 +4,7 @@
 	"name": "neco/timeline-item",
 	"version": "0.1.0",
 	"title": "WP-NECO タイムラインの項目",
-	"category": "neco",
+	"category": "neco-text",
 	"icon": "marker",
 	"description": "タイムラインの1項目。",
 	"keywords": [ "timeline item" ],

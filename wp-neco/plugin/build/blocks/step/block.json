@@ -4,7 +4,7 @@
 	"name": "neco/step",
 	"version": "0.1.0",
 	"title": "WP-NECO ステップの項目",
-	"category": "neco",
+	"category": "neco-text",
 	"icon": "editor-ol",
 	"description": "ステップの1つの手順です。",
 	"keywords": [
