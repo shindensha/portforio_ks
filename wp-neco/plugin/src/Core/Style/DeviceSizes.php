@@ -210,6 +210,25 @@ final class DeviceSizes {
 				}
 			}
 		}
+		// Core font preset classes use !important. Move that PC preset to the same
+		// responsive rule set, leaving saved markup and the preset reference intact.
+		if ( in_array( 'font-size', $by_target[''] ?? array(), true ) && isset( $attrs['fontSize'] ) && is_string( $attrs['fontSize'] ) ) {
+			$preset = Sanitizer::token_reference( 'var:preset|font-size|' . $attrs['fontSize'] );
+			if ( null !== $preset ) {
+				$processor = new WP_HTML_Tag_Processor( $processor->get_updated_html() );
+				if ( $processor->next_tag() ) {
+					$processor->remove_class( 'has-' . $attrs['fontSize'] . '-font-size' );
+					$this->styles->add_block_rules(
+						$id,
+						array( 'font-size' => $preset ),
+						array(
+							'settingId' => 'studio.dragSize',
+							'layer'     => 'block',
+						)
+					);
+				}
+			}
+		}
 		$html = $processor->get_updated_html();
 
 		foreach ( $values as $device => $keys ) {

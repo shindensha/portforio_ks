@@ -36,7 +36,7 @@ final class PartsStyle {
 	public static function values(): array {
 		$site   = get_option( Store::SITE_OPTION, array() );
 		$design = is_array( $site ) && isset( $site['design'] ) && is_array( $site['design'] ) ? $site['design'] : array();
-		$enum   = static fn( string $key, array $options, string $default ): string => Sanitizer::enum( $design[ $key ] ?? $default, $options ) ?? $default;
+		$enum   = static fn( string $key, array $options, string $fallback ): string => Sanitizer::enum( $design[ $key ] ?? $fallback, $options ) ?? $fallback;
 		$length = static function ( string $key, int $max ) use ( $design ): string {
 			return isset( $design[ $key ] ) ? (string) Sanitizer::length(
 				$design[ $key ],

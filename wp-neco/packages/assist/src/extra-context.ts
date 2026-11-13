@@ -6,7 +6,11 @@
  * M3; until then the related settings are the guide's source.
  */
 import apiFetch from '@wordpress/api-fetch';
-import { buildIndex, search, type SettingDef } from '../../studio-editor/src/search';
+import {
+	buildIndex,
+	search,
+	type SettingDef,
+} from '../../studio-editor/src/search';
 import type { ContextSection } from './context';
 
 interface StudioWindow {
@@ -79,10 +83,10 @@ export function relatedSettings( question: string ): ContextSection | null {
 						LAYERS[ current.layer ] || current.layer
 				  }）`
 				: `既定値 ${ JSON.stringify( def.default ) }`;
-		const where = def.scopes
-			.map( ( s ) => LAYERS[ s ] || s )
-			.join( '・' );
-		const help = ( ( window as any ).necoStudio?.guides?.help || {} )[ def.id ];
+		const where = def.scopes.map( ( s ) => LAYERS[ s ] || s ).join( '・' );
+		const help = ( ( window as any ).necoStudio?.guides?.help || {} )[
+			def.id
+		];
 		return `- ${ def.label }：${ def.description }${
 			help ? ` ${ help }` : ''
 		}（設定できる場所：${ where }。${ value }）`;
@@ -111,7 +115,9 @@ export function blockSources(
 	}
 	if ( attributes.necoSize ) {
 		own.push(
-			`端末別のサイズ（${ Object.keys( attributes.necoSize ).join( '・' ) }）`
+			`端末別のサイズ（${ Object.keys( attributes.necoSize ).join(
+				'・'
+			) }）`
 		);
 	}
 	if ( attributes.necoFx ) {
@@ -155,7 +161,9 @@ export async function presetsFor(
 	presets =
 		presets ||
 		( apiFetch( { path: '/neco/v1/presets' } ) as Promise< any > )
-			.then( ( res ) => ( Array.isArray( res?.presets ) ? res.presets : [] ) )
+			.then( ( res ) =>
+				Array.isArray( res?.presets ) ? res.presets : []
+			)
 			.catch( () => [] );
 	const list = ( await presets )
 		.filter(

@@ -44,7 +44,7 @@ function rootOf( el: Element | null | undefined ): HTMLElement | null {
 function clampContext( c: Context ): void {
 	c.pitch = Math.max( -85, Math.min( 85, c.pitch ) );
 	c.fov = Math.max( 30, Math.min( 100, c.fov ) );
-	c.yaw = ( ( ( c.yaw + 180 ) % 360 ) + 360 ) % 360 - 180;
+	c.yaw = ( ( ( ( c.yaw + 180 ) % 360 ) + 360 ) % 360 ) - 180;
 }
 
 function setup( root: HTMLElement, c: Context ): void {
@@ -110,7 +110,14 @@ function setup( root: HTMLElement, c: Context ): void {
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE );
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR );
 		gl.texParameteri( gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR );
-		gl.texImage2D( gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image );
+		gl.texImage2D(
+			gl.TEXTURE_2D,
+			0,
+			gl.RGB,
+			gl.RGB,
+			gl.UNSIGNED_BYTE,
+			image
+		);
 		view.appendChild( canvas );
 		viewers.set( root, { draw } );
 		c.ready = true;
@@ -119,7 +126,12 @@ function setup( root: HTMLElement, c: Context ): void {
 		let drag: { x: number; y: number; yaw: number; pitch: number } | null =
 			null;
 		canvas.addEventListener( 'pointerdown', ( event ) => {
-			drag = { x: event.clientX, y: event.clientY, yaw: c.yaw, pitch: c.pitch };
+			drag = {
+				x: event.clientX,
+				y: event.clientY,
+				yaw: c.yaw,
+				pitch: c.pitch,
+			};
 			canvas.setPointerCapture( event.pointerId );
 			c.auto = false;
 		} );
@@ -169,7 +181,11 @@ function setup( root: HTMLElement, c: Context ): void {
 	image.src = img.currentSrc || img.src;
 }
 
-function nudge( c: Context, root: HTMLElement | null, patch: Partial< Context > ) {
+function nudge(
+	c: Context,
+	root: HTMLElement | null,
+	patch: Partial< Context >
+) {
 	c.auto = false;
 	Object.assign( c, patch );
 	clampContext( c );

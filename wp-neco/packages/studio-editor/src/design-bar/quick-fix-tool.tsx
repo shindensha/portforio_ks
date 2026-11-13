@@ -97,7 +97,14 @@ function QuickFix( ctx: ToolContext ) {
 		}
 		const picked = result.proposals.filter( ( _, i ) => chosen[ i ] );
 		if ( picked.length ) {
-			ctx.setAttributes( combined( picked ) );
+			ctx.setAttributes(
+				combined(
+					picked,
+					( select( 'core/block-editor' ) as any ).getBlockAttributes(
+						ctx.clientId
+					) || {}
+				)
+			);
 		}
 		setResult( null );
 		setText( '' );

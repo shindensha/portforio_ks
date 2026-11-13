@@ -7,7 +7,6 @@
  * Values are CSS lengths ("24px", "50%") or spacing token references
  * ("var:preset|spacing|m") — a value that snapped to a token stays a token reference.
  */
-import { getBlockSupport } from '@wordpress/blocks';
 
 export type Device = 'base' | 'tablet' | 'mobile';
 
@@ -77,10 +76,14 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
 /**
  * Adjustable sizes of a block.
  *
- * @param name     Block name.
- * @param supports Result of hasBlockSupport for spacing.padding / spacing.margin.
+ * @param name              Block name.
+ * @param supports          Result of hasBlockSupport for spacing.padding / spacing.margin.
  * @param supports.padding
  * @param supports.margin
+ * @param supports.fontSize
+ * @param supports.radius
+ * @param supports.blockGap
+ * @param supports.gapAxis
  */
 export function specsFor(
 	name: string,
@@ -329,7 +332,9 @@ export function changesFor(
 ): Record< string, unknown > {
 	if ( device === 'base' && spec.key === 'fontSize' ) {
 		// A font size preset is stored as the block's fontSize slug, like the sidebar does.
-		const match = /^var:preset\|font-size\|([a-z0-9-]+)$/.exec( value || '' );
+		const match = /^var:preset\|font-size\|([a-z0-9-]+)$/.exec(
+			value || ''
+		);
 		const style = put(
 			attributes.style,
 			[ 'typography', 'fontSize' ],
@@ -359,10 +364,10 @@ export function changesFor(
  * Value to store for a dragged size: snapped to a token when close (unless Alt is held),
  * rounded to 10 with Shift, to 1 otherwise.
  *
- * @param spec      Size spec.
- * @param px        Raw size in pixels (percent for % specs).
- * @param tokens    Spacing tokens with their size in pixels.
- * @param modifiers Pressed modifier keys.
+ * @param spec            Size spec.
+ * @param px              Raw size in pixels (percent for % specs).
+ * @param tokens          Spacing tokens with their size in pixels.
+ * @param modifiers       Pressed modifier keys.
  * @param modifiers.shift
  * @param modifiers.alt
  */
@@ -393,8 +398,8 @@ export function snap(
 			};
 		}
 	}
-	const step = modifiers.shift ? 10 : 1;
-	const rounded = Math.round( clamped / step ) * step;
+	const increment = modifiers.shift ? 10 : 1;
+	const rounded = Math.round( clamped / increment ) * increment;
 	return { value: `${ rounded }${ spec.unit }`, px: rounded };
 }
 
@@ -402,11 +407,11 @@ export function snap(
  * Keyboard step: arrows move to the next spacing token (or by 1 when the size has no
  * tokens); Shift moves by 10, Alt by 1 without snapping.
  *
- * @param spec      Size spec.
- * @param current   Current size in pixels (percent for % specs).
- * @param direction +1 grows, -1 shrinks.
- * @param tokens    Spacing tokens.
- * @param modifiers Pressed modifier keys.
+ * @param spec            Size spec.
+ * @param current         Current size in pixels (percent for % specs).
+ * @param direction       +1 grows, -1 shrinks.
+ * @param tokens          Spacing tokens.
+ * @param modifiers       Pressed modifier keys.
  * @param modifiers.shift
  * @param modifiers.alt
  */
@@ -458,7 +463,9 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 	if ( ! value ) {
 		return '';
 	}
-	const match = /^var:preset\|(?:spacing|font-size)\|([a-z0-9-]+)$/.exec( value );
+	const match = /^var:preset\|(?:spacing|font-size)\|([a-z0-9-]+)$/.exec(
+		value
+	);
 	if ( match ) {
 		const token = tokens.find( ( item ) => item.slug === match[ 1 ] );
 		return token
@@ -468,9 +475,14 @@ export function describe( value: string | undefined, tokens: Token[] ): string {
 	return value;
 }
 
-/** CSS form of a stored value, for live previews in the editor. */
+/**
+ * CSS form of a stored value, for live previews in the editor.
+ * @param value
+ */
 export function cssValue( value: string ): string {
-	const match = /^var:preset\|(spacing|font-size)\|([a-z0-9-]+)$/.exec( value );
+	const match = /^var:preset\|(spacing|font-size)\|([a-z0-9-]+)$/.exec(
+		value
+	);
 	const slug = match?.[ 2 ].replace( /([0-9])([a-z])/g, '$1-$2' );
 	return match ? `var(--wp--preset--${ match[ 1 ] }--${ slug })` : value;
 }
@@ -490,46 +502,6 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	blockGap: 'gap',
 };
 
-/**
- * What a block supports for the size handles (shared by the handles, the side panel, the
- * design bar and the dual preview).
- *
- * @param name       Block name.
- * @param attributes Block attributes (for the layout direction of the gap).
- */
-export function supportsFor(
-	name: string,
-	attributes: Record< string, any > = {}
-): Parameters< typeof specsFor >[ 1 ] {
-	const support = ( path: string ) => Boolean( getBlockSupport( name, path ) );
-	const border: any =
-		getBlockSupport( name, '__experimentalBorder' ) ||
-		getBlockSupport( name, 'border' );
-	const typography: any = getBlockSupport( name, 'typography' );
-	const layout = attributes.layout || {};
-	const row =
-		name === 'core/columns' ||
-		name === 'core/buttons' ||
-		name === 'core/social-links' ||
-		( layout.type === 'flex' && layout.orientation !== 'vertical' );
-	return {
-		padding: support( 'spacing.padding' ),
-		margin: support( 'spacing.margin' ),
-		fontSize: Boolean( typography?.fontSize ) && TEXT_BLOCKS.includes( name ),
-		radius: Boolean( border?.radius ),
-		blockGap:
-			support( 'spacing.blockGap' ) &&
-			[
-				'core/group',
-				'core/columns',
-				'core/buttons',
-				'core/social-links',
-				'core/column',
-			].includes( name ),
-		gapAxis: row ? 'x' : 'y',
-	};
-}
-
 /** Blocks whose text size gets a drag handle. */
 export const TEXT_BLOCKS = [
 	'core/paragraph',
@@ -541,14 +513,22 @@ export const TEXT_BLOCKS = [
 	'neco/heading',
 ];
 
-
 const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {
 	tablet: '(max-width: 1023px)',
 	mobile: '(max-width: 781px)',
 };
 
-/** Responsive editor rules shared by the main canvas and the phone preview. */
-export function deviceCss( clientId: string, attributes: Record< string, any >, specs: Spec[] ): string {
+/**
+ * Responsive editor rules shared by the main canvas and the phone preview.
+ * @param clientId
+ * @param attributes
+ * @param specs
+ */
+export function deviceCss(
+	clientId: string,
+	attributes: Record< string, any >,
+	specs: Spec[]
+): string {
 	return ( [ 'tablet', 'mobile' ] as const )
 		.map( ( device ) => {
 			const rules: Record< string, string[] > = {};

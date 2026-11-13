@@ -55,10 +55,12 @@ try {
 	// Drag the first boundary to the right.
 	const box = await handles.first().boundingBox();
 	await page.mouse.move( box.x + box.width / 2, box.y + box.height / 2 );
+	const dragTarget = await page.evaluate( ({x,y}) => {const el=document.elementFromPoint(x,y);return {tag:el?.tagName,cls:el?.className,text:el?.textContent?.slice(0,100)};}, {x:box.x+box.width/2,y:box.y+box.height/2});
 	await page.mouse.down();
 	await page.mouse.move( box.x + box.width / 2 + 120, box.y + box.height / 2, { steps: 6 } );
 	await page.mouse.up();
 	const dragged = await page.evaluate( ( id ) => window.wp.data.select( 'core/block-editor' ).getBlockAttributes( id ).ratios.base, containerId );
+	if ( dragged[0] === dragged[1] ) { console.log('Container drag target',dragTarget,box); if(process.env.NECO_AUDIT_ARTIFACTS)await page.screenshot({path:process.env.NECO_AUDIT_ARTIFACTS+'/container-drag.png'}); }
 	t.ok( `container: drag widens column 1 (${ dragged })`, dragged[ 0 ] > dragged[ 1 ] && Math.abs( dragged[ 0 ] + dragged[ 1 ] - 2 ) < 0.02 && dragged[ 2 ] === 1 );
 
 	// Undo returns to the previous ratios in one step.

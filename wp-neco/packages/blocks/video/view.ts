@@ -56,7 +56,9 @@ store( 'neco/video', {
 		resume() {
 			const c = getContext< Context >();
 			c.paused = -1;
-			videoOf( getElement().ref )?.play().catch( () => {} );
+			videoOf( getElement().ref )
+				?.play()
+				.catch( () => {} );
 		},
 	},
 	callbacks: {

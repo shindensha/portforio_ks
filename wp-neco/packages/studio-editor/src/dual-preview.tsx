@@ -21,7 +21,8 @@ import {
 import { dispatch, useSelect } from '@wordpress/data';
 import { BlockPreview } from '@wordpress/block-editor';
 import { parse } from '@wordpress/blocks';
-import { deviceCss, specsFor, supportsFor } from './drag/model';
+import { supportsFor } from './drag/supports';
+import { deviceCss, specsFor } from './drag/model';
 import apiFetch from '@wordpress/api-fetch';
 import { Button, ButtonGroup, SelectControl } from '@wordpress/components';
 import {
@@ -100,7 +101,10 @@ export function ModeSwitch() {
 	);
 }
 
-/** Phone-only values of a block (drag sizes, container ratios, hero slide position…). */
+/**
+ * Phone-only values of a block (drag sizes, container ratios, hero slide position…).
+ * @param attributes
+ */
 export function mobileOverrides( attributes: Record< string, any > ): string[] {
 	const out: string[] = [];
 	const size = attributes?.necoSize?.mobile;
@@ -218,13 +222,17 @@ function PreviewPanel() {
 					block.name,
 					supportsFor( block.name, block.attributes )
 				);
-				rules.push( deviceCss( block.clientId, block.attributes, specs ) );
+				rules.push(
+					deviceCss( block.clientId, block.attributes, specs )
+				);
 				walk( block.innerBlocks || [] );
 			}
 		};
 		walk( blocks );
 		if ( selected ) {
-			rules.push( `[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}` );
+			rules.push(
+				`[data-block="${ selected }"]{outline:2px solid #3858e9 !important;outline-offset:2px;}`
+			);
 		}
 		return [ { css: rules.join( '\n' ) } ];
 	}, [ blocks, selected ] );
@@ -296,7 +304,20 @@ function PreviewPanel() {
 					onChange={ setLanguage }
 				/>
 			) }
-			<div className="neco-dual__frame" style={ { width: WIDTH } }>
+			<div
+				className="neco-dual__frame"
+				style={ { width: WIDTH } }
+				role="button"
+				tabIndex={ 0 }
+				aria-label={ __( 'スマホの値を編集', 'wp-neco' ) }
+				onClick={ () => chooseDevice( 'mobile' ) }
+				onKeyDown={ ( event ) => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						chooseDevice( 'mobile' );
+					}
+				} }
+			>
 				<BlockPreview
 					blocks={ blocks }
 					viewportWidth={ WIDTH }

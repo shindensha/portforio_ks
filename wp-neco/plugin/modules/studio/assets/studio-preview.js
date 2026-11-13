@@ -84,6 +84,7 @@
 	window.addEventListener( 'message', function ( event ) {
 		if (
 			event.origin !== origin ||
+			event.source !== window.parent ||
 			! event.data ||
 			typeof event.data !== 'object'
 		) {

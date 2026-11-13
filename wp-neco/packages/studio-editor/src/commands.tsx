@@ -15,6 +15,7 @@ import { dispatch, select, useSelect } from '@wordpress/data';
 import { PluginMoreMenuItem } from '@wordpress/editor';
 import { useCommand, useCommandLoader } from '@wordpress/commands';
 import { useShortcut } from '@wordpress/keyboard-shortcuts';
+import { brush, play } from '@wordpress/icons';
 import {
 	chooseDevice,
 	chooseEditState,
@@ -48,11 +49,20 @@ function toggleHover(): void {
 	chooseEditState( state === 'hover' ? 'normal' : 'hover' );
 }
 
+function selectedDesignBlock(): string {
+	const editor = select( 'core/block-editor' ) as any;
+	const id = editor.getSelectedBlockClientId();
+	return id &&
+		! [ 'disabled', 'contentOnly' ].includes(
+			editor.getBlockEditingMode?.( id )
+		)
+		? id
+		: '';
+}
+
 function needsBlock( action: () => void ): () => void {
 	return () => {
-		if (
-			( select( 'core/block-editor' ) as any ).getSelectedBlockClientId()
-		) {
+		if ( selectedDesignBlock() ) {
 			action();
 		}
 	};
@@ -68,6 +78,29 @@ const ACTIONS: Record< string, () => void > = {
 
 function Shortcut( { name }: { name: string } ) {
 	useShortcut( name, ( event: KeyboardEvent ) => {
+		const editable =
+			'input, textarea, select, [role="textbox"], [contenteditable]:not([contenteditable="false"])';
+		const target = event.target as Element | null;
+		// WordPress forwards canvas key events with the iframe as their target.
+		// Check the focused element inside that frame as well as the event target.
+		const active = target?.ownerDocument
+			.activeElement as HTMLIFrameElement | null;
+		let typingInFrame = false;
+		try {
+			typingInFrame = Boolean(
+				active?.contentDocument?.activeElement?.closest?.( editable )
+			);
+		} catch {
+			// An unrelated cross-origin frame cannot be the block editor canvas.
+		}
+		if (
+			event.defaultPrevented ||
+			event.isComposing ||
+			target?.closest?.( editable ) ||
+			typingInFrame
+		) {
+			return;
+		}
 		event.preventDefault();
 		ACTIONS[ name ]?.();
 	} );
@@ -83,7 +116,12 @@ function useEffectCommands( { search }: { search: string } ) {
 	const blockName = useSelect( ( s: any ) => {
 		const editor = s( 'core/block-editor' );
 		const id = editor.getSelectedBlockClientId();
-		return id ? ( editor.getBlockName( id ) as string ) : '';
+		return id &&
+			! [ 'disabled', 'contentOnly' ].includes(
+				editor.getBlockEditingMode?.( id )
+			)
+			? ( editor.getBlockName( id ) as string )
+			: '';
 	}, [] );
 	const commands = useMemo( () => {
 		const effects: Array< {
@@ -114,11 +152,11 @@ function useEffectCommands( { search }: { search: string } ) {
 					effect.label
 				),
 				searchLabel: `${ effect.label } 効果 動き ${ search }`,
-				icon: 'controls-play' as any,
+				icon: play,
 				callback: ( { close }: { close: () => void } ) => {
 					close();
 					const editor = select( 'core/block-editor' ) as any;
-					const clientId = editor.getSelectedBlockClientId();
+					const clientId = selectedDesignBlock();
 					if ( ! clientId ) {
 						return;
 					}
@@ -224,7 +262,7 @@ export function EditorCommands() {
 		useCommand( {
 			name,
 			label,
-			icon: 'admin-generic' as any,
+			icon: brush,
 			callback: ( { close }: { close: () => void } ) => {
 				close();
 				callback();

@@ -58,7 +58,10 @@ const { state } = store( 'neco/mega-menu', {
 		focusOut( event: FocusEvent ) {
 			const c = getContext< Context >();
 			const { ref } = getElement();
-			if ( state.current === c.id && ! ref?.contains( event.relatedTarget as Node ) ) {
+			if (
+				state.current === c.id &&
+				! ref?.contains( event.relatedTarget as Node )
+			) {
 				state.current = '';
 			}
 		},
@@ -82,7 +85,10 @@ const { state } = store( 'neco/mega-menu', {
 
 // Clicking outside any open menu closes it.
 document.addEventListener( 'click', ( event ) => {
-	if ( state.current && ! ( event.target as Element ).closest?.( '.wp-block-neco-mega-menu' ) ) {
+	if (
+		state.current &&
+		! ( event.target as Element ).closest?.( '.wp-block-neco-mega-menu' )
+	) {
 		state.current = '';
 	}
 } );

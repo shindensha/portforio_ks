@@ -52,13 +52,6 @@ final class DesignStudio {
 	);
 
 	/**
-	 * Plugin.
-	 *
-	 * @var Plugin
-	 */
-	private Plugin $plugin;
-
-	/**
 	 * Drafts.
 	 *
 	 * @var Changeset
@@ -71,7 +64,6 @@ final class DesignStudio {
 	 * @param Plugin $plugin Plugin.
 	 */
 	public function __construct( Plugin $plugin ) {
-		$this->plugin     = $plugin;
 		$this->changesets = new Changeset( $plugin->registry(), $plugin->store() );
 	}
 
@@ -181,7 +173,28 @@ final class DesignStudio {
 				'description' => __( 'エディターのクイック挿入などを設定します。', 'wp-neco' ),
 			);
 		}
-		return $links;
+		$modules = Plugin::instance()->modules();
+		$pages   = array(
+			'wp-neco-code'                           => 'code',
+			'wp-neco-fonts'                          => 'fonts',
+			\WPNeco\Modules\Layout\PartsScreen::PAGE => 'layout',
+		);
+		return array_values(
+			array_filter(
+				$links,
+				static function ( array $link ) use ( $modules, $pages ): bool {
+					if ( str_contains( $link['url'], 'site-editor.php' ) && ! current_user_can( 'edit_theme_options' ) ) {
+						return false;
+					}
+					foreach ( $pages as $page => $module ) {
+						if ( str_contains( $link['url'], 'page=' . $page ) && ! $modules->is_enabled( $module ) ) {
+							return false;
+						}
+					}
+					return true;
+				}
+			)
+		);
 	}
 
 	/* ------------------------------------------------------------------ REST */
@@ -304,8 +317,18 @@ final class DesignStudio {
 				Languages::slugs()
 			) : array(),
 			'canPublish' => current_user_can( Changeset::CAP ),
-			'logo'       => (string) ( wp_get_attachment_image_url( (int) ( get_option( 'site_logo' ) ?: get_theme_mod( 'custom_logo' ) ), 'medium' ) ?: get_site_icon_url( 256 ) ),
+			'logo'       => $this->logo_url(),
 		);
+	}
+
+	/**
+	 * Same-origin logo used by the brand colour sampler.
+	 */
+	private function logo_url(): string {
+		$logo = get_option( 'site_logo' );
+		$id   = $logo ? (int) $logo : (int) get_theme_mod( 'custom_logo' );
+		$url  = wp_get_attachment_image_url( $id, 'medium' );
+		return $url ? $url : get_site_icon_url( 256 );
 	}
 
 	/**
@@ -329,7 +352,7 @@ final class DesignStudio {
 			}
 			return array_values( $out );
 		};
-		$radius = array();
+		$radius   = array();
 		foreach ( (array) ( $settings['custom']['radius'] ?? array() ) as $slug => $value ) {
 			$radius[] = array(
 				'slug'  => (string) $slug,
@@ -399,7 +422,7 @@ final class DesignStudio {
 	 * @return array<string,array<string,string>>
 	 */
 	private function pages(): array {
-		$latest = static function ( string $type, array $extra = array() ): int {
+		$latest  = static function ( string $type, array $extra = array() ): int {
 			$posts = get_posts(
 				array(
 					'post_type'      => $type,
@@ -422,10 +445,11 @@ final class DesignStudio {
 				if ( '' === $lang || ! function_exists( 'pll_get_post' ) || ! $id ) {
 					return $id;
 				}
-				return (int) ( pll_get_post( $id, $lang ) ?: 0 );
+				$translated = pll_get_post( $id, $lang );
+				return $translated ? (int) $translated : 0;
 			};
-			$home = '' !== $lang && function_exists( 'pll_home_url' ) ? (string) pll_home_url( $lang ) : home_url( '/' );
-			$out  = array( 'front' => $home );
+			$home      = '' !== $lang && function_exists( 'pll_home_url' ) ? (string) pll_home_url( $lang ) : home_url( '/' );
+			$out       = array( 'front' => $home );
 			if ( $translate( $post_id ) ) {
 				$out['post'] = (string) get_permalink( $translate( $post_id ) );
 			}
@@ -490,7 +514,30 @@ final class DesignStudio {
 	 * @return array<string,mixed>|\WP_Error
 	 */
 	public function save( WP_REST_Request $request ) {
-		$post = $this->changesets->save( $this->changesets->clean( $request['changes'] ) );
+		$fields   = $this->changesets->fields();
+		$active   = $this->changesets->active();
+		$existing = $active ? Changeset::changes( $active ) : array();
+		$changes  = array();
+		foreach ( (array) $request['changes'] as $id => $value ) {
+			if ( ! isset( $fields[ $id ] ) ) {
+				return new \WP_Error( 'neco_studio_value', __( '無効な設定項目があります。', 'wp-neco' ), array( 'status' => 400 ) );
+			}
+			$clean = Changeset::sanitize( $fields[ $id ], $value );
+			if ( null === $clean ) {
+				return new \WP_Error( 'neco_studio_value', __( '設定値を確認してください。', 'wp-neco' ), array( 'status' => 400 ) );
+			}
+			if ( ! Changeset::can_edit( $fields[ $id ] ) && ( ! array_key_exists( $id, $existing ) || $clean !== $existing[ $id ] ) ) {
+				return new \WP_Error( 'neco_studio_forbidden', __( 'この項目を変更する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
+			}
+			$changes[ $id ] = $clean;
+		}
+		// Editing an allowed field must not erase another editor's read-only options.
+		foreach ( $existing as $id => $value ) {
+			if ( isset( $fields[ $id ] ) && ! Changeset::can_edit( $fields[ $id ] ) ) {
+				$changes[ $id ] = $value;
+			}
+		}
+		$post = $this->changesets->save( $changes );
 		if ( is_wp_error( $post ) ) {
 			return $post;
 		}
@@ -519,8 +566,19 @@ final class DesignStudio {
 			return new \WP_Error( 'neco_studio_empty', __( '公開する変更がありません。', 'wp-neco' ), array( 'status' => 400 ) );
 		}
 		$at = (int) ( $request['at'] ?? 0 );
+		if ( $at && $at <= time() + 60 ) {
+			return new \WP_Error( 'neco_studio_time', __( '予約日時は1分以上先を指定してください。', 'wp-neco' ), array( 'status' => 400 ) );
+		}
+
 		if ( $at > time() + 60 ) {
-			Changeset::schedule( $post, $at );
+			$changes = $this->changesets->publication_changes( $post );
+			if ( is_wp_error( $changes ) ) {
+				return $changes;
+			}
+			$result = Changeset::schedule( $post, $at );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
 			return array(
 				'scheduled' => $at,
 				'draft'     => $this->draft_data(),

@@ -30,7 +30,13 @@ export const SIDEBAR = 'neco-studio/neco-settings-search';
 
 /** What "開く" does for a setting, depending on where its value is stored. */
 export interface Target {
-	kind: 'page' | 'site-inline' | 'global-styles' | 'studio' | 'header' | 'none';
+	kind:
+		| 'page'
+		| 'site-inline'
+		| 'global-styles'
+		| 'studio'
+		| 'header'
+		| 'none';
 	label: string;
 	url?: string;
 }
@@ -108,12 +114,18 @@ export async function resolveSettings(
 	} ) ) as Record< string, Resolved >;
 }
 
-/** Class that marks the control editing a setting, e.g. "neco-setting-page-display-header". */
+/**
+ * Class that marks the control editing a setting, e.g. "neco-setting-page-display-header".
+ * @param id
+ */
 export function controlClass( id: string ): string {
 	return `neco-setting-${ id.replace( /[^a-zA-Z0-9]+/g, '-' ) }`;
 }
 
-/** Scrolls to an element and flashes it so the eye finds it. */
+/**
+ * Scrolls to an element and flashes it so the eye finds it.
+ * @param el
+ */
 export function flash( el: Element | null ): void {
 	if ( ! el ) {
 		return;

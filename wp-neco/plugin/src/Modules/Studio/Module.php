@@ -185,15 +185,15 @@ final class Module extends BaseModule {
 		}
 
 		$data = array(
-			'settings'      => array_values( $registry->all() ),
-			'site'          => $site,
-			'canManageSite' => current_user_can( 'neco_manage_settings' ),
-			'canEditDesign' => current_user_can( 'neco_edit_site_design' ),
-			'theme'         => get_stylesheet(),
-			'siteEditorUrl' => admin_url( 'site-editor.php' ),
+			'settings'        => array_values( $registry->all() ),
+			'site'            => $site,
+			'canManageSite'   => current_user_can( 'neco_manage_settings' ),
+			'canEditDesign'   => current_user_can( 'neco_edit_site_design' ),
+			'theme'           => get_stylesheet(),
+			'siteEditorUrl'   => admin_url( 'site-editor.php' ),
 			'designStudioUrl' => current_user_can( 'neco_edit_site_design' ) ? admin_url( 'admin.php?page=' . DesignStudio::PAGE ) : '',
-			'guides'        => self::guides(),
-			'quickInserter' => array(
+			'guides'          => self::guides(),
+			'quickInserter'   => array(
 				'enabled' => (bool) ( $site['studio.quickInserter.enabled']['value'] ?? true ),
 				'fixed'   => self::fixed_blocks(),
 				'presets' => (bool) ( $site['studio.quickInserter.presets']['value'] ?? false ),

@@ -100,7 +100,11 @@ const { state } = store( 'neco/frames', {
 	callbacks: {
 		renderFrame() {
 			const image = getElement().ref;
-			if ( image && state.src && image.getAttribute( 'src' ) !== state.src ) {
+			if (
+				image &&
+				state.src &&
+				image.getAttribute( 'src' ) !== state.src
+			) {
 				image.setAttribute( 'src', state.src );
 			}
 		},
@@ -108,12 +112,15 @@ const { state } = store( 'neco/frames', {
 			const context = getContext< Context >();
 			const el = getElement().ref as HTMLElement;
 			const list = urls( el );
-			reduce.addEventListener( 'change', withScope( () => {
-				if ( reduce.matches ) {
-					stop( el );
-					context.index = 0;
-				}
-			} ) );
+			reduce.addEventListener(
+				'change',
+				withScope( () => {
+					if ( reduce.matches ) {
+						stop( el );
+						context.index = 0;
+					}
+				} )
+			);
 			if ( list.length < 2 || reduce.matches ) {
 				return;
 			}
@@ -134,13 +141,19 @@ const { state } = store( 'neco/frames', {
 						play( el, context );
 					} else if ( context.trigger === 'inview' ) {
 						const observer = new IntersectionObserver(
-							withScope( ( entries: IntersectionObserverEntry[] ) => {
-								if ( entries.some( ( e ) => e.isIntersecting ) ) {
-									play( el, context );
-								} else {
-									stop( el );
+							withScope(
+								( entries: IntersectionObserverEntry[] ) => {
+									if (
+										entries.some(
+											( e ) => e.isIntersecting
+										)
+									) {
+										play( el, context );
+									} else {
+										stop( el );
+									}
 								}
-							} ),
+							),
 							{ threshold: 0.3 }
 						);
 						observer.observe( el );
@@ -150,7 +163,10 @@ const { state } = store( 'neco/frames', {
 							const vh = window.innerHeight || 1;
 							const p = Math.min(
 								1,
-								Math.max( 0, ( vh - rect.top ) / ( vh + rect.height ) )
+								Math.max(
+									0,
+									( vh - rect.top ) / ( vh + rect.height )
+								)
 							);
 							context.index = Math.min(
 								list.length - 1,

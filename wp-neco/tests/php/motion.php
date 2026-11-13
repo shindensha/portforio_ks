@@ -94,6 +94,15 @@ $check( 'fx: bad easing dropped', $fx->normalize( array( 'anim' => array( array(
 $check( 'fx: unknown filter dropped', $fx->normalize( array( 'static' => array( 'filter' => 'url(x)' ) ) ), array() );
 $check( 'fx: not an array', $fx->normalize( 'boom' ), array() );
 
+/* S1: hover colours share the server-side colour policy and survive rendering. */
+$hover = $fx->normalize( array( 'static' => array( 'hover' => array( 'text' => 'var:preset|color|accent-1', 'background' => '#123456', 'border' => 'red;}</style><script>alert(1)</script>', 'unknown' => '#fff' ) ) ), 'core/button' );
+$check( 'S1: hover token becomes a CSS variable', $hover['static']['hover']['text'] ?? '', 'var(--wp--preset--color--accent-1)' );
+$check( 'S1: hover background survives normalization', $hover['static']['hover']['background'] ?? '', '#123456' );
+$check( 'S1: injected and unknown hover properties are rejected', array_keys( $hover['static']['hover'] ), array( 'text', 'background' ) );
+$hover_output = Renderer::output( $hover );
+$ok( 'S1: renderer outputs the hover background class', in_array( 'neco-hl-background', $hover_output['classes'], true ) );
+$ok( 'S1: renderer outputs the normalized hover background', str_contains( implode( ';', $hover_output['style'] ), '--neco-hl-background:#123456' ) );
+
 /* ------------------------------------------------------------------ Rendering */
 
 $render = static function ( string $name, string $html, array $attrs ): string {

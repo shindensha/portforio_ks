@@ -42,6 +42,7 @@ export async function openEditor( page, url ) {
 	await page.evaluate( () => {
 		const prefs = window.wp.data.dispatch( 'core/preferences' );
 		prefs.set( 'core/edit-post', 'welcomeGuide', false );
+		prefs.set( 'core/edit-site', 'welcomeGuide', false );
 		prefs.set( 'core', 'welcomeGuide', false );
 	} );
 	await page.waitForSelector( 'iframe[name="editor-canvas"]', { timeout: 30000 } );

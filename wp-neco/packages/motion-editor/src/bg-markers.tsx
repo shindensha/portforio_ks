@@ -54,15 +54,18 @@ export function BackgroundMarkers( {
 		[ sceneId ]
 	);
 	const row = useRef< HTMLDivElement | null >( null );
-	const [ live, setLive ] = useState< { index: number; start: number } | null >(
-		null
-	);
+	const [ live, setLive ] = useState< {
+		index: number;
+		start: number;
+	} | null >( null );
 
 	const write = ( index: number, start: number ) => {
 		const next = backgrounds.map( ( bg, i ) =>
 			i === index ? { ...bg, start } : bg
 		);
-		next.sort( ( a, b ) => ( Number( a.start ) || 0 ) - ( Number( b.start ) || 0 ) );
+		next.sort(
+			( a, b ) => ( Number( a.start ) || 0 ) - ( Number( b.start ) || 0 )
+		);
 		( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
 			sceneId,
 			{ backgrounds: next }
@@ -101,7 +104,10 @@ export function BackgroundMarkers( {
 			return 0;
 		}
 		return Math.round(
-			Math.min( 100, Math.max( 0, ( ( clientX - rect.left ) / rect.width ) * 100 ) )
+			Math.min(
+				100,
+				Math.max( 0, ( ( clientX - rect.left ) / rect.width ) * 100 )
+			)
 		);
 	};
 
@@ -111,10 +117,14 @@ export function BackgroundMarkers( {
 			ref={ row }
 			aria-label={ __( '背景の切替位置', 'wp-neco' ) }
 		>
-			<span className="neco-tl__bgs-label">{ __( '背景', 'wp-neco' ) }</span>
+			<span className="neco-tl__bgs-label">
+				{ __( '背景', 'wp-neco' ) }
+			</span>
 			{ backgrounds.map( ( bg, index ) => {
 				const start =
-					live?.index === index ? live.start : Number( bg.start ) || 0;
+					live?.index === index
+						? live.start
+						: Number( bg.start ) || 0;
 				return (
 					<button
 						type="button"
@@ -136,7 +146,10 @@ export function BackgroundMarkers( {
 						} }
 						onPointerMove={ ( event ) => {
 							if ( live?.index === index ) {
-								setLive( { index, start: percentAt( event.clientX ) } );
+								setLive( {
+									index,
+									start: percentAt( event.clientX ),
+								} );
 							}
 						} }
 						onPointerUp={ () => {
@@ -155,7 +168,10 @@ export function BackgroundMarkers( {
 								event.preventDefault();
 								write(
 									index,
-									Math.min( 100, Math.max( 0, start + delta ) )
+									Math.min(
+										100,
+										Math.max( 0, start + delta )
+									)
 								);
 							}
 						} }
