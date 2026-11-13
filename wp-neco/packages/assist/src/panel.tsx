@@ -138,7 +138,17 @@ function Chat( { mode }: { mode: string } ) {
 	);
 	const [ localError, setLocalError ] = useState( '' );
 	const [ turns, setTurns ] = useState< Turn[] >( history[ mode ] || [] );
-	const [ input, setInput ] = useState( '' );
+	const [ input, setInput ] = useState(
+		() => ( window as any ).__necoAssistAsk || ''
+	);
+	// "一言で直す" hands phrases it did not understand to Assist (design S4 / E6).
+	useEffect( () => {
+		( window as any ).__necoAssistAsk = '';
+		const onAsk = ( event: Event ) =>
+			setInput( String( ( event as CustomEvent ).detail?.text || '' ) );
+		window.addEventListener( 'neco-assist-ask', onAsk );
+		return () => window.removeEventListener( 'neco-assist-ask', onAsk );
+	}, [] );
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ preview, setPreview ] = useState< {

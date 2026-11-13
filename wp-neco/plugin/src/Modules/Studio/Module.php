@@ -36,6 +36,7 @@ final class Module extends BaseModule {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
 		( new Presets() )->hooks();
 		( new DesignStudio( $this->plugin ) )->hooks();
+		( new PartsStyle() )->hooks();
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
 		}

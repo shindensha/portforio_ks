@@ -1122,3 +1122,18 @@
 	color: #757575;
 	font-size: 11px;
 }
+
+/* ---------- Display mode "かんたん" (design S4 / E7) ---------- */
+
+.neco-ui-easy .block-editor-block-inspector__advanced,
+.neco-ui-easy .block-editor-block-lock-toolbar,
+.neco-ui-easy .neco-preset-panel .neco-preset__save-structure {
+	display: none !important;
+}
+
+.neco-mode-switch {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 16px 12px;
+}

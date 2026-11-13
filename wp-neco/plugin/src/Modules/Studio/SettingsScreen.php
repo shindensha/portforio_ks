@@ -79,6 +79,8 @@ final class SettingsScreen {
 		$store = Plugin::instance()->store();
 		$store->write( 'studio.quickInserter.enabled', 'site', ! empty( $_POST['enabled'] ) );
 		$store->write( 'studio.quickInserter.presets', 'site', ! empty( $_POST['presets'] ) );
+		$modifier = isset( $_POST['shortcuts'] ) ? sanitize_text_field( wp_unslash( $_POST['shortcuts'] ) ) : 'access';
+		$store->write( 'studio.shortcuts.modifier', 'site', in_array( $modifier, array( 'access', 'primaryAlt', 'off' ), true ) ? $modifier : 'access' );
 
 		$site                                     = get_option( 'neco_site', array() );
 		$site                                     = is_array( $site ) ? $site : array();
@@ -132,6 +134,21 @@ final class SettingsScreen {
 		$presets = Plugin::instance()->resolver()->resolve( 'studio.quickInserter.presets' );
 		echo '<tr><th scope="row">' . esc_html__( 'プリセット', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="presets" value="1"' . checked( ! empty( $presets['value'] ), true, false ) . '> ' . esc_html__( '最下段に WP-NECO のブロックプリセット（構成・レイアウト）を表示する', 'wp-neco' ) . '</label></td></tr>';
 		echo '</tbody></table>';
+		// Design S4 / E9.
+		$shortcuts = Plugin::instance()->resolver()->resolve( 'studio.shortcuts.modifier' );
+		$modifier  = (string) ( $shortcuts['value'] ?? 'access' );
+		$options   = array(
+			'access'       => __( 'Shift＋Alt（Mac は Control＋Option）＋ 文字', 'wp-neco' ),
+			'primaryAlt' => __( 'Ctrl＋Alt（Mac は ⌘＋Option）＋ 文字', 'wp-neco' ),
+			'off'          => __( '使わない', 'wp-neco' ),
+		);
+		echo '<h2>' . esc_html__( 'キーボードショートカット', 'wp-neco' ) . '</h2>';
+		echo '<p>' . esc_html__( 'E：動き、F：プリセット、J：一言で直す、W：PC とスマホの切り替え、Q：通常とホバーの切り替え（WordPress の既存のショートカットと重ならない文字にしています）。組み合わせるキーを選びます。', 'wp-neco' ) . '</p>';
+		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row">' . esc_html__( '組み合わせるキー', 'wp-neco' ) . '</th><td><select name="shortcuts">';
+		foreach ( $options as $value => $label ) {
+			echo '<option value="' . esc_attr( $value ) . '"' . selected( $modifier, $value, false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></td></tr></tbody></table>';
 		submit_button();
 		echo '</form></div>';
 	}

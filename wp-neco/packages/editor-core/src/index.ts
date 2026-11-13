@@ -13,9 +13,11 @@ import {
 } from './neco-id';
 
 import { registerClientEditorPanel } from './client-editor';
+import { startUiMode } from './ui-mode';
 
 registerNecoId();
 registerClientEditorPanel();
+startUiMode();
 
 // Command palette block transforms clone their icons as React elements. Normalize the
 // Dashicon names accepted by block.json so selected NECO blocks cannot break the palette.

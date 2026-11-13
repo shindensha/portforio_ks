@@ -6,6 +6,8 @@ M3 の検査・設計照合：[`m3-audit-2026-11-12.md`](m3-audit-2026-11-12.md)
 
 M3 の実装記録：[`m3-implementation-2026-11-12.md`](m3-implementation-2026-11-12.md)。
 
+S4（ブランドと仕上げ）の実装記録：[`s4-implementation-2026-11-13.md`](s4-implementation-2026-11-13.md)。
+
 S3（直接操作と試しやすさ、ブロックのカテゴリ分け）の実装記録：[`s3-implementation-2026-11-13.md`](s3-implementation-2026-11-13.md)。
 
 S2（デザインスタジオ）の実装記録：[`s2-implementation-2026-11-12.md`](s2-implementation-2026-11-12.md)。

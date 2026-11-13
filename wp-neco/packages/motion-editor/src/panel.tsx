@@ -15,10 +15,13 @@ import { ClickSection } from './sections/click';
 import { ScrollSection } from './sections/scroll';
 import { LookSection } from './sections/look';
 import type { SectionProps } from './sections/shared';
+import { useUiMode } from '../../editor-core/src/ui-mode';
 
 export function MotionPanel( props: SectionProps ) {
 	const { fx, onChange } = props;
 	const hasAny = Boolean( fx );
+	// "かんたん" (design S4 / E7): the click, scroll and special sections are hidden.
+	const easy = useUiMode() === 'easy';
 	return (
 		<PanelBody
 			title={ __( '動き・エフェクト（WP-NECO）', 'wp-neco' ) }
@@ -28,9 +31,9 @@ export function MotionPanel( props: SectionProps ) {
 			<RevealSection { ...props } />
 			<LoopSection { ...props } />
 			<HoverSection { ...props } />
-			<SpecialSection { ...props } />
-			<ClickSection { ...props } />
-			<ScrollSection { ...props } />
+			{ ! easy && <SpecialSection { ...props } /> }
+			{ ! easy && <ClickSection { ...props } /> }
+			{ ! easy && <ScrollSection { ...props } /> }
 			<LookSection { ...props } />
 			{ hasAny && (
 				<Button

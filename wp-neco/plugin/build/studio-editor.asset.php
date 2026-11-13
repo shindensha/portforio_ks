@@ -13,8 +13,9 @@
 		'wp-element',
 		'wp-hooks',
 		'wp-i18n',
+		'wp-keyboard-shortcuts',
 		'wp-plugins',
 		'wp-primitives'
 	),
-	'version' => 'f2109dd87a95e66604f4'
+	'version' => '1590ac0c8ce36ad22ea8'
 );

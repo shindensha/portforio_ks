@@ -39,6 +39,7 @@ import { PresetPanel } from '../presets';
 import { openBlockSettings, revealInSidebar } from './reveal';
 import { imageTool } from './image-tool';
 import { lookTool } from './look-tool';
+import { quickTool } from './quick-fix-tool';
 import { notifyChange } from './notify';
 import { SectionInserter } from './section-inserter';
 import {
@@ -102,6 +103,7 @@ const presetTool: DesignTool = {
 
 function tools( ctx: ToolContext ): DesignTool[] {
 	const list = applyFilters( 'neco.designBar.tools', [
+		quickTool,
 		imageTool,
 		...BUILT_IN_TOOLS,
 		presetTool,
@@ -206,7 +208,28 @@ function Segmented< T extends string >( {
 	);
 }
 
+/* Requests to open a tool from a keyboard shortcut or a command (design S4 / E9). */
+const toolListeners = new Set< ( name: string ) => void >();
+
+export function openDesignTool( name: string ): void {
+	if ( ! enabled ) {
+		setDesignBarEnabled( true );
+	}
+	window.setTimeout(
+		() => toolListeners.forEach( ( listener ) => listener( name ) ),
+		0
+	);
+}
+
 function Bar( { clientId }: { clientId: string } ) {
+	const [ openTool, setOpenTool ] = useState< string | null >( null );
+	useEffect( () => {
+		const listener = ( name: string ) => setOpenTool( name );
+		toolListeners.add( listener );
+		return () => {
+			toolListeners.delete( listener );
+		};
+	}, [] );
 	const { blockName, attributes } = useSelect(
 		( s: any ) => {
 			const editor = s( 'core/block-editor' );
@@ -277,6 +300,10 @@ function Bar( { clientId }: { clientId: string } ) {
 					return (
 						<Dropdown
 							key={ tool.name }
+							open={ openTool === tool.name }
+							onToggle={ ( isOpen: boolean ) =>
+								setOpenTool( isOpen ? tool.name : null )
+							}
 							className="neco-bar__tool"
 							contentClassName={
 								'neco-bar-popover' +

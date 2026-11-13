@@ -5,8 +5,8 @@
 			"block": "core/image",
 			"title": "やってみよう：写真を角丸にして、ふわっと出す",
 			"steps": [
-				{ "text": "右の「スタイル」タブの「枠線」で角丸を付けてみましょう。", "done": { "attr": "style.border.radius", "op": "set" } },
-				{ "text": "「動き（WP-NECO）」で「見えたとき」の動きを選んでみましょう。", "done": { "attr": "necoFx.anim", "op": "set" } },
+				{ "text": "ブロックの下のデザインバー「形」で、角を丸くしてみましょう（左上の丸いつまみをドラッグしても変えられます）。", "done": { "attr": "style.border.radius", "op": "set" } },
+				{ "text": "デザインバーの「動き」で、タイルにマウスを載せて動きを見比べ、気に入ったものをクリックしましょう。", "done": { "attr": "necoFx.anim", "op": "set" } },
 				{ "text": "代替テキスト（画像の説明）を入れましょう。", "done": { "attr": "alt", "op": "set" } }
 			]
 		},

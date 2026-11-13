@@ -47,6 +47,12 @@ final class EditorAssets {
 					// Producers can open posts for client editors (D-19).
 					'canProduce' => ! \WPNeco\Core\Security\ClientEditor::is_client() && current_user_can( 'edit_others_posts' ),
 				)
+			) . ';' .
+			// Display mode of the editor (design S4 / E7): client editors start in "かんたん".
+			'window.necoEditor = ' . wp_json_encode(
+				array(
+					'defaultUiMode' => \WPNeco\Core\Security\ClientEditor::is_client() ? 'easy' : 'detail',
+				)
 			) . ';',
 			'before'
 		);

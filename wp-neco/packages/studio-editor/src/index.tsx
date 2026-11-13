@@ -30,6 +30,7 @@ import { QualityPanel } from './quality-panel';
 import { GuideLayer } from './guide';
 import { DesignBarHost, startDesignBar } from './design-bar';
 import { ChangesPanel, startChangeViews } from './changes-panel';
+import { EditorCommands } from './commands';
 import './editor.css';
 
 function openSidebar( query: string ): void {
@@ -69,6 +70,7 @@ function StudioPlugin() {
 			<DualPreview />
 			<DesignBarHost />
 			<ChangesPanel />
+			<EditorCommands />
 			<GuideLayer />
 			<PluginPrePublishPanel
 				title={ __( '公開前チェック（WP-NECO）', 'wp-neco' ) }

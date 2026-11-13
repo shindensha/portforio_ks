@@ -64,7 +64,14 @@ export interface StudioData {
 	};
 	draft: Draft | null;
 	pages: Record< string, Partial< Record< PageType, string > > >;
-	variants: Array< { slug: string; title: string } >;
+	variants: Array< {
+		slug: string;
+		title: string;
+		palette?: Record< string, string >;
+		body?: string;
+		heading?: string;
+	} >;
+	logo?: string;
 	languages: Array< { slug: string } >;
 	canPublish: boolean;
 }

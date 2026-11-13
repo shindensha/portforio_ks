@@ -342,6 +342,36 @@
 				"cssNames": []
 			},
 			"since": "0.2.0"
+		},
+		{
+			"id": "studio.shortcuts.modifier",
+			"label": "WP-NECO のキーボードショートカット",
+			"labelEn": "WP-NECO keyboard shortcuts",
+			"description": "デザインバーの「動き」「プリセット」「一言で直す」、編集する画面・状態の切り替えに使うキーの組み合わせです。",
+			"group": "studio",
+			"level": "advanced",
+			"type": "enum",
+			"options": [
+				"access",
+				"primaryAlt",
+				"off"
+			],
+			"default": "access",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.studio.shortcuts.modifier"
+			},
+			"search": {
+				"synonyms": [
+					"ショートカット",
+					"キーボード",
+					"キー操作"
+				],
+				"cssNames": []
+			},
+			"since": "0.2.0"
 		}
 	]
 }

@@ -11,6 +11,7 @@ import { useCommand } from '@wordpress/commands';
 import { __ } from '@wordpress/i18n';
 import { MotionPanel } from './panel';
 import { EffectGallery } from './gallery';
+import { getUiMode, useUiMode } from '../../editor-core/src/ui-mode';
 import { TimelineDock, toggleTimeline } from './timeline-panel';
 import { computeOutput, data, type FxAttr } from './fx';
 import './editor.css';
@@ -102,6 +103,11 @@ addFilter( 'neco.designBar.tools', 'neco/motion', ( tools: any[] ) =>
 							initialKind={
 								ctx.editState === 'hover' ? 'hover' : 'reveal'
 							}
+							kinds={
+								getUiMode() === 'easy'
+									? [ 'reveal', 'loop', 'hover', 'text' ]
+									: undefined
+							}
 						/>
 					),
 				},
@@ -111,15 +117,21 @@ addFilter( 'neco.designBar.tools', 'neco/motion', ( tools: any[] ) =>
 addFilter( 'editor.BlockListBlock', 'neco/motion-preview', withMotionPreview );
 
 function TimelinePlugin() {
+	const easy = useUiMode() === 'easy';
 	useCommand( {
 		name: 'neco/timeline',
 		label: __( 'WP-NECO：タイムラインを開く・閉じる', 'wp-neco' ),
 		icon: timelineIcon,
+		disabled: easy,
 		callback: ( { close }: { close: () => void } ) => {
 			close();
 			toggleTimeline();
 		},
 	} );
+	// "かんたん" (design S4 / E7): no timeline.
+	if ( easy ) {
+		return null;
+	}
 	return (
 		<>
 			<PluginMoreMenuItem

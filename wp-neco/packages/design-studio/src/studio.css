@@ -285,3 +285,179 @@
 		animation: none;
 	}
 }
+
+/* ---------- Brand kit and part types (design S4 / C3, C5) ---------- */
+
+.neco-brand {
+	display: grid;
+	gap: 16px;
+}
+
+.neco-brand__card {
+	display: grid;
+	gap: 10px;
+	padding: 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+
+.neco-brand__card h3 {
+	margin: 0;
+	font-size: 14px;
+}
+
+.neco-brand__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.neco-brand__main {
+	width: 40px;
+	height: 40px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px #c3c4c7;
+	cursor: pointer;
+}
+
+.neco-brand__swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+
+.neco-brand__swatch {
+	width: 22px;
+	height: 22px;
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.neco-brand__checks {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+}
+
+.neco-brand__checks li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.neco-brand__checks strong {
+	margin-left: auto;
+}
+
+.neco-brand__checks .is-ng strong {
+	color: #d63638;
+}
+
+.neco-brand__sample {
+	display: inline-grid;
+	place-items: center;
+	width: 32px;
+	height: 22px;
+	border-radius: 4px;
+	font-weight: 700;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.neco-brand__pairs {
+	display: grid;
+	gap: 6px;
+}
+
+.neco-brand__pair {
+	display: grid;
+	gap: 2px;
+	padding: 8px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	text-align: left;
+	cursor: pointer;
+}
+
+.neco-brand__pair:hover,
+.neco-brand__pair:focus-visible {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	outline: none;
+}
+
+.neco-brand__pair strong {
+	font-size: 17px;
+}
+
+.neco-brand__pair small {
+	color: #646970;
+}
+
+.neco-brand__variants {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-brand__variants li {
+	display: grid;
+	gap: 6px;
+}
+
+.neco-brand__buttons {
+	display: flex;
+	gap: 8px;
+}
+
+.neco-brand__button {
+	flex: 1;
+	padding: 8px 4px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.neco-brand__button span {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.neco-brand__button.is-fill span {
+	background: var(--wp-admin-theme-color, #3858e9);
+	color: #fff;
+}
+
+.neco-brand__button.is-outline span {
+	border: 2px solid var(--wp-admin-theme-color, #3858e9);
+	color: var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-brand__button.is-text span {
+	color: var(--wp-admin-theme-color, #3858e9);
+	text-decoration: underline;
+}
+
+.neco-bar-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.neco-bar-chip {
+	padding: 3px 10px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	cursor: pointer;
+}

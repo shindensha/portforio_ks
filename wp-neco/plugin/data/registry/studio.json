@@ -1775,6 +1775,690 @@
 				"zoom"
 			],
 			"default": "off"
+		},
+		{
+			"id": "studio.button.borderColor",
+			"label": "ボタンの枠線の色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.border.color"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 7,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "border-color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 枠線",
+					"ボタン 線"
+				],
+				"cssNames": [
+					"border-color"
+				]
+			}
+		},
+		{
+			"id": "studio.button.borderWidth",
+			"label": "ボタンの枠線の太さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.border.width"
+			},
+			"studio": {
+				"section": "button",
+				"control": "length",
+				"order": 8,
+				"css": {
+					"selector": ".wp-element-button, .wp-block-button__link",
+					"property": "border-width"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン 枠線 太さ"
+				],
+				"cssNames": [
+					"border-width"
+				]
+			},
+			"units": [
+				"px"
+			],
+			"min": 0,
+			"max": 8
+		},
+		{
+			"id": "studio.button.hoverText",
+			"label": "ボタンの文字色（マウスを重ねたとき）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.:hover.color.text"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 9,
+				"css": {
+					"selector": ".wp-element-button:hover, .wp-block-button__link:hover",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ボタン ホバー 文字"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.button.focusColor",
+			"label": "キーボードで選んだときの枠の色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.button.:focus.outline.color"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 11,
+				"css": {
+					"selector": ".wp-element-button:focus-visible, .wp-block-button__link:focus-visible",
+					"property": "outline-color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"フォーカス",
+					"アクセシビリティ 枠"
+				],
+				"cssNames": [
+					"outline-color"
+				]
+			}
+		},
+		{
+			"id": "studio.color.linkHover",
+			"label": "リンクの色（マウスを重ねたとき）",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.link.:hover.color.text"
+			},
+			"studio": {
+				"section": "color",
+				"control": "color",
+				"order": 54,
+				"css": {
+					"selector": "a:where(:not(.wp-element-button)):hover",
+					"property": "color"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"リンク ホバー"
+				],
+				"cssNames": [
+					"color"
+				]
+			}
+		},
+		{
+			"id": "studio.color.linkUnderline",
+			"label": "リンクの下線",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.link.typography.textDecoration"
+			},
+			"studio": {
+				"section": "color",
+				"control": "enum",
+				"order": 55,
+				"css": {
+					"selector": "a:where(:not(.wp-element-button))",
+					"property": "text-decoration"
+				},
+				"labels": {
+					"underline": "下線を引く",
+					"none": "下線なし"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"リンク 下線",
+					"アンダーライン"
+				],
+				"cssNames": [
+					"text-decoration"
+				]
+			},
+			"options": [
+				"underline",
+				"none"
+			]
+		},
+		{
+			"id": "studio.type.h4Size",
+			"label": "H4 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h4.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 13,
+				"css": {
+					"selector": "h4",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h4 大きさ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.h5Size",
+			"label": "H5 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h5.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 14,
+				"css": {
+					"selector": "h5",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h5 大きさ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.h6Size",
+			"label": "H6 見出しの大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.h6.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 15,
+				"css": {
+					"selector": "h6",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h6 大きさ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.captionSize",
+			"label": "キャプションの文字の大きさ",
+			"group": "studio",
+			"level": "basic",
+			"type": "text",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.caption.typography.fontSize"
+			},
+			"studio": {
+				"section": "type",
+				"control": "font-size",
+				"order": 16,
+				"css": {
+					"selector": "figcaption, .wp-element-caption",
+					"property": "font-size"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"キャプション 大きさ"
+				],
+				"cssNames": [
+					"font-size"
+				]
+			}
+		},
+		{
+			"id": "studio.type.headingLetterSpacing",
+			"label": "見出しの文字間隔",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.elements.heading.typography.letterSpacing"
+			},
+			"studio": {
+				"section": "type",
+				"control": "length",
+				"order": 8,
+				"css": {
+					"selector": "h1, h2, h3, h4, h5, h6",
+					"property": "letter-spacing"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し 字間"
+				],
+				"cssNames": [
+					"letter-spacing"
+				]
+			},
+			"units": [
+				"em"
+			],
+			"min": -0.05,
+			"max": 0.3
+		},
+		{
+			"id": "studio.type.bodyWeight",
+			"label": "本文の文字の太さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:styles.typography.fontWeight"
+			},
+			"studio": {
+				"section": "type",
+				"control": "enum",
+				"order": 6,
+				"css": {
+					"selector": "body",
+					"property": "font-weight"
+				},
+				"labels": {
+					"300": "細め",
+					"400": "標準",
+					"500": "やや太"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"本文 太さ"
+				],
+				"cssNames": [
+					"font-weight"
+				]
+			},
+			"options": [
+				"300",
+				"400",
+				"500"
+			]
+		},
+		{
+			"id": "studio.motion.durationFast",
+			"label": "動きの長さ（速い）",
+			"group": "studio",
+			"level": "basic",
+			"type": "ms",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "globalStyles:settings.custom.motion.duration.fast"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "ms",
+				"order": 0,
+				"css": {
+					"var": "--wp--custom--motion--duration--fast"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"アニメーション 速い"
+				],
+				"cssNames": [
+					"transition-duration"
+				]
+			},
+			"min": 50,
+			"max": 1000
+		},
+		{
+			"id": "studio.parts.headingStyle",
+			"label": "見出しの飾り（H2）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.headingStyle"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 20,
+				"labels": {
+					"none": "飾りなし",
+					"underline": "下線",
+					"bar": "左の線",
+					"band": "背景の帯",
+					"dot": "先頭に丸",
+					"number": "番号付き"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"見出し 飾り",
+					"見出し デザイン",
+					"h2 線"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"none",
+				"underline",
+				"bar",
+				"band",
+				"dot",
+				"number"
+			],
+			"default": "none"
+		},
+		{
+			"id": "studio.parts.quoteStyle",
+			"label": "引用の見た目",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.quoteStyle"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 21,
+				"labels": {
+					"default": "テーマの標準",
+					"bar": "左の線",
+					"box": "背景付きの箱",
+					"large": "大きな引用符"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"引用",
+					"ブロック引用"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"default",
+				"bar",
+				"box",
+				"large"
+			],
+			"default": "default"
+		},
+		{
+			"id": "studio.parts.tableStyle",
+			"label": "表の見た目",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.tableStyle"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 22,
+				"labels": {
+					"default": "テーマの標準",
+					"stripe": "1行おきに色",
+					"border": "罫線で囲む",
+					"minimal": "横線だけ"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"表",
+					"テーブル 罫線"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"default",
+				"stripe",
+				"border",
+				"minimal"
+			],
+			"default": "default"
+		},
+		{
+			"id": "studio.parts.cardStyle",
+			"label": "カードの見た目",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.cardStyle"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 23,
+				"labels": {
+					"default": "テーマの標準",
+					"shadow": "影で浮かせる",
+					"border": "枠線で囲む",
+					"flat": "平ら（背景色だけ）"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"カード",
+					"カード 影"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"default",
+				"shadow",
+				"border",
+				"flat"
+			],
+			"default": "default"
+		},
+		{
+			"id": "studio.parts.imageRadius",
+			"label": "画像の角の丸み（本文の画像）",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.imageRadius"
+			},
+			"studio": {
+				"section": "button",
+				"control": "length",
+				"order": 24
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"画像 角丸",
+					"写真 丸く"
+				],
+				"cssNames": []
+			},
+			"units": [
+				"px"
+			],
+			"min": 0,
+			"max": 48
+		},
+		{
+			"id": "studio.parts.formRadius",
+			"label": "入力欄の角の丸み",
+			"group": "studio",
+			"level": "basic",
+			"type": "length",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.formRadius"
+			},
+			"studio": {
+				"section": "button",
+				"control": "length",
+				"order": 25
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"フォーム 角丸",
+					"入力欄"
+				],
+				"cssNames": []
+			},
+			"units": [
+				"px"
+			],
+			"min": 0,
+			"max": 32
+		},
+		{
+			"id": "studio.parts.selectionColor",
+			"label": "文字を選択したときの色",
+			"group": "studio",
+			"level": "basic",
+			"type": "color",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.selectionColor"
+			},
+			"studio": {
+				"section": "button",
+				"control": "color",
+				"order": 26
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"選択 色",
+					"ハイライト"
+				],
+				"cssNames": []
+			}
 		}
 	]
 }

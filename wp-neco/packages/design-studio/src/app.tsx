@@ -33,6 +33,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import { describeValue, FieldControl } from './controls';
+import { BrandKit, ButtonTypes } from './brand';
 import { hasInstantCss, instantCss } from './css';
 import type { Field, PageType, StudioData } from './types';
 
@@ -137,7 +138,7 @@ export function App() {
 	const [ data, setData ] = useState< StudioData | null >( null );
 	const [ error, setError ] = useState( '' );
 	const [ changes, setChanges ] = useState< Record< string, unknown > >( {} );
-	const [ section, setSection ] = useState( 'color' );
+	const [ section, setSection ] = useState( 'brand' );
 	const [ query, setQuery ] = useState( '' );
 	const [ highlight, setHighlight ] = useState( '' );
 	const [ saveState, setSaveState ] = useState<
@@ -339,6 +340,29 @@ export function App() {
 		update( next );
 	};
 
+	/**
+	 * Several values at once (brand kit, part types); unchanged values are dropped.
+	 * @param values
+	 */
+	const applyMany = ( values: Record< string, unknown > ) => {
+		const next = { ...changes };
+		for ( const [ id, value ] of Object.entries( values ) ) {
+			const field = byId[ id ];
+			if ( ! field || ! field.editable ) {
+				continue;
+			}
+			if ( same( value, field.value ) ) {
+				delete next[ id ];
+			} else {
+				next[ id ] = value;
+			}
+		}
+		update( next );
+	};
+
+	const valueOf = ( id: string ) =>
+		id in changes ? changes[ id ] : byId[ id ]?.value;
+
 	const revert = ( id: string ) => {
 		const next = { ...changes };
 		delete next[ id ];
@@ -522,6 +546,16 @@ export function App() {
 					</nav>
 				) }
 				<div className="neco-studio__fields">
+					{ ! q && section === 'brand' && (
+						<BrandKit
+							data={ data }
+							valueOf={ valueOf }
+							applyMany={ applyMany }
+						/>
+					) }
+					{ ! q && section === 'button' && (
+						<ButtonTypes applyMany={ applyMany } />
+					) }
 					{ visible.map( ( field ) => (
 						<FieldRow
 							key={ field.id }

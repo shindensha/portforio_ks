@@ -41,6 +41,7 @@ final class DesignStudio {
 
 	/** Sections in the order shown. */
 	private const SECTIONS = array(
+		'brand'    => 'ブランドキット',
 		'color'    => '色',
 		'type'     => '文字',
 		'shape'    => '形と余白',
@@ -303,6 +304,7 @@ final class DesignStudio {
 				Languages::slugs()
 			) : array(),
 			'canPublish' => current_user_can( Changeset::CAP ),
+			'logo'       => (string) ( wp_get_attachment_image_url( (int) ( get_option( 'site_logo' ) ?: get_theme_mod( 'custom_logo' ) ), 'medium' ) ?: get_site_icon_url( 256 ) ),
 		);
 	}
 
@@ -449,7 +451,7 @@ final class DesignStudio {
 	/**
 	 * Style variations of the theme, for "スタイルの見本" in the preview.
 	 *
-	 * @return array<int,array{slug:string,title:string}>
+	 * @return array<int,array<string,mixed>>
 	 */
 	private function variants(): array {
 		if ( ! class_exists( '\WP_Theme_JSON_Resolver' ) ) {
@@ -460,9 +462,21 @@ final class DesignStudio {
 			$title = (string) ( $variation['title'] ?? '' );
 			$slug  = sanitize_title( (string) ( $variation['slug'] ?? $title ) );
 			if ( '' !== $slug ) {
+				// Colours and typefaces of the variation, so the brand kit can mix them separately.
+				$palette = array();
+				$raw     = $variation['settings']['color']['palette'] ?? array();
+				$raw     = isset( $raw['theme'] ) ? $raw['theme'] : $raw;
+				foreach ( is_array( $raw ) ? $raw : array() as $entry ) {
+					if ( is_array( $entry ) && isset( $entry['slug'], $entry['color'] ) ) {
+						$palette[ (string) $entry['slug'] ] = (string) $entry['color'];
+					}
+				}
 				$out[] = array(
-					'slug'  => $slug,
-					'title' => '' !== $title ? $title : $slug,
+					'slug'    => $slug,
+					'title'   => '' !== $title ? $title : $slug,
+					'palette' => (object) $palette,
+					'body'    => (string) ( $variation['styles']['typography']['fontFamily'] ?? '' ),
+					'heading' => (string) ( $variation['styles']['elements']['heading']['typography']['fontFamily'] ?? '' ),
 				);
 			}
 		}
