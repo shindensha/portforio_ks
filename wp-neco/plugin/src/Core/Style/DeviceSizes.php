@@ -100,6 +100,13 @@ final class DeviceSizes {
 				'inline'   => array( 'font-size' ),
 			);
 		}
+		if ( 'minHeight' === $key ) {
+			return array(
+				'property' => 'min-height',
+				'target'   => '',
+				'inline'   => array( 'min-height' ),
+			);
+		}
 		if ( 'radius' === $key ) {
 			return array(
 				'property' => 'border-radius',
@@ -129,12 +136,17 @@ final class DeviceSizes {
 		if ( ! is_array( $raw ) ) {
 			return $out;
 		}
-		foreach ( self::DEVICES as $device ) {
+		// "base" holds PC values of blocks without a core setting for them (the height of
+		// blocks without core's minimum height); it is printed before the device rules.
+		foreach ( array_merge( array( 'base' ), self::DEVICES ) as $device ) {
 			if ( empty( $raw[ $device ] ) || ! is_array( $raw[ $device ] ) ) {
 				continue;
 			}
 			foreach ( $raw[ $device ] as $key => $value ) {
 				if ( ! is_string( $key ) || null === self::target( $block_name, $key ) ) {
+					continue;
+				}
+				if ( 'base' === $device && 'minHeight' !== $key ) {
 					continue;
 				}
 				$length = Sanitizer::length( $value, array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw', 'svh', 'dvh' ) ) );

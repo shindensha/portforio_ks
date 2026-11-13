@@ -235,6 +235,17 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							} )
 						}
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'画面の高さいっぱい（100%）にする',
+							'wp-neco'
+						) }
+						checked={ a.minHeight === '100svh' }
+						onChange={ ( full: boolean ) =>
+							setAttributes( { minHeight: full ? '100svh' : '' } )
+						}
+					/>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

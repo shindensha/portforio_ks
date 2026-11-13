@@ -1,5 +1,5 @@
 import { getBlockSupport } from '@wordpress/blocks';
-import { specsFor, TEXT_BLOCKS } from './model';
+import { specsFor, TEXT_BLOCKS, type HeightTarget } from './model';
 
 /**
  * What a block supports for the size handles (shared by the handles, the side panel, the
@@ -40,5 +40,80 @@ export function supportsFor(
 				'core/column',
 			].includes( name ),
 		gapAxis: row ? 'x' : 'y',
+		minHeight: heightTarget( name ),
 	};
+}
+
+/** WP-NECO blocks that keep their height in their own attributes. */
+const OWN_HEIGHT: Record< string, HeightTarget > = {
+	'neco/hero': {
+		path: [ 'minHeight' ],
+		mobile: [ 'mobileMinHeight' ],
+		hideOn: [ 'tablet' ],
+	},
+	'neco/section': { path: [ 'minHeight' ] },
+	'neco/shaped-cover': {
+		path: [ 'minHeight' ],
+		mobile: [ 'mobileMinHeight' ],
+		numeric: true,
+		hideOn: [ 'tablet' ],
+	},
+	'neco/split-cover': {
+		path: [ 'minHeight' ],
+		numeric: true,
+		hideOn: [ 'tablet' ],
+	},
+};
+
+/** Blocks whose height follows their text or that have their own height control. */
+const NO_HEIGHT = [
+	'core/paragraph',
+	'core/heading',
+	'core/list',
+	'core/list-item',
+	'core/button',
+	'core/image',
+	'core/spacer',
+	'core/separator',
+	'core/navigation-link',
+	'core/navigation-submenu',
+	'core/site-title',
+	'core/site-tagline',
+	'core/post-title',
+	'core/post-date',
+	'core/post-author',
+	'core/post-terms',
+	'core/read-more',
+	'core/shortcode',
+	'core/html',
+	'core/freeform',
+	'core/missing',
+	'neco/heading',
+	'neco/layer-item',
+	'neco/compare-column',
+	'neco/hero-slide',
+	'neco/step',
+	'neco/timeline-item',
+	'neco/scroll-scene',
+	'neco/pinned',
+];
+
+/**
+ * Where the height of a block goes: its own attribute (WP-NECO blocks with a height
+ * setting), core's "最小の高さ" when the block supports it, or else the block's size rules
+ * (necoSize.base, printed by DeviceSizes).
+ *
+ * @param name Block name.
+ */
+export function heightTarget( name: string ): HeightTarget | null {
+	if ( OWN_HEIGHT[ name ] ) {
+		return OWN_HEIGHT[ name ];
+	}
+	if ( NO_HEIGHT.includes( name ) || ! name ) {
+		return null;
+	}
+	if ( getBlockSupport( name, 'dimensions.minHeight' ) ) {
+		return { path: [ 'style', 'dimensions', 'minHeight' ] };
+	}
+	return { path: [ 'necoSize', 'base', 'minHeight' ] };
 }

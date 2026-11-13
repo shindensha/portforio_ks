@@ -15,11 +15,14 @@ import {
 	put,
 	specsFor,
 	storedValue,
+	type HeightTarget,
 	type SizeKey,
 	type Spec,
 } from '../drag/model';
 import { notifyChange } from './notify';
 import { canOffset, saveOffset } from '../drag/offset';
+import { heightTarget } from '../drag/supports';
+import { commit } from '../drag/handles';
 import type {
 	EditDevice,
 	EditState,
@@ -514,6 +517,84 @@ function TypeTool( ctx: ToolContext ) {
 
 /* ------------------------------------------------------------------ shape */
 
+/* ------------------------------------------------------------------ height */
+
+const HEIGHTS: Array< [ string | undefined, string ] > = [
+	[ undefined, __( '自動（中身に合わせる）', 'wp-neco' ) ],
+	[ '100svh', __( '画面の高さいっぱい（100%）', 'wp-neco' ) ],
+	[
+		'calc(100svh - var(--wp--custom--header--height))',
+		__( 'ヘッダーを除いた画面いっぱい', 'wp-neco' ),
+	],
+	[ '75svh', __( '画面の 3/4', 'wp-neco' ) ],
+	[ '50svh', __( '画面の半分', 'wp-neco' ) ],
+];
+
+/**
+ * Height of the block: automatic, or a share of the screen height (100% for a hero
+ * header). The same storage as the bottom drag handle, for the device being edited.
+ *
+ * @param props
+ * @param props.ctx
+ * @param props.target
+ */
+function HeightChoice( {
+	ctx,
+	target,
+}: {
+	ctx: ToolContext;
+	target: HeightTarget;
+} ) {
+	const spec = specsFor( ctx.blockName, {
+		padding: false,
+		margin: false,
+		minHeight: target,
+	} )[ 0 ];
+	if ( ! spec || spec.hideOn?.includes( ctx.device ) ) {
+		return null;
+	}
+	const current = storedValue( ctx.attributes, spec, ctx.device );
+	const pxOnly =
+		Boolean( spec.numeric ) && ( ctx.device === 'base' || spec.mobilePath );
+	return (
+		<div className="neco-bar-field">
+			<span className="neco-bar-field__label">
+				{ __( '高さ', 'wp-neco' ) }
+			</span>
+			<div className="neco-bar-chips">
+				{ HEIGHTS.map( ( [ value, label ] ) => (
+					<button
+						key={ value ?? 'auto' }
+						type="button"
+						className={
+							'neco-bar-chip' +
+							( current === value ? ' is-selected' : '' )
+						}
+						aria-pressed={ current === value }
+						disabled={ pxOnly && Boolean( value ) }
+						onClick={ () =>
+							commit( ctx.clientId, spec, ctx.device, value )
+						}
+					>
+						{ label }
+					</button>
+				) ) }
+			</div>
+			<Note>
+				{ pxOnly
+					? __(
+							'このブロックの高さは px で保存します。ブロックの下端のつまみをドラッグして決めてください。',
+							'wp-neco'
+					  )
+					: __(
+							'ブロックの下端のつまみをドラッグしても、高さを伸ばせます。スマホを選んでいるときは、スマホだけの高さになります。',
+							'wp-neco'
+					  ) }
+			</Note>
+		</div>
+	);
+}
+
 function ShapeTool( ctx: ToolContext ) {
 	const [ rawShadows ] = useSettings( 'shadow.presets' ) as [ any ];
 	const shadows = presetValues( rawShadows ).filter( ( item ) => item?.slug );
@@ -531,8 +612,9 @@ function ShapeTool( ctx: ToolContext ) {
 		} );
 	};
 	const offsetOk = canOffset( ctx.clientId );
+	const height = heightTarget( blockName );
 	const offset = attributes.necoFx?.static?.offset || {};
-	if ( ! canRadius && ! canShadow && ! offsetOk ) {
+	if ( ! canRadius && ! canShadow && ! offsetOk && ! height ) {
 		return (
 			<div className="neco-bar-tool">
 				<Note>
@@ -554,6 +636,7 @@ function ShapeTool( ctx: ToolContext ) {
 			: null;
 	return (
 		<div className="neco-bar-tool">
+			{ height && <HeightChoice ctx={ ctx } target={ height } /> }
 			{ canRadius && corners && (
 				<div className="neco-bar-field">
 					<span className="neco-bar-field__label">
@@ -736,7 +819,8 @@ export const BUILT_IN_TOOLS: DesignTool[] = [
 			return (
 				Boolean( border?.radius ) ||
 				Boolean( getBlockSupport( ctx.blockName, 'shadow' ) ) ||
-				canOffset( ctx.clientId )
+				canOffset( ctx.clientId ) ||
+				Boolean( heightTarget( ctx.blockName ) )
 			);
 		},
 		render: ( ctx ) => <ShapeTool { ...ctx } />,

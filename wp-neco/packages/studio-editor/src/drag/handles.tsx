@@ -159,6 +159,7 @@ export function measure( element: HTMLElement, spec: Spec ): number {
 			}
 			return target.getBoundingClientRect().width;
 		case 'height':
+		case 'minHeight':
 			return target.getBoundingClientRect().height;
 		case 'gap':
 			return parseFloat( view.getComputedStyle( target ).columnGap ) || 0;
@@ -289,7 +290,7 @@ export function commit(
 	);
 	const neco = ( window as any ).neco;
 	if (
-		device !== 'base' &&
+		( device !== 'base' || spec.path[ 0 ] === 'necoSize' ) &&
 		! neco?.isValidNecoId?.( attributes.necoId ) &&
 		neco?.generateNecoId
 	) {
@@ -409,6 +410,14 @@ function handlePosition(
 		case 'height':
 			return {
 				x: box.left + box.width * 0.7,
+				y: box.top + box.height,
+				area: { ...box, top: box.top + box.height - 1, height: 2 },
+			};
+		case 'minHeight':
+			// Bottom edge, at the right so it stays clear of the padding (centre) and margin
+			// (left) handles.
+			return {
+				x: box.left + box.width * 0.88,
 				y: box.top + box.height,
 				area: { ...box, top: box.top + box.height - 1, height: 2 },
 			};
@@ -808,7 +817,9 @@ export function DragOverlay( { clientId, specs, attributes }: OverlayProps ) {
 		: undefined;
 	// Phone / tablet: only sizes that can differ per device.
 	const shown = specs.filter(
-		( spec ) => device === 'base' || ! spec.baseOnly
+		( spec ) =>
+			( device === 'base' || ! spec.baseOnly ) &&
+			! spec.hideOn?.includes( device )
 	);
 	const element = blockElement( clientId );
 	const first =

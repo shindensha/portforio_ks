@@ -10,6 +10,14 @@
 
 export type Device = 'base' | 'tablet' | 'mobile';
 
+/** Where the height of a block is stored (see supports.ts heightTarget). */
+export interface HeightTarget {
+	path: string[];
+	mobile?: string[];
+	numeric?: boolean;
+	hideOn?: Device[];
+}
+
 export type SizeKey =
 	| 'paddingTop'
 	| 'paddingRight'
@@ -25,6 +33,7 @@ export type SizeKey =
 	| 'radiusTopRight'
 	| 'radiusBottomRight'
 	| 'radiusBottomLeft'
+	| 'minHeight'
 	| 'blockGap';
 
 export interface Spec {
@@ -40,6 +49,12 @@ export interface Spec {
 	tokenKind?: 'spacing' | 'fontSize';
 	/** Only a PC value (no tablet / phone override). */
 	baseOnly?: boolean;
+	/** Phone value kept in the block's own attribute (e.g. a hero's mobileMinHeight). */
+	mobilePath?: string[];
+	/** The block's own attribute holds a number of pixels. */
+	numeric?: boolean;
+	/** Devices on which the handle is not shown. */
+	hideOn?: Device[];
 	/** Corner of a radius handle (drag: all corners; Alt: only this one). */
 	corner?: 'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft';
 	axis: 'x' | 'y';
@@ -81,14 +96,15 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
 /**
  * Adjustable sizes of a block.
  *
- * @param name              Block name.
- * @param supports          Result of hasBlockSupport for spacing.padding / spacing.margin.
+ * @param name               Block name.
+ * @param supports           Result of hasBlockSupport for spacing.padding / spacing.margin.
  * @param supports.padding
  * @param supports.margin
  * @param supports.fontSize
  * @param supports.radius
  * @param supports.blockGap
  * @param supports.gapAxis
+ * @param supports.minHeight
  */
 export function specsFor(
 	name: string,
@@ -99,9 +115,28 @@ export function specsFor(
 		radius?: boolean;
 		blockGap?: boolean;
 		gapAxis?: 'x' | 'y';
+		minHeight?: HeightTarget | null;
 	}
 ): Spec[] {
 	const specs: Spec[] = [];
+	// Height: the bottom handle stretches most blocks (minimum height).
+	if ( supports.minHeight ) {
+		specs.push( {
+			key: 'minHeight',
+			path: supports.minHeight.path,
+			mobilePath: supports.minHeight.mobile,
+			numeric: supports.minHeight.numeric,
+			hideOn: supports.minHeight.hideOn,
+			target: 'wrapper',
+			unit: 'px',
+			tokens: false,
+			axis: 'y',
+			sign: 1,
+			label: '高さ（最小）',
+			min: 0,
+			max: 4000,
+		} );
+	}
 	// S3: text size, corner radius and the gap between child blocks (design §E3).
 	if ( supports.fontSize ) {
 		specs.push( {
@@ -324,6 +359,13 @@ export function storedValue(
 	) {
 		return `var:preset|font-size|${ attributes.fontSize }`;
 	}
+	if ( device === 'mobile' && spec.mobilePath ) {
+		const own = dig( attributes, spec.mobilePath );
+		if ( typeof own === 'number' ) {
+			return own > 0 ? `${ own }px` : undefined;
+		}
+		return typeof own === 'string' && own !== '' ? own : undefined;
+	}
 	let value =
 		device === 'base'
 			? dig( attributes, spec.path )
@@ -391,6 +433,25 @@ export function changesFor(
 		}
 		const style = put( attributes.style, [ 'border', 'radius' ], radius );
 		return { style: Object.keys( style ).length ? style : undefined };
+	}
+	// Heights kept in the block's own attributes (hero, section, covers) or core's minHeight.
+	if (
+		spec.key === 'minHeight' &&
+		( device === 'base' || ( device === 'mobile' && spec.mobilePath ) )
+	) {
+		const path =
+			device === 'base' ? spec.path : ( spec.mobilePath as string[] );
+		let stored: unknown = value;
+		if ( spec.numeric ) {
+			const px = /^(\d+(?:\.\d+)?)px$/.exec( value || '' );
+			stored = px ? Math.round( parseFloat( px[ 1 ] ) ) : 0;
+		}
+		const [ root, ...rest ] = path;
+		if ( ! rest.length ) {
+			return { [ root ]: stored };
+		}
+		const next = put( attributes[ root ], rest, stored );
+		return { [ root ]: Object.keys( next ).length ? next : undefined };
 	}
 	if ( device === 'base' && spec.key === 'fontSize' ) {
 		// A font size preset is stored as the block's fontSize slug, like the sidebar does.
@@ -564,6 +625,7 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	radiusTopRight: 'border-radius',
 	radiusBottomRight: 'border-radius',
 	radiusBottomLeft: 'border-radius',
+	minHeight: 'min-height',
 	blockGap: 'gap',
 };
 
@@ -594,11 +656,25 @@ export function deviceCss(
 	attributes: Record< string, any >,
 	specs: Spec[]
 ): string {
-	return ( [ 'tablet', 'mobile' ] as const )
+	// PC values kept in the block's size rules (necoSize.base: heights of blocks without
+	// core's minimum height) come first, then the tablet / phone rules.
+	const base = specs
+		.filter( ( spec ) => spec.path[ 0 ] === 'necoSize' )
+		.map( ( spec ) => {
+			const value = storedValue( attributes, spec, 'base' );
+			return value
+				? `#block-${ clientId } { ${
+						CSS_PROPERTY[ spec.key ]
+				  }: ${ cssValue( value ) } !important; }`
+				: '';
+		} )
+		.filter( Boolean )
+		.join( ' ' );
+	const devices = ( [ 'tablet', 'mobile' ] as const )
 		.map( ( device ) => {
 			const rules: Record< string, string[] > = {};
 			for ( const spec of specs ) {
-				if ( spec.baseOnly ) {
+				if ( spec.baseOnly || spec.hideOn?.includes( device ) ) {
 					continue;
 				}
 				const value = storedValue( attributes, spec, device );
@@ -630,4 +706,5 @@ export function deviceCss(
 			return body ? `@media ${ BREAKPOINT[ device ] } { ${ body } }` : '';
 		} )
 		.join( '\n' );
+	return [ base, devices ].filter( Boolean ).join( '\n' );
 }

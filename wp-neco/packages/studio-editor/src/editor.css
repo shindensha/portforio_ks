@@ -1177,3 +1177,12 @@
 	background: var(--wp-admin-theme-color, #3858e9);
 	outline: none;
 }
+
+/* Height handle (bottom edge): a bar shape that reads as "pull down". */
+.neco-drag__handle.is-minHeight {
+	width: 28px;
+	height: 10px;
+	margin: -5px 0 0 -14px;
+	border-radius: 5px;
+	cursor: ns-resize;
+}

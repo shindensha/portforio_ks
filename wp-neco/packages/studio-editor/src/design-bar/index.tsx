@@ -151,7 +151,7 @@ function usePosition( clientId: string ): Position | null {
 						.querySelector( '.neco-bar' )
 						?.getBoundingClientRect().height ?? 44 ) -
 					8;
-				const top = Math.min(
+				let top = Math.min(
 					Math.max( rect.bottom + offsetY + GAP, minTop ),
 					maxTop
 				);
@@ -162,6 +162,36 @@ function usePosition( clientId: string ): Position | null {
 					Math.max( rect.left + offsetX, minLeft ),
 					Math.max( minLeft, right - 320 )
 				);
+				// Keep clear of the editor's own block toolbar, which moves under the block
+				// when there is no room above it (blocks at the top of the canvas, tall blocks).
+				const own = document
+					.querySelector( '.neco-bar' )
+					?.getBoundingClientRect();
+				const barHeight = own?.height || 44;
+				const barWidth = own?.width || 560;
+				for ( const toolbar of Array.from(
+					document.querySelectorAll(
+						'.block-editor-block-contextual-toolbar, .block-editor-block-toolbar'
+					)
+				) ) {
+					const box = toolbar.getBoundingClientRect();
+					if ( ! box.height || ! box.width ) {
+						continue;
+					}
+					const overlaps =
+						box.left < left + barWidth &&
+						box.right > left &&
+						box.top < top + barHeight &&
+						box.bottom > top;
+					if ( ! overlaps ) {
+						continue;
+					}
+					// Below the toolbar when it fits in the canvas, otherwise above it.
+					top =
+						box.bottom + 8 <= maxTop
+							? box.bottom + 8
+							: Math.max( minTop, box.top - barHeight - 8 );
+				}
 				// Hide when the block is entirely outside the visible canvas.
 				const visible =
 					rect.bottom + offsetY > frameRect.top &&

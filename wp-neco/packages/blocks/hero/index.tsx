@@ -159,6 +159,34 @@ function Edit( { attributes, setAttributes }: any ) {
 							setAttributes( { mobileMinHeight } )
 						}
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'画面の高さいっぱい（100%）にする',
+							'wp-neco'
+						) }
+						help={ __(
+							'PC・スマホとも、表示している画面の高さに合わせます（スマホはアドレスバーを除いた高さ）。',
+							'wp-neco'
+						) }
+						checked={
+							attributes.minHeight === '100svh' &&
+							attributes.mobileMinHeight === '100svh'
+						}
+						onChange={ ( full: boolean ) =>
+							setAttributes(
+								full
+									? {
+											minHeight: '100svh',
+											mobileMinHeight: '100svh',
+									  }
+									: {
+											minHeight: '70vh',
+											mobileMinHeight: '60svh',
+									  }
+							)
+						}
+					/>
 					<TextControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
