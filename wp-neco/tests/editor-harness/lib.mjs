@@ -11,7 +11,7 @@ export const IMAGE =
 		'<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#8ab"/></svg>'
 	);
 
-export async function open( blocks, { width = 1400 } = {} ) {
+export async function open( blocks, { width = 1400, query = '' } = {} ) {
 	const executablePath = [
 		process.env.NECO_E2E_CHROME,
 		'/opt/pw-browsers/chromium',
@@ -25,7 +25,7 @@ export async function open( blocks, { width = 1400 } = {} ) {
 	const errors = [];
 	page.on( 'pageerror', ( e ) => errors.push( String( e ) ) );
 	page.on( 'console', ( m ) => m.type() === 'error' && errors.push( m.text() ) );
-	await page.goto( 'file://' + path.join( here, 'index.html' ) );
+	await page.goto( 'file://' + path.join( here, 'index.html' ) + query );
 	await page.waitForFunction( () => window.harness );
 	await page.evaluate( ( list ) => {
 		const h = window.harness;

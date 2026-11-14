@@ -4,15 +4,34 @@
  */
 import { __ } from '@wordpress/i18n';
 import {
+	Notice,
 	RangeControl,
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
 import { effectsFor, getItem, setItem } from '../fx';
 import { useSectionHelpers, type SectionProps } from './shared';
 
 export function ScrollSection( props: SectionProps ) {
-	const { blockName, fx, onChange } = props;
+	const { clientId, blockName, fx, onChange } = props;
+	// Sticky keeps a block on screen only while its parent is still in view, so a block that
+	// is alone in its parent (or the last one there) has no room to stay.
+	const room = useSelect(
+		( select: any ) => {
+			const editor = select( 'core/block-editor' );
+			const parent = editor.getBlockRootClientId( clientId );
+			if ( ! parent ) {
+				return 'ok';
+			}
+			const siblings: string[] = editor.getBlockOrder( parent );
+			if ( siblings.length <= 1 ) {
+				return 'alone';
+			}
+			return siblings[ siblings.length - 1 ] === clientId ? 'last' : 'ok';
+		},
+		[ clientId ]
+	);
 	const { update, mobileToggle } = useSectionHelpers( props );
 	const parallax = getItem( fx, 'parallax' );
 	const bgParallax = getItem( fx, 'bgParallax' );
@@ -219,6 +238,10 @@ export function ScrollSection( props: SectionProps ) {
 						'スクロールしても画面に留める（スティッキー）',
 						'wp-neco'
 					) }
+					help={ __(
+						'外側のブロック（セクションなど）の中で、その終わりまで画面の上に留まります。ページ全体で留めたいときは、いちばん外側のブロックに付けてください。',
+						'wp-neco'
+					) }
 					checked={ Boolean( sticky ) }
 					onChange={ ( on: boolean ) =>
 						onChange(
@@ -236,6 +259,19 @@ export function ScrollSection( props: SectionProps ) {
 						)
 					}
 				/>
+				{ sticky && room !== 'ok' && (
+					<Notice status="warning" isDismissible={ false }>
+						{ room === 'alone'
+							? __(
+									'このブロックは外側のブロックの中に1つだけなので、留まる余地がありません。外側のブロックに付けるか、後ろに内容を追加してください。',
+									'wp-neco'
+							  )
+							: __(
+									'このブロックは外側のブロックの最後にあるため、ほとんど留まりません。前のほうへ移すか、外側のブロックに付けてください。',
+									'wp-neco'
+							  ) }
+					</Notice>
+				) }
 				{ sticky && (
 					<RangeControl
 						__nextHasNoMarginBottom

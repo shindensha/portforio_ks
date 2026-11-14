@@ -10,6 +10,8 @@
 	flex-direction: column;
 	min-height: var(--neco-cover-min-h, 560px);
 	overflow: hidden;
+	/* clip (not a scroll box), so "スティッキー" works for blocks inside. */
+	overflow: clip;
 	isolation: isolate;
 	background: var(--neco-cover-fill, #101820);
 	color: var(--neco-cover-text, #fff);

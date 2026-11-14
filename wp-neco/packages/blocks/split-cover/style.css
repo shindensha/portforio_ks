@@ -9,6 +9,8 @@
 	grid-template-columns: var(--neco-split-media, 50%) minmax(0, 1fr);
 	min-height: var(--neco-split-min-h, 520px);
 	overflow: hidden;
+	/* clip (not a scroll box), so "スティッキー" works for blocks inside. */
+	overflow: clip;
 	background: var(--neco-split-fill, var(--wp--preset--color--base-2, #f4f2ee));
 	color: var(--neco-split-text, inherit);
 }

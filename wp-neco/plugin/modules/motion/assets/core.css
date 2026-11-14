@@ -218,6 +218,11 @@
 	z-index: 1;
 }
 
+/* Editor canvas: core makes every block "position: relative" with two classes. */
+.block-editor-block-list__layout .block-editor-block-list__block.neco-sc-sticky {
+	position: sticky;
+}
+
 .neco-sc-bgpx > :is(.wp-block-cover__image-background, .wp-block-cover__video-background, .neco-cover__bg) {
 	translate: 0 var(--neco-bgpx-y, 0px);
 	scale: 1.25;

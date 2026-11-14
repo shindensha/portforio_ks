@@ -66,3 +66,14 @@ test( 'descriptions and CSS form', () => {
 	assert.equal( M.describe( '18px', tokens ), '18px' );
 	assert.equal( M.cssValue( 'var:preset|spacing|l' ), 'var(--wp--preset--spacing--l)' );
 } );
+
+test( 'space above for every block and one radius handle', () => {
+	const own = M.specsFor( 'core/paragraph', { padding: false, margin: false, marginTopAny: true } );
+	assert.deepEqual( own.map( ( s ) => [ s.key, s.path.join( '.' ), s.label ] ), [ [ 'marginTop', 'necoSize.base.marginTop', '前のブロックとの余白' ] ] );
+	assert.deepEqual( M.changesFor( {}, own[ 0 ], 'base', '24px' ), { necoSize: { base: { marginTop: '24px' } } } );
+	const core = M.specsFor( 'core/group', { padding: false, margin: true, marginTopAny: true } );
+	assert.deepEqual( core.map( ( s ) => s.path.join( '.' ) ), [ 'style.spacing.margin.top', 'style.spacing.margin.bottom' ] );
+	const radius = M.specsFor( 'core/group', { padding: false, margin: false, radius: true } );
+	assert.deepEqual( radius.map( ( s ) => s.key ), [ 'radius' ] );
+	assert.deepEqual( M.changesFor( { style: { border: { radius: { topLeft: '4px', bottomRight: '20px' } } } }, radius[ 0 ], 'base', '12px' ), { style: { border: { radius: '12px' } } } );
+} );

@@ -41,8 +41,22 @@ export function supportsFor(
 			].includes( name ),
 		gapAxis: row ? 'x' : 'y',
 		minHeight: heightTarget( name ),
+		marginTopAny: ! NO_MARGIN_TOP.includes( name ),
 	};
 }
+
+/** Blocks laid out by their parent, where a space above makes no sense. */
+export const NO_MARGIN_TOP = [
+	'core/list-item',
+	'core/button',
+	'core/navigation-link',
+	'core/navigation-submenu',
+	'core/social-link',
+	'core/freeform',
+	'core/missing',
+	'neco/hero-slide',
+	'neco/layer-item',
+];
 
 /** WP-NECO blocks that keep their height in their own attributes. */
 const OWN_HEIGHT: Record< string, HeightTarget > = {

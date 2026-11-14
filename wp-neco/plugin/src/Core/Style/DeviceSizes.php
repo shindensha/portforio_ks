@@ -146,7 +146,9 @@ final class DeviceSizes {
 				if ( ! is_string( $key ) || null === self::target( $block_name, $key ) ) {
 					continue;
 				}
-				if ( 'base' === $device && 'minHeight' !== $key ) {
+				// PC values here only for blocks without a core setting: the height, and the
+				// space above (「前のブロックとの余白」).
+				if ( 'base' === $device && ! in_array( $key, array( 'minHeight', 'marginTop' ), true ) ) {
 					continue;
 				}
 				$length = Sanitizer::length( $value, array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw', 'svh', 'dvh' ) ) );
@@ -205,16 +207,7 @@ final class DeviceSizes {
 			}
 			[ $kept, $moved ] = self::split_style( $style, array_unique( $by_target[ $target ] ) );
 			if ( $moved ) {
-				$this->styles->add_block_rules(
-					$id,
-					$moved,
-					array(
-						'settingId' => 'studio.dragSize',
-						'layer'     => 'block',
-					),
-					'base',
-					'img' === $target ? ' img' : ''
-				);
+				$this->add( $id, $moved, 'base', 'img' === $target ? ' img' : '' );
 				if ( '' === $kept ) {
 					$processor->remove_attribute( 'style' );
 				} else {
@@ -250,19 +243,35 @@ final class DeviceSizes {
 				$rules[ $target['target'] ][ $target['property'] ] = $value;
 			}
 			foreach ( $rules as $target => $declarations ) {
-				$this->styles->add_block_rules(
-					$id,
-					$declarations,
-					array(
-						'settingId' => 'studio.dragSize',
-						'layer'     => 'block',
-					),
-					$device,
-					'img' === $target ? ' img' : ''
-				);
+				$this->add( $id, $declarations, $device, 'img' === $target ? ' img' : '' );
 			}
 		}
 		return $html;
+	}
+
+	/**
+	 * Add size rules for a block. Outer margins get a doubled class: the layout rules that
+	 * space blocks (":root :where(.is-layout-constrained) > *", per-container gap rules) have
+	 * the same weight as one class and can be printed later.
+	 *
+	 * @param string               $id           Stable id.
+	 * @param array<string,string> $declarations Property => value.
+	 * @param string               $device       Device.
+	 * @param string               $suffix       Selector suffix (" img" or "").
+	 */
+	private function add( string $id, array $declarations, string $device, string $suffix ): void {
+		$source  = array(
+			'settingId' => 'studio.dragSize',
+			'layer'     => 'block',
+		);
+		$margins = '' === $suffix ? array_intersect_key( $declarations, array_flip( array( 'margin-top', 'margin-bottom', 'margin' ) ) ) : array();
+		$rest    = array_diff_key( $declarations, $margins );
+		if ( $rest ) {
+			$this->styles->add_block_rules( $id, $rest, $source, $device, $suffix );
+		}
+		if ( $margins ) {
+			$this->styles->add_block_rules( $id, $margins, $source, $device, StableId::selector( $id ) );
+		}
 	}
 
 	/**

@@ -8,6 +8,8 @@
 	padding-block: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem));
 	padding-inline: var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
 	overflow: hidden;
+	/* clip (not a scroll box), so "スティッキー" works for blocks inside. */
+	overflow: clip;
 	isolation: isolate;
 	box-sizing: border-box;
 }

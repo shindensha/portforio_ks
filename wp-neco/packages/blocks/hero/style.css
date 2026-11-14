@@ -6,6 +6,8 @@
 .wp-block-neco-hero {
 	position: relative;
 	overflow: hidden;
+	/* clip (not a scroll box), so "スティッキー" works for blocks inside. */
+	overflow: clip;
 	margin-block: 0;
 }
 
@@ -20,6 +22,7 @@
 	--neco-text-w: var(--wp--style--global--content-size, 760px);
 	padding: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)) min(var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px)), max(0px, calc((100vw - var(--neco-text-w)) / 2)));
 	overflow: hidden;
+	overflow: clip;
 	color: #fff;
 	isolation: isolate;
 }

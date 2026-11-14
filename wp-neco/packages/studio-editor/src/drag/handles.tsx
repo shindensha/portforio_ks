@@ -436,6 +436,8 @@ function handlePosition(
 		case 'radiusTopRight':
 		case 'radiusBottomRight':
 		case 'radiusBottomLeft': {
+			// Inside the top-left corner: the core inserter "+" buttons appear on the right
+			// (empty blocks), between blocks and under the block, never here.
 			const radius = Math.min(
 				px( cornerProperty( spec ) ),
 				box.width / 2,
@@ -616,15 +618,10 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 				}
 			}
 		}
-		// Radius: Alt changes only this corner.
-		drag.current.single = Boolean( spec.corner && event.altKey );
-		preview( element, spec, next.px, drag.current.single );
-		setActive(
-			describe( next.value, tokens ) +
-				( drag.current.single
-					? ' ' + __( '（この角だけ）', 'wp-neco' )
-					: '' )
-		);
+		// Radius: the one handle sets all four corners (different corners: design bar 「形」).
+		drag.current.single = false;
+		preview( element, spec, next.px, false );
+		setActive( describe( next.value, tokens ) );
 	};
 	const onPointerUp = () => {
 		const last = drag.current?.last;
@@ -664,13 +661,7 @@ function Handle( { clientId, spec, device, tokens, attributes }: HandleProps ) {
 			tokens,
 			{ shift: event.shiftKey, alt: event.altKey }
 		);
-		commit(
-			clientId,
-			spec,
-			device,
-			next.value,
-			Boolean( spec.corner && event.altKey )
-		);
+		commit( clientId, spec, device, next.value );
 	};
 
 	return (

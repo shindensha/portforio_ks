@@ -26,9 +26,11 @@ import {
 	dispatch,
 	register,
 	select,
+	useSelect,
 } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
 import { getQueryArgs } from '@wordpress/url';
+import { addFilter } from '@wordpress/hooks';
 import { registerCoreStubs } from './core-stubs';
 
 const requests: any[] = [];
@@ -57,6 +59,16 @@ apiFetch.setFetchHandler( async ( options: any ) => {
 	return [];
 } );
 
+// Every block accepts the WP-NECO attributes (editor-core does this in WordPress).
+addFilter( 'blocks.registerBlockType', 'harness/neco-attributes', ( settings: any ) => ( {
+	...settings,
+	attributes: {
+		...settings.attributes,
+		necoId: { type: 'string' },
+		necoFx: { type: 'object' },
+		necoSize: { type: 'object' },
+	},
+} ) );
 setCategories( [
 	...getCategories(),
 	{ slug: 'neco-media', title: 'WP-NECO メディア' },
@@ -68,6 +80,7 @@ register(
 		reducer: ( state = {} ) => state,
 		selectors: {
 			getEntityRecords: () => [],
+			getDeviceType: () => 'Desktop',
 			getEntityRecord: () => undefined,
 			canUser: () => true,
 		},
@@ -83,6 +96,92 @@ require( '../../../packages/blocks/chart/index.tsx' );
 require( '../../../packages/blocks/post-cards/index.tsx' );
 require( '../../../packages/blocks/table/index.tsx' );
 
+// Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
+( window as any ).neco = {
+	isValidNecoId: ( v: unknown ) =>
+		typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test( v ),
+	generateNecoId: () => 'h' + Math.random().toString( 36 ).slice( 2, 9 ),
+};
+const { ensureEditingContext } = require( '../../../packages/editor-core/src/editing-context' );
+ensureEditingContext();
+require( '../../../packages/studio-editor/src/editor.css' );
+const { startDragAdjust } = require( '../../../packages/studio-editor/src/drag/index.tsx' );
+startDragAdjust();
+const { BUILT_IN_TOOLS } = require( '../../../packages/studio-editor/src/design-bar/tools.tsx' );
+const { ScrollSection } = require( '../../../packages/motion-editor/src/sections/scroll.tsx' );
+const { computeOutput } = require( '../../../packages/motion-editor/src/fx.ts' );
+// Same canvas preview of effects as the motion editor (classes / styles on the block).
+addFilter(
+	'editor.BlockListBlock',
+	'harness/motion-preview',
+	( BlockListBlock: any ) => ( props: any ) => {
+		const fx = props.attributes?.necoFx;
+		const out = fx ? computeOutput( fx, props.name ) : null;
+		if ( ! out || ! out.classes.length ) {
+			return <BlockListBlock { ...props } />;
+		}
+		return (
+			<BlockListBlock
+				{ ...props }
+				className={ [ props.className, ...out.classes ]
+					.filter( Boolean )
+					.join( ' ' ) }
+				wrapperProps={ {
+					...( props.wrapperProps || {} ),
+					style: {
+						...( props.wrapperProps?.style || {} ),
+						...out.style,
+					},
+				} }
+			/>
+		);
+	}
+);
+
+/** The design bar tool named in ?tool=… for the selected block (test stand-in for the bar). */
+function ToolPanel() {
+	const tool = new URLSearchParams( window.location.search ).get( 'tool' );
+	const block = useSelect(
+		( s: any ) => s( 'core/block-editor' ).getSelectedBlock(),
+		[]
+	);
+	if ( tool === 'scroll' && block ) {
+		// Motion panel 「スクロール」 section (sticky toggle).
+		return (
+			<div className="harness-tool">
+				<ScrollSection
+					clientId={ block.clientId }
+					blockName={ block.name }
+					fx={ block.attributes.necoFx }
+					onChange={ ( necoFx: any ) =>
+						dispatch( 'core/block-editor' ).updateBlockAttributes(
+							block.clientId,
+							{ necoFx }
+						)
+					}
+				/>
+			</div>
+		);
+	}
+	const def = BUILT_IN_TOOLS.find( ( t: any ) => t.name === tool );
+	if ( ! def || ! block ) {
+		return null;
+	}
+	const ctx = {
+		clientId: block.clientId,
+		blockName: block.name,
+		attributes: block.attributes,
+		setAttributes: ( changes: any ) =>
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				changes
+			),
+		device: 'base',
+		editState: 'normal',
+	};
+	return <div className="harness-tool">{ def.render( ctx ) }</div>;
+}
+
 function Editor( { initial }: { initial: any[] } ) {
 	const [ blocks, setBlocks ] = useState( initial );
 	return (
@@ -91,7 +190,20 @@ function Editor( { initial }: { initial: any[] } ) {
 				value={ blocks }
 				onInput={ setBlocks }
 				onChange={ setBlocks }
-				settings={ { hasFixedToolbar: true } }
+				settings={ {
+					hasFixedToolbar: true,
+					__experimentalFeatures: {
+						spacing: {
+							spacingSizes: {
+								theme: [
+									{ slug: 's', name: 'S', size: '16px' },
+									{ slug: 'm', name: 'M', size: '24px' },
+									{ slug: 'l', name: 'L', size: '40px' },
+								],
+							},
+						},
+					},
+				} }
 				useSubRegistry={ false }
 			>
 				<div className="harness">
@@ -108,6 +220,7 @@ function Editor( { initial }: { initial: any[] } ) {
 						</BlockTools>
 					</div>
 					<aside className="harness-sidebar">
+						<ToolPanel />
 						<BlockInspector />
 					</aside>
 				</div>

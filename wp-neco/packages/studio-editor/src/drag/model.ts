@@ -96,8 +96,8 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
 /**
  * Adjustable sizes of a block.
  *
- * @param name               Block name.
- * @param supports           Result of hasBlockSupport for spacing.padding / spacing.margin.
+ * @param name                  Block name.
+ * @param supports              Result of hasBlockSupport for spacing.padding / spacing.margin.
  * @param supports.padding
  * @param supports.margin
  * @param supports.fontSize
@@ -105,6 +105,7 @@ const PADDING: Array< [ SizeKey, string, 'x' | 'y', 1 | -1, string ] > = [
  * @param supports.blockGap
  * @param supports.gapAxis
  * @param supports.minHeight
+ * @param supports.marginTopAny
  */
 export function specsFor(
 	name: string,
@@ -116,6 +117,8 @@ export function specsFor(
 		blockGap?: boolean;
 		gapAxis?: 'x' | 'y';
 		minHeight?: HeightTarget | null;
+		/** Offer the space above even without core's margin setting. */
+		marginTopAny?: boolean;
 	}
 ): Spec[] {
 	const specs: Spec[] = [];
@@ -154,31 +157,21 @@ export function specsFor(
 		} );
 	}
 	if ( supports.radius ) {
-		// One handle per corner. Dragging changes all corners; with Alt only that corner
-		// (core's per-corner radius object). Phones / tablets get one value for all corners.
-		const corners: Array< [ SizeKey, Spec[ 'corner' ], 1 | -1, string ] > =
-			[
-				[ 'radius', 'topLeft', 1, '角の丸み（左上）' ],
-				[ 'radiusTopRight', 'topRight', -1, '角の丸み（右上）' ],
-				[ 'radiusBottomRight', 'bottomRight', -1, '角の丸み（右下）' ],
-				[ 'radiusBottomLeft', 'bottomLeft', 1, '角の丸み（左下）' ],
-			];
-		for ( const [ key, corner, sign, label ] of corners ) {
-			specs.push( {
-				key,
-				path: [ 'style', 'border', 'radius' ],
-				target: name === 'core/image' ? 'img' : 'wrapper',
-				unit: 'px',
-				tokens: false,
-				axis: 'x',
-				sign,
-				label,
-				min: 0,
-				max: 400,
-				corner,
-				baseOnly: key !== 'radius',
-			} );
-		}
+		// One handle for all four corners, inside the top-left corner (clear of the block
+		// inserter "+" buttons). Different corners are set in the design bar 「形」.
+		specs.push( {
+			key: 'radius',
+			path: [ 'style', 'border', 'radius' ],
+			target: name === 'core/image' ? 'img' : 'wrapper',
+			unit: 'px',
+			tokens: false,
+			axis: 'x',
+			sign: 1,
+			label: '角の丸み（四隅まとめて）',
+			min: 0,
+			max: 400,
+			corner: 'topLeft',
+		} );
 	}
 	if ( supports.blockGap ) {
 		specs.push( {
@@ -214,6 +207,22 @@ export function specsFor(
 			} );
 		}
 	}
+	if ( ! supports.margin && supports.marginTopAny ) {
+		// Blocks without core's margin setting: the space above is kept in the block's size
+		// rules (necoSize.base.marginTop, printed by DeviceSizes).
+		specs.push( {
+			key: 'marginTop',
+			path: [ 'necoSize', 'base', 'marginTop' ],
+			target: 'wrapper',
+			unit: 'px',
+			tokens: true,
+			axis: 'y',
+			sign: -1,
+			label: '前のブロックとの余白',
+			min: 0,
+			max: 400,
+		} );
+	}
 	if ( supports.margin ) {
 		specs.push(
 			{
@@ -224,7 +233,7 @@ export function specsFor(
 				tokens: true,
 				axis: 'y',
 				sign: -1,
-				label: '上の外側の余白',
+				label: '前のブロックとの余白',
 				min: 0,
 				max: 400,
 			},
@@ -236,7 +245,7 @@ export function specsFor(
 				tokens: true,
 				axis: 'y',
 				sign: 1,
-				label: '下の外側の余白',
+				label: '次のブロックとの余白',
 				min: 0,
 				max: 400,
 			}

@@ -56,7 +56,13 @@ export function registerCoreStubs() {
 	text( 'core/heading', 'h2' );
 	text( 'core/list-item', 'li' );
 	text( 'core/button', 'a' );
-	container( 'core/group' );
+	container( 'core/group', 'div', {
+		supports: {
+			className: true,
+			spacing: { margin: true, padding: true },
+			__experimentalBorder: { radius: true },
+		},
+	} );
 	container( 'core/list', 'ul' );
 	container( 'core/buttons' );
 	registerBlockType( 'core/image', {

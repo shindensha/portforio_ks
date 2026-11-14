@@ -3,7 +3,8 @@
  * Collects CSS for individual blocks and the current page and prints it with core's
  * block-supports styles (design §6.3).
  *
- * Rules use one class of specificity (.neco-b-{id}), never !important, and are grouped
+ * Rules use one class of specificity (.neco-b-{id}; outer margins from DeviceSizes use the
+ * class twice, to win over core's layout spacing), never !important, and are grouped
  * by breakpoint. Every declaration is recorded in a source map that only the editor
  * receives, so the inspector can tell exactly which setting produced it.
  *

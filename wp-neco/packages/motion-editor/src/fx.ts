@@ -413,6 +413,18 @@ export function computeOutput(
 	if ( getItem( fx, 'bgParallax' ) ) {
 		out.classes.push( 'neco-sc-bgpx' );
 	}
+	// Sticky works in the canvas too (same class and offset as Renderer::output()).
+	const sticky = getItem( fx, 'sticky' );
+	if ( sticky ) {
+		out.classes.push( 'neco-sc-sticky' );
+		const offset = sticky.params?.offset;
+		if (
+			typeof offset === 'string' &&
+			/^\d+(\.\d+)?(px|rem|vh)$/.test( offset )
+		) {
+			out.style[ '--neco-sticky-offset' ] = offset;
+		}
+	}
 
 	const hover = getItem( fx, 'hover' );
 	if ( hover ) {

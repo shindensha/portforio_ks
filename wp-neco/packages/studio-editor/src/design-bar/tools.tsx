@@ -6,7 +6,12 @@
  * the bar always agree. Values picked from the theme stay token references.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { Button, ColorPalette } from '@wordpress/components';
+import {
+	Button,
+	ColorPalette,
+	TextControl,
+	ToggleControl,
+} from '@wordpress/components';
 import { useSettings } from '@wordpress/block-editor';
 import { getBlockSupport, getBlockType } from '@wordpress/blocks';
 import { dispatch, select } from '@wordpress/data';
@@ -21,7 +26,7 @@ import {
 } from '../drag/model';
 import { notifyChange } from './notify';
 import { canOffset, saveOffset } from '../drag/offset';
-import { heightTarget } from '../drag/supports';
+import { heightTarget, NO_MARGIN_TOP } from '../drag/supports';
 import { commit } from '../drag/handles';
 import type {
 	EditDevice,
@@ -263,9 +268,10 @@ function ColorTool( ctx: ToolContext ) {
 /* ------------------------------------------------------------------ spacing */
 
 const SPACING_ROWS: Array< { label: string; keys: SizeKey[] } > = [
+	{ label: '前のブロックとの余白', keys: [ 'marginTop' ] },
+	{ label: '次のブロックとの余白', keys: [ 'marginBottom' ] },
 	{ label: '内側の余白（上下）', keys: [ 'paddingTop', 'paddingBottom' ] },
 	{ label: '内側の余白（左右）', keys: [ 'paddingLeft', 'paddingRight' ] },
-	{ label: '外側の余白（上下）', keys: [ 'marginTop', 'marginBottom' ] },
 	{ label: '列の間隔', keys: [ 'gap' ] },
 ];
 
@@ -275,6 +281,7 @@ function specsOf( name: string ): Spec[] {
 	return specsFor( name, {
 		padding: support( 'spacing.padding' ),
 		margin: support( 'spacing.margin' ),
+		marginTopAny: ! NO_MARGIN_TOP.includes( name ),
 	} );
 }
 
@@ -303,10 +310,12 @@ function commitMany(
 	}
 	const neco = ( window as any ).neco;
 	if (
-		device !== 'base' &&
+		( device !== 'base' ||
+			specs.some( ( spec ) => spec.path[ 0 ] === 'necoSize' ) ) &&
 		! neco?.isValidNecoId?.( attributes.necoId ) &&
 		neco?.generateNecoId
 	) {
+		// Values kept in the block's size rules are printed for its stable class.
 		changes.necoId = neco.generateNecoId();
 	}
 	( dispatch( 'core/block-editor' ) as any ).updateBlockAttributes(
@@ -406,7 +415,10 @@ function TypeTool( ctx: ToolContext ) {
 		( getBlockType( blockName ) as any )?.attributes?.textAlign
 	);
 	const canAlign = hasAlignAttr || Boolean( typography?.textAlign );
-	const setStyle = ( path: string[], value: string | undefined ) => {
+	const setStyle = (
+		path: string[],
+		value: string | Record< string, string > | undefined
+	) => {
 		const next = put( style, path, value );
 		setAttributes( {
 			style: Object.keys( next ).length ? next : undefined,
@@ -633,6 +645,13 @@ function HeightChoice( {
 	);
 }
 
+const CORNERS: Array< [ string, string ] > = [
+	[ 'topLeft', '左上' ],
+	[ 'topRight', '右上' ],
+	[ 'bottomLeft', '左下' ],
+	[ 'bottomRight', '右下' ],
+];
+
 function ShapeTool( ctx: ToolContext ) {
 	const [ rawShadows ] = useSettings( 'shadow.presets' ) as [ any ];
 	const shadows = presetValues( rawShadows ).filter( ( item ) => item?.slug );
@@ -643,7 +662,10 @@ function ShapeTool( ctx: ToolContext ) {
 		( getBlockSupport( blockName, 'border' ) as any );
 	const canRadius = Boolean( border?.radius );
 	const canShadow = Boolean( getBlockSupport( blockName, 'shadow' ) );
-	const setStyle = ( path: string[], value: string | undefined ) => {
+	const setStyle = (
+		path: string[],
+		value: string | Record< string, string > | undefined
+	) => {
 		const next = put( style, path, value );
 		setAttributes( {
 			style: Object.keys( next ).length ? next : undefined,
@@ -680,26 +702,6 @@ function ShapeTool( ctx: ToolContext ) {
 			{ ! height && owner && (
 				<HeightChoice ctx={ owner.ctx } target={ owner.target } />
 			) }
-			{ canRadius && corners && (
-				<div className="neco-bar-field">
-					<span className="neco-bar-field__label">
-						{ __( '角ごとの丸み', 'wp-neco' ) }
-					</span>
-					<p className="neco-bar-note">
-						{ sprintf(
-							/* translators: 1: top left radius, 2: top right radius, 3: bottom right radius, 4: bottom left radius */
-							__(
-								'左上 %1$s・右上 %2$s・右下 %3$s・左下 %4$s',
-								'wp-neco'
-							),
-							corners.topLeft || '0',
-							corners.topRight || '0',
-							corners.bottomRight || '0',
-							corners.bottomLeft || '0'
-						) }
-					</p>
-				</div>
-			) }
 			{ canRadius && (
 				<Chips
 					label={ __( '角の丸み', 'wp-neco' ) }
@@ -718,9 +720,55 @@ function ShapeTool( ctx: ToolContext ) {
 				/>
 			) }
 			{ canRadius && (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					className="neco-bar-corners-toggle"
+					label={ __( '角ごとに変える', 'wp-neco' ) }
+					checked={ Boolean( corners ) }
+					onChange={ ( on: boolean ) => {
+						if ( on ) {
+							const v = radius || '0px';
+							setStyle( [ 'border', 'radius' ], {
+								topLeft: v,
+								topRight: v,
+								bottomRight: v,
+								bottomLeft: v,
+							} );
+						} else {
+							setStyle(
+								[ 'border', 'radius' ],
+								corners?.topLeft || undefined
+							);
+						}
+					} }
+				/>
+			) }
+			{ canRadius && corners && (
+				<div className="neco-bar-corners">
+					{ CORNERS.map( ( [ key, label ] ) => (
+						<TextControl
+							key={ key }
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							type="number"
+							min={ 0 }
+							label={ label }
+							value={ parseFloat( corners[ key ] || '0' ) || 0 }
+							onChange={ ( next: string ) => {
+								const n = Math.max( 0, Number( next ) || 0 );
+								setStyle( [ 'border', 'radius' ], {
+									...corners,
+									[ key ]: `${ n }px`,
+								} );
+							} }
+						/>
+					) ) }
+				</div>
+			) }
+			{ canRadius && (
 				<Note>
 					{ __(
-						'角のつまみをドラッグすると四隅がそろって変わります。Alt キーを押しながらドラッグすると、その角だけ変わります。上の選択肢を選ぶと四隅がそろいます。',
+						'ブロックの左上の丸いつまみをドラッグすると、四隅がそろって変わります。角ごとに違う丸みにするときは「角ごとに変える」をオンにして、数値（px）を入れてください。',
 						'wp-neco'
 					) }
 				</Note>
