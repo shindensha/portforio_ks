@@ -41,6 +41,14 @@ const KINDS = [
 	{ value: 'video', label: '動画（mp4）' },
 ];
 
+function absolute( url: string ): string {
+	try {
+		return new URL( url, window.location.href ).href;
+	} catch {
+		return url;
+	}
+}
+
 const MOTIONS = [
 	{ value: 'none', label: 'なし' },
 	{ value: 'zoom', label: 'スクロールでズーム' },
@@ -83,11 +91,17 @@ export function BackgroundLayers( {
 					}
 				>
 					{ bg.kind === 'image' && bg.url && (
-						<img
+						// A CSS background with an absolute URL (as the hero does): the editor
+						// canvas is another document, where an <img> could show as broken.
+						<span
 							className="neco-scene__bg-media"
-							src={ bg.url }
-							alt=""
-							style={ { objectPosition: bg.focal || '50% 50%' } }
+							style={ {
+								backgroundImage: `url("${ absolute(
+									bg.url
+								) }")`,
+								backgroundSize: 'cover',
+								backgroundPosition: bg.focal || '50% 50%',
+							} }
 						/>
 					) }
 					{ bg.kind === 'video' && bg.url && (

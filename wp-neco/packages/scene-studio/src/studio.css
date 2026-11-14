@@ -1,0 +1,425 @@
+/* シーンスタジオ (admin screen). */
+.neco-studio-wrap {
+	margin: 0 0 0 -20px;
+}
+
+.neco-studio {
+	--neco-studio-line: #dcdcde;
+	display: flex;
+	flex-direction: column;
+	height: calc(100vh - 32px);
+	background: #f6f7f7;
+	color: #1e1e1e;
+}
+
+.neco-studio__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding: 8px 16px;
+	border-bottom: 1px solid var(--neco-studio-line);
+	background: #fff;
+}
+
+.neco-studio__back {
+	text-decoration: none;
+}
+
+.neco-studio__title {
+	flex: 1 1 220px;
+	max-width: 420px;
+}
+
+.neco-studio__devices {
+	display: flex;
+	gap: 0;
+}
+
+.neco-studio__status {
+	min-width: 9em;
+	color: #757575;
+	font-size: 12px;
+}
+
+.neco-studio__body {
+	display: grid;
+	flex: 1;
+	grid-template-columns: 220px minmax(0, 1fr) 320px;
+	min-height: 0;
+}
+
+.neco-studio__layers,
+.neco-studio__side {
+	overflow: auto;
+	background: #fff;
+}
+
+.neco-studio__layers {
+	padding: 12px;
+	border-right: 1px solid var(--neco-studio-line);
+}
+
+.neco-studio__layers h2 {
+	margin: 0 0 8px;
+	font-size: 13px;
+}
+
+.neco-studio__add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 12px;
+}
+
+.neco-studio__list {
+	margin: 0 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-studio__list li {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	border-radius: 2px;
+}
+
+.neco-studio__list li.is-selected {
+	background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 12%, transparent);
+}
+
+.neco-studio__item {
+	flex: 1;
+	min-width: 0;
+	padding: 6px 4px;
+	overflow: hidden;
+	border: 0;
+	background: none;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.neco-studio__side {
+	border-left: 1px solid var(--neco-studio-line);
+}
+
+.neco-studio__main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	padding: 16px;
+	overflow: auto;
+}
+
+.neco-studio__stage {
+	width: 100%;
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.neco-studio__stage.is-device-sp {
+	max-width: 300px;
+}
+
+.neco-studio__stage .wp-block-neco-scene {
+	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.neco-studio__stage .neco-ss__layer {
+	cursor: move;
+	user-select: none;
+	touch-action: none;
+	outline: 1px dashed transparent;
+	outline-offset: 2px;
+}
+
+.neco-studio__stage .neco-ss__layer:hover {
+	outline-color: rgba(255, 255, 255, 0.6);
+}
+
+.neco-studio__stage .neco-ss__layer.is-selected {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-studio__stage .neco-ss__layer.is-ghost {
+	opacity: 0.25;
+	outline: 1px dashed rgba(255, 255, 255, 0.7);
+}
+
+.neco-studio__stage .neco-ss__layer.is-ghost.is-selected {
+	opacity: 0.55;
+	outline: 2px dashed var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-ss__resize {
+	position: absolute;
+	top: 50%;
+	right: -7px;
+	width: 12px;
+	height: 28px;
+	margin-top: -14px;
+	border: 2px solid #fff;
+	border-radius: 6px;
+	background: var(--wp-admin-theme-color, #3858e9);
+	cursor: ew-resize;
+}
+
+.neco-studio__transport {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Timeline */
+.neco-studio-timeline {
+	border: 1px solid var(--neco-studio-line);
+	border-radius: 4px;
+	background: #fff;
+	font-size: 12px;
+}
+
+.neco-studio-timeline__head {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--neco-studio-line);
+}
+
+.neco-studio-timeline__now {
+	font-weight: 600;
+}
+
+.neco-studio-timeline__body {
+	display: grid;
+	grid-template-columns: 160px minmax(0, 1fr);
+	max-height: 260px;
+	overflow: auto;
+}
+
+.neco-studio-timeline__names {
+	border-right: 1px solid var(--neco-studio-line);
+}
+
+.neco-studio-timeline__name {
+	display: block;
+	width: 100%;
+	height: 26px;
+	padding: 0 8px;
+	overflow: hidden;
+	border: 0;
+	border-bottom: 1px solid #f0f0f0;
+	background: none;
+	font: inherit;
+	line-height: 26px;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.neco-studio-timeline__name.is-ruler,
+.neco-studio-timeline__name.is-bg {
+	color: #757575;
+	cursor: default;
+}
+
+.neco-studio-timeline__name.is-selected {
+	font-weight: 600;
+}
+
+.neco-studio-timeline__tracks {
+	position: relative;
+	margin: 0 12px;
+}
+
+.neco-studio-timeline__ruler,
+.neco-studio-timeline__row {
+	position: relative;
+	height: 26px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.neco-studio-timeline__ruler {
+	cursor: pointer;
+}
+
+.neco-studio-timeline__ruler:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-studio-timeline__tick {
+	position: absolute;
+	top: 5px;
+	color: #757575;
+	transform: translateX(-50%);
+}
+
+.neco-studio-timeline__row.is-selected {
+	background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 6%, transparent);
+}
+
+.neco-studio-timeline__bar {
+	position: absolute;
+	top: 5px;
+	height: 16px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--wp-admin-theme-color, #3858e9) 35%, #fff);
+	cursor: grab;
+	touch-action: none;
+}
+
+.neco-studio-timeline__in,
+.neco-studio-timeline__out {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	background: var(--wp-admin-theme-color, #3858e9);
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+.neco-studio-timeline__in {
+	left: 0;
+}
+
+.neco-studio-timeline__out {
+	right: 0;
+	background: #cc1818;
+}
+
+.neco-studio-timeline__edge {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 8px;
+	cursor: ew-resize;
+}
+
+.neco-studio-timeline__edge.is-start {
+	left: 0;
+}
+
+.neco-studio-timeline__edge.is-end {
+	right: 0;
+}
+
+.neco-studio-timeline__marker {
+	position: absolute;
+	top: 6px;
+	width: 14px;
+	height: 14px;
+	margin-left: -7px;
+	padding: 0;
+	border: 2px solid #fff;
+	background: #1e1e1e;
+	transform: rotate(45deg);
+	cursor: ew-resize;
+	touch-action: none;
+}
+
+.neco-studio-timeline__marker:focus-visible {
+	outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+}
+
+.neco-studio-timeline__playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	margin-left: -1px;
+	background: #cc1818;
+	pointer-events: none;
+}
+
+/* Side panels */
+.neco-studio-panel .components-panel__body {
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.neco-studio-help {
+	margin: 0 0 8px;
+	color: #757575;
+	font-size: 12px;
+}
+
+.neco-studio-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.neco-studio-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+.neco-studio-actions {
+	padding: 12px 16px;
+}
+
+.neco-studio-label {
+	display: block;
+	margin: 8px 0 4px;
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+
+.neco-studio-media {
+	display: grid;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.neco-studio-media img {
+	max-width: 100%;
+	max-height: 120px;
+	object-fit: contain;
+}
+
+.neco-studio-motion {
+	margin-bottom: 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f0f0f0;
+}
+
+.neco-studio-bg {
+	display: grid;
+	gap: 8px;
+	margin: 12px 0;
+	padding-top: 12px;
+	border-top: 1px solid #f0f0f0;
+}
+
+.neco-studio-swatch {
+	width: 32px;
+	height: 24px;
+	border: 1px solid #ccc;
+	border-radius: 3px;
+	cursor: pointer;
+}
+
+/* List of scenes */
+.neco-studio-list {
+	max-width: 960px;
+	padding: 16px 20px;
+}
+
+.neco-studio-list__table {
+	margin-top: 16px;
+}
+
+@media (max-width: 1100px) {
+	.neco-studio__body {
+		grid-template-columns: 180px minmax(0, 1fr) 280px;
+	}
+}

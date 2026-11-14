@@ -66,3 +66,16 @@
 .neco-container__device {
 	margin: 0 0 16px;
 }
+
+/* The 「枠を追加」/「カードを追加」 button: its own row under the boxes. */
+.wp-block-neco-container > .block-list-appender {
+	position: static;
+	grid-column: 1 / -1;
+	flex-basis: 100%;
+	justify-self: start;
+	margin: 0;
+}
+
+.neco-container__intro {
+	margin-top: 0;
+}

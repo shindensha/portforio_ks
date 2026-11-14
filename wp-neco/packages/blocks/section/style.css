@@ -61,6 +61,20 @@
 	margin-block-start: var(--wp--style--block-gap, 1.25rem);
 }
 
+/* 幅広・全幅 blocks inside a section: wider than the section's text column. 全幅 reaches the
+   screen edges (the section clips anything beyond its own box). */
+.wp-block-neco-section .neco-section__inner > .alignwide {
+	width: auto;
+	max-width: none;
+	margin-inline: max(calc(50% - 50vw), min(0px, calc((100% - var(--wp--style--global--wide-size, 1200px)) / 2)));
+}
+
+.wp-block-neco-section .neco-section__inner > .alignfull {
+	width: auto;
+	max-width: none;
+	margin-inline: calc(50% - 50vw);
+}
+
 /* Fixed background: only on large screens without reduced motion. */
 @media (min-width: 782px) and (prefers-reduced-motion: no-preference) {
 	.wp-block-neco-section.is-fixed {

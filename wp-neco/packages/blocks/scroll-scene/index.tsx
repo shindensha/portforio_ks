@@ -12,6 +12,7 @@ import {
 	useInnerBlocksProps,
 } from '@wordpress/block-editor';
 import {
+	Notice,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -53,6 +54,19 @@ function Edit( { attributes: a, setAttributes }: any ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'スクロールシーン', 'wp-neco' ) }>
+					<Notice status="info" isDismissible={ false }>
+						{ __(
+							'文字や画像を自由な位置（左右・上下）に置きたいとき、背景を確かめながら作りたいときは、専用の編集画面「シーンスタジオ」とブロック「WP-NECO シーン（シーンスタジオ）」が向いています。',
+							'wp-neco'
+						) }{ ' ' }
+						<a
+							href="admin.php?page=wp-neco-scenes"
+							target="_blank"
+							rel="noreferrer"
+						>
+							{ __( 'シーンスタジオを開く', 'wp-neco' ) }
+						</a>
+					</Notice>
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

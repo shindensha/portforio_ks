@@ -2,22 +2,31 @@
  * WP-NECO コンテナ (neco/container) — F10, design §7.8.1.
  */
 import { __, sprintf } from '@wordpress/i18n';
-import { registerBlockType, registerBlockVariation } from '@wordpress/blocks';
 import {
+	createBlocksFromInnerBlocksTemplate,
+	registerBlockType,
+	registerBlockVariation,
+} from '@wordpress/blocks';
+import {
+	BlockControls,
 	InspectorControls,
 	useBlockProps,
 	useInnerBlocksProps,
 	useSettings,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
+	Button,
 	PanelBody,
 	RangeControl,
 	SelectControl,
 	TextControl,
 	ToggleControl,
+	ToolbarButton,
+	ToolbarGroup,
 	Notice,
 } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
 import { useRefEffect } from '@wordpress/compose';
 import metadata from './block.json';
@@ -46,7 +55,55 @@ const DEVICE_LABEL: Record< Device, string > = {
 	mobile: 'スマホ',
 };
 
-function Edit( { attributes, setAttributes, isSelected }: any ) {
+/**
+ * One child box. Boxes come with content, so core's empty-group layout picker (a split
+ * preview on every card) never shows, and each box has its own place to add blocks.
+ *
+ * @param card Bento card (heading + text) or a plain box (text).
+ */
+export function box( card = false ): any {
+	return [
+		'core/group',
+		{
+			layout: { type: 'constrained' },
+			...( card ? { className: 'is-style-neco-card' } : {} ),
+		},
+		card
+			? [
+					[
+						'core/heading',
+						{
+							level: 3,
+							placeholder: __( 'カードの見出し', 'wp-neco' ),
+						},
+					],
+					[
+						'core/paragraph',
+						{
+							placeholder: __(
+								'文章・画像などを入れます',
+								'wp-neco'
+							),
+						},
+					],
+			  ]
+			: [
+					[
+						'core/paragraph',
+						{
+							placeholder: __(
+								'ここに内容を入れます（画像・見出しなど何でも）',
+								'wp-neco'
+							),
+						},
+					],
+			  ],
+	];
+}
+
+const MAX_BOXES = 24;
+
+function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 	const attrs = attributes as ContainerAttributes;
 	const deviceType = useSelect(
 		( select: any ) =>
@@ -73,13 +130,53 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 	if ( preview && attrs.mode === 'grid' && ! attrs.bento ) {
 		style[ `--neco-cols-${ device }` ] = template( preview ) as string;
 	}
+	const childIds: string[] = useSelect(
+		( select: any ) =>
+			select( blockEditorStore ).getBlockOrder( clientId ) as string[],
+		[ clientId ]
+	);
+	const { insertBlocks, removeBlocks } = useDispatch(
+		blockEditorStore
+	) as any;
+	const count = childIds.length;
+	const isCard = Boolean( attrs.bento );
+	// Adds boxes at the end / removes them from the end (undo restores them).
+	const setCount = ( next: number ) => {
+		const target = Math.max( 1, Math.min( MAX_BOXES, next ) );
+		if ( target > count ) {
+			insertBlocks(
+				createBlocksFromInnerBlocksTemplate(
+					Array.from( { length: target - count }, () =>
+						box( isCard )
+					)
+				),
+				count,
+				clientId,
+				false
+			);
+		} else if ( target < count ) {
+			removeBlocks( childIds.slice( target ), false );
+		}
+	};
+	const addLabel = isCard
+		? __( 'カードを追加', 'wp-neco' )
+		: __( '枠を追加', 'wp-neco' );
 	const blockProps = useBlockProps( { ref, className, style } );
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
-		template: [
-			[ 'core/group', {} ],
-			[ 'core/group', {} ],
-		],
+		template: [ box(), box() ],
 		templateLock: false,
+		// The add button sits in its own row under the boxes (editor.css).
+		renderAppender: () =>
+			count < MAX_BOXES ? (
+				<Button
+					className="neco-container__add"
+					variant="secondary"
+					icon="plus"
+					onClick={ () => setCount( count + 1 ) }
+				>
+					{ addLabel }
+				</Button>
+			) : null,
 	} );
 
 	const setRatios = ( ratios: number[] | undefined ) => {
@@ -100,8 +197,56 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 
 	return (
 		<>
+			<BlockControls>
+				<ToolbarGroup>
+					<ToolbarButton
+						icon="plus"
+						label={ addLabel }
+						onClick={ () => setCount( count + 1 ) }
+						disabled={ count >= MAX_BOXES }
+					/>
+					<ToolbarButton
+						icon="minus"
+						label={
+							isCard
+								? __( '最後のカードを削除', 'wp-neco' )
+								: __( '最後の枠を削除', 'wp-neco' )
+						}
+						onClick={ () => setCount( count - 1 ) }
+						disabled={ count <= 1 }
+					/>
+				</ToolbarGroup>
+			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( '並べ方', 'wp-neco' ) }>
+					<p className="components-base-control__help neco-container__intro">
+						{ isCard
+							? __(
+									'ベント：大きさの違うカードを組み合わせて並べます。カード1枚が1つのグループで、中に見出し・文章・画像などを自由に入れられます。形 a は1枚目が大きく、2〜5枚目が小さいカードです。6枚目からは小さいカードとして続きます。',
+									'wp-neco'
+							  )
+							: __(
+									'中の枠（グループ）を、決めた列の比率で横に並べます。枠の中には見出し・文章・画像など何でも入れられます。枠が列より多いと次の段に折り返します。',
+									'wp-neco'
+							  ) }
+					</p>
+					<RangeControl
+						label={
+							isCard
+								? __( 'カードの数', 'wp-neco' )
+								: __( '枠の数', 'wp-neco' )
+						}
+						help={ __(
+							'減らすと、最後の枠から削除します（取り消しで戻せます）。',
+							'wp-neco'
+						) }
+						min={ 1 }
+						max={ MAX_BOXES }
+						value={ count }
+						onChange={ ( value?: number ) =>
+							value !== undefined && setCount( value )
+						}
+					/>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -161,13 +306,20 @@ function Edit( { attributes, setAttributes, isSelected }: any ) {
 								value={ current.length }
 								min={ 1 }
 								max={ 6 }
-								onChange={ ( count?: number ) => {
-									const n = count ?? 1;
+								help={ __(
+									'列を増やすと、足りない枠を右に追加します。枠が列より多いときは次の段に折り返します。',
+									'wp-neco'
+								) }
+								onChange={ ( columns?: number ) => {
+									const n = columns ?? 1;
 									const next = current.slice( 0, n );
 									while ( next.length < n ) {
 										next.push( 1 );
 									}
 									setRatios( next );
+									if ( device === 'base' && count < n ) {
+										setCount( n );
+									}
 								} }
 							/>
 							<TextControl
@@ -388,11 +540,11 @@ registerBlockVariation( 'neco/container', {
 	icon: 'grid-view',
 	attributes: { mode: 'grid', bento: 'a' },
 	innerBlocks: [
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
-		[ 'core/group', { className: 'is-style-neco-card' } ],
+		box( true ),
+		box( true ),
+		box( true ),
+		box( true ),
+		box( true ),
 	],
 	scope: [ 'inserter', 'transform' ],
 	isActive: ( attributes: any ) => Boolean( attributes.bento ),

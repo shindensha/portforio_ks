@@ -140,3 +140,19 @@
 .wp-block-neco-slider [hidden] {
 	display: none !important;
 }
+
+/* Images in a slide fill the slide (a full-width slider shows full-width images). An image
+   given its own width keeps it (core marks it "is-resized"). */
+.wp-block-neco-slider .neco-slider__track > .wp-block-image:not(.is-resized),
+.wp-block-neco-slider .neco-slider__track > * > .wp-block-image:not(.is-resized) {
+	width: 100%;
+	max-width: none;
+	margin-inline: 0;
+}
+
+.wp-block-neco-slider .neco-slider__track > .wp-block-image:not(.is-resized) img,
+.wp-block-neco-slider .neco-slider__track > * > .wp-block-image:not(.is-resized) img {
+	display: block;
+	width: 100%;
+	height: auto;
+}

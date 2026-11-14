@@ -16,6 +16,8 @@ import {
 import { Popover, SlotFillProvider } from '@wordpress/components';
 import {
 	createBlock,
+	createBlocksFromInnerBlocksTemplate,
+	getBlockVariations,
 	getCategories,
 	parse,
 	serialize,
@@ -49,6 +51,36 @@ apiFetch.setFetchHandler( async ( options: any ) => {
 	const attributes =
 		body?.attributes || ( getQueryArgs( path ) as any ).attributes || {};
 	requests.push( { path, data: { attributes } } );
+	if ( /\/wp-neco\/v1\/scenes\/?(\?|$)/.test( path ) ) {
+		return [ { id: 1, title: 'テストのシーン', modified: '' } ];
+	}
+	if ( /\/wp-neco\/v1\/scenes\/1/.test( path ) ) {
+		return {
+			id: 1,
+			title: 'テストのシーン',
+			data: {
+				backgrounds: [ { start: 0, kind: 'color', color: '#223344' } ],
+				layers: [
+					{
+						id: 'a',
+						type: 'heading',
+						text: '最初から',
+						pc: { x: 10, y: 10, w: 40, size: 40 },
+						in: null,
+						out: null,
+					},
+					{
+						id: 'b',
+						type: 'text',
+						text: '後半だけ',
+						pc: { x: 55, y: 60, w: 40, size: 20 },
+						in: { effect: 'fade', at: 60, dur: 10 },
+						out: null,
+					},
+				],
+			},
+		};
+	}
 	if ( path.includes( '/block-renderer/' ) ) {
 		return {
 			rendered: `<div class="harness-ssr" data-attributes="${ encodeURIComponent(
@@ -95,6 +127,10 @@ require( '../../../packages/blocks/compare-column/index.tsx' );
 require( '../../../packages/blocks/chart/index.tsx' );
 require( '../../../packages/blocks/post-cards/index.tsx' );
 require( '../../../packages/blocks/table/index.tsx' );
+require( '../../../packages/blocks/scene/index.tsx' );
+require( '../../../packages/blocks/container/index.tsx' );
+require( '../../../packages/blocks/steps/index.tsx' );
+require( '../../../packages/blocks/step/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {
@@ -234,6 +270,8 @@ function Editor( { initial }: { initial: any[] } ) {
 	select,
 	dispatch,
 	createBlock,
+	fromTemplate: createBlocksFromInnerBlocksTemplate,
+	variations: getBlockVariations,
 	parse,
 	serialize,
 	requests,

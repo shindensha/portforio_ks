@@ -99,6 +99,13 @@ store( 'neco/steps', {
 			}
 			const c = getContext< Context >();
 			c.total = list.length;
+			// Hidden steps do not take part in CSS counters, so the shown step would always
+			// read "1": each title carries its own number instead.
+			list.forEach( ( step, index ) => {
+				step
+					.querySelector< HTMLElement >( '.neco-step__title' )
+					?.setAttribute( 'data-neco-step', String( index + 1 ) );
+			} );
 			c.titles = list.map( ( step, index ) => ( {
 				index,
 				title:

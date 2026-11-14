@@ -21,6 +21,12 @@
 	vertical-align: 0.1em;
 }
 
+/* One step at a time: the number comes from the step itself (view.ts), since a hidden step
+   is not counted. */
+.wp-block-neco-steps.has-numbers .neco-step__title[data-neco-step]::before {
+	content: attr(data-neco-step);
+}
+
 .wp-block-neco-step + .wp-block-neco-step {
 	margin-top: var(--wp--preset--spacing--l, 2rem);
 }

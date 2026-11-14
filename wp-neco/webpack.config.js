@@ -35,6 +35,7 @@ const scriptEntries = {
 	'translate-bulk': path.resolve( __dirname, 'packages/translate/src/bulk.tsx' ),
 	'assist-editor': path.resolve( __dirname, 'packages/assist/src/index.tsx' ),
 	'design-studio': path.resolve( __dirname, 'packages/design-studio/src/index.tsx' ),
+	'scene-studio': path.resolve( __dirname, 'packages/scene-studio/src/index.tsx' ),
 };
 const moduleEntries = {
 	'motion-runtime': path.resolve( __dirname, 'packages/motion/src/runtime.ts' ),

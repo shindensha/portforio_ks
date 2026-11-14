@@ -57,7 +57,11 @@ module.exports = {
 	...scriptConfig,
 	mode: 'development',
 	devtool: false,
-	entry: { harness: path.resolve( __dirname, 'src/index.tsx' ) },
+	entry: {
+		harness: path.resolve( __dirname, 'src/index.tsx' ),
+		studio: path.resolve( __dirname, 'src/studio.tsx' ),
+		'front-steps': path.resolve( __dirname, 'src/front-steps.ts' ),
+	},
 	output: { path: path.resolve( __dirname, 'dist' ), filename: '[name].js' },
 	plugins: scriptConfig.plugins.filter(
 		( plugin ) =>

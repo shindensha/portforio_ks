@@ -1,0 +1,46 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/scene",
+	"version": "0.1.0",
+	"title": "WP-NECO シーン（シーンスタジオ）",
+	"category": "neco-hero",
+	"icon": "format-video",
+	"description": "シーンスタジオで作ったスクロール演出を表示します。文字・画像・ボタンを自由な位置に置き、スクロールに合わせて登場・退出させ、背景を切り替えます。",
+	"keywords": [
+		"scene",
+		"scroll",
+		"parallax",
+		"シーン",
+		"スクロール",
+		"パララックス",
+		"スタジオ"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"sceneId": {
+			"type": "number",
+			"default": 0
+		},
+		"simplifyMobile": {
+			"type": "boolean",
+			"default": false
+		},
+		"showProgress": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

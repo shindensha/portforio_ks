@@ -153,6 +153,7 @@ final class Module extends BaseModule {
 	 */
 	public function boot(): void {
 		add_action( 'init', array( ScenePatterns::class, 'register' ), 20 );
+		SceneStudio::hooks();
 		Interactive::hooks();
 		add_action(
 			'rest_api_init',
@@ -205,7 +206,7 @@ final class Module extends BaseModule {
 		),
 		'neco-hero'        => array(
 			'title'  => 'WP-NECO：ヒーロー・演出',
-			'blocks' => array( 'hero', 'hero-slide', 'scroll-scene', 'marquee', 'frames' ),
+			'blocks' => array( 'hero', 'hero-slide', 'scene', 'scroll-scene', 'marquee', 'frames' ),
 		),
 		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
