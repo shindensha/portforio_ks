@@ -14,6 +14,7 @@ import {
 } from '@wordpress/block-editor';
 import {
 	Button,
+	Notice,
 	PanelBody,
 	RangeControl,
 	TextControl,
@@ -163,6 +164,19 @@ function Edit( { attributes: a, setAttributes, clientId }: any ) {
 			</BlockControls>
 			<InspectorControls>
 				<PanelBody title={ __( 'スライダー', 'wp-neco' ) }>
+					<Notice status="info" isDismissible={ false }>
+						{ __(
+							'画像や文字を自由に置いたスライド、切り替え方（10種類）、高さの指定は、シーンスタジオで作る「WP-NECO スライダー（シーンスタジオ）」ブロックが向いています。',
+							'wp-neco'
+						) }{ ' ' }
+						<a
+							href="admin.php?page=wp-neco-scenes"
+							target="_blank"
+							rel="noreferrer"
+						>
+							{ __( 'シーンスタジオを開く', 'wp-neco' ) }
+						</a>
+					</Notice>
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

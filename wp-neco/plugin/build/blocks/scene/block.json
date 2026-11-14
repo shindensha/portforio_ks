@@ -6,7 +6,7 @@
 	"title": "WP-NECO シーン（シーンスタジオ）",
 	"category": "neco-hero",
 	"icon": "format-video",
-	"description": "シーンスタジオで作ったスクロール演出を表示します。文字・画像・ボタンを自由な位置に置き、スクロールに合わせて登場・退出させ、背景を切り替えます。",
+	"description": "シーンスタジオで作ったスクロール演出（シーン）またはスライダーを表示します。文字・画像・ボタンを自由な位置に置き、スクロールや時間に合わせて登場させ、背景を切り替えます。",
 	"keywords": [
 		"scene",
 		"scroll",
@@ -29,12 +29,36 @@
 		"showProgress": {
 			"type": "boolean",
 			"default": false
+		},
+		"height": {
+			"type": "string",
+			"default": ""
+		},
+		"heightMobile": {
+			"type": "string",
+			"default": ""
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"listKind": {
+			"type": "string",
+			"enum": [
+				"",
+				"scroll",
+				"slider"
+			],
+			"default": ""
 		}
 	},
 	"supports": {
 		"anchor": true,
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true
 		}

@@ -16,6 +16,8 @@ import {
 
 export interface StageProps {
 	scene: Scene;
+	/** Proportion of the stage (CSS aspect-ratio), e.g. a slider's height on a screen. */
+	aspect?: string;
 	/** Scroll position, 0…100. */
 	p: number;
 	device: Device;
@@ -101,6 +103,7 @@ export function LayerBody( { layer }: { layer: Layer } ) {
 export function Stage( props: StageProps ) {
 	const {
 		scene,
+		aspect,
 		p,
 		device,
 		selected,
@@ -181,6 +184,7 @@ export function Stage( props: StageProps ) {
 			<div
 				ref={ stage }
 				className="neco-ss__stage"
+				style={ aspect ? { aspectRatio: aspect } : undefined }
 				onPointerDown={ ( event ) => {
 					if ( event.target === event.currentTarget ) {
 						onSelect?.( null );
@@ -271,6 +275,8 @@ export function Stage( props: StageProps ) {
 									clipPath: state.clipPath || undefined,
 									letterSpacing:
 										state.letterSpacing || undefined,
+									transformOrigin:
+										state.transformOrigin || undefined,
 								} }
 								onPointerDown={ ( event ) =>
 									start( event, layer, 'move' )

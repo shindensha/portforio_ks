@@ -27,6 +27,7 @@ export function layerLabel( layer: Layer ): string {
 
 interface Props {
 	scene: Scene;
+	title?: string;
 	p: number;
 	selected: string | null;
 	onSeek: ( p: number ) => void;

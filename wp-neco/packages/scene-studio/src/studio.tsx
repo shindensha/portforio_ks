@@ -9,7 +9,11 @@ import { Button, Notice, Spinner, TextControl } from '@wordpress/components';
 import {
 	newId,
 	newLayer,
+	newSlide,
+	newSlider,
 	normalize,
+	previewAspect,
+	slideView,
 	type Device,
 	type Layer,
 	type LayerType,
@@ -17,7 +21,7 @@ import {
 } from './model';
 import { Stage } from './stage';
 import { Timeline, layerLabel } from './timeline';
-import { LayerPanel, ScenePanel } from './panels';
+import { LayerPanel, ScenePanel, SliderPanel } from './panels';
 
 const ADD: Array< [ LayerType, string ] > = [
 	[ 'heading', '見出し' ],
@@ -45,11 +49,33 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 	const [ selected, setSelected ] = useState< string | null >( null );
 	const [ device, setDevice ] = useState< Device >( 'pc' );
 	const [ p, setP ] = useState( 50 );
+	const [ slide, setSlide ] = useState( 0 );
+	const slideRef = useRef( 0 );
+	slideRef.current = slide;
 	const [ playing, setPlaying ] = useState( false );
 	const undo = useRef< Scene[] >( [] );
 	const redo = useRef< Scene[] >( [] );
 	const sceneRef = useRef< Scene | null >( null );
 	sceneRef.current = scene;
+
+	/**
+	 * Layers being edited: the scene's, or the current slide's in a slider.
+	 * @param sc
+	 */
+	const layersOf = ( sc: Scene | null ): Layer[] =>
+		! sc
+			? []
+			: ( sc.kind === 'slider'
+					? sc.slides?.[ slideRef.current ]?.layers
+					: sc.layers ) || [];
+	const withLayers = ( sc: Scene, layers: Layer[] ): Partial< Scene > =>
+		sc.kind === 'slider'
+			? {
+					slides: ( sc.slides || [] ).map( ( sl, i ) =>
+						i === slideRef.current ? { ...sl, layers } : sl
+					),
+			  }
+			: { layers };
 
 	useEffect( () => {
 		apiFetch( { path: `/wp-neco/v1/scenes/${ id }` } )
@@ -95,11 +121,12 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 				return;
 			}
 			change(
-				{
-					layers: current.layers.map( ( l ) =>
+				withLayers(
+					current,
+					layersOf( current ).map( ( l ) =>
 						l.id === layerId ? { ...l, ...patch } : l
-					),
-				},
+					)
+				),
 				record
 			);
 		},
@@ -146,50 +173,55 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 			return;
 		}
 		const layer = newLayer( type, { at: Math.round( Math.min( p, 85 ) ) } );
-		change( { layers: [ ...scene.layers, layer ] } );
+		change( withLayers( scene, [ ...layersOf( scene ), layer ] ) );
 		setSelected( layer.id );
 	};
 	const remove = ( layerId: string ) => {
 		if ( ! scene ) {
 			return;
 		}
-		change( { layers: scene.layers.filter( ( l ) => l.id !== layerId ) } );
+		change(
+			withLayers(
+				scene,
+				layersOf( scene ).filter( ( l ) => l.id !== layerId )
+			)
+		);
 		setSelected( null );
 	};
 	const duplicate = ( layerId: string ) => {
 		if ( ! scene ) {
 			return;
 		}
-		const index = scene.layers.findIndex( ( l ) => l.id === layerId );
+		const index = layersOf( scene ).findIndex( ( l ) => l.id === layerId );
 		if ( index < 0 ) {
 			return;
 		}
-		const src = scene.layers[ index ];
+		const src = layersOf( scene )[ index ];
 		const copy: Layer = {
 			...JSON.parse( JSON.stringify( src ) ),
 			id: newId(),
 			pc: { ...src.pc, x: src.pc.x + 2, y: src.pc.y + 2 },
 		};
-		const layers = [ ...scene.layers ];
+		const layers = [ ...layersOf( scene ) ];
 		layers.splice( index + 1, 0, copy );
-		change( { layers } );
+		change( withLayers( scene, layers ) );
 		setSelected( copy.id );
 	};
 	const reorder = ( layerId: string, dir: -1 | 1 ) => {
 		if ( ! scene ) {
 			return;
 		}
-		const layers = [ ...scene.layers ];
+		const layers = [ ...layersOf( scene ) ];
 		const i = layers.findIndex( ( l ) => l.id === layerId );
 		const j = i + dir;
 		if ( i < 0 || j < 0 || j >= layers.length ) {
 			return;
 		}
 		[ layers[ i ], layers[ j ] ] = [ layers[ j ], layers[ i ] ];
-		change( { layers } );
+		change( withLayers( scene, layers ) );
 	};
 	const nudge = ( layerId: string, dx: number, dy: number ) => {
-		const layer = sceneRef.current?.layers.find(
+		const layer = layersOf( sceneRef.current ).find(
 			( l ) => l.id === layerId
 		);
 		if ( ! layer ) {
@@ -316,7 +348,23 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 	if ( ! scene ) {
 		return <Spinner />;
 	}
-	const layer = scene.layers.find( ( l ) => l.id === selected ) || null;
+	const isSlider = scene.kind === 'slider';
+	const view = isSlider ? slideView( scene, slide ) : scene;
+	const layer = view.layers.find( ( l ) => l.id === selected ) || null;
+	const aspect = isSlider
+		? previewAspect(
+				( device === 'sp' && scene.slider?.heightMobile ) ||
+					scene.slider?.height ||
+					'70vh',
+				device
+		  )
+		: undefined;
+	const slides = scene.slides || [];
+	const setSlides = ( next: typeof slides, index = slide ) => {
+		change( { slides: next } );
+		setSlide( Math.max( 0, Math.min( next.length - 1, index ) ) );
+		setSelected( null );
+	};
 
 	return (
 		<div className="neco-studio">
@@ -413,7 +461,7 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 						) ) }
 					</div>
 					<ol className="neco-studio__list">
-						{ [ ...scene.layers ].reverse().map( ( l ) => (
+						{ [ ...view.layers ].reverse().map( ( l ) => (
 							<li
 								key={ l.id }
 								className={
@@ -444,17 +492,76 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 					</ol>
 					<p className="neco-studio-help">
 						{ __(
-							'上にあるものほど手前に表示されます。舞台の何もない所をクリックすると、シーン全体（背景・長さ）の設定になります。',
+							'上にあるものほど手前に表示されます。舞台の何もない所をクリックすると、全体の設定（シーンは背景・長さ、スライダーは切り替え方・高さ・このスライドの背景）になります。',
 							'wp-neco'
 						) }
 					</p>
 				</aside>
 				<main className="neco-studio__main">
+					{ isSlider && (
+						<SlideStrip
+							count={ slides.length }
+							current={ slide }
+							onPick={ ( i ) => {
+								setSlide( i );
+								setSelected( null );
+							} }
+							onAdd={ () =>
+								setSlides(
+									[
+										...slides.slice( 0, slide + 1 ),
+										newSlide( slides.length + 1 ),
+										...slides.slice( slide + 1 ),
+									],
+									slide + 1
+								)
+							}
+							onDuplicate={ () => {
+								const copy = JSON.parse(
+									JSON.stringify( slides[ slide ] )
+								);
+								copy.id = newId();
+								copy.layers = copy.layers.map(
+									( l: Layer ) => ( {
+										...l,
+										id: newId(),
+									} )
+								);
+								setSlides(
+									[
+										...slides.slice( 0, slide + 1 ),
+										copy,
+										...slides.slice( slide + 1 ),
+									],
+									slide + 1
+								);
+							} }
+							onMove={ ( dir ) => {
+								const j = slide + dir;
+								if ( j < 0 || j >= slides.length ) {
+									return;
+								}
+								const next = [ ...slides ];
+								[ next[ j ], next[ slide ] ] = [
+									next[ slide ],
+									next[ j ],
+								];
+								setSlides( next, j );
+							} }
+							onRemove={ () =>
+								setSlides(
+									slides.filter( ( _, i ) => i !== slide ),
+									slide - 1
+								)
+							}
+						/>
+					) }
 					<div
 						className={ `neco-studio__stage is-device-${ device }` }
 					>
 						<Stage
-							scene={ scene }
+							scene={ view }
+							aspect={ aspect }
 							p={ p }
 							device={ device }
 							selected={ selected }
@@ -462,9 +569,9 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 							onSelect={ setSelected }
 							onDragStart={ remember }
 							onMove={ ( layerId, box ) => {
-								const target = sceneRef.current?.layers.find(
-									( l ) => l.id === layerId
-								);
+								const target = layersOf(
+									sceneRef.current
+								).find( ( l ) => l.id === layerId );
 								if ( ! target ) {
 									return;
 								}
@@ -515,7 +622,15 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 						</span>
 					</div>
 					<Timeline
-						scene={ scene }
+						scene={ view }
+						title={
+							isSlider
+								? __(
+										'タイムライン（スライドの表示時間）',
+										'wp-neco'
+								  )
+								: undefined
+						}
 						p={ p }
 						selected={ selected }
 						onSeek={ ( value ) => {
@@ -541,7 +656,7 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 					/>
 				</main>
 				<aside className="neco-studio__side">
-					{ layer ? (
+					{ layer && (
 						<LayerPanel
 							key={ layer.id }
 							layer={ layer }
@@ -553,7 +668,16 @@ export function Studio( { id, listUrl }: { id: number; listUrl?: string } ) {
 							onRemove={ () => remove( layer.id ) }
 							onDuplicate={ () => duplicate( layer.id ) }
 						/>
-					) : (
+					) }
+					{ ! layer && isSlider && (
+						<SliderPanel
+							scene={ scene }
+							slide={ slide }
+							p={ p }
+							onChange={ change }
+						/>
+					) }
+					{ ! layer && ! isSlider && (
 						<ScenePanel
 							scene={ scene }
 							p={ p }
@@ -576,11 +700,16 @@ export function SceneList( { editUrl }: { editUrl: string } ) {
 	useEffect( () => {
 		load();
 	}, [] );
-	const create = async () => {
+	const create = async ( slider = false ) => {
 		const res: any = await apiFetch( {
 			path: '/wp-neco/v1/scenes',
 			method: 'POST',
-			data: { title: __( '新しいシーン', 'wp-neco' ) },
+			data: slider
+				? {
+						title: __( '新しいスライダー', 'wp-neco' ),
+						data: newSlider(),
+				  }
+				: { title: __( '新しいシーン', 'wp-neco' ) },
 		} );
 		window.location.href = editUrl + res.id;
 	};
@@ -589,13 +718,18 @@ export function SceneList( { editUrl }: { editUrl: string } ) {
 			<h1>{ __( 'シーンスタジオ', 'wp-neco' ) }</h1>
 			<p>
 				{ __(
-					'スクロールに合わせて文字や画像が登場し、背景が切り替わる場面（シーン）を作ります。作ったシーンは、ブロックの「WP-NECO シーン（シーンスタジオ）」でページに置きます。',
+					'スクロールに合わせて文字や画像が登場し、背景が切り替わる場面（シーン）と、時間で切り替わるスライダーを作ります。作ったものは、ブロック「WP-NECO シーン（シーンスタジオ）」または「WP-NECO スライダー（シーンスタジオ）」でページに置きます。',
 					'wp-neco'
 				) }
 			</p>
-			<Button variant="primary" onClick={ create }>
-				{ __( '新しいシーンを作る', 'wp-neco' ) }
-			</Button>
+			<div className="neco-studio-row">
+				<Button variant="primary" onClick={ () => create() }>
+					{ __( '新しいシーン（スクロール演出）を作る', 'wp-neco' ) }
+				</Button>
+				<Button variant="primary" onClick={ () => create( true ) }>
+					{ __( '新しいスライダーを作る', 'wp-neco' ) }
+				</Button>
+			</div>
 			{ error && <Notice status="error">{ error }</Notice> }
 			{ ! items && ! error && <Spinner /> }
 			{ items && (
@@ -603,6 +737,7 @@ export function SceneList( { editUrl }: { editUrl: string } ) {
 					<thead>
 						<tr>
 							<th>{ __( '名前', 'wp-neco' ) }</th>
+							<th>{ __( '種類', 'wp-neco' ) }</th>
 							<th>{ __( '更新日時', 'wp-neco' ) }</th>
 							<th />
 						</tr>
@@ -610,7 +745,7 @@ export function SceneList( { editUrl }: { editUrl: string } ) {
 					<tbody>
 						{ items.length === 0 && (
 							<tr>
-								<td colSpan={ 3 }>
+								<td colSpan={ 4 }>
 									{ __(
 										'まだシーンがありません。',
 										'wp-neco'
@@ -660,6 +795,75 @@ export function SceneList( { editUrl }: { editUrl: string } ) {
 					</tbody>
 				</table>
 			) }
+		</div>
+	);
+}
+
+function SlideStrip( {
+	count,
+	current,
+	onPick,
+	onAdd,
+	onDuplicate,
+	onMove,
+	onRemove,
+}: {
+	count: number;
+	current: number;
+	onPick: ( i: number ) => void;
+	onAdd: () => void;
+	onDuplicate: () => void;
+	onMove: ( dir: -1 | 1 ) => void;
+	onRemove: () => void;
+} ) {
+	return (
+		<div
+			className="neco-studio__slides"
+			role="group"
+			aria-label={ __( 'スライド', 'wp-neco' ) }
+		>
+			{ Array.from( { length: count }, ( _, i ) => (
+				<Button
+					key={ i }
+					variant={ i === current ? 'primary' : 'secondary' }
+					aria-pressed={ i === current }
+					onClick={ () => onPick( i ) }
+				>
+					{ sprintf(
+						/* translators: %d: slide number */
+						__( 'スライド %d', 'wp-neco' ),
+						i + 1
+					) }
+				</Button>
+			) ) }
+			<Button variant="secondary" icon="plus" onClick={ onAdd }>
+				{ __( 'スライドを追加', 'wp-neco' ) }
+			</Button>
+			<Button variant="tertiary" onClick={ onDuplicate }>
+				{ __( 'このスライドを複製', 'wp-neco' ) }
+			</Button>
+			<Button
+				variant="tertiary"
+				disabled={ current === 0 }
+				onClick={ () => onMove( -1 ) }
+			>
+				{ __( '← 前へ移動', 'wp-neco' ) }
+			</Button>
+			<Button
+				variant="tertiary"
+				disabled={ current >= count - 1 }
+				onClick={ () => onMove( 1 ) }
+			>
+				{ __( '後ろへ移動 →', 'wp-neco' ) }
+			</Button>
+			<Button
+				variant="tertiary"
+				isDestructive
+				disabled={ count <= 1 }
+				onClick={ onRemove }
+			>
+				{ __( 'このスライドを削除', 'wp-neco' ) }
+			</Button>
 		</div>
 	);
 }

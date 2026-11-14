@@ -35,6 +35,24 @@ store( 'neco/gallery', {
 			const { index } = getContext< { index: number } >();
 			openLightbox( items, index, ref as HTMLElement );
 		},
+		/** 横スライド: scroll by most of the visible width. */
+		scroll() {
+			const button = getElement().ref as HTMLElement | null;
+			const list = button
+				?.closest( '.wp-block-neco-gallery' )
+				?.querySelector< HTMLElement >( '.neco-gallery__list' );
+			const dir = button?.classList.contains( 'neco-gallery__prev' )
+				? -1
+				: 1;
+			list?.scrollBy( {
+				left: dir * list.clientWidth * 0.8,
+				behavior: window.matchMedia(
+					'(prefers-reduced-motion: reduce)'
+				).matches
+					? 'auto'
+					: 'smooth',
+			} );
+		},
 	},
 	callbacks: {
 		init() {

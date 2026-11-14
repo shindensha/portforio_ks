@@ -43,6 +43,28 @@ const fixture = {
 		],
 	},
 };
+// ?kind=slider opens a slider instead of a scroll scene.
+if ( window.location.search.includes( 'kind=slider' ) ) {
+	const heading = ( id: string, text: string, x: number ) => ( {
+		id,
+		type: 'heading',
+		text,
+		level: 2,
+		pc: { x, y: 30, w: 40, size: 48 },
+		in: { effect: 'fade-up', at: 0, dur: 15 },
+		out: null,
+		color: '#ffffff',
+	} );
+	( fixture as any ).title = 'テストのスライダー';
+	( fixture as any ).data = {
+		kind: 'slider',
+		slider: { transition: 'fade', speed: 800, interval: 6000, autoplay: true, loop: true, arrows: true, dots: true, height: '60vh', heightMobile: '' },
+		slides: [
+			{ id: 's1', bg: { start: 0, kind: 'image', url: IMG( '#d33' ) }, layers: [ heading( 'a', '一枚目', 10 ) ] },
+			{ id: 's2', bg: { start: 0, kind: 'color', color: '#3a3' }, layers: [ heading( 'b', '二枚目', 50 ) ] },
+		],
+	};
+}
 const requests: any[] = [];
 ( window as any ).studioRequests = requests;
 ( window as any ).studioImage = IMG;

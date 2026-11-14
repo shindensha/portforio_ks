@@ -4,7 +4,7 @@
  * studio, opened from here.
  */
 import { __ } from '@wordpress/i18n';
-import { registerBlockType } from '@wordpress/blocks';
+import { registerBlockType, registerBlockVariation } from '@wordpress/blocks';
 import {
 	BlockControls,
 	InspectorControls,
@@ -23,10 +23,35 @@ import {
 } from '@wordpress/components';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { normalize, type Scene } from '../../scene-studio/src/model';
+import {
+	newSlider,
+	normalize,
+	previewAspect,
+	slideView,
+	type Scene,
+} from '../../scene-studio/src/model';
 import { Stage } from '../../scene-studio/src/stage';
 import metadata from './block.json';
 import './style.css';
+
+const HEIGHT_OPTIONS = [
+	{ value: '', label: 'スタジオの設定' },
+	...[
+		'100svh',
+		'90svh',
+		'80svh',
+		'70svh',
+		'60svh',
+		'50svh',
+		'480px',
+		'360px',
+	].map( ( h ) => ( {
+		value: h,
+		label: h.endsWith( 'svh' )
+			? `画面の高さの ${ h.replace( 'svh', '%' ) }`
+			: h,
+	} ) ),
+];
 
 const studioUrl = ( id?: number ) =>
 	`admin.php?page=wp-neco-scenes${ id ? `&scene=${ id }` : '' }`;
@@ -35,7 +60,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 	const [ list, setList ] = useState< Array< {
 		id: number;
 		title: string;
+		kind?: string;
 	} > | null >( null );
+	const [ slide, setSlide ] = useState( 0 );
 	const [ scene, setScene ] = useState< Scene | null >( null );
 	const [ missing, setMissing ] = useState( false );
 	const [ p, setP ] = useState( 50 );
@@ -74,27 +101,49 @@ function Edit( { attributes: a, setAttributes }: any ) {
 		return () => window.removeEventListener( 'focus', onFocus );
 	}, [ loadScene, loadList ] );
 
+	const wantsSlider = a.listKind === 'slider' || scene?.kind === 'slider';
 	const create = async () => {
 		const res: any = await apiFetch( {
 			path: '/wp-neco/v1/scenes',
 			method: 'POST',
-			data: { title: __( '新しいシーン', 'wp-neco' ) },
+			data:
+				a.listKind === 'slider'
+					? {
+							title: __( '新しいスライダー', 'wp-neco' ),
+							data: newSlider(),
+					  }
+					: { title: __( '新しいシーン', 'wp-neco' ) },
 		} );
 		setAttributes( { sceneId: res.id } );
 		window.open( studioUrl( res.id ), '_blank' );
 	};
 	const options = [
 		{ value: '0', label: __( '（シーンを選ぶ）', 'wp-neco' ) },
-		...( list || [] ).map( ( item ) => ( {
-			value: String( item.id ),
-			label: item.title,
-		} ) ),
+		...( list || [] )
+			.filter(
+				( item ) =>
+					! a.listKind ||
+					( item.kind || 'scroll' ) === a.listKind ||
+					item.id === a.sceneId
+			)
+			.map( ( item ) => ( {
+				value: String( item.id ),
+				label: `${ item.title }（${
+					item.kind === 'slider'
+						? __( 'スライダー', 'wp-neco' )
+						: __( 'シーン', 'wp-neco' )
+				}）`,
+			} ) ),
 	];
 	const picker = (
 		<SelectControl
 			__nextHasNoMarginBottom
 			__next40pxDefaultSize
-			label={ __( '表示するシーン', 'wp-neco' ) }
+			label={
+				a.listKind === 'slider'
+					? __( '表示するスライダー', 'wp-neco' )
+					: __( '表示するシーン', 'wp-neco' )
+			}
 			value={ String( a.sceneId || 0 ) }
 			options={ options }
 			onChange={ ( v: string ) =>
@@ -138,10 +187,66 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							{ __( '新しいシーンを作る', 'wp-neco' ) }
 						</Button>
 					</div>
+					{ scene?.kind === 'slider' && (
+						<>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __(
+									'エディターで見せるスライド',
+									'wp-neco'
+								) }
+								value={ String( slide ) }
+								options={ ( scene.slides || [] ).map(
+									( _, i ) => ( {
+										value: String( i ),
+										label: `${ i + 1 }`,
+									} )
+								) }
+								onChange={ ( v: string ) =>
+									setSlide( Number( v ) )
+								}
+							/>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '高さ（PC）', 'wp-neco' ) }
+								help={ __(
+									'「スタジオの設定」はシーンスタジオで決めた高さです。',
+									'wp-neco'
+								) }
+								value={ a.height }
+								options={ HEIGHT_OPTIONS }
+								onChange={ ( height: string ) =>
+									setAttributes( { height } )
+								}
+							/>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '高さ（スマホ）', 'wp-neco' ) }
+								value={ a.heightMobile }
+								options={ HEIGHT_OPTIONS }
+								onChange={ ( heightMobile: string ) =>
+									setAttributes( { heightMobile } )
+								}
+							/>
+							<p className="components-base-control__help">
+								{ __(
+									'幅は、ブロックツールバーの「配置」で「全幅」（画面の端まで）・「幅広」・標準から選びます。',
+									'wp-neco'
+								) }
+							</p>
+						</>
+					) }
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
-						label={ __( 'エディターで見せる位置（%）', 'wp-neco' ) }
+						label={
+							scene?.kind === 'slider'
+								? __( 'エディターで見せる時点（%）', 'wp-neco' )
+								: __( 'エディターで見せる位置（%）', 'wp-neco' )
+						}
 						help={ __(
 							'公開ページではスクロールに合わせて動きます。',
 							'wp-neco'
@@ -184,9 +289,29 @@ function Edit( { attributes: a, setAttributes }: any ) {
 				</PanelBody>
 			</InspectorControls>
 			<div { ...blockProps }>
-				{ scene ? (
+				{ scene && scene.kind === 'slider' && (
+					<Stage
+						scene={ slideView(
+							scene,
+							Math.min( slide, ( scene.slides?.length || 1 ) - 1 )
+						) }
+						aspect={ previewAspect(
+							( device === 'sp' &&
+								( a.heightMobile ||
+									scene.slider?.heightMobile ) ) ||
+								a.height ||
+								scene.slider?.height ||
+								'70vh',
+							device
+						) }
+						p={ p }
+						device={ device }
+					/>
+				) }
+				{ scene && scene.kind !== 'slider' && (
 					<Stage scene={ scene } p={ p } device={ device } />
-				) : (
+				) }
+				{ ! scene && (
 					<Placeholder
 						icon="format-video"
 						label={ __(
@@ -208,7 +333,9 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						<div className="neco-scene-block__placeholder">
 							{ list ? picker : <Spinner /> }
 							<Button variant="primary" onClick={ create }>
-								{ __( '新しいシーンを作る', 'wp-neco' ) }
+								{ wantsSlider
+									? __( '新しいスライダーを作る', 'wp-neco' )
+									: __( '新しいシーンを作る', 'wp-neco' ) }
 							</Button>
 						</div>
 					</Placeholder>
@@ -219,3 +346,17 @@ function Edit( { attributes: a, setAttributes }: any ) {
 }
 
 registerBlockType( metadata as any, { edit: Edit, save: () => null } );
+
+registerBlockVariation( 'neco/scene', {
+	name: 'studio-slider',
+	title: __( 'WP-NECO スライダー（シーンスタジオ）', 'wp-neco' ),
+	description: __(
+		'シーンスタジオで作ったスライダーを表示します。スライドごとに背景・文字・画像・ボタンを自由に置き、10種類の切り替え方から選べます。',
+		'wp-neco'
+	),
+	icon: 'slides',
+	keywords: [ 'slider', 'スライダー', 'カルーセル', 'ヒーロー' ],
+	attributes: { listKind: 'slider', align: 'full' },
+	scope: [ 'inserter', 'transform' ],
+	isActive: ( attributes: any ) => attributes.listKind === 'slider',
+} );

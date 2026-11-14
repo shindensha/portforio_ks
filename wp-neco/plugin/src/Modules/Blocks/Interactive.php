@@ -112,8 +112,20 @@ final class Interactive {
 	 */
 	public static function gallery( string $html, array $block ): string {
 		unset( $block );
-		if ( false === strpos( $html, 'has-lightbox' ) ) {
+		$slider = false !== strpos( $html, 'is-layout-slider' );
+		if ( false === strpos( $html, 'has-lightbox' ) && ! $slider ) {
 			return $html;
+		}
+		if ( $slider ) {
+			// 横スライド: previous / next under the row.
+			$html = self::append(
+				$html,
+				sprintf(
+					'<div class="neco-gallery__nav" hidden data-wp-bind--hidden="!context.ready"><button type="button" class="neco-gallery__prev" aria-label="%1$s" data-wp-on--click="actions.scroll">‹</button><button type="button" class="neco-gallery__next" aria-label="%2$s" data-wp-on--click="actions.scroll">›</button></div>',
+					esc_attr__( '前の画像', 'wp-neco' ),
+					esc_attr__( '次の画像', 'wp-neco' )
+				)
+			);
 		}
 		$html  = self::wrap( $html, 'neco/gallery', array( 'ready' => false ), array( 'data-wp-init' => 'callbacks.init' ) );
 		$tags  = new WP_HTML_Tag_Processor( $html );

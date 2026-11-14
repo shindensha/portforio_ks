@@ -75,6 +75,10 @@ const browser = await chromium.launch( { executablePath: '/opt/pw-browsers/chrom
 	check( 'full-width slider inside a section: full screen width too', r.left === 0 && r.width === 1366 && r.img === 1366, JSON.stringify( r ) );
 	r = await measure( `<main class="is-layout-constrained has-global-padding"><section class="wp-block-neco-section alignfull"><div class="neco-section__inner">${ slider( 'alignwide' ) }</div></section></main>` );
 	check( 'wide slider inside a section: wide width, centred', r.width === 1200 && r.left === 83, JSON.stringify( r ) );
+	await page.setViewportSize( { width: 1980, height: 900 } );
+	r = await measure( `<style>:root{--wp--style--global--content-size:85vw}</style><main class="is-layout-constrained has-global-padding"><section class="wp-block-neco-section"><div class="neco-section__inner">${ slider( 'alignfull' ) }</div></section></main>` );
+	check( '1980px, full-width slider in a section that is not full width: whole screen', r.left === 0 && r.width === 1980 && r.img === 1980, JSON.stringify( r ) );
+	await page.setViewportSize( { width: 1366, height: 800 } );
 	r = await measure( `<main class="is-layout-constrained has-global-padding">${ slider( 'alignfull', 'is-resized' ) }</main>` );
 	check( 'an image given its own width keeps it', r.img === 300, JSON.stringify( r ) );
 	await page.close();

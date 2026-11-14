@@ -169,14 +169,85 @@ final class BulkScreen {
 	/**
 	 * Screen.
 	 */
+	/**
+	 * Where the site stands (Polylang installed / active, languages) and the steps from
+	 * installing Polylang to a published multilingual site.
+	 */
+	public static function guide(): void {
+		$installed = file_exists( WP_PLUGIN_DIR . '/polylang/polylang.php' ) || file_exists( WP_PLUGIN_DIR . '/polylang-pro/polylang.php' );
+		$active    = function_exists( 'pll_languages_list' );
+		$languages = $active ? (array) pll_languages_list( array( 'fields' => 'name' ) ) : array();
+		$ready     = $active && count( $languages ) >= 2;
+		$state     = static function ( bool $done, string $text ): string {
+			return sprintf(
+				'<li class="%1$s"><span class="dashicons %2$s" aria-hidden="true"></span> %3$s <strong>%4$s</strong></li>',
+				$done ? 'is-done' : 'is-todo',
+				$done ? 'dashicons-yes-alt' : 'dashicons-marker',
+				esc_html( $text ),
+				$done ? esc_html__( '（完了）', 'wp-neco' ) : esc_html__( '（まだ）', 'wp-neco' )
+			);
+		};
+		echo '<style>.neco-tr-guide{max-width:880px;margin:16px 0;padding:16px 20px;border:1px solid #c3c4c7;border-radius:4px;background:#fff}.neco-tr-guide h2{margin-top:0}.neco-tr-guide ol>li{margin-bottom:14px}.neco-tr-status{list-style:none;margin:0 0 12px;padding:0}.neco-tr-status li{margin:4px 0}.neco-tr-status .is-done .dashicons{color:#008a20}.neco-tr-status .is-todo .dashicons{color:#996800}.neco-tr-guide details summary{cursor:pointer;font-weight:600;font-size:14px}</style>';
+		echo '<div class="neco-tr-guide">';
+		echo '<h2>' . esc_html__( '多言語サイトを作る手順', 'wp-neco' ) . '</h2>';
+		echo '<p>' . esc_html__( '翻訳は「Polylang（無料のプラグイン）で言語ごとのページを用意する」→「WP-NECO が翻訳の下書きを作る」→「確認して公開する」の流れです。いまの状態：', 'wp-neco' ) . '</p>';
+		echo '<ul class="neco-tr-status">';
+		echo $state( $installed, __( 'Polylang をインストール', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $state.
+		echo $state( $active, __( 'Polylang を有効化', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $state.
+		echo $state( count( $languages ) >= 2, $languages ? sprintf( /* translators: %s: language names */ __( '言語を2つ以上追加（いま：%s）', 'wp-neco' ), implode( '・', $languages ) ) : __( '言語を2つ以上追加', 'wp-neco' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in $state.
+		echo '</ul>';
+		printf( '<details%s><summary>%s</summary>', $ready ? '' : ' open', esc_html__( '手順を表示する', 'wp-neco' ) );
+		echo '<ol>';
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s %3$s</li>',
+			esc_html__( 'Polylang をインストールして有効化する', 'wp-neco' ),
+			esc_html__( '管理画面の「プラグイン → 新規プラグインを追加」で「Polylang」を検索し、作者が WP SYNTEX の「Polylang」の「今すぐインストール」→「有効化」を押します（無料版で使えます）。', 'wp-neco' ),
+			$installed ? '' : '<a class="button button-primary" href="' . esc_url( admin_url( 'plugin-install.php?s=polylang&tab=search&type=term' ) ) . '">' . esc_html__( 'Polylang を探す', 'wp-neco' ) . '</a>'
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s %3$s</li>',
+			esc_html__( '言語を追加する', 'wp-neco' ),
+			esc_html__( '有効化すると Polylang の設定ウィザードが開きます（開かないときは「言語 → 言語」）。まず日本語を追加して「既定の言語」にし、次に英語など翻訳したい言語を追加します。「既存のコンテンツに既定の言語を割り当てる」は有効にしてください。', 'wp-neco' ),
+			$active ? '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=mlang' ) ) . '">' . esc_html__( '言語の設定を開く', 'wp-neco' ) . '</a>' : ''
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s</li>',
+			esc_html__( 'URL の形を決める（おすすめ）', 'wp-neco' ),
+			esc_html__( '「言語 → 設定 → URL の変更」で「ディレクトリ名で言語を区別」を選ぶと、英語のページは https://サイト/en/… のようになります。既定の言語（日本語）の URL はそのままにできます。', 'wp-neco' )
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s</li>',
+			esc_html__( '1ページずつ翻訳する', 'wp-neco' ),
+			esc_html__( '翻訳したい投稿・固定ページを編集画面で開き、右上の「翻訳（WP-NECO）」を開きます。翻訳先の言語の「翻訳の下書きを作成・更新」を押すと、その言語のページが下書きとして作られます（初回だけ、翻訳モデルの利用条件への同意とダウンロードがあります。翻訳はこのブラウザーの中で行い、文章を外部に送りません）。「翻訳を編集」で内容を確かめ、直してから公開します。', 'wp-neco' )
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s</li>',
+			esc_html__( 'まとめて翻訳する（任意）', 'wp-neco' ),
+			esc_html__( 'このページの下の「一括翻訳ジョブを作る」で、投稿タイプ・公開状態・翻訳先を選んで「ジョブを作成」を押します。終わるまでこのタブを開いたままにしてください。できた下書きは、投稿一覧の言語の列から開いて確認し、公開します。人名や商品名などの訳し方は「用語集」で決められます。', 'wp-neco' )
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s %3$s</li>',
+			esc_html__( 'サイトに言語の切り替えを付ける', 'wp-neco' ),
+			esc_html__( 'ヘッダーにブロック「言語切替」を置きます（「WP-NECO → ヘッダー・フッター」またはサイトエディターのヘッダー）。メニューを言語ごとに変えるときは、ヘッダー・フッターの「言語別ナビ」を使います。', 'wp-neco' ),
+			'<a class="button" href="' . esc_url( admin_url( 'site-editor.php' ) ) . '">' . esc_html__( 'サイトエディターを開く', 'wp-neco' ) . '</a>'
+		);
+		printf(
+			'<li><strong>%1$s</strong><br>%2$s</li>',
+			esc_html__( '公開ページで確かめる', 'wp-neco' ),
+			esc_html__( '公開ページで言語切替を押し、翻訳したページに移動できることを確かめます。まだ翻訳していないページは、切り替え先に表示されません（または既定の言語のページになります）。', 'wp-neco' )
+		);
+		echo '</ol></details></div>';
+	}
+
 	public function render(): void {
 		if ( ! current_user_can( 'neco_translate_bulk' ) ) {
 			return;
 		}
 		$settings = Module::settings();
 		echo '<div class="wrap"><h1>' . esc_html__( '翻訳', 'wp-neco' ) . '</h1>';
+		self::guide();
 		if ( ! function_exists( 'pll_languages_list' ) ) {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( '翻訳には Polylang（無料版）が必要です。Polylang を有効にして、言語を追加してください。', 'wp-neco' ) . '</p></div></div>';
+			echo '</div>';
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag.

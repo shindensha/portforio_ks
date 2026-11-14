@@ -14,38 +14,7 @@ function check( string $name, bool $ok, string $detail = '' ): void {
 		++$failures;
 	}
 }
-// Minimal stand-ins for the WordPress helpers used (same intent as core's).
-function __( $s ) {
-	return $s;
-}
-function esc_html__( $s ) {
-	return $s;
-}
-function sanitize_text_field( $s ) {
-	return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) );
-}
-function sanitize_textarea_field( $s ) {
-	return trim( strip_tags( (string) $s ) );
-}
-function esc_url_raw( $s ) {
-	$s = trim( (string) $s );
-	return preg_match( '#^(https?:)?//|^/|^data:image/#i', $s ) ? $s : '';
-}
-function esc_url( $s ) {
-	return htmlspecialchars( esc_url_raw( $s ), ENT_QUOTES );
-}
-function esc_attr( $s ) {
-	return htmlspecialchars( (string) $s, ENT_QUOTES );
-}
-function esc_html( $s ) {
-	return htmlspecialchars( (string) $s, ENT_QUOTES );
-}
-function absint( $s ) {
-	return abs( (int) $s );
-}
-function wp_json_encode( $v ) {
-	return json_encode( $v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-}
+require __DIR__ . '/wp-stubs.php';
 require __DIR__ . '/../../plugin/src/Modules/Blocks/SceneStudio.php';
 use WPNeco\Modules\Blocks\SceneStudio;
 

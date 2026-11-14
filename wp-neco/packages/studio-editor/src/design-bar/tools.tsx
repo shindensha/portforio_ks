@@ -27,7 +27,8 @@ import {
 import { notifyChange } from './notify';
 import { canOffset, saveOffset } from '../drag/offset';
 import { heightTarget, NO_MARGIN_TOP } from '../drag/supports';
-import { commit } from '../drag/handles';
+import { canvas, commit, measureTokens } from '../drag/handles';
+import { SpaceSlider } from '../drag/space-slider';
 import type {
 	EditDevice,
 	EditState,
@@ -359,7 +360,7 @@ function SpacingTool( ctx: ToolContext ) {
 					storedValue( ctx.attributes, spec, ctx.device )
 				);
 				const same = values.every( ( value ) => value === values[ 0 ] );
-				return (
+				const chips = (
 					<Chips
 						key={ row.label }
 						label={ row.label }
@@ -374,6 +375,22 @@ function SpacingTool( ctx: ToolContext ) {
 							)
 						}
 					/>
+				);
+				if ( row.keys[ 0 ] !== 'marginTop' ) {
+					return chips;
+				}
+				return (
+					<div key={ row.label } className="neco-bar-space">
+						{ chips }
+						<SpaceSlider
+							clientId={ ctx.clientId }
+							spec={ row.specs[ 0 ] }
+							device={ ctx.device }
+							value={ values[ 0 ] }
+							tokens={ measureTokens( canvas().doc, rawSizes ) }
+							label={ __( '細かく決める（px）', 'wp-neco' ) }
+						/>
+					</div>
 				);
 			} ) }
 			{ ctx.device !== 'base' && (

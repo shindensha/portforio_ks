@@ -52,7 +52,32 @@ apiFetch.setFetchHandler( async ( options: any ) => {
 		body?.attributes || ( getQueryArgs( path ) as any ).attributes || {};
 	requests.push( { path, data: { attributes } } );
 	if ( /\/wp-neco\/v1\/scenes\/?(\?|$)/.test( path ) ) {
-		return [ { id: 1, title: 'テストのシーン', modified: '' } ];
+		return [
+			{ id: 1, title: 'テストのシーン', kind: 'scroll', modified: '' },
+			{ id: 2, title: 'テストのスライダー', kind: 'slider', modified: '' },
+		];
+	}
+	if ( /\/wp-neco\/v1\/scenes\/2/.test( path ) ) {
+		const h = ( id: string, text: string, x: number ) => ( {
+			id,
+			type: 'heading',
+			text,
+			pc: { x, y: 30, w: 40, size: 40 },
+			in: null,
+			out: null,
+		} );
+		return {
+			id: 2,
+			title: 'テストのスライダー',
+			data: {
+				kind: 'slider',
+				slider: { height: '60vh', transition: 'fade' },
+				slides: [
+					{ id: 's1', bg: { kind: 'color', color: '#a33' }, layers: [ h( 'a', '一枚目', 10 ) ] },
+					{ id: 's2', bg: { kind: 'color', color: '#3a3' }, layers: [ h( 'b', '二枚目', 50 ) ] },
+				],
+			},
+		};
 	}
 	if ( /\/wp-neco\/v1\/scenes\/1/.test( path ) ) {
 		return {
@@ -128,6 +153,7 @@ require( '../../../packages/blocks/chart/index.tsx' );
 require( '../../../packages/blocks/post-cards/index.tsx' );
 require( '../../../packages/blocks/table/index.tsx' );
 require( '../../../packages/blocks/scene/index.tsx' );
+require( '../../../packages/blocks/gallery/index.tsx' );
 require( '../../../packages/blocks/container/index.tsx' );
 require( '../../../packages/blocks/steps/index.tsx' );
 require( '../../../packages/blocks/step/index.tsx' );
@@ -144,6 +170,8 @@ require( '../../../packages/studio-editor/src/editor.css' );
 const { startDragAdjust } = require( '../../../packages/studio-editor/src/drag/index.tsx' );
 startDragAdjust();
 const { BUILT_IN_TOOLS } = require( '../../../packages/studio-editor/src/design-bar/tools.tsx' );
+const { steadyRect } = require( '../../../packages/studio-editor/src/design-bar/steady-rect.ts' );
+( window as any ).steadyRect = steadyRect;
 const { ScrollSection } = require( '../../../packages/motion-editor/src/sections/scroll.tsx' );
 const { computeOutput } = require( '../../../packages/motion-editor/src/fx.ts' );
 // Same canvas preview of effects as the motion editor (classes / styles on the block).

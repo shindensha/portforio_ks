@@ -8,8 +8,10 @@
 	padding-block: var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem));
 	padding-inline: var(--wp--custom--block--section-pad-x, var(--wp--custom--layout--gutter, 24px));
 	overflow: hidden;
-	/* clip (not a scroll box), so "スティッキー" works for blocks inside. */
+	/* clip (not a scroll box), so "スティッキー" works for blocks inside. Sideways nothing is
+	   clipped, so a 全幅 block inside a narrower section still reaches the screen edges. */
 	overflow: clip;
+	overflow-x: visible;
 	isolation: isolate;
 	box-sizing: border-box;
 }

@@ -13,6 +13,19 @@ import {
 
 const reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
+/** Scrollbar width, so a full-width slider (100vw) stays inside the page. */
+function scrollbar(): void {
+	document.documentElement.style.setProperty(
+		'--neco-sbw',
+		`${ Math.max(
+			0,
+			window.innerWidth - document.documentElement.clientWidth
+		) }px`
+	);
+}
+scrollbar();
+window.addEventListener( 'resize', scrollbar );
+
 interface Context {
 	ready: boolean;
 	page: number;

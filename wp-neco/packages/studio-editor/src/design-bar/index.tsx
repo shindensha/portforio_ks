@@ -50,6 +50,7 @@ import {
 	type DesignTool,
 	type ToolContext,
 } from './tools';
+import { steadyRect } from './steady-rect';
 
 const STORAGE_KEY = 'neco-design-bar';
 const GAP = 14;
@@ -141,7 +142,7 @@ function usePosition( clientId: string ): Position | null {
 			};
 			const offsetX = frameEl ? frameRect.left : 0;
 			const offsetY = frameEl ? frameRect.top : 0;
-			const rect = element?.getBoundingClientRect();
+			const rect = element ? steadyRect( element ) : undefined;
 			let next: Position | null = null;
 			if ( rect ) {
 				const minTop = Math.max( 0, frameRect.top ) + 8;

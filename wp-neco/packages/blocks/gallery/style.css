@@ -59,7 +59,8 @@
 .wp-block-neco-gallery.is-layout-slider .neco-gallery__list {
 	display: grid;
 	grid-auto-flow: column;
-	grid-auto-columns: calc((100% - (var(--cols) - 1) * var(--neco-gallery-gap, 0.75rem)) / var(--cols));
+	/* A part of the next image shows, so it reads as something to scroll. */
+	grid-auto-columns: calc((100% - var(--cols) * var(--neco-gallery-gap, 0.75rem)) / (var(--cols) + 0.35));
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
@@ -73,6 +74,34 @@
 .wp-block-neco-gallery:not(.is-layout-masonry) .neco-gallery__figure img {
 	aspect-ratio: var(--neco-gallery-ratio, auto);
 	object-fit: cover;
+}
+
+/* 横スライド: previous / next (added at render time; scroll the list). */
+.wp-block-neco-gallery .neco-gallery__nav {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 0.6rem;
+}
+
+.wp-block-neco-gallery .neco-gallery__nav button {
+	display: inline-grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.wp-block-neco-gallery .neco-gallery__nav button:focus-visible {
+	outline: 3px solid var(--wp--preset--color--accent-1, #0f6b5c);
+	outline-offset: 2px;
 }
 
 /* Controls added for the Interactivity API stay hidden until the block is ready. */

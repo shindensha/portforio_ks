@@ -7,8 +7,8 @@ await page.evaluate( () => {
 	h.dispatch( 'core/block-editor' ).selectBlock( h.select( 'core/block-editor' ).getBlocks()[ 0 ].clientId );
 } );
 await page.waitForTimeout( 400 );
-check( 'placeholder offers the scenes and 「新しいシーンを作る」', ( await page.locator( '.neco-scene-block__placeholder select option' ).allTextContents() ).includes( 'テストのシーン' ) && ( await page.getByRole( 'button', { name: '新しいシーンを作る' } ).count() ) > 0 );
-await page.locator( '.neco-scene-block__placeholder select' ).selectOption( { label: 'テストのシーン' } );
+check( 'placeholder offers the scenes and 「新しいシーンを作る」', ( await page.locator( '.neco-scene-block__placeholder select option' ).allTextContents() ).includes( 'テストのシーン（シーン）' ) && ( await page.getByRole( 'button', { name: '新しいシーンを作る' } ).count() ) > 0 );
+await page.locator( '.neco-scene-block__placeholder select' ).selectOption( { label: 'テストのシーン（シーン）' } );
 await page.waitForTimeout( 400 );
 check( 'choosing stores the scene id', ( await blocks( page ) )[ 0 ].attributes.sceneId === 1 );
 const shown = () => page.evaluate( () => [ ...document.querySelectorAll( '.is-root-container .neco-ss__layer' ) ].map( ( l ) => l.textContent ) );
@@ -25,3 +25,32 @@ check( 'layers keep their position in the editor (x 55 %)', Math.abs( pos - 0.55
 check( 'toolbar has 「シーンスタジオで編集」', ( await page.getByRole( 'button', { name: 'シーンスタジオで編集' } ).count() ) > 0 );
 check( 'no editor errors', errors.length === 0, errors.join( ' | ' ) );
 await browser.close();
+
+// The slider variation: lists sliders only, shows a slide, block height and slide choice.
+{
+	const { browser, page, errors } = await open( [ [ 'neco/scene', { listKind: 'slider', align: 'full' } ] ] );
+	await page.evaluate( () => {
+		const h = window.harness;
+		h.dispatch( 'core/block-editor' ).selectBlock( h.select( 'core/block-editor' ).getBlocks()[ 0 ].clientId );
+	} );
+	await page.waitForTimeout( 400 );
+	const opts = await page.locator( '.neco-scene-block__placeholder select option' ).allTextContents();
+	check( 'slider block lists only sliders', opts.includes( 'テストのスライダー（スライダー）' ) && ! opts.some( ( o ) => o.includes( 'テストのシーン' ) ), JSON.stringify( opts ) );
+	check( 'placeholder offers 「新しいスライダーを作る」', ( await page.getByRole( 'button', { name: '新しいスライダーを作る' } ).count() ) > 0 );
+	await page.locator( '.neco-scene-block__placeholder select' ).selectOption( { label: 'テストのスライダー（スライダー）' } );
+	await page.waitForTimeout( 400 );
+	const shownText = () => page.evaluate( () => [ ...document.querySelectorAll( '.is-root-container .neco-ss__layer' ) ].map( ( l ) => l.textContent ).join() );
+	check( 'the first slide is drawn', ( await shownText() ) === '一枚目' );
+	await page.getByLabel( 'エディターで見せるスライド' ).selectOption( { value: '1' } );
+	await page.waitForTimeout( 200 );
+	check( 'choosing slide 2 draws it', ( await shownText() ) === '二枚目' );
+	const ratio = () => page.locator( '.is-root-container .neco-ss__stage' ).evaluate( ( e ) => e.getBoundingClientRect().width / e.getBoundingClientRect().height );
+	const r1 = await ratio();
+	await page.getByLabel( '高さ（PC）' ).selectOption( '360px' );
+	await page.waitForTimeout( 200 );
+	const r2 = await ratio();
+	check( 'block height overrides the studio height (60vh → 360px)', Math.abs( r1 - 1440 / 540 ) < 0.05 && Math.abs( r2 - 4 ) < 0.05, `${ r1 } → ${ r2 }` );
+	check( 'height saved on the block', ( await blocks( page ) )[ 0 ].attributes.height === '360px' );
+	check( 'no editor errors (slider block)', errors.length === 0, errors.join( ' | ' ) );
+	await browser.close();
+}

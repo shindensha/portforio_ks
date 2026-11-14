@@ -156,3 +156,12 @@
 	width: 100%;
 	height: auto;
 }
+
+/* 全幅: reach the screen edges even inside a narrower section or content column
+   (--neco-sbw: scrollbar width, set by view.ts). */
+:root .wp-block-neco-slider.alignfull {
+	width: auto;
+	max-width: none;
+	margin-right: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
+	margin-left: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
+}

@@ -18,6 +18,8 @@ import {
 	boxOf,
 	EFFECTS,
 	LOOPS,
+	SLIDE_TRANSITIONS,
+	SLIDER_DEFAULTS,
 	type Box,
 	type Device,
 	type Layer,
@@ -955,6 +957,208 @@ export function ScenePanel( {
 					{ __( '背景を追加', 'wp-neco' ) }
 				</Button>
 			</PanelBody>
+		</div>
+	);
+}
+
+const HEIGHTS = [
+	'100svh',
+	'90svh',
+	'80svh',
+	'70svh',
+	'60svh',
+	'50svh',
+	'480px',
+	'360px',
+];
+
+/**
+ * Settings of a slider (how slides change, size) and the current slide's background.
+ *
+ * @param root0          Props.
+ * @param root0.scene    Slider.
+ * @param root0.slide    Current slide.
+ * @param root0.p        Position in the slide's display time.
+ * @param root0.onChange Change the slider.
+ */
+export function SliderPanel( {
+	scene,
+	slide,
+	p,
+	onChange,
+}: {
+	scene: Scene;
+	slide: number;
+	p: number;
+	onChange: ( patch: Partial< Scene > ) => void;
+} ) {
+	const settings = { ...SLIDER_DEFAULTS, ...( scene.slider || {} ) };
+	const set = ( patch: Partial< typeof settings > ) =>
+		onChange( { slider: { ...settings, ...patch } } );
+	const slides = scene.slides || [];
+	const current = slides[ slide ];
+	const heightOptions = ( value: string, phone = false ) => [
+		...( phone
+			? [ { value: '', label: __( 'PC と同じ', 'wp-neco' ) } ]
+			: [] ),
+		...HEIGHTS.map( ( h ) => ( {
+			value: h,
+			label: h.endsWith( 'svh' )
+				? sprintf(
+						/* translators: %s: percent of the screen height */
+						__( '画面の高さの %s', 'wp-neco' ),
+						h.replace( 'svh', '%' )
+				  )
+				: h,
+		} ) ),
+		...( value && ! HEIGHTS.includes( value )
+			? [ { value, label: value } ]
+			: [] ),
+	];
+	return (
+		<div className="neco-studio-panel" data-panel="slider">
+			<PanelBody title={ __( 'スライダー', 'wp-neco' ) }>
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '切り替え方', 'wp-neco' ) }
+					value={ settings.transition }
+					options={ SLIDE_TRANSITIONS.map( ( [ value, label ] ) => ( {
+						value,
+						label,
+					} ) ) }
+					onChange={ ( transition: string ) => set( { transition } ) }
+				/>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '切り替えの時間（ミリ秒）', 'wp-neco' ) }
+					min={ 0 }
+					max={ 3000 }
+					step={ 100 }
+					value={ settings.speed }
+					onChange={ ( speed?: number ) =>
+						set( { speed: speed ?? 800 } )
+					}
+				/>
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '1枚を表示する時間（秒）', 'wp-neco' ) }
+					help={ __(
+						'タイムラインの 0〜100% がこの時間です。文字の登場はこの中で決めます。',
+						'wp-neco'
+					) }
+					min={ 2 }
+					max={ 30 }
+					step={ 0.5 }
+					value={ settings.interval / 1000 }
+					onChange={ ( sec?: number ) =>
+						set( { interval: Math.round( ( sec ?? 6 ) * 1000 ) } )
+					}
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( '自動で切り替える', 'wp-neco' ) }
+					help={ __(
+						'停止ボタンを表示し、ポインターやフォーカスがある間、動きを減らす設定の閲覧者には止めます。',
+						'wp-neco'
+					) }
+					checked={ settings.autoplay }
+					onChange={ ( autoplay: boolean ) => set( { autoplay } ) }
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( '最後から最初へ戻る', 'wp-neco' ) }
+					checked={ settings.loop }
+					onChange={ ( loop: boolean ) => set( { loop } ) }
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( '前後ボタン', 'wp-neco' ) }
+					checked={ settings.arrows }
+					onChange={ ( arrows: boolean ) => set( { arrows } ) }
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'ドット', 'wp-neco' ) }
+					checked={ settings.dots }
+					onChange={ ( dots: boolean ) => set( { dots } ) }
+				/>
+			</PanelBody>
+			<PanelBody title={ __( '大きさ', 'wp-neco' ) }>
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '高さ（PC）', 'wp-neco' ) }
+					value={ settings.height }
+					options={ heightOptions( settings.height ) }
+					onChange={ ( height: string ) => set( { height } ) }
+				/>
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '高さ（スマホ）', 'wp-neco' ) }
+					value={ settings.heightMobile }
+					options={ heightOptions( settings.heightMobile, true ) }
+					onChange={ ( heightMobile: string ) =>
+						set( { heightMobile } )
+					}
+				/>
+				<p className="neco-studio-help">
+					{ __(
+						'幅は、ページに置いたブロックの「配置」（全幅・幅広・標準）で決まります。ブロック側で高さを上書きすることもできます。',
+						'wp-neco'
+					) }
+				</p>
+			</PanelBody>
+			{ current && (
+				<PanelBody
+					title={ sprintf(
+						/* translators: %d: slide number */
+						__( 'スライド %d の背景', 'wp-neco' ),
+						slide + 1
+					) }
+				>
+					<BackgroundFields
+						bg={
+							current.bg || {
+								start: 0,
+								kind: 'color',
+								color: '#222222',
+							}
+						}
+						index={ 0 }
+						p={ p }
+						onChange={ ( patch ) =>
+							onChange( {
+								slides: slides.map( ( sl, i ) =>
+									i === slide
+										? {
+												...sl,
+												bg: {
+													...( sl.bg || {
+														start: 0,
+														kind: 'color' as const,
+													} ),
+													...patch,
+													start: 0,
+												},
+										  }
+										: sl
+								),
+							} )
+						}
+						onRemove={ () =>
+							onChange( {
+								slides: slides.map( ( sl, i ) =>
+									i === slide ? { ...sl, bg: undefined } : sl
+								),
+							} )
+						}
+					/>
+				</PanelBody>
+			) }
 		</div>
 	);
 }

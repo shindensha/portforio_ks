@@ -130,10 +130,32 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							setAttributes( { layout } )
 						}
 					/>
+					<p className="components-base-control__help">
+						{
+							{
+								masonry: __(
+									'石積み：縦横比の違う画像を、列ごとにすき間なく上から詰めます。画像が列の数より多いときに違いが出ます。',
+									'wp-neco'
+								),
+								grid: __(
+									'グリッド：同じ幅の枠に行をそろえて並べます。「縦横比」を選ぶと、画像を切り抜いて大きさをそろえます。',
+									'wp-neco'
+								),
+								slider: __(
+									'横スライド：1行に並べ、横にスクロールして見ます。次の画像が少し見え、前後ボタンで送れます。',
+									'wp-neco'
+								),
+							}[ a.layout as 'masonry' | 'grid' | 'slider' ]
+						}
+					</p>
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
-						label={ __( '列数（PC）', 'wp-neco' ) }
+						label={
+							a.layout === 'slider'
+								? __( '一度に見せる枚数（PC）', 'wp-neco' )
+								: __( '列数（PC）', 'wp-neco' )
+						}
 						min={ 1 }
 						max={ 6 }
 						value={ a.columns }
@@ -198,7 +220,47 @@ function Edit( { attributes: a, setAttributes }: any ) {
 			</InspectorControls>
 			<div { ...blockProps }>
 				{ images.length ? (
-					<Items a={ a } editing />
+					<>
+						<Items a={ a } editing />
+						{ a.layout === 'slider' && (
+							<div className="neco-gallery__nav">
+								{ [ -1, 1 ].map( ( dir ) => (
+									<button
+										key={ dir }
+										type="button"
+										className={
+											dir < 0
+												? 'neco-gallery__prev'
+												: 'neco-gallery__next'
+										}
+										aria-label={
+											dir < 0
+												? __( '前の画像', 'wp-neco' )
+												: __( '次の画像', 'wp-neco' )
+										}
+										onClick={ ( event ) => {
+											const row = (
+												event.currentTarget as HTMLElement
+											 )
+												.closest(
+													'.wp-block-neco-gallery'
+												)
+												?.querySelector< HTMLElement >(
+													'.neco-gallery__list'
+												);
+											row?.scrollBy( {
+												left:
+													dir * row.clientWidth * 0.8,
+												behavior: 'smooth',
+											} );
+										} }
+									>
+										{ dir < 0 ? '‹' : '›' }
+									</button>
+								) ) }
+							</div>
+						) }
+					</>
 				) : (
 					<Placeholder
 						icon="format-gallery"

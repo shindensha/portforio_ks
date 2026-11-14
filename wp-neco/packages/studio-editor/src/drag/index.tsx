@@ -35,6 +35,7 @@ import {
 } from './handles';
 import { describe, deviceCss, specsFor, storedValue, type Spec } from './model';
 import { supportsFor } from './supports';
+import { SpaceSlider } from './space-slider';
 import { FocalHandle, FOCAL_BLOCKS } from './focal';
 import { canOffset, OffsetHandle } from './offset';
 
@@ -135,6 +136,23 @@ function DevicePanel( {
 			{ specs.map( ( spec ) => {
 				const value = storedValue( attributes, spec, device );
 				const isToken = Boolean( value?.startsWith( 'var:' ) );
+				if ( spec.key === 'marginTop' ) {
+					return (
+						<div
+							key={ spec.key }
+							className="neco-size-panel__row"
+							data-neco-size={ spec.key }
+						>
+							<SpaceSlider
+								clientId={ clientId }
+								spec={ spec }
+								device={ device }
+								value={ value }
+								tokens={ tokens }
+							/>
+						</div>
+					);
+				}
 				return (
 					<div
 						key={ spec.key }

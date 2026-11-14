@@ -37,6 +37,23 @@ final class SceneStudio {
 	public const BG_MOTIONS  = array( 'none', 'zoom', 'kenburns', 'parallax' );
 	public const TRANSITIONS = array( 'none', 'fade', 'crossfade-zoom', 'zoom-in', 'zoom-out', 'blur', 'slide-up', 'slide-down', 'slide-left', 'slide-right', 'push-up', 'push-down', 'push-left', 'push-right', 'wipe-up', 'wipe-down', 'wipe-left', 'wipe-right', 'circle', 'diamond', 'curtain', 'split', 'diagonal', 'blinds', 'rotate-zoom', 'flip', 'iris-out', 'fade-black' );
 
+	/**
+	 * Allowed entrance names (the studio's table, plugin/data/scene-effects.json).
+	 *
+	 * @return string[]
+	 */
+	public static function effects(): array {
+		static $list = null;
+		if ( null === $list ) {
+			$file = dirname( __DIR__, 3 ) . '/data/scene-effects.json';
+			$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			$list = is_array( $data['effects'] ?? null ) ? array_map( 'strval', $data['effects'] ) : self::EFFECTS;
+		}
+		return $list;
+	}
+
+	public const SLIDE_TRANSITIONS = array( 'fade', 'slide', 'slide-up', 'cover', 'zoom-in', 'zoom-out', 'blur', 'wipe', 'circle', 'flip', 'none' );
+
 	/** Phone text size when none is set: this share of the PC size (see model.ts). */
 	public const PHONE_TEXT_SCALE = 0.6;
 
@@ -140,6 +157,7 @@ final class SceneStudio {
 			static fn( WP_Post $post ): array => array(
 				'id'       => $post->ID,
 				'title'    => '' !== $post->post_title ? $post->post_title : __( '（無題のシーン）', 'wp-neco' ),
+				'kind'     => false !== strpos( (string) $post->post_content, '"kind":"slider"' ) ? 'slider' : 'scroll',
 				'modified' => mysql_to_rfc3339( $post->post_modified_gmt ),
 			),
 			$posts
@@ -351,7 +369,7 @@ final class SceneStudio {
 			return null;
 		}
 		return array(
-			'effect' => in_array( $raw['effect'] ?? '', self::EFFECTS, true ) ? (string) $raw['effect'] : 'fade',
+			'effect' => in_array( $raw['effect'] ?? '', self::effects(), true ) ? (string) $raw['effect'] : 'fade',
 			'at'     => self::num( $raw['at'] ?? 0, 0, 0, 100 ),
 			'dur'    => self::num( $raw['dur'] ?? 15, 15, 0, 100 ),
 		);
@@ -497,6 +515,42 @@ final class SceneStudio {
 			}
 			$scene['layers'][] = $clean;
 		}
+		if ( 'slider' === ( $raw['kind'] ?? '' ) ) {
+			$scene['kind']   = 'slider';
+			$settings        = is_array( $raw['slider'] ?? null ) ? $raw['slider'] : array();
+			$height          = static fn( $v ): string => preg_match( '/^\d+(\.\d+)?(px|vh|svh|dvh|lvh|rem)$/', (string) $v ) ? (string) $v : '';
+			$scene['slider'] = array(
+				'transition'   => in_array( $settings['transition'] ?? '', self::SLIDE_TRANSITIONS, true ) ? (string) $settings['transition'] : 'fade',
+				'speed'        => (int) self::num( $settings['speed'] ?? 800, 800, 0, 3000 ),
+				'interval'     => (int) self::num( $settings['interval'] ?? 6000, 6000, 1500, 30000 ),
+				'autoplay'     => ! empty( $settings['autoplay'] ),
+				'loop'         => ! isset( $settings['loop'] ) || ! empty( $settings['loop'] ),
+				'arrows'       => ! isset( $settings['arrows'] ) || ! empty( $settings['arrows'] ),
+				'dots'         => ! isset( $settings['dots'] ) || ! empty( $settings['dots'] ),
+				'height'       => '' !== $height( $settings['height'] ?? '' ) ? $height( $settings['height'] ) : '70vh',
+				'heightMobile' => $height( $settings['heightMobile'] ?? '' ),
+			);
+			$scene['slides'] = array();
+			foreach ( array_slice( is_array( $raw['slides'] ?? null ) ? $raw['slides'] : array(), 0, 30 ) as $index => $slide ) {
+				if ( ! is_array( $slide ) ) {
+					continue;
+				}
+				// Each slide is cleaned as a small scene (one background, its layers).
+				$part              = self::sanitize(
+					array(
+						'backgrounds' => is_array( $slide['bg'] ?? null ) ? array( array_merge( $slide['bg'], array( 'start' => 0 ) ) ) : array(),
+						'layers'      => is_array( $slide['layers'] ?? null ) ? $slide['layers'] : array(),
+					)
+				);
+				$scene['slides'][] = array(
+					'id'     => preg_match( '/^[a-z0-9_-]{1,32}$/i', (string) ( $slide['id'] ?? '' ) ) ? (string) $slide['id'] : 's' . $index,
+					'bg'     => $part['backgrounds'][0] ?? null,
+					'layers' => $part['layers'],
+				);
+			}
+			$scene['layers']      = array();
+			$scene['backgrounds'] = array();
+		}
 		return $scene;
 	}
 
@@ -510,6 +564,9 @@ final class SceneStudio {
 	 * @param array<string,mixed> $options simplifyMobile, showProgress.
 	 */
 	public static function render( array $scene, string $wrapper, array $options = array() ): string {
+		if ( 'slider' === ( $scene['kind'] ?? '' ) ) {
+			return self::render_slider( $scene, $wrapper, $options );
+		}
 		$layers = '';
 		foreach ( $scene['layers'] as $layer ) {
 			$layers .= self::layer_html( $layer );
@@ -526,6 +583,78 @@ final class SceneStudio {
 			self::backgrounds_html( $scene['backgrounds'] ),
 			$layers,
 			! empty( $options['showProgress'] ) ? '<span class="neco-scene__progress" aria-hidden="true"></span>' : ''
+		);
+	}
+
+	/**
+	 * Markup of a slider: slides stacked as normal stages (readable without the runtime); the
+	 * runtime shows one at a time with the chosen transition. Height can be overridden by
+	 * the block (options height / heightMobile).
+	 *
+	 * @param array<string,mixed> $scene   Clean slider data.
+	 * @param string              $wrapper Block wrapper attributes (escaped by core).
+	 * @param array<string,mixed> $options height, heightMobile, label.
+	 */
+	public static function render_slider( array $scene, string $wrapper, array $options = array() ): string {
+		$settings = $scene['slider'];
+		$valid    = static fn( $v ): string => preg_match( '/^\d+(\.\d+)?(px|vh|svh|dvh|lvh|rem)$/', (string) $v ) ? (string) $v : '';
+		$height   = '' !== $valid( $options['height'] ?? '' ) ? $valid( $options['height'] ) : $settings['height'];
+		$mobile   = '' !== $valid( $options['heightMobile'] ?? '' ) ? $valid( $options['heightMobile'] ) : ( '' !== $settings['heightMobile'] ? $settings['heightMobile'] : $height );
+		$count    = count( $scene['slides'] );
+		$slides   = '';
+		foreach ( $scene['slides'] as $i => $slide ) {
+			$layers = '';
+			foreach ( $slide['layers'] as $layer ) {
+				$layers .= self::layer_html( $layer );
+			}
+			$slides .= sprintf(
+				'<div class="neco-ssl__slide%1$s" role="group" aria-roledescription="%2$s" aria-label="%3$s"><div class="neco-ss__stage">%4$s<div class="neco-ss__layers">%5$s</div></div></div>',
+				0 === $i ? ' is-active' : '',
+				esc_attr__( 'スライド', 'wp-neco' ),
+				esc_attr( sprintf( '%d / %d', $i + 1, $count ) ),
+				self::backgrounds_html( $slide['bg'] ? array( $slide['bg'] ) : array() ),
+				$layers
+			);
+		}
+		$controls = '';
+		if ( $count > 1 ) {
+			if ( $settings['arrows'] ) {
+				$controls .= sprintf(
+					'<button type="button" class="neco-ssl__arrow is-prev" aria-label="%1$s" hidden>‹</button><button type="button" class="neco-ssl__arrow is-next" aria-label="%2$s" hidden>›</button>',
+					esc_attr__( '前のスライド', 'wp-neco' ),
+					esc_attr__( '次のスライド', 'wp-neco' )
+				);
+			}
+			if ( $settings['dots'] ) {
+				$dots = '';
+				for ( $i = 0; $i < $count; $i++ ) {
+					/* translators: %d: slide number */
+					$dots .= sprintf( '<button type="button" class="neco-ssl__dot" aria-label="%s"></button>', esc_attr( sprintf( __( 'スライド %d を表示', 'wp-neco' ), $i + 1 ) ) );
+				}
+				$controls .= '<div class="neco-ssl__dots" hidden>' . $dots . '</div>';
+			}
+			if ( $settings['autoplay'] ) {
+				$controls .= '<button type="button" class="neco-ssl__pause" aria-pressed="false" hidden>' . esc_html__( '停止', 'wp-neco' ) . '</button>';
+			}
+		}
+		$data = array(
+			'transition' => $settings['transition'],
+			'speed'      => $settings['speed'],
+			'interval'   => $settings['interval'],
+			'autoplay'   => $settings['autoplay'],
+			'loop'       => $settings['loop'],
+		);
+		return sprintf(
+			'<section %1$s data-neco-studio-slider="%2$s" role="region" aria-roledescription="%3$s" aria-label="%4$s" style="--neco-slider-h:%5$s;--neco-slider-h-sp:%6$s;--neco-slide-speed:%7$dms"><div class="neco-ssl__viewport">%8$s</div>%9$s</section>',
+			$wrapper,
+			esc_attr( (string) wp_json_encode( $data ) ),
+			esc_attr__( 'スライダー', 'wp-neco' ),
+			esc_attr( '' !== (string) ( $options['label'] ?? '' ) ? (string) $options['label'] : __( 'スライダー', 'wp-neco' ) ),
+			esc_attr( $height ),
+			esc_attr( $mobile ),
+			(int) $settings['speed'],
+			$slides,
+			$controls
 		);
 	}
 
@@ -665,6 +794,9 @@ final class SceneStudio {
 	 * WP-NECO → シーンスタジオ.
 	 */
 	public static function menu(): void {
+		// Its own entry in the admin menu (no need to open WP-NECO first), and under WP-NECO.
+		add_menu_page( __( 'シーンスタジオ', 'wp-neco' ), __( 'シーンスタジオ', 'wp-neco' ), 'edit_posts', self::PAGE, array( self::class, 'screen' ), 'dashicons-format-video', 26 );
+		add_submenu_page( self::PAGE, __( 'シーン・スライダーの一覧', 'wp-neco' ), __( '一覧', 'wp-neco' ), 'edit_posts', self::PAGE, array( self::class, 'screen' ) );
 		add_submenu_page( \WPNeco\Core\Admin\AdminPage::SLUG, __( 'シーンスタジオ', 'wp-neco' ), __( 'シーンスタジオ', 'wp-neco' ), 'edit_posts', self::PAGE, array( self::class, 'screen' ) );
 	}
 

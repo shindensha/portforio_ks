@@ -236,3 +236,199 @@
 .neco-scene-block__placeholder .components-base-control {
 	min-width: 240px;
 }
+
+/* ------------------------------------------------------------------ 全幅 */
+/* Full width reaches the screen edges whatever wraps the block (a section, a narrower
+   content column); --neco-sbw (scrollbar width, set by view.ts) keeps it inside the page. */
+:root .wp-block-neco-scene.alignfull {
+	width: auto;
+	max-width: none;
+	margin-right: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
+	margin-left: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
+}
+
+/* ------------------------------------------------------------------ スライダー */
+.wp-block-neco-scene.is-slider {
+	position: relative;
+}
+
+.wp-block-neco-scene.is-slider .neco-ss__stage {
+	position: relative;
+	display: block;
+	height: var(--neco-slider-h, 70vh);
+	min-height: 0;
+	padding: 0;
+	overflow: hidden;
+	overflow: clip;
+	container-type: size;
+}
+
+.wp-block-neco-scene.is-slider .neco-ss__layer {
+	position: absolute;
+	top: var(--y, 0%);
+	left: var(--x, 0%);
+	width: var(--w, 40%);
+	max-width: none;
+	margin: 0;
+	font-size: calc(var(--size, 20) * 100cqw / 1440);
+}
+
+.wp-block-neco-scene.is-slider .neco-ss__layer.is-pc-hidden {
+	display: none;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-scene.is-slider .neco-ss__stage {
+		height: var(--neco-slider-h-sp, var(--neco-slider-h, 70vh));
+	}
+
+	.wp-block-neco-scene.is-slider .neco-ss__layer {
+		top: var(--sy, var(--y));
+		left: var(--sx, var(--x));
+		width: var(--sw, var(--w));
+		font-size: calc(var(--ssize, 12) * 100cqw / 390);
+	}
+
+	.wp-block-neco-scene.is-slider .neco-ss__layer.is-pc-hidden {
+		display: block;
+	}
+}
+
+.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__viewport {
+	position: relative;
+	height: var(--neco-slider-h, 70vh);
+	overflow: hidden;
+	overflow: clip;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__viewport {
+		height: var(--neco-slider-h-sp, var(--neco-slider-h, 70vh));
+	}
+}
+
+.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__slide {
+	--dir: 1;
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	animation-duration: var(--neco-slide-speed, 800ms);
+	animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+	animation-fill-mode: both;
+}
+
+.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__slide.is-back {
+	--dir: -1;
+}
+
+.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__slide.is-active {
+	z-index: 2;
+	visibility: visible;
+}
+
+.wp-block-neco-scene.is-slider.is-neco-running .neco-ssl__slide.is-leaving {
+	z-index: 1;
+	visibility: visible;
+}
+
+@keyframes neco-sl-in-fade { from { opacity: 0; } }
+@keyframes neco-sl-in-slide { from { transform: translateX(calc(100% * var(--dir))); } }
+@keyframes neco-sl-out-slide { to { transform: translateX(calc(-100% * var(--dir))); } }
+@keyframes neco-sl-in-slide-up { from { transform: translateY(calc(100% * var(--dir))); } }
+@keyframes neco-sl-out-slide-up { to { transform: translateY(calc(-100% * var(--dir))); } }
+@keyframes neco-sl-in-cover { from { transform: translateX(calc(100% * var(--dir))); } }
+@keyframes neco-sl-in-zoom-in { from { opacity: 0; transform: scale(0.85); } }
+@keyframes neco-sl-in-zoom-out { from { opacity: 0; transform: scale(1.18); } }
+@keyframes neco-sl-in-blur { from { opacity: 0; filter: blur(24px); } }
+@keyframes neco-sl-in-wipe { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes neco-sl-in-wipe-back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes neco-sl-in-circle { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+@keyframes neco-sl-in-flip { from { opacity: 0; transform: perspective(1400px) rotateY(calc(-90deg * var(--dir))); } }
+@keyframes neco-sl-out-flip { to { opacity: 0; transform: perspective(1400px) rotateY(calc(90deg * var(--dir))); } }
+
+.wp-block-neco-scene .neco-ssl__arrow {
+	position: absolute;
+	top: 50%;
+	z-index: 4;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	height: 48px;
+	margin-top: -24px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 28px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.wp-block-neco-scene .neco-ssl__arrow.is-prev {
+	left: 16px;
+}
+
+.wp-block-neco-scene .neco-ssl__arrow.is-next {
+	right: 16px;
+}
+
+.wp-block-neco-scene .neco-ssl__arrow:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+.wp-block-neco-scene .neco-ssl__dots {
+	position: absolute;
+	right: 0;
+	bottom: 18px;
+	left: 0;
+	z-index: 4;
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+}
+
+.wp-block-neco-scene .neco-ssl__dot {
+	width: 12px;
+	height: 12px;
+	padding: 0;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+	cursor: pointer;
+}
+
+.wp-block-neco-scene .neco-ssl__dot[aria-current="true"] {
+	background: #fff;
+}
+
+.wp-block-neco-scene .neco-ssl__pause {
+	position: absolute;
+	right: 16px;
+	bottom: 12px;
+	z-index: 4;
+	padding: 4px 12px;
+	border: 0;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.wp-block-neco-scene :is(.neco-ssl__arrow, .neco-ssl__dot, .neco-ssl__pause):focus-visible {
+	outline: 3px solid #fff;
+	outline-offset: 2px;
+}
+
+.wp-block-neco-scene [hidden] {
+	display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-scene.is-slider .neco-ssl__slide {
+		animation: none !important;
+	}
+}
