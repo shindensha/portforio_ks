@@ -16,7 +16,7 @@
 		},
 		{
 			"name": "blueprint",
-			"label": "透明ヘッダー＋青い背景＋波（参考画像の雰囲気）",
+			"label": "透明ヘッダー＋青い背景＋波",
 			"settings": {
 				"header": {
 					"overlayHero": true, "overlayText": "#ffffff", "bg": "#0e4ea3", "text": "#ffffff", "shadow": "none",

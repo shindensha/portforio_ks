@@ -26,12 +26,14 @@ final class HeaderStudioRender {
 	public static function shape_paths( string $shape ): array {
 		switch ( $shape ) {
 			case 'wave':
-				return array( array( 'M0,58 C240,96 480,100 720,70 C960,40 1200,8 1440,30 L1440,100 L0,100 Z', 1 ) );
+				// One soft swell: a low crest on the left, a shallow trough on the right.
+				return array( array( 'M0,62 C300,24 560,22 820,54 C1060,84 1260,86 1440,56 L1440,100 L0,100 Z', 1 ) );
 			case 'waves':
+				// Three thin swells out of step with each other, like a calm sea.
 				return array(
-					array( 'M0,40 C260,86 520,92 760,60 C1000,28 1220,4 1440,22 L1440,100 L0,100 Z', 0.3 ),
-					array( 'M0,56 C280,100 560,96 800,70 C1040,44 1260,24 1440,40 L1440,100 L0,100 Z', 0.55 ),
-					array( 'M0,72 C300,104 600,100 840,82 C1080,64 1280,52 1440,60 L1440,100 L0,100 Z', 1 ),
+					array( 'M0,34 C160,14 330,12 500,32 C680,54 860,58 1040,38 C1200,20 1340,18 1440,28 L1440,100 L0,100 Z', 0.25 ),
+					array( 'M0,54 C190,72 380,76 580,58 C780,40 980,36 1180,54 C1300,64 1390,64 1440,60 L1440,100 L0,100 Z', 0.5 ),
+					array( 'M0,72 C240,60 470,58 720,72 C960,86 1200,88 1440,74 L1440,100 L0,100 Z', 1 ),
 				);
 			case 'curve':
 				return array( array( 'M0,0 Q720,130 1440,0 L1440,100 L0,100 Z', 1 ) );
