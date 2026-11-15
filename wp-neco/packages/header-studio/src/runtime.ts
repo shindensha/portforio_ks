@@ -72,6 +72,28 @@ function header( root: HTMLElement ) {
 		root.querySelector< HTMLButtonElement >( '.neco-hs__toggle' );
 	const panel = root.querySelector< HTMLElement >( '.neco-hs__panel' );
 
+	// Title one letter after another.
+	const title = root.querySelector< HTMLElement >( '.neco-hs__title' );
+	if (
+		title &&
+		root.classList.contains( 'title-split' ) &&
+		! title.classList.contains( 'is-split' ) &&
+		! reduced()
+	) {
+		const text = title.textContent || '';
+		title.setAttribute( 'aria-label', text );
+		title.textContent = '';
+		Array.from( text ).forEach( ( ch, i ) => {
+			const span = document.createElement( 'span' );
+			span.className = 'neco-hs-ch';
+			span.setAttribute( 'aria-hidden', 'true' );
+			span.style.setProperty( '--ci', String( i ) );
+			span.textContent = ch;
+			title.appendChild( span );
+		} );
+		title.classList.add( 'is-split' );
+	}
+
 	// Space kept under a fixed bar (measured at rest, so shrinking does not move the page).
 	const measure = () => {
 		if ( ! root.classList.contains( 'is-scrolled' ) ) {
@@ -345,9 +367,7 @@ function footer( root: HTMLElement ) {
 			target?.focus( { preventScroll: true } );
 		} );
 	}
-	const animated = [ 'anim-fade-up', 'anim-fade', 'anim-stagger' ].some(
-		( c ) => root.classList.contains( c )
-	);
+	const animated = root.classList.contains( 'has-anim' );
 	if (
 		animated &&
 		! reduced() &&

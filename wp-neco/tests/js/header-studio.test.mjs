@@ -66,3 +66,28 @@ test( 'move, preview url, fit', () => {
 	assert.equal( M.fit( 683, 1366 ), 0.5 );
 	assert.equal( M.fit( 2000, 390 ), 1 );
 } );
+
+test( 'two-color gradients are read and written', () => {
+	assert.deepEqual( M.parseGradient( 'linear-gradient(135deg, #0e4ea3, #3b7dd8)' ), { type: 'linear', angle: 135, from: '#0e4ea3', to: '#3b7dd8' } );
+	assert.deepEqual( M.parseGradient( 'linear-gradient(to right, rgba(0,0,0,.5), #fff)' ), { type: 'linear', angle: 90, from: 'rgba(0,0,0,.5)', to: '#fff' } );
+	assert.equal( M.parseGradient( 'radial-gradient(circle at center, #a1a1a1, #b2b2b2)' ).type, 'radial' );
+	assert.equal( M.parseGradient( 'linear-gradient(180deg, #2a1b3d, #c0587e 60%, #f6a96b)' ), null, 'three colors stay CSS' );
+	assert.equal( M.buildGradient( { type: 'linear', angle: 90, from: '#111', to: '#222' } ), 'linear-gradient(90deg, #111, #222)' );
+	assert.equal( M.buildGradient( { type: 'radial', angle: 0, from: '#111', to: '#222' } ), 'radial-gradient(circle at center, #111, #222)' );
+	const php = readFileSync( new URL( '../../plugin/src/Modules/Layout/HeaderStudioSettings.php', import.meta.url ), 'utf8' );
+	assert.match( php, /linear\|radial\|conic/, 'the server accepts what the studio writes' );
+} );
+
+test( 'entrances offered are the server list, in groups', () => {
+	const json = JSON.parse( readFileSync( new URL( '../../plugin/data/header-studio-entrances.json', import.meta.url ) ) );
+	assert.ok( json.entrances.length >= 70 );
+	assert.deepEqual( S.ENTRANCES.map( ( [ n ] ) => n ), json.entrances.map( ( e ) => e.name ) );
+	const groups = new Set( S.ENTRANCES.map( ( [ n ] ) => S.entranceGroup( n ) ) );
+	assert.ok( groups.size >= 7 );
+	for ( const preset of presets ) {
+		for ( const path of [ 'header.hero.titleAnimation', 'header.mobile.itemAnimation', 'footer.animation', 'header.barAnimation' ] ) {
+			const v = M.getAt( preset.settings, path );
+			assert.ok( v === undefined || v === 'none' || json.entrances.some( ( e ) => e.name === v ), `${ preset.name } ${ path } ${ v }` );
+		}
+	}
+} );

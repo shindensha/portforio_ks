@@ -169,3 +169,110 @@ export const DEVICES = {
  */
 export const fit = ( space: number, width: number ): number =>
 	space > 0 ? Math.min( 1, space / width ) : 1;
+
+export type Gradient = {
+	type: 'linear' | 'radial';
+	angle: number;
+	from: string;
+	to: string;
+};
+
+/**
+ * Arguments of a CSS function, split at the commas outside parentheses.
+ * @param inner
+ */
+function args( inner: string ): string[] {
+	const out: string[] = [];
+	let depth = 0;
+	let part = '';
+	for ( const ch of inner ) {
+		if ( ch === '(' ) {
+			depth++;
+		} else if ( ch === ')' ) {
+			depth--;
+		}
+		if ( ch === ',' && depth === 0 ) {
+			out.push( part.trim() );
+			part = '';
+		} else {
+			part += ch;
+		}
+	}
+	out.push( part.trim() );
+	return out;
+}
+
+/**
+ * A two-color gradient read from CSS, or null when the CSS is something else (more colors,
+ * color stops …); the studio then keeps the CSS as it is.
+ * @param css
+ */
+export function parseGradient( css: string ): Gradient | null {
+	const m = /^(linear|radial)-gradient\((.*)\)$/i.exec(
+		( css || '' ).trim()
+	);
+	if ( ! m ) {
+		return null;
+	}
+	const list = args( m[ 2 ] );
+	let angle = 180;
+	if ( m[ 1 ].toLowerCase() === 'linear' ) {
+		const dir = /^(-?\d+(?:\.\d+)?)deg$/.exec( list[ 0 ] );
+		const words: Record< string, number > = {
+			'to top': 0,
+			'to right': 90,
+			'to bottom': 180,
+			'to left': 270,
+			'to top right': 45,
+			'to right top': 45,
+			'to bottom right': 135,
+			'to right bottom': 135,
+			'to bottom left': 225,
+			'to left bottom': 225,
+			'to top left': 315,
+			'to left top': 315,
+		};
+		if ( dir ) {
+			angle = ( ( Math.round( Number( dir[ 1 ] ) ) % 360 ) + 360 ) % 360;
+			list.shift();
+		} else if ( list[ 0 ].toLowerCase() in words ) {
+			angle = words[ list[ 0 ].toLowerCase() ];
+			list.shift();
+		}
+	} else if ( /^(circle|ellipse)/i.test( list[ 0 ] ) ) {
+		list.shift();
+	}
+	if ( list.length !== 2 || list.some( ( c ) => ! c || /\s\d/.test( c ) ) ) {
+		return null;
+	}
+	return {
+		type: m[ 1 ].toLowerCase() as Gradient[ 'type' ],
+		angle,
+		from: list[ 0 ],
+		to: list[ 1 ],
+	};
+}
+
+/**
+ * CSS of a two-color gradient.
+ * @param g
+ */
+export function buildGradient( g: Gradient ): string {
+	const from = g.from || '#ffffff';
+	const to = g.to || '#000000';
+	return g.type === 'radial'
+		? `radial-gradient(circle at center, ${ from }, ${ to })`
+		: `linear-gradient(${ Math.round( g.angle ) }deg, ${ from }, ${ to })`;
+}
+
+/** Directions offered as arrows (angle of CSS linear gradients). */
+export const DIRECTIONS: Array< [ number, string, string ] > = [
+	[ 0, '↑', '下から上へ' ],
+	[ 45, '↗', '左下から右上へ' ],
+	[ 90, '→', '左から右へ' ],
+	[ 135, '↘', '左上から右下へ' ],
+	[ 180, '↓', '上から下へ' ],
+	[ 225, '↙', '右上から左下へ' ],
+	[ 270, '←', '右から左へ' ],
+	[ 315, '↖', '右下から左上へ' ],
+];

@@ -1,8 +1,14 @@
 {
 	"v": 1,
 	"sns": [
-		{ "service": "x", "url": "" },
-		{ "service": "instagram", "url": "" }
+		{
+			"service": "x",
+			"url": ""
+		},
+		{
+			"service": "instagram",
+			"url": ""
+		}
 	],
 	"header": {
 		"enabled": false,
@@ -32,10 +38,30 @@
 		},
 		"menu": {
 			"items": [
-				{ "label": "ホーム", "url": "/", "lang": "", "children": [] },
-				{ "label": "私たちについて", "url": "/about/", "lang": "", "children": [] },
-				{ "label": "サービス", "url": "/service/", "lang": "", "children": [] },
-				{ "label": "お知らせ", "url": "/news/", "lang": "", "children": [] }
+				{
+					"label": "ホーム",
+					"url": "/",
+					"lang": "",
+					"children": []
+				},
+				{
+					"label": "私たちについて",
+					"url": "/about/",
+					"lang": "",
+					"children": []
+				},
+				{
+					"label": "サービス",
+					"url": "/service/",
+					"lang": "",
+					"children": []
+				},
+				{
+					"label": "お知らせ",
+					"url": "/news/",
+					"lang": "",
+					"children": []
+				}
 			],
 			"position": "right",
 			"fontSize": 14,
@@ -90,6 +116,8 @@
 			"titleWeight": 700,
 			"titleSpacing": 0.1,
 			"titleAnimation": "fade-up",
+			"titleSplit": false,
+			"titleDuration": 950,
 			"shape": "wave",
 			"shapeHeight": 80,
 			"shapeColor": "#ffffff",
@@ -127,7 +155,8 @@
 			"panelText": "#ffffff",
 			"fontSize": 20,
 			"align": "left",
-			"itemAnimation": "stagger",
+			"itemAnimation": "fade-up",
+			"itemStagger": true,
 			"showCta": true,
 			"showSns": true
 		},
@@ -138,7 +167,8 @@
 			"bg": "#0f6b5c",
 			"color": "#ffffff",
 			"dismissible": true
-		}
+		},
+		"barAnimation": "none"
 	},
 	"footer": {
 		"enabled": false,
@@ -164,16 +194,41 @@
 			{
 				"title": "メニュー",
 				"items": [
-					{ "label": "ホーム", "url": "/", "lang": "", "children": [] },
-					{ "label": "私たちについて", "url": "/about/", "lang": "", "children": [] },
-					{ "label": "サービス", "url": "/service/", "lang": "", "children": [] }
+					{
+						"label": "ホーム",
+						"url": "/",
+						"lang": "",
+						"children": []
+					},
+					{
+						"label": "私たちについて",
+						"url": "/about/",
+						"lang": "",
+						"children": []
+					},
+					{
+						"label": "サービス",
+						"url": "/service/",
+						"lang": "",
+						"children": []
+					}
 				]
 			},
 			{
 				"title": "サポート",
 				"items": [
-					{ "label": "お問い合わせ", "url": "/contact/", "lang": "", "children": [] },
-					{ "label": "プライバシーポリシー", "url": "/privacy-policy/", "lang": "", "children": [] }
+					{
+						"label": "お問い合わせ",
+						"url": "/contact/",
+						"lang": "",
+						"children": []
+					},
+					{
+						"label": "プライバシーポリシー",
+						"url": "/privacy-policy/",
+						"lang": "",
+						"children": []
+					}
 				]
 			}
 		],
@@ -193,6 +248,7 @@
 			"bg": "#ffffff",
 			"color": "#0e1a2b"
 		},
-		"animation": "fade-up"
+		"animation": "fade-up",
+		"stagger": false
 	}
 }

@@ -40,9 +40,8 @@ final class HeaderStudioSettings {
 		'header.hero.imageEffect'       => array( 'none', 'zoom-out', 'kenburns' ),
 		'header.hero.titleAlign'        => array( 'left', 'center', 'right' ),
 		'header.hero.titleVAlign'       => array( 'top', 'center', 'bottom' ),
-		'header.hero.titleAnimation'    => array( 'none', 'fade', 'fade-up', 'zoom', 'blur', 'slide-left', 'spacing' ),
-		'header.hero.shape'             => array( 'none', 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ),
-		'footer.shape'                  => array( 'none', 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ),
+		'header.hero.shape'             => array( 'none', 'wave', 'waves', 'curve', 'curves', 'slant', 'slants', 'triangle', 'triangles', 'zigzag' ),
+		'footer.shape'                  => array( 'none', 'wave', 'waves', 'curve', 'curves', 'slant', 'slants', 'triangle', 'triangles', 'zigzag' ),
 		'header.hero.scrollEffect'      => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
 		'header.hero.breadcrumbsAlign'  => array( 'left', 'center', 'right' ),
 		'header.scroll.mode'            => array( 'static', 'sticky', 'smart', 'hide' ),
@@ -51,14 +50,12 @@ final class HeaderStudioSettings {
 		'header.mobile.toggleShape'     => array( 'square', 'round', 'none' ),
 		'header.mobile.panel'           => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
 		'header.mobile.align'           => array( 'left', 'center' ),
-		'header.mobile.itemAnimation'   => array( 'none', 'stagger', 'fade' ),
 		'footer.layout'                 => array( 'columns', 'center', 'simple' ),
 		'footer.menuDisplay'            => array( 'columns', 'row', 'list' ),
 		'footer.menuAlign'              => array( 'left', 'center', 'right' ),
 		'footer.hover'                  => array( 'none', 'underline', 'slide', 'color', 'fade' ),
 		'footer.snsShape'               => array( 'circle', 'square', 'none' ),
 		'footer.backToTop.style'        => array( 'circle', 'square', 'text' ),
-		'footer.animation'              => array( 'none', 'fade-up', 'fade', 'stagger' ),
 	);
 
 	/** Number ranges, by path. */
@@ -86,6 +83,7 @@ final class HeaderStudioSettings {
 		'header.hero.titleSizeMobile'   => array( 12, 80 ),
 		'header.hero.titleWeight'       => array( 100, 900 ),
 		'header.hero.titleSpacing'      => array( 0, 0.5 ),
+		'header.hero.titleDuration'     => array( 200, 4000 ),
 		'header.hero.shapeHeight'       => array( 0, 240 ),
 		'header.scroll.heightScrolled'  => array( 40, 200 ),
 		'header.scroll.solidAfter'      => array( 0, 1000 ),
@@ -103,6 +101,15 @@ final class HeaderStudioSettings {
 		'footer.fontSize'               => array( 10, 24 ),
 		'footer.titleSize'              => array( 10, 24 ),
 		'footer.snsSize'                => array( 24, 64 ),
+	);
+
+	/** Settings that take an entrance of data/header-studio-entrances.json (or "none"). */
+	public const ANIMS = array( 'header.barAnimation', 'header.hero.titleAnimation', 'header.mobile.itemAnimation', 'footer.animation' );
+
+	/** Old names of entrances (earlier versions of the studio). */
+	private const OLD_ANIMS = array(
+		'zoom'    => 'zoom-in',
+		'stagger' => 'fade-up',
 	);
 
 	public const SNS = array( 'x', 'instagram', 'facebook', 'youtube', 'line', 'tiktok', 'note', 'github', 'linkedin' );
@@ -138,6 +145,26 @@ final class HeaderStudioSettings {
 		$file = dirname( __DIR__, 3 ) . '/data/header-studio-presets.json';
 		$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
 		return is_array( $data['presets'] ?? null ) ? $data['presets'] : array();
+	}
+
+	/**
+	 * Entrances (name → start state), from the standard editor's table.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function entrances(): array {
+		static $list = null;
+		if ( null === $list ) {
+			$file = dirname( __DIR__, 3 ) . '/data/header-studio-entrances.json';
+			$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			$list = array();
+			foreach ( (array) ( $data['entrances'] ?? array() ) as $entry ) {
+				if ( is_array( $entry ) && isset( $entry['name'] ) ) {
+					$list[ (string) $entry['name'] ] = $entry;
+				}
+			}
+		}
+		return $list;
 	}
 
 	/**
@@ -180,6 +207,13 @@ final class HeaderStudioSettings {
 	 * @return array<string,mixed>
 	 */
 	public static function clean( array $raw ): array {
+		// Earlier versions: "stagger" was a kind of entrance, now it is a switch beside it.
+		if ( 'stagger' === ( $raw['footer']['animation'] ?? null ) && ! isset( $raw['footer']['stagger'] ) ) {
+			$raw['footer']['stagger'] = true;
+		}
+		if ( 'fade' === ( $raw['header']['mobile']['itemAnimation'] ?? null ) && ! isset( $raw['header']['mobile']['itemStagger'] ) ) {
+			$raw['header']['mobile']['itemStagger'] = false;
+		}
 		$out        = self::node( self::defaults(), $raw, '' );
 		$out['v']   = 1;
 		$out['sns'] = self::sns( $raw['sns'] ?? self::defaults()['sns'] ?? array() );
@@ -233,6 +267,10 @@ final class HeaderStudioSettings {
 			return is_int( $default ) && is_int( $min ) && is_int( $max ) ? (int) round( $value ) : round( $value, 3 );
 		}
 		$raw = is_scalar( $raw ) ? (string) $raw : (string) $default;
+		if ( in_array( $path, self::ANIMS, true ) ) {
+			$raw = self::OLD_ANIMS[ $raw ] ?? $raw;
+			return 'none' === $raw || isset( self::entrances()[ $raw ] ) ? $raw : (string) $default;
+		}
 		if ( isset( self::ENUMS[ $path ] ) ) {
 			return in_array( $raw, self::ENUMS[ $path ], true ) ? $raw : (string) $default;
 		}

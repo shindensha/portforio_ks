@@ -261,8 +261,57 @@ const state = ( p ) =>
 	await p.close();
 }
 
+// ---------- Left title lines up with the body text; entrances ----------
+for ( const width of [ 1280, 1600, 390 ] ) {
+	const { p, errors } = await open( 'left', width, 800 );
+	await p.waitForTimeout( 1800 );
+	const pos = await p.evaluate( () => {
+		const range = document.createRange();
+		const title = document.querySelector( '.neco-hs__title' );
+		range.selectNodeContents( title );
+		const text = document.querySelector( 'main p' );
+		const logo = document.querySelector( '.neco-hs__logo' ).getBoundingClientRect().left;
+		return { title: Math.round( title.getBoundingClientRect().left ), body: Math.round( text.getBoundingClientRect().left ), logo: Math.round( logo ), crumbs: Math.round( document.querySelector( '.neco-hs__crumbs ol' ).getBoundingClientRect().right ), bodyRight: Math.round( text.getBoundingClientRect().right ) };
+	} );
+	check( `left title starts where the body text starts (${ width }px)`, Math.abs( pos.title - pos.body ) <= 1, JSON.stringify( pos ) );
+	if ( width >= 1024 ) {
+		check( `"content width" bar: logo on the same line (${ width }px)`, Math.abs( pos.logo - pos.body ) <= 1, JSON.stringify( pos ) );
+	}
+	check( `breadcrumbs end where the body text ends (${ width }px)`, Math.abs( pos.crumbs - pos.bodyRight ) <= 1, JSON.stringify( pos ) );
+	if ( width === 1280 ) {
+		const split = await p.evaluate( () => {
+			const t = document.querySelector( '.neco-hs__title' );
+			const chars = t.querySelectorAll( '.neco-hs-ch' );
+			return { split: t.classList.contains( 'is-split' ), n: chars.length, label: t.getAttribute( 'aria-label' ), text: t.textContent, anim: getComputedStyle( chars[ 2 ] ).animationName, delay: getComputedStyle( chars[ 2 ] ).animationDelay, op: getComputedStyle( t ).opacity };
+		} );
+		check( 'title letters come in one by one', split.split && split.n === [ ...split.text ].length && split.label === split.text && split.anim === 'neco-hs-in' && split.delay === '0.24s' && split.op === '1', JSON.stringify( split ) );
+		const bar = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__inner' ) ).animationName );
+		check( 'bar comes in on page load', bar === 'neco-hs-in', bar );
+		const shape = await p.evaluate( () => document.querySelectorAll( '.neco-hs__shape path' ).length );
+		check( 'layered slants drawn', shape === 3 );
+		// Footer: hidden until it comes into view, then each column animates.
+		const before = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hf__group' ) ).visibility );
+		await scroll( p, 99999 );
+		await p.waitForTimeout( 400 );
+		const after = await p.evaluate( () => ( { v: getComputedStyle( document.querySelector( '.neco-hf__group' ) ).visibility, a: getComputedStyle( document.querySelector( '.neco-hf__group:nth-child(2)' ) ).animationName, d: getComputedStyle( document.querySelector( '.neco-hf__group:nth-child(2)' ) ).animationDelay } ) );
+		check( 'footer columns come in one by one', before === 'hidden' && after.v === 'visible' && after.a === 'neco-hs-in' && after.d === '0.24s', JSON.stringify( { before, after } ) );
+		if ( shots ) {
+			await scroll( p, 0 );
+			await p.screenshot( { path: path.join( shots, 'hs-left.png' ) } );
+		}
+	}
+	if ( width === 390 ) {
+		await p.click( '.neco-hs__toggle' );
+		await p.waitForTimeout( 150 );
+		const item = await p.evaluate( () => ( { a: getComputedStyle( document.querySelector( '.neco-hs__pmenu > li:nth-child(2)' ) ).animationName, d: getComputedStyle( document.querySelector( '.neco-hs__pmenu > li:nth-child(2)' ) ).animationDelay } ) );
+		check( 'phone menu items use the chosen entrance, one by one', item.a === 'neco-hs-in' && item.d === '0.22s', JSON.stringify( item ) );
+	}
+	check( `no errors (left ${ width })`, errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
 // ---------- Presets ----------
-for ( const name of [ 'blueprint', 'simple', 'center', 'dark' ] ) {
+for ( const name of [ 'blueprint', 'simple', 'center', 'dark', 'natural', 'corporate', 'pop', 'minimal', 'sunset' ] ) {
 	const { p, errors } = await open( 'preset-' + name );
 	const look = await p.evaluate( () => {
 		const hs = document.querySelector( '.neco-hs' );
@@ -286,6 +335,13 @@ for ( const name of [ 'blueprint', 'simple', 'center', 'dark' ] ) {
 		check( 'center: logo in the middle', Math.abs( look.logoCenter - 640 ) <= 2, String( look.logoCenter ) );
 	} else if ( name === 'dark' ) {
 		check( 'dark: pill menu items', look.radius === '999px', look.radius );
+	} else {
+		await p.waitForTimeout( 1800 );
+		const shown = await p.evaluate( () => {
+			const t = document.querySelector( '.neco-hs__title' );
+			return t ? Number( getComputedStyle( t ).opacity ) : 1;
+		} );
+		check( `${ name }: title shows after its entrance`, shown === 1, String( shown ) );
 	}
 	if ( shots ) {
 		await p.screenshot( { path: path.join( shots, `hs-${ name }.png` ) } );

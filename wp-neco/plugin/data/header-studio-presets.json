@@ -5,13 +5,46 @@
 			"label": "シンプル（白いバー）",
 			"settings": {
 				"header": {
-					"overlayHero": false, "bg": "#ffffff", "text": "#1e1e1e", "border": true, "shadow": "none",
-					"menu": { "hover": "underline", "shape": "none" },
-					"hero": { "show": "none" },
-					"scroll": { "mode": "sticky", "shrink": true, "scrolledShadow": "soft" },
-					"mobile": { "panel": "slide-right", "panelBg": "#ffffff", "panelText": "#1e1e1e", "toggleBg": "#ffffff", "toggleColor": "#1e1e1e", "toggleShape": "none" }
+					"overlayHero": false,
+					"bg": "#ffffff",
+					"text": "#1e1e1e",
+					"border": true,
+					"shadow": "none",
+					"menu": {
+						"hover": "underline",
+						"shape": "none"
+					},
+					"hero": {
+						"show": "none"
+					},
+					"scroll": {
+						"mode": "sticky",
+						"shrink": true,
+						"scrolledShadow": "soft"
+					},
+					"mobile": {
+						"panel": "slide-right",
+						"panelBg": "#ffffff",
+						"panelText": "#1e1e1e",
+						"toggleBg": "#ffffff",
+						"toggleColor": "#1e1e1e",
+						"toggleShape": "none"
+					}
 				},
-				"footer": { "bg": "#f4f5f7", "text": "#4b5563", "link": "#1e1e1e", "linkHover": "#0f6b5c", "shape": "none", "logo": { "tone": "original" }, "backToTop": { "bg": "#1e1e1e", "color": "#ffffff" } }
+				"footer": {
+					"bg": "#f4f5f7",
+					"text": "#4b5563",
+					"link": "#1e1e1e",
+					"linkHover": "#0f6b5c",
+					"shape": "none",
+					"logo": {
+						"tone": "original"
+					},
+					"backToTop": {
+						"bg": "#1e1e1e",
+						"color": "#ffffff"
+					}
+				}
 			}
 		},
 		{
@@ -19,14 +52,61 @@
 			"label": "透明ヘッダー＋青い背景＋波",
 			"settings": {
 				"header": {
-					"overlayHero": true, "overlayText": "#ffffff", "bg": "#0e4ea3", "text": "#ffffff", "shadow": "none",
-					"logo": { "toneOverlay": "white", "tone": "white" },
-					"menu": { "hover": "underline-center", "fontSize": 13, "letterSpacing": 0.12, "position": "right" },
-					"hero": { "show": "all", "bgType": "color", "bgColor": "#0e4ea3", "height": 62, "heightFront": 92, "shape": "waves", "shapeHeight": 90, "titleAnimation": "fade-up", "scrollEffect": "parallax", "titleSize": 34, "titleSpacing": 0.14, "breadcrumbs": true, "breadcrumbsAlign": "right" },
-					"scroll": { "mode": "smart", "hideAnimation": "slide", "scrolledBg": "#0e4ea3", "scrolledText": "#ffffff", "scrolledBgOpacity": 92 },
-					"mobile": { "panel": "circle", "toggleBg": "#111111", "toggleColor": "#ffffff", "toggleShape": "square", "panelBg": "#0b3f87", "align": "center" }
+					"overlayHero": true,
+					"overlayText": "#ffffff",
+					"bg": "#0e4ea3",
+					"text": "#ffffff",
+					"shadow": "none",
+					"logo": {
+						"toneOverlay": "white",
+						"tone": "white"
+					},
+					"menu": {
+						"hover": "underline-center",
+						"fontSize": 13,
+						"letterSpacing": 0.12,
+						"position": "right"
+					},
+					"hero": {
+						"show": "all",
+						"bgType": "color",
+						"bgColor": "#0e4ea3",
+						"height": 62,
+						"heightFront": 92,
+						"shape": "waves",
+						"shapeHeight": 90,
+						"titleAnimation": "fade-up",
+						"scrollEffect": "parallax",
+						"titleSize": 34,
+						"titleSpacing": 0.14,
+						"breadcrumbs": true,
+						"breadcrumbsAlign": "right"
+					},
+					"scroll": {
+						"mode": "smart",
+						"hideAnimation": "slide",
+						"scrolledBg": "#0e4ea3",
+						"scrolledText": "#ffffff",
+						"scrolledBgOpacity": 92
+					},
+					"mobile": {
+						"panel": "circle",
+						"toggleBg": "#111111",
+						"toggleColor": "#ffffff",
+						"toggleShape": "square",
+						"panelBg": "#0b3f87",
+						"align": "center",
+						"itemAnimation": "fade-left"
+					}
 				},
-				"footer": { "bg": "#0b2f63", "shape": "waves", "text": "#c9d8ee", "linkHover": "#8fc1ff" }
+				"footer": {
+					"bg": "#0b2f63",
+					"shape": "waves",
+					"text": "#c9d8ee",
+					"linkHover": "#8fc1ff",
+					"animation": "fade-up",
+					"stagger": true
+				}
 			}
 		},
 		{
@@ -34,13 +114,50 @@
 			"label": "ロゴ中央・メニュー下段",
 			"settings": {
 				"header": {
-					"layout": "logo-center-stack", "height": 120, "overlayHero": false, "bg": "#fbfaf7", "text": "#2b2b2b", "border": true,
-					"menu": { "position": "center", "separator": "slash", "hover": "fade", "letterSpacing": 0.2, "uppercase": true },
-					"hero": { "show": "pages", "bgType": "gradient", "gradient": "linear-gradient(180deg, #efe9df, #fbfaf7)", "titleColor": "#2b2b2b", "shape": "curve", "shapeColor": "#ffffff", "titleAnimation": "blur" },
-					"scroll": { "mode": "sticky", "shrink": true, "heightScrolled": 72, "scrolledBg": "#fbfaf7", "scrolledText": "#2b2b2b" },
-					"mobile": { "panel": "fade", "panelBg": "#fbfaf7", "panelText": "#2b2b2b", "align": "center", "toggleBg": "#2b2b2b" }
+					"layout": "logo-center-stack",
+					"height": 120,
+					"overlayHero": false,
+					"bg": "#fbfaf7",
+					"text": "#2b2b2b",
+					"border": true,
+					"menu": {
+						"position": "center",
+						"separator": "slash",
+						"hover": "fade",
+						"letterSpacing": 0.2,
+						"uppercase": true
+					},
+					"hero": {
+						"show": "pages",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(180deg, #efe9df, #fbfaf7)",
+						"titleColor": "#2b2b2b",
+						"shape": "curve",
+						"shapeColor": "#ffffff",
+						"titleAnimation": "blur"
+					},
+					"scroll": {
+						"mode": "sticky",
+						"shrink": true,
+						"heightScrolled": 72,
+						"scrolledBg": "#fbfaf7",
+						"scrolledText": "#2b2b2b"
+					},
+					"mobile": {
+						"panel": "fade",
+						"panelBg": "#fbfaf7",
+						"panelText": "#2b2b2b",
+						"align": "center",
+						"toggleBg": "#2b2b2b"
+					}
 				},
-				"footer": { "layout": "center", "bg": "#2b2b2b", "shape": "none", "menuDisplay": "row", "separator": "dot" }
+				"footer": {
+					"layout": "center",
+					"bg": "#2b2b2b",
+					"shape": "none",
+					"menuDisplay": "row",
+					"separator": "dot"
+				}
 			}
 		},
 		{
@@ -48,14 +165,468 @@
 			"label": "ダーク・ガラス風",
 			"settings": {
 				"header": {
-					"overlayHero": true, "bg": "#0b0d12", "bgOpacity": 60, "blur": 12, "text": "#f1f3f7", "overlayText": "#ffffff",
-					"menu": { "shape": "pill", "hover": "fill", "hoverColor": "#ffffff", "radius": 999 },
-					"cta": { "show": true, "style": "outline", "bg": "#ffffff", "color": "#ffffff" },
-					"hero": { "show": "all", "bgType": "gradient", "gradient": "linear-gradient(135deg, #0b0d12, #232a3d)", "shape": "slant", "shapeColor": "#ffffff", "titleAnimation": "zoom", "scrollEffect": "fade" },
-					"scroll": { "mode": "sticky", "scrolledBg": "#0b0d12", "scrolledBgOpacity": 80, "scrolledText": "#f1f3f7", "progress": true, "progressColor": "#8fc1ff" },
-					"mobile": { "panel": "slide-down", "panelBg": "#0b0d12", "panelOpacity": 85, "panelBlur": 16, "toggleShape": "round", "toggleBg": "#ffffff", "toggleColor": "#0b0d12" }
+					"overlayHero": true,
+					"bg": "#0b0d12",
+					"bgOpacity": 60,
+					"blur": 12,
+					"text": "#f1f3f7",
+					"overlayText": "#ffffff",
+					"menu": {
+						"shape": "pill",
+						"hover": "fill",
+						"hoverColor": "#ffffff",
+						"radius": 999
+					},
+					"cta": {
+						"show": true,
+						"style": "outline",
+						"bg": "#ffffff",
+						"color": "#ffffff"
+					},
+					"hero": {
+						"show": "all",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(135deg, #0b0d12, #232a3d)",
+						"shape": "slant",
+						"shapeColor": "#ffffff",
+						"titleAnimation": "zoom-in",
+						"scrollEffect": "fade"
+					},
+					"scroll": {
+						"mode": "sticky",
+						"scrolledBg": "#0b0d12",
+						"scrolledBgOpacity": 80,
+						"scrolledText": "#f1f3f7",
+						"progress": true,
+						"progressColor": "#8fc1ff"
+					},
+					"mobile": {
+						"panel": "slide-down",
+						"panelBg": "#0b0d12",
+						"panelOpacity": 85,
+						"panelBlur": 16,
+						"toggleShape": "round",
+						"toggleBg": "#ffffff",
+						"toggleColor": "#0b0d12"
+					}
 				},
-				"footer": { "bg": "#0b0d12", "shape": "none", "hover": "underline" }
+				"footer": {
+					"bg": "#0b0d12",
+					"shape": "none",
+					"hover": "underline"
+				}
+			}
+		},
+		{
+			"name": "natural",
+			"label": "ナチュラル（生成り・重なるカーブ）",
+			"settings": {
+				"header": {
+					"overlayHero": true,
+					"overlayText": "#3d3428",
+					"bg": "#f6f1e7",
+					"text": "#3d3428",
+					"bgOpacity": 96,
+					"logo": {
+						"tone": "original",
+						"toneOverlay": "original"
+					},
+					"menu": {
+						"hover": "underline-center",
+						"hoverColor": "#a8743c",
+						"fontSize": 14,
+						"letterSpacing": 0.1,
+						"activeMark": true
+					},
+					"hero": {
+						"show": "all",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(160deg, #efe4d0, #f8f4ec)",
+						"titleColor": "#3d3428",
+						"titleWeight": 600,
+						"titleSpacing": 0.12,
+						"shape": "curves",
+						"shapeHeight": 110,
+						"shapeColor": "#ffffff",
+						"titleAnimation": "blur-up",
+						"titleDuration": 1300,
+						"scrollEffect": "fade",
+						"breadcrumbs": true,
+						"breadcrumbsAlign": "left",
+						"titleAlign": "left"
+					},
+					"scroll": {
+						"mode": "sticky",
+						"shrink": true,
+						"scrolledBg": "#f6f1e7",
+						"scrolledText": "#3d3428",
+						"scrolledShadow": "soft"
+					},
+					"mobile": {
+						"panel": "slide-left",
+						"panelBg": "#f6f1e7",
+						"panelText": "#3d3428",
+						"panelOpacity": 98,
+						"toggleShape": "round",
+						"toggleBg": "#3d3428",
+						"toggleColor": "#f6f1e7",
+						"itemAnimation": "fade-right",
+						"itemStagger": true
+					}
+				},
+				"footer": {
+					"bg": "#3d3428",
+					"text": "#e7dccb",
+					"link": "#ffffff",
+					"linkHover": "#e2b47c",
+					"shape": "curves",
+					"shapeHeight": 80,
+					"logo": {
+						"tone": "white"
+					},
+					"hover": "underline",
+					"animation": "blur-up",
+					"stagger": true,
+					"backToTop": {
+						"bg": "#a8743c",
+						"color": "#ffffff"
+					}
+				}
+			}
+		},
+		{
+			"name": "corporate",
+			"label": "コーポレート（紺・重なる斜め）",
+			"settings": {
+				"header": {
+					"overlayHero": false,
+					"bg": "#ffffff",
+					"text": "#14213d",
+					"border": true,
+					"borderColor": "#e5e8ef",
+					"height": 84,
+					"menu": {
+						"hover": "overline",
+						"hoverColor": "#1d4ed8",
+						"weight": 600,
+						"fontSize": 14,
+						"activeMark": false
+					},
+					"cta": {
+						"show": true,
+						"style": "fill",
+						"bg": "#1d4ed8",
+						"color": "#ffffff",
+						"radius": 4
+					},
+					"hero": {
+						"show": "all",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(120deg, #14213d, #1d4ed8)",
+						"titleColor": "#ffffff",
+						"titleAlign": "left",
+						"shape": "slants",
+						"shapeHeight": 100,
+						"shapeColor": "#ffffff",
+						"titleAnimation": "clip-right",
+						"titleDuration": 1100,
+						"scrollEffect": "parallax",
+						"breadcrumbs": true,
+						"breadcrumbsAlign": "left",
+						"height": 46,
+						"heightFront": 80
+					},
+					"scroll": {
+						"mode": "sticky",
+						"shrink": true,
+						"heightScrolled": 64,
+						"scrolledShadow": "soft",
+						"progress": true,
+						"progressColor": "#1d4ed8"
+					},
+					"mobile": {
+						"panel": "slide-down",
+						"panelBg": "#14213d",
+						"panelText": "#ffffff",
+						"toggleShape": "square",
+						"toggleBg": "#1d4ed8",
+						"toggleColor": "#ffffff",
+						"itemAnimation": "fade-down",
+						"itemStagger": true,
+						"align": "left"
+					}
+				},
+				"footer": {
+					"bg": "#14213d",
+					"text": "#c3cbdc",
+					"link": "#ffffff",
+					"linkHover": "#93b4ff",
+					"shape": "slant",
+					"shapeHeight": 70,
+					"logo": {
+						"tone": "white"
+					},
+					"hover": "slide",
+					"animation": "fade-up",
+					"stagger": true,
+					"snsShape": "square",
+					"backToTop": {
+						"style": "square",
+						"bg": "#1d4ed8",
+						"color": "#ffffff"
+					}
+				}
+			}
+		},
+		{
+			"name": "pop",
+			"label": "ポップ（カラフル・重なる三角）",
+			"settings": {
+				"header": {
+					"overlayHero": true,
+					"overlayText": "#ffffff",
+					"bg": "#ff5c8a",
+					"text": "#ffffff",
+					"logo": {
+						"tone": "white",
+						"toneOverlay": "white"
+					},
+					"menu": {
+						"shape": "pill",
+						"borderWidth": 2,
+						"hover": "lift",
+						"weight": 700,
+						"fontSize": 14,
+						"gap": 14
+					},
+					"hero": {
+						"show": "all",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(135deg, #ff5c8a, #ffb347)",
+						"titleColor": "#ffffff",
+						"titleWeight": 800,
+						"titleSize": 44,
+						"shape": "triangles",
+						"shapeHeight": 90,
+						"shapeColor": "#ffffff",
+						"titleAnimation": "bounce-in-up",
+						"titleSplit": true,
+						"titleDuration": 900,
+						"scrollEffect": "zoom"
+					},
+					"scroll": {
+						"mode": "smart",
+						"hideAnimation": "scale",
+						"scrolledBg": "#ff5c8a",
+						"scrolledText": "#ffffff",
+						"scrolledBgOpacity": 95
+					},
+					"mobile": {
+						"panel": "circle",
+						"panelBg": "#ff5c8a",
+						"panelText": "#ffffff",
+						"toggleShape": "round",
+						"toggleBg": "#ffffff",
+						"toggleColor": "#ff5c8a",
+						"align": "center",
+						"itemAnimation": "pop-up",
+						"itemStagger": true,
+						"fontSize": 24
+					}
+				},
+				"footer": {
+					"bg": "#2b2d42",
+					"text": "#d8d9e6",
+					"link": "#ffffff",
+					"linkHover": "#ffb347",
+					"shape": "zigzag",
+					"shapeHeight": 30,
+					"logo": {
+						"tone": "white"
+					},
+					"hover": "color",
+					"animation": "zoom-in-up",
+					"stagger": true,
+					"snsShape": "circle",
+					"backToTop": {
+						"bg": "#ff5c8a",
+						"color": "#ffffff"
+					}
+				}
+			}
+		},
+		{
+			"name": "minimal",
+			"label": "ミニマル（白黒・線だけ）",
+			"settings": {
+				"header": {
+					"layout": "logo-center",
+					"overlayHero": false,
+					"bg": "#ffffff",
+					"text": "#111111",
+					"border": true,
+					"borderColor": "#111111",
+					"height": 72,
+					"logo": {
+						"tone": "black"
+					},
+					"menu": {
+						"position": "left",
+						"uppercase": true,
+						"letterSpacing": 0.2,
+						"fontSize": 12,
+						"separator": "line",
+						"hover": "flip",
+						"hoverColor": "#888888"
+					},
+					"hero": {
+						"show": "pages",
+						"bgType": "color",
+						"bgColor": "#ffffff",
+						"titleColor": "#111111",
+						"titleSize": 52,
+						"titleWeight": 300,
+						"titleSpacing": 0.2,
+						"titleAlign": "left",
+						"titleVAlign": "bottom",
+						"shape": "none",
+						"shapeHeight": 0,
+						"titleAnimation": "tracking-in",
+						"titleDuration": 1500,
+						"scrollEffect": "none",
+						"breadcrumbs": true,
+						"breadcrumbsAlign": "left",
+						"height": 40,
+						"showSubtitle": true
+					},
+					"scroll": {
+						"mode": "hide",
+						"hideAnimation": "fade",
+						"scrolledBg": "#ffffff",
+						"scrolledText": "#111111",
+						"scrolledShadow": "none",
+						"shrink": false
+					},
+					"mobile": {
+						"panel": "fade",
+						"panelBg": "#ffffff",
+						"panelText": "#111111",
+						"panelOpacity": 100,
+						"toggleStyle": "lines-short",
+						"toggleShape": "none",
+						"toggleColor": "#111111",
+						"itemAnimation": "clip-right",
+						"itemStagger": true,
+						"fontSize": 28
+					}
+				},
+				"footer": {
+					"layout": "simple",
+					"bg": "#ffffff",
+					"text": "#555555",
+					"link": "#111111",
+					"linkHover": "#888888",
+					"shape": "none",
+					"logo": {
+						"tone": "black",
+						"width": 110
+					},
+					"menuDisplay": "row",
+					"separator": "slash",
+					"hover": "underline",
+					"animation": "fade",
+					"stagger": false,
+					"snsShape": "none",
+					"backToTop": {
+						"style": "text",
+						"bg": "#111111",
+						"color": "#ffffff"
+					}
+				}
+			}
+		},
+		{
+			"name": "sunset",
+			"label": "夕焼けグラデーション（ガラス・波）",
+			"settings": {
+				"header": {
+					"overlayHero": true,
+					"overlayText": "#ffffff",
+					"bg": "#2a1b3d",
+					"bgOpacity": 55,
+					"blur": 14,
+					"text": "#ffffff",
+					"logo": {
+						"tone": "white",
+						"toneOverlay": "white"
+					},
+					"menu": {
+						"hover": "fill",
+						"hoverColor": "#ffffff",
+						"radius": 999,
+						"fontSize": 14
+					},
+					"cta": {
+						"show": true,
+						"style": "outline",
+						"bg": "#ffffff",
+						"color": "#ffffff",
+						"radius": 999
+					},
+					"barAnimation": "fade-down",
+					"hero": {
+						"show": "all",
+						"bgType": "gradient",
+						"gradient": "linear-gradient(180deg, #2a1b3d, #c0587e 60%, #f6a96b)",
+						"titleColor": "#ffffff",
+						"titleSize": 46,
+						"shape": "waves",
+						"shapeHeight": 100,
+						"shapeColor": "#ffffff",
+						"titleAnimation": "glass-in",
+						"titleDuration": 1400,
+						"scrollEffect": "blur",
+						"heightFront": 100
+					},
+					"scroll": {
+						"mode": "sticky",
+						"scrolledBg": "#2a1b3d",
+						"scrolledBgOpacity": 70,
+						"scrolledText": "#ffffff",
+						"shrink": true
+					},
+					"mobile": {
+						"panel": "scale",
+						"panelBg": "#2a1b3d",
+						"panelOpacity": 80,
+						"panelBlur": 18,
+						"panelText": "#ffffff",
+						"toggleShape": "round",
+						"toggleBg": "#ffffff",
+						"toggleColor": "#2a1b3d",
+						"align": "center",
+						"itemAnimation": "blur-up",
+						"itemStagger": true
+					}
+				},
+				"footer": {
+					"bg": "#2a1b3d",
+					"text": "#d9cbe6",
+					"link": "#ffffff",
+					"linkHover": "#f6a96b",
+					"shape": "waves",
+					"shapeHeight": 70,
+					"logo": {
+						"tone": "white"
+					},
+					"hover": "fade",
+					"animation": "glass-in",
+					"stagger": true,
+					"backToTop": {
+						"bg": "#f6a96b",
+						"color": "#2a1b3d"
+					}
+				}
 			}
 		}
 	]

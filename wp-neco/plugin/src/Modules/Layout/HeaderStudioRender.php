@@ -37,10 +37,28 @@ final class HeaderStudioRender {
 				);
 			case 'curve':
 				return array( array( 'M0,0 Q720,130 1440,0 L1440,100 L0,100 Z', 1 ) );
+			case 'curves':
+				return array(
+					array( 'M0,0 Q720,64 1440,0 L1440,100 L0,100 Z', 0.25 ),
+					array( 'M0,16 Q720,104 1440,16 L1440,100 L0,100 Z', 0.5 ),
+					array( 'M0,36 Q720,136 1440,36 L1440,100 L0,100 Z', 1 ),
+				);
 			case 'slant':
 				return array( array( 'M0,100 L1440,0 L1440,100 Z', 1 ) );
+			case 'slants':
+				return array(
+					array( 'M0,64 L1440,0 L1440,100 L0,100 Z', 0.25 ),
+					array( 'M0,82 L1440,20 L1440,100 L0,100 Z', 0.5 ),
+					array( 'M0,100 L1440,42 L1440,100 Z', 1 ),
+				);
 			case 'triangle':
 				return array( array( 'M0,0 L720,96 L1440,0 L1440,100 L0,100 Z', 1 ) );
+			case 'triangles':
+				return array(
+					array( 'M0,0 L720,62 L1440,0 L1440,100 L0,100 Z', 0.25 ),
+					array( 'M0,20 L720,82 L1440,20 L1440,100 L0,100 Z', 0.5 ),
+					array( 'M0,40 L720,100 L1440,40 L1440,100 L0,100 Z', 1 ),
+				);
 			case 'zigzag':
 				$d = 'M0,100 L0,60';
 				for ( $x = 0; $x < 1440; $x += 80 ) {
@@ -279,7 +297,6 @@ final class HeaderStudioRender {
 			'sep-' . $menu['separator'],
 			'dd-' . $menu['dropdown'],
 			'panel-' . $mobile['panel'],
-			'items-' . $mobile['itemAnimation'],
 			'toggle-' . $mobile['toggleStyle'],
 			'toggle-shape-' . $mobile['toggleShape'],
 			'panel-align-' . $mobile['align'],
@@ -299,11 +316,25 @@ final class HeaderStudioRender {
 		if ( ! empty( $context['isFront'] ) ) {
 			$classes[] = 'is-front';
 		}
+		if ( 'none' !== $mobile['itemAnimation'] ) {
+			$classes[] = 'has-item-anim';
+			if ( $mobile['itemStagger'] ) {
+				$classes[] = 'items-stagger';
+			}
+		}
+		if ( 'none' !== $h['barAnimation'] ) {
+			$classes[] = 'has-bar-anim';
+		}
 		if ( $shown ) {
 			$classes[] = 'has-hero';
 			$classes[] = 'hero-scroll-' . $hero['scrollEffect'];
 			$classes[] = 'hero-img-' . $hero['imageEffect'];
-			$classes[] = 'title-' . $hero['titleAnimation'];
+			if ( 'none' !== $hero['titleAnimation'] ) {
+				$classes[] = 'title-anim';
+				if ( $hero['titleSplit'] ) {
+					$classes[] = 'title-split';
+				}
+			}
 			$classes[] = 'title-' . $hero['titleAlign'];
 			$classes[] = 'title-v-' . $hero['titleVAlign'];
 			if ( $h['overlayHero'] ) {
@@ -385,8 +416,9 @@ final class HeaderStudioRender {
 			$title    = ! empty( $context['isFront'] ) && '' !== $hero['frontTitle'] ? $hero['frontTitle'] : (string) ( $context['title'] ?? '' );
 			$subtitle = ! empty( $context['isFront'] ) ? ( '' !== $hero['frontSubtitle'] ? $hero['frontSubtitle'] : (string) ( $context['tagline'] ?? '' ) ) : (string) ( $context['subtitle'] ?? '' );
 			$area     = sprintf(
-				'<div class="neco-hs__hero"><div class="neco-hs__hero-bg">%1$s<span class="neco-hs__hero-overlay"></span></div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div>%4$s</div>',
-				'' !== $image ? '<img class="neco-hs__hero-img" src="' . esc_url( $image ) . '" alt="" decoding="async" fetchpriority="high">' : '',
+				'<div class="neco-hs__hero"><div class="neco-hs__hero-bg">%1$s</div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div>%4$s</div>',
+				// The overlay color only darkens an image.
+				'' !== $image ? '<img class="neco-hs__hero-img" src="' . esc_url( $image ) . '" alt="" decoding="async" fetchpriority="high"><span class="neco-hs__hero-overlay"></span>' : '',
 				esc_html( $title ),
 				$hero['showSubtitle'] && '' !== $subtitle ? '<p class="neco-hs__subtitle">' . esc_html( $subtitle ) . '</p>' : '',
 				self::shape_svg( $hero['shape'], 'neco-hs__shape', $hero['shapeFlip'] )
@@ -465,7 +497,8 @@ final class HeaderStudioRender {
 			'menu-align-' . $f['menuAlign'],
 			'hover-' . $f['hover'],
 			'sep-' . $f['separator'],
-			'anim-' . $f['animation'],
+			'none' !== $f['animation'] ? 'has-anim' : 'no-anim',
+			$f['stagger'] ? 'is-stagger' : 'is-together',
 			'logo-' . $f['logo']['tone'],
 			'sns-' . $f['snsShape'],
 			'width-' . $f['width'],
@@ -489,6 +522,54 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * Custom properties of an entrance (its start state), read by the keyframes of
+	 * header-studio.css: --in-o, --in-t (transform), --in-f (filter), --in-clip / --in-clip-to,
+	 * --in-origin, --in-ease, --in-ls and --in-name.
+	 *
+	 * @param string $name Entrance name.
+	 */
+	public static function entrance_vars( string $name ): string {
+		$spec = HeaderStudioSettings::entrances()[ $name ] ?? null;
+		if ( ! $spec ) {
+			return '--in-name:none;';
+		}
+		$safe = static fn( $v ): string => (string) preg_replace( '/[^a-z0-9.,%()\s\-]/i', '', (string) $v );
+		$t    = array();
+		if ( isset( $spec['rx'] ) || isset( $spec['ry'] ) ) {
+			$t[] = 'perspective(800px)';
+		}
+		if ( isset( $spec['x'] ) || isset( $spec['y'] ) ) {
+			$t[] = 'translate(' . $safe( $spec['x'] ?? '0' ) . ',' . $safe( $spec['y'] ?? '0' ) . ')';
+		}
+		foreach ( array(
+			'r'    => 'rotate',
+			'rx'   => 'rotateX',
+			'ry'   => 'rotateY',
+			'skew' => 'skewX',
+		) as $key => $fn ) {
+			if ( isset( $spec[ $key ] ) ) {
+				$t[] = $fn . '(' . $safe( $spec[ $key ] ) . ')';
+			}
+		}
+		if ( isset( $spec['s'] ) || isset( $spec['sx'] ) || isset( $spec['sy'] ) ) {
+			$sc  = (float) ( $spec['s'] ?? 1 );
+			$t[] = 'scale(' . round( (float) ( $spec['sx'] ?? 1 ) * $sc, 3 ) . ',' . round( (float) ( $spec['sy'] ?? 1 ) * $sc, 3 ) . ')';
+		}
+		$out  = '--in-name:' . ( isset( $spec['ls'] ) ? 'neco-hs-in-ls' : 'neco-hs-in' ) . ';';
+		$out .= '--in-o:' . ( isset( $spec['o'] ) ? (float) $spec['o'] : 1 ) . ';';
+		$out .= '--in-t:' . ( $t ? implode( ' ', $t ) : 'none' ) . ';';
+		$out .= '--in-f:' . ( isset( $spec['blur'] ) ? 'blur(' . $safe( $spec['blur'] ) . ')' : 'none' ) . ';';
+		$out .= '--in-clip:' . ( isset( $spec['clip'] ) ? $safe( $spec['clip'] ) : 'none' ) . ';';
+		$out .= '--in-clip-to:' . ( isset( $spec['clipTo'] ) ? $safe( $spec['clipTo'] ) : 'none' ) . ';';
+		$out .= '--in-origin:' . ( isset( $spec['origin'] ) ? $safe( $spec['origin'] ) : '50% 50%' ) . ';';
+		$out .= '--in-ease:' . ( isset( $spec['ease'] ) ? $safe( $spec['ease'] ) : 'cubic-bezier(.2,.7,.2,1)' ) . ';';
+		if ( isset( $spec['ls'] ) ) {
+			$out .= '--in-ls:' . $safe( $spec['ls'] ) . ';';
+		}
+		return $out;
+	}
+
+	/**
 	 * CSS made from the settings (custom properties and the phone breakpoint).
 	 *
 	 * @param array<string,mixed> $s Clean settings.
@@ -506,7 +587,7 @@ final class HeaderStudioRender {
 			'strong' => '0 6px 28px rgba(0,0,0,.22)',
 		);
 		$width  = array(
-			'full'    => 'none',
+			'full'    => '100vw',
 			'wide'    => 'var(--wp--style--global--wide-size, 1200px)',
 			'content' => 'var(--wp--style--global--content-size, 760px)',
 		);
@@ -590,8 +671,12 @@ final class HeaderStudioRender {
 			}
 			return $out;
 		};
-		$bp = (int) $mob['breakpoint'];
-		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}'
+		$bp    = (int) $mob['breakpoint'];
+		$anims = '.neco-hs .neco-hs__hero-body{' . self::entrance_vars( $hero['titleAnimation'] ) . '--in-dur:' . (int) $hero['titleDuration'] . 'ms}'
+			. '.neco-hs .neco-hs__bar{' . self::entrance_vars( $h['barAnimation'] ) . '}'
+			. '.neco-hs .neco-hs__pmenu{' . self::entrance_vars( $mob['itemAnimation'] ) . '}'
+			. '.neco-hf{' . self::entrance_vars( $f['animation'] ) . '}';
+		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $anims
 			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}}'
 			. '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}';
 	}

@@ -122,6 +122,18 @@ function Preview( {
 	}, [ settings, send ] );
 
 	useEffect( () => {
+		const replay = () => {
+			setBusy( true );
+			frame.current?.contentWindow?.postMessage(
+				{ type: 'neco-hs-replay' },
+				window.location.origin
+			);
+		};
+		window.addEventListener( 'neco-hs-replay', replay );
+		return () => window.removeEventListener( 'neco-hs-replay', replay );
+	}, [] );
+
+	useEffect( () => {
 		frame.current?.contentWindow?.postMessage(
 			{ type: 'neco-hs-scroll', to: tab === 'footer' ? 'footer' : 'top' },
 			window.location.origin

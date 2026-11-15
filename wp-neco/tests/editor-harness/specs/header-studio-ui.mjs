@@ -127,8 +127,43 @@ await range( 'メニューの背景の不透明度（%）', 70 );
 sent = await lastSent();
 check( 'scroll mode, hide animation, phone menu', sent.header.scroll.mode === 'smart' && sent.header.scroll.hideAnimation === 'slide-fade' && sent.header.mobile.panel === 'circle' && sent.header.mobile.panelOpacity === 70 );
 
+// Header area: gradient from two colors and a direction, entrances.
+await panel( 'ページタイトルエリア' );
+await page.getByRole( 'radio', { name: 'グラデーション' } ).click();
+const grad = page.locator( '.neco-hstudio-gradient' );
+check( 'gradient made from colors (no CSS needed)', ( await grad.getByText( '始まりの色' ).count() ) === 1 && ( await grad.getByText( '終わりの色' ).count() ) === 1 && ! ( await grad.locator( 'details' ).evaluate( ( d ) => d.open ) ) );
+await grad.locator( '.neco-hstudio-color', { hasText: '始まりの色' } ).locator( '.neco-hstudio-swatches button[title="青"]' ).click();
+await grad.locator( '.neco-hstudio-color', { hasText: '終わりの色' } ).locator( '.neco-hstudio-color__text' ).fill( '#ff0000' );
+await grad.getByRole( 'radio', { name: '左から右へ' } ).click();
+sent = await lastSent();
+check( 'two colors and an arrow make the gradient', sent.header.hero.gradient === 'linear-gradient(90deg, #0e4ea3, #ff0000)', sent.header.hero.gradient );
+await grad.getByRole( 'spinbutton', { name: '角度（度）' } ).fill( '200' );
+await grad.getByRole( 'spinbutton', { name: '角度（度）' } ).press( 'Tab' );
+sent = await lastSent();
+check( 'angle can be typed', sent.header.hero.gradient === 'linear-gradient(200deg, #0e4ea3, #ff0000)', sent.header.hero.gradient );
+await grad.getByRole( 'radio', { name: '中心から外へ（円形）' } ).click();
+sent = await lastSent();
+check( 'round gradient', sent.header.hero.gradient === 'radial-gradient(circle at center, #0e4ea3, #ff0000)', sent.header.hero.gradient );
+const preview = await grad.locator( '.neco-hstudio-gradient__preview' ).evaluate( ( el ) => getComputedStyle( el ).backgroundImage );
+check( 'gradient sample shows it', preview.startsWith( 'radial-gradient' ), preview );
+const groups = await page.getByLabel( 'タイトルの登場' ).evaluate( ( el ) => ( { groups: el.querySelectorAll( 'optgroup' ).length, options: el.querySelectorAll( 'option' ).length } ) );
+check( 'title entrances from the standard editor, in groups', groups.groups >= 7 && groups.options >= 70, JSON.stringify( groups ) );
+await page.getByLabel( 'タイトルの登場' ).selectOption( 'bounce-in-up' );
+await page.getByLabel( '1文字ずつ順番に出す' ).check();
+await range( '登場の速さ（短いほど速い）（ミリ秒）', 1500 );
+sent = await lastSent();
+check( 'title entrance, letters, speed', sent.header.hero.titleAnimation === 'bounce-in-up' && sent.header.hero.titleSplit === true && sent.header.hero.titleDuration === 1500 );
+await page.locator( '.neco-hstudio-entrance', { has: page.getByLabel( 'タイトルの登場' ) } ).getByRole( 'button', { name: 'プレビューでもう一度見る' } ).click();
+await page.waitForTimeout( 200 );
+check( 'play again asks the preview', await frame().evaluate( () => window.got.some( ( m ) => m.type === 'neco-hs-replay' ) ) );
+await page.getByLabel( '下端の形', { exact: true } ).selectOption( 'triangles' );
+sent = await lastSent();
+check( 'layered triangles can be chosen', sent.header.hero.shape === 'triangles' );
+
 // Preset keeps the content.
 const menuBefore = JSON.stringify( sent.header.menu.items );
+const presetCount = await page.locator( '.neco-hstudio__preset select option' ).count();
+check( 'nine presets to choose from', presetCount === 10, String( presetCount ) );
 await page.locator( '.neco-hstudio__preset select' ).selectOption( 'blueprint' );
 sent = await lastSent();
 check( 'preset changes the look', sent.header.hero.shape === 'waves' && sent.header.overlayHero === true && sent.footer.shape === 'waves' );
@@ -158,10 +193,12 @@ await page.getByRole( 'radio', { name: '横一列' } ).click();
 check( 'separator choice appears for a row', ( await page.getByLabel( '項目の区切り（横一列のとき）' ).count() ) === 1 );
 await page.getByRole( 'button', { name: 'まとまり（列）を追加' } ).click();
 await page.getByLabel( '見出し 3' ).fill( '会社' );
+await page.getByLabel( '表示されるときの動き' ).selectOption( 'clip-up' );
+await page.getByLabel( '列ごとに順番に出す' ).check();
 await panel( 'SNS・コピーライト' );
 await page.getByLabel( 'コピーライト' ).fill( '© {year} ねこ株式会社' );
 sent = await lastSent();
-check( 'footer settings', sent.footer.enabled && sent.footer.menuDisplay === 'row' && sent.footer.groups[ 2 ]?.title === '会社' && sent.footer.copyright === '© {year} ねこ株式会社' );
+check( 'footer settings', sent.footer.animation === 'clip-up' && sent.footer.stagger === true && sent.footer.enabled && sent.footer.menuDisplay === 'row' && sent.footer.groups[ 2 ]?.title === '会社' && sent.footer.copyright === '© {year} ねこ株式会社' );
 
 // Common: SNS.
 await page.getByRole( 'tab', { name: '共通（SNS）' } ).click();

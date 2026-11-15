@@ -11,8 +11,25 @@ import {
 	ToggleControl,
 } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
-import { getAt, move, newItem, type MenuItem, type Tree } from './model';
-import { GRADIENTS, SNS_SERVICES, type Field } from './schema';
+import {
+	buildGradient,
+	DIRECTIONS,
+	getAt,
+	move,
+	newItem,
+	parseGradient,
+	type Gradient,
+	type MenuItem,
+	type Tree,
+} from './model';
+import {
+	ENTRANCE_GROUPS,
+	ENTRANCES,
+	entranceGroup,
+	GRADIENTS,
+	SNS_SERVICES,
+	type Field,
+} from './schema';
 
 type Change = ( path: string, value: unknown ) => void;
 type Config = {
@@ -610,6 +627,198 @@ export function SnsEditor( {
 }
 
 /**
+ * A gradient made from two colors and a direction (CSS stays available for the curious).
+ * @param root0
+ * @param root0.label
+ * @param root0.value
+ * @param root0.onChange
+ * @param root0.palette
+ */
+export function GradientField( {
+	label,
+	value,
+	onChange,
+	palette,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+	palette?: Config[ 'palette' ];
+} ) {
+	const parsed = parseGradient( value );
+	const g: Gradient = parsed || {
+		type: 'linear',
+		angle: 135,
+		from: '#0e4ea3',
+		to: '#3b7dd8',
+	};
+	const set = ( patch: Partial< Gradient > ) =>
+		onChange( buildGradient( { ...g, ...patch } ) );
+	return (
+		<div className="neco-hstudio-field neco-hstudio-gradient">
+			<span className="neco-hstudio-label">{ label }</span>
+			<div
+				className="neco-hstudio-gradient__preview"
+				style={ { background: value || buildGradient( g ) } }
+				aria-hidden="true"
+			/>
+			{ ! parsed && value && (
+				<p className="neco-hstudio-help">
+					3色以上などで指定されたグラデーションです。下で色を選ぶと2色のグラデーションに置き換わります。
+				</p>
+			) }
+			<ColorField
+				label="始まりの色"
+				value={ g.from }
+				onChange={ ( from ) => set( { from } ) }
+				palette={ palette }
+			/>
+			<ColorField
+				label="終わりの色"
+				value={ g.to }
+				onChange={ ( to ) => set( { to } ) }
+				palette={ palette }
+			/>
+			<span className="neco-hstudio-label">向き</span>
+			<div
+				className="neco-hstudio-buttons neco-hstudio-directions"
+				role="radiogroup"
+				aria-label="グラデーションの向き"
+			>
+				{ DIRECTIONS.map( ( [ angle, arrow, name ] ) => (
+					<button
+						key={ angle }
+						type="button"
+						role="radio"
+						title={ name }
+						aria-label={ name }
+						aria-checked={
+							g.type === 'linear' && g.angle === angle
+						}
+						className={
+							g.type === 'linear' && g.angle === angle
+								? 'is-active'
+								: ''
+						}
+						onClick={ () => set( { type: 'linear', angle } ) }
+					>
+						{ arrow }
+					</button>
+				) ) }
+				<button
+					type="button"
+					role="radio"
+					title="中心から外へ（円形）"
+					aria-label="中心から外へ（円形）"
+					aria-checked={ g.type === 'radial' }
+					className={ g.type === 'radial' ? 'is-active' : '' }
+					onClick={ () => set( { type: 'radial' } ) }
+				>
+					◎
+				</button>
+			</div>
+			{ g.type === 'linear' && (
+				<RangeControl
+					__nextHasNoMarginBottom
+					label="角度（度）"
+					value={ g.angle }
+					min={ 0 }
+					max={ 359 }
+					onChange={ ( angle ) =>
+						set( {
+							angle: typeof angle === 'number' ? angle : 180,
+						} )
+					}
+				/>
+			) }
+			<span className="neco-hstudio-label">見本から選ぶ</span>
+			<div className="neco-hstudio-gradients">
+				{ GRADIENTS.map( ( [ css, name ] ) => (
+					<button
+						key={ css }
+						type="button"
+						title={ name }
+						aria-label={ name }
+						className={ css === value ? 'is-active' : '' }
+						style={ { background: css } }
+						onClick={ () => onChange( css ) }
+					/>
+				) ) }
+			</div>
+			<details className="neco-hstudio-advanced">
+				<summary>CSSで直接指定する（上級者向け）</summary>
+				<TextControl
+					__nextHasNoMarginBottom
+					label="CSS"
+					value={ value }
+					onChange={ onChange }
+					help="例：linear-gradient(135deg, #0e4ea3, #3b7dd8)"
+				/>
+			</details>
+		</div>
+	);
+}
+
+/**
+ * An entrance of the standard editor, in groups, with a button to play it again.
+ * @param root0
+ * @param root0.label
+ * @param root0.value
+ * @param root0.onChange
+ * @param root0.help
+ */
+export function EntranceField( {
+	label,
+	value,
+	onChange,
+	help,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+	help?: string;
+} ) {
+	return (
+		<div className="neco-hstudio-field neco-hstudio-entrance">
+			<SelectControl
+				__nextHasNoMarginBottom
+				label={ label }
+				value={ value }
+				help={ help }
+				onChange={ onChange }
+			>
+				<option value="none">なし</option>
+				{ ENTRANCE_GROUPS.map( ( group ) => (
+					<optgroup key={ group } label={ group }>
+						{ ENTRANCES.filter(
+							( [ name ] ) => entranceGroup( name ) === group
+						).map( ( [ name, text ] ) => (
+							<option key={ name } value={ name }>
+								{ text }
+							</option>
+						) ) }
+					</optgroup>
+				) ) }
+			</SelectControl>
+			{ value !== 'none' && (
+				<Button
+					size="small"
+					variant="secondary"
+					icon="controls-play"
+					onClick={ () =>
+						window.dispatchEvent(
+							new window.CustomEvent( 'neco-hs-replay' )
+						)
+					}
+				>
+					プレビューでもう一度見る
+				</Button>
+			) }
+		</div>
+	);
+}
+
+/**
  * Any field of the schema.
  * @param root0
  * @param root0.field
@@ -762,29 +971,21 @@ export function FieldControl( {
 			);
 		case 'gradient':
 			return (
-				<div className="neco-hstudio-field">
-					<span className="neco-hstudio-label">{ field.label }</span>
-					<div className="neco-hstudio-gradients">
-						{ GRADIENTS.map( ( [ g, label ] ) => (
-							<button
-								key={ g }
-								type="button"
-								title={ label }
-								aria-label={ label }
-								className={ g === value ? 'is-active' : '' }
-								style={ { background: g } }
-								onClick={ () => set( g ) }
-							/>
-						) ) }
-					</div>
-					<TextControl
-						__nextHasNoMarginBottom
-						label="CSSで指定"
-						value={ String( value ?? '' ) }
-						onChange={ set }
-						help="例：linear-gradient(135deg, #0e4ea3, #3b7dd8)"
-					/>
-				</div>
+				<GradientField
+					label={ field.label }
+					value={ String( value ?? '' ) }
+					onChange={ set }
+					palette={ config.palette }
+				/>
+			);
+		case 'entrance':
+			return (
+				<EntranceField
+					label={ field.label }
+					value={ String( value ?? 'none' ) }
+					onChange={ set }
+					help={ field.help }
+				/>
 			);
 		case 'menu':
 			return (

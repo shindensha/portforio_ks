@@ -41,3 +41,14 @@
 | `tests/editor-harness/specs/header-studio-ui.mjs` | 編集画面をブラウザで確認（設定がプレビューへ届く、関係する設定だけ出る、メニュー編集、ひな形、端末の大きさ、ページの切り替え、タブ、SNS、保存、取り消し） |
 
 WordPress 本体を使うテスト（`tests/php`・`tests/e2e`）は、この環境で WordPress を用意できないため実行していない。
+
+## 追加（2026-11-15 第2回）
+
+| 項目 | 内容 | ファイル |
+| --- | --- | --- |
+| グラデーション | 「始まりの色」「終わりの色」（パレットから選べる）と向き（8方向の矢印・角度・円形）で作る。CSS は「上級者向け」に畳んで残した。3色以上の CSS はそのまま表示し、色を選ぶと2色に置き換わる | `fields.tsx`（GradientField）、`model.ts`（parseGradient / buildGradient） |
+| 動きの種類 | 標準エディターの登場の動き（シーンスタジオと同じ表）75種を、タイトル（＋1文字ずつ・速さ）、ページを開いたときのバー、スマホメニューの項目（＋順番に）、フッター（＋列ごとに）で選べるようにした。種類はグループ分けした選択欄で選び、「プレビューでもう一度見る」で再生できる。サーバーでは開始状態を `--in-*` のカスタムプロパティにして、共通のキーフレーム（`neco-hs-in`／字間を使うものは `neco-hs-in-ls`）で動かす。以前の値（zoom・stagger・fade）は読み込み時に置き換える | `tools/gen-header-entrances.mjs` → `data/header-studio-entrances.json`・`src/entrances.ts`、`HeaderStudioRender::entrance_vars()`、`header-studio.css`、`runtime.ts`（文字の分割） |
+| 重なる形 | 「重なるカーブ」「重なる斜め」「重なる三角」（3枚重ね）を追加。ヘッダーの下端・フッターの上端の両方で使える | `HeaderStudioRender::shape_paths()` |
+| 左寄せの位置 | ページタイトルエリアの文字とパンくずを、本文と同じ幅（`--wp--style--global--content-size` とルートの余白）に合わせた。ヘッダーバー・フッターの中身の幅も、余白を含めずに選んだ幅の端にそろう | `header-studio.css` |
+| ひな形 | ナチュラル（重なるカーブ）／コーポレート（重なる斜め・ワイプ）／ポップ（重なる三角・1文字ずつ弾む）／ミニマル（線だけ・字間）／夕焼けグラデーション（ガラス・バーの登場）を追加し、9種にした | `data/header-studio-presets.json` |
+| 修正 | 画像に重ねる色が、色・グラデーションの背景にもかかっていたのを、画像のときだけにした | `HeaderStudioRender::header()` |

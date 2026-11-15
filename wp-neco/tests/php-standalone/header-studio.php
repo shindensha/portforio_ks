@@ -203,7 +203,8 @@ $on3['header']['scroll']['progress']   = true;
 $html3                                 = R::header( $on3, $page );
 check( 'notice bar inside the bar, with close', str_contains( $html3, '<div class="neco-hs__bar"><div class="neco-hs__notice" data-neco-notice="' ) && str_contains( $html3, 'neco-hs__notice-close' ) );
 check( 'button, search and progress', str_contains( $html3, 'neco-hs__cta is-fill' ) && str_contains( $html3, 'role="search"' ) && str_contains( $html3, 'neco-hs__progress' ) );
-check( 'background image', str_contains( $html3, '<img class="neco-hs__hero-img" src="/img/hero.jpg"' ) );
+check( 'background image with its overlay', str_contains( $html3, '<img class="neco-hs__hero-img" src="/img/hero.jpg" alt="" decoding="async" fetchpriority="high"><span class="neco-hs__hero-overlay"></span>' ) );
+check( 'no overlay on a color background', ! str_contains( $html, 'neco-hs__hero-overlay' ) );
 check( 'custom logo image', str_contains( $html3, '<img class="neco-hs__logo-img" src="/img/logo.png" alt="NECO &lt;Site&gt;">' ) );
 check( 'phone menu shows the button', 2 === substr_count( $html3, 'neco-hs__cta is-fill' ) );
 $feat = R::header( $on3, array_merge( $page, array( 'featured' => '/img/featured.jpg' ) ) );
@@ -242,17 +243,51 @@ $bad                       = $on;
 $bad['header']['hero']['gradient'] = 'linear-gradient(red,blue)}</style><script>';
 check( 'css cannot break out', ! str_contains( R::css( $bad ), '</style' ) && ! str_contains( R::css( $bad ), '}<' ) );
 
+// ---------- Entrances, layered shapes, legacy values ----------
+check( 'entrances from the standard table', count( S::entrances() ) >= 70 && isset( S::entrances()['bounce-in-up'], S::entrances()['clip-right'], S::entrances()['tracking-in'] ) );
+$anim = S::clean(
+	array(
+		'header' => array(
+			'barAnimation' => 'flip-x',
+			'hero'         => array( 'titleAnimation' => 'zoom', 'titleDuration' => 99999 ),
+			'mobile'       => array( 'itemAnimation' => 'fade' ),
+		),
+		'footer' => array( 'animation' => 'stagger' ),
+	)
+);
+check( 'old "zoom" becomes zoom-in', 'zoom-in' === $anim['header']['hero']['titleAnimation'] );
+check( 'old footer "stagger" becomes fade-up one by one', 'fade-up' === $anim['footer']['animation'] && true === $anim['footer']['stagger'] );
+check( 'old phone "fade" keeps the items together', 'fade' === $anim['header']['mobile']['itemAnimation'] && false === $anim['header']['mobile']['itemStagger'] );
+check( 'bar entrance kept, speed clamped', 'flip-x' === $anim['header']['barAnimation'] && 4000 === $anim['header']['hero']['titleDuration'] );
+check( 'unknown entrance falls back', 'fade-up' === S::clean( array( 'header' => array( 'hero' => array( 'titleAnimation' => 'evil;}' ) ) ) )['header']['hero']['titleAnimation'] );
+$v = R::entrance_vars( 'bounce-in-up' );
+check( 'entrance vars: start state and easing', str_contains( $v, '--in-name:neco-hs-in;' ) && str_contains( $v, '--in-o:0;' ) && str_contains( $v, '--in-t:translate(0,120px);' ) && str_contains( $v, '--in-ease:cubic-bezier(.34,1.56,.64,1);' ) );
+check( 'entrance vars: 3D and origin', str_contains( R::entrance_vars( 'door-left' ), 'perspective(800px) rotateY(-90deg)' ) && str_contains( R::entrance_vars( 'door-left' ), '--in-origin:0 50%;' ) );
+check( 'entrance vars: clip', str_contains( R::entrance_vars( 'clip-right' ), '--in-clip:inset(0 100% 0 0);--in-clip-to:inset(0 0 0 0);' ) );
+check( 'entrance vars: letter spacing', str_contains( R::entrance_vars( 'tracking-in' ), '--in-name:neco-hs-in-ls;' ) && str_contains( R::entrance_vars( 'tracking-in' ), '--in-ls:0.5em;' ) );
+check( 'no entrance', '--in-name:none;' === R::entrance_vars( 'none' ) );
+$cssa = R::css( $anim );
+check( 'entrance css for title, bar, phone items, footer', str_contains( $cssa, '.neco-hs .neco-hs__hero-body{--in-name:neco-hs-in;' ) && str_contains( $cssa, '--in-dur:4000ms}' ) && str_contains( $cssa, '.neco-hs .neco-hs__bar{--in-name:neco-hs-in;' ) && str_contains( $cssa, '.neco-hf{--in-name:neco-hs-in;' ) );
+foreach ( array( 'curves', 'slants', 'triangles' ) as $shape ) {
+	check( "layered $shape (3 layers)", 3 === substr_count( R::shape_svg( $shape, 'x', false ), '<path' ) );
+}
+check( 'layered shapes are accepted', 'triangles' === S::clean( array( 'header' => array( 'hero' => array( 'shape' => 'triangles' ) ) ) )['header']['hero']['shape'] );
+$cls = R::header( array_replace_recursive( $on, array( 'header' => array( 'barAnimation' => 'fade-down', 'hero' => array( 'titleSplit' => true ) ) ) ), $page );
+check( 'classes for the entrances', str_contains( $cls, ' title-anim' ) && str_contains( $cls, ' title-split' ) && str_contains( $cls, ' has-bar-anim' ) && str_contains( $cls, ' has-item-anim' ) && str_contains( $cls, ' items-stagger' ) );
+check( 'footer entrance classes', str_contains( R::footer( $anim, $page ), ' has-anim is-stagger' ) );
+check( 'nine presets', count( S::presets() ) >= 9 );
+
 // ---------- Sample pages for the browser checks ----------
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 	$css_file = realpath( __DIR__ . '/../../plugin/modules/layout/assets/header-studio.css' );
-	$body     = str_repeat( '<p style="margin:0 auto;max-width:760px;padding:12px 24px;line-height:2">本文のダミーです。スクロールの確認用に長く続きます。</p>', 80 );
+	$body     = str_repeat( '<p style="margin:0 auto;max-width:760px;padding:12px 0;line-height:2">本文のダミーです。スクロールの確認用に長く続きます。</p>', 80 );
 	$write    = static function ( string $name, array $settings, array $context ) use ( $out, $css_file, $body ) {
 		$html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $name . '</title>'
 			. '<link rel="stylesheet" href="file://' . $css_file . '"><style id="neco-header-studio-inline-css">' . R::css( $settings ) . '</style>'
 			. '<style>body{margin:0;font-family:sans-serif}</style></head><body>'
-			. R::header( $settings, $context ) . '<main id="main">' . $body . '</main>' . R::footer( $settings, $context )
+			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . $body . '</main>' . R::footer( $settings, $context )
 			. '</body></html>';
 		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	};
@@ -279,6 +314,18 @@ if ( '' !== $out ) {
 	$static['header']['notice']['show']        = true;
 	$static['header']['notice']['text']        = 'お知らせ';
 	$write( 'static', $static, $page );
+	$left                                      = $on;
+	$left['header']['hero']['titleAlign']      = 'left';
+	$left['header']['hero']['titleAnimation']  = 'bounce-in-up';
+	$left['header']['hero']['titleSplit']      = true;
+	$left['header']['width']                   = 'content';
+	$left['header']['barAnimation']            = 'fade-down';
+	$left['header']['mobile']['itemAnimation'] = 'clip-right';
+	$left['header']['hero']['bgType']          = 'gradient';
+	$left['header']['hero']['shape']           = 'slants';
+	$left['footer']['animation']               = 'zoom-in-up';
+	$left['footer']['stagger']                 = true;
+	$write( 'left', $left, $page );
 	echo "pages written to $out\n";
 }
 

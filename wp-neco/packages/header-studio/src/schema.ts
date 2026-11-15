@@ -3,6 +3,7 @@
  * component draws it from its type.
  */
 import { getAt, type Tree } from './model.ts';
+import { ENTRANCE_LIST } from './entrances.ts';
 
 export type Option = [ string, string ];
 export type Field = {
@@ -21,7 +22,8 @@ export type Field = {
 		| 'menu'
 		| 'groups'
 		| 'sns'
-		| 'buttons';
+		| 'buttons'
+		| 'entrance';
 	options?: Option[];
 	min?: number;
 	max?: number;
@@ -68,10 +70,35 @@ const SHAPES: Option[] = [
 	[ 'wave', '波' ],
 	[ 'waves', '重なる波' ],
 	[ 'curve', 'カーブ' ],
+	[ 'curves', '重なるカーブ' ],
 	[ 'slant', '斜め' ],
+	[ 'slants', '重なる斜め' ],
 	[ 'triangle', '三角' ],
+	[ 'triangles', '重なる三角' ],
 	[ 'zigzag', 'ギザギザ' ],
 ];
+/** Entrances of the standard editor, in groups for the select (see fields.tsx). */
+export const ENTRANCES: Option[] = ENTRANCE_LIST;
+const GROUPS: Array< [ string, RegExp ] > = [
+	[ 'フェード・移動', /^(fade|slide|light-speed|skew)/ ],
+	[ 'ズーム・拡大縮小', /^(zoom|puff|scale|focus)/ ],
+	[ 'ぼかし・ガラス', /^(blur|glass)/ ],
+	[ '回転・3D', /^(rotate|flip|swing|door|spiral|roll)/ ],
+	[
+		'弾む・ゴム',
+		/^(bounce|elastic|back|jelly|spring|rubber|pop|drop|jack)/,
+	],
+	[ '切り抜き・ワイプ', /^(clip|wipe|mask|unfold)/ ],
+	[ '文字', /^(spacing|tracking)/ ],
+];
+/**
+ * Group of an entrance (for the select).
+ * @param name
+ */
+export const entranceGroup = ( name: string ): string =>
+	GROUPS.find( ( [ , re ] ) => re.test( name ) )?.[ 0 ] || 'そのほか';
+export const ENTRANCE_GROUPS = [ ...GROUPS.map( ( [ g ] ) => g ), 'そのほか' ];
+
 const SEPARATOR: Option[] = [
 	[ 'none', 'なし' ],
 	[ 'line', '縦線 |' ],
@@ -182,6 +209,11 @@ export const HEADER: Section[] = [
 				label: '重なっているときの文字色',
 				type: 'color',
 				when: on( 'header.overlayHero' ),
+			},
+			{
+				path: 'header.barAnimation',
+				label: 'ページを開いたときのバーの登場',
+				type: 'entrance',
 			},
 		],
 	},
@@ -663,17 +695,29 @@ export const HEADER: Section[] = [
 			{
 				path: 'header.hero.titleAnimation',
 				label: 'タイトルの登場',
-				type: 'select',
-				options: [
-					[ 'none', 'なし' ],
-					[ 'fade', 'フェード' ],
-					[ 'fade-up', '下からフェード' ],
-					[ 'zoom', 'ズーム' ],
-					[ 'blur', 'ぼかしから' ],
-					[ 'slide-left', '左から' ],
-					[ 'spacing', '字間が締まる' ],
-				],
+				type: 'entrance',
+				help: '標準エディターの「動き」と同じ種類から選べます。小見出しは少し遅れて同じ動きで出ます。',
 				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.titleSplit',
+				label: '1文字ずつ順番に出す',
+				type: 'toggle',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					getAt( s, 'header.hero.titleAnimation' ) !== 'none',
+			},
+			{
+				path: 'header.hero.titleDuration',
+				label: '登場の速さ（短いほど速い）',
+				type: 'range',
+				min: 200,
+				max: 4000,
+				step: 50,
+				unit: 'ミリ秒',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					getAt( s, 'header.hero.titleAnimation' ) !== 'none',
 			},
 			{
 				path: 'header.hero.shape',
@@ -954,12 +998,13 @@ export const HEADER: Section[] = [
 			{
 				path: 'header.mobile.itemAnimation',
 				label: '項目の出方',
-				type: 'buttons',
-				options: [
-					[ 'none', 'そのまま' ],
-					[ 'stagger', '順番に下から' ],
-					[ 'fade', 'まとめてフェード' ],
-				],
+				type: 'entrance',
+			},
+			{
+				path: 'header.mobile.itemStagger',
+				label: '項目を上から順番に出す',
+				type: 'toggle',
+				when: not( 'header.mobile.itemAnimation', 'none' ),
 			},
 			{
 				path: 'header.mobile.showCta',
@@ -1089,13 +1134,14 @@ export const FOOTER: Section[] = [
 			{
 				path: 'footer.animation',
 				label: '表示されるときの動き',
-				type: 'select',
-				options: [
-					[ 'none', 'なし' ],
-					[ 'fade-up', '下からフェード' ],
-					[ 'fade', 'フェード' ],
-					[ 'stagger', '列ごとに順番に' ],
-				],
+				type: 'entrance',
+				help: 'フッターが画面に入ったときに一度だけ動きます。',
+			},
+			{
+				path: 'footer.stagger',
+				label: '列ごとに順番に出す',
+				type: 'toggle',
+				when: not( 'footer.animation', 'none' ),
 			},
 		],
 	},

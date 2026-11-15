@@ -1,0 +1,499 @@
+{
+	"source": "packages/scene-studio/src/effects-table.ts",
+	"entrances": [
+		{
+			"name": "fade",
+			"label": "フェード",
+			"o": 0
+		},
+		{
+			"name": "fade-up",
+			"label": "下から",
+			"o": 0,
+			"y": "40px"
+		},
+		{
+			"name": "fade-down",
+			"label": "上から",
+			"o": 0,
+			"y": "-40px"
+		},
+		{
+			"name": "slide-left",
+			"label": "右から",
+			"o": 0,
+			"x": "80px"
+		},
+		{
+			"name": "slide-right",
+			"label": "左から",
+			"o": 0,
+			"x": "-80px"
+		},
+		{
+			"name": "zoom-in",
+			"label": "拡大しながら",
+			"o": 0,
+			"s": 0.6
+		},
+		{
+			"name": "zoom-out",
+			"label": "縮小しながら",
+			"o": 0,
+			"s": 1.4
+		},
+		{
+			"name": "blur",
+			"label": "ぼかしから",
+			"o": 0,
+			"blur": "16px"
+		},
+		{
+			"name": "rotate",
+			"label": "回転しながら（小さく）",
+			"o": 0,
+			"r": "-20deg",
+			"s": 0.8
+		},
+		{
+			"name": "spacing",
+			"label": "字間を詰めながら",
+			"o": 0,
+			"ls": "0.6em"
+		},
+		{
+			"name": "wipe-up",
+			"label": "下から現れる（切り抜き）",
+			"clip": "inset(100% 0 0 0)",
+			"clipTo": "inset(0% 0 0 0)"
+		},
+		{
+			"name": "wipe-right",
+			"label": "左から現れる（切り抜き）",
+			"clip": "inset(0 100% 0 0)",
+			"clipTo": "inset(0 0% 0 0)"
+		},
+		{
+			"name": "fade-left",
+			"label": "右からフェードイン",
+			"o": 0,
+			"x": "40px"
+		},
+		{
+			"name": "fade-right",
+			"label": "左からフェードイン",
+			"o": 0,
+			"x": "-40px"
+		},
+		{
+			"name": "fade-up-big",
+			"label": "下から大きく",
+			"o": 0,
+			"y": "160px"
+		},
+		{
+			"name": "fade-down-big",
+			"label": "上から大きく",
+			"o": 0,
+			"y": "-160px"
+		},
+		{
+			"name": "fade-left-big",
+			"label": "右から大きく",
+			"o": 0,
+			"x": "160px"
+		},
+		{
+			"name": "fade-right-big",
+			"label": "左から大きく",
+			"o": 0,
+			"x": "-160px"
+		},
+		{
+			"name": "fade-up-left",
+			"label": "右下から斜めに",
+			"o": 0,
+			"x": "40px",
+			"y": "40px"
+		},
+		{
+			"name": "fade-up-right",
+			"label": "左下から斜めに",
+			"o": 0,
+			"x": "-40px",
+			"y": "40px"
+		},
+		{
+			"name": "zoom-in-big",
+			"label": "点から拡大",
+			"o": 0,
+			"s": 0.05
+		},
+		{
+			"name": "zoom-out-big",
+			"label": "大きく拡大状態から",
+			"o": 0,
+			"s": 2.2
+		},
+		{
+			"name": "zoom-in-up",
+			"label": "下からズーム",
+			"o": 0,
+			"s": 0.6,
+			"y": "80px"
+		},
+		{
+			"name": "zoom-in-down",
+			"label": "上からズーム",
+			"o": 0,
+			"s": 0.6,
+			"y": "-80px"
+		},
+		{
+			"name": "zoom-in-left",
+			"label": "右からズーム",
+			"o": 0,
+			"s": 0.6,
+			"x": "80px"
+		},
+		{
+			"name": "zoom-in-right",
+			"label": "左からズーム",
+			"o": 0,
+			"s": 0.6,
+			"x": "-80px"
+		},
+		{
+			"name": "puff-in",
+			"label": "パフイン（拡大＋ぼかし）",
+			"o": 0,
+			"s": 1.6,
+			"blur": "12px"
+		},
+		{
+			"name": "flip-x",
+			"label": "縦フリップ（3D）",
+			"o": 0,
+			"rx": "90deg"
+		},
+		{
+			"name": "flip-y",
+			"label": "横フリップ（3D）",
+			"o": 0,
+			"ry": "90deg"
+		},
+		{
+			"name": "flip-down",
+			"label": "上端から倒れ込む（3D）",
+			"o": 0,
+			"rx": "-90deg",
+			"origin": "50% 0"
+		},
+		{
+			"name": "swing-in",
+			"label": "スイングイン",
+			"o": 0,
+			"rx": "-70deg",
+			"origin": "50% 0",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "door-left",
+			"label": "ドアが開く（左軸）",
+			"o": 0,
+			"ry": "-90deg",
+			"origin": "0 50%"
+		},
+		{
+			"name": "rotate-in",
+			"label": "回転しながら（大きく）",
+			"o": 0,
+			"r": "-180deg",
+			"s": 0.7
+		},
+		{
+			"name": "rotate-in-left",
+			"label": "左下を軸に回転",
+			"o": 0,
+			"r": "-45deg",
+			"origin": "0 100%"
+		},
+		{
+			"name": "rotate-in-right",
+			"label": "右下を軸に回転",
+			"o": 0,
+			"r": "45deg",
+			"origin": "100% 100%"
+		},
+		{
+			"name": "spiral-in",
+			"label": "スパイラル",
+			"o": 0,
+			"r": "-540deg",
+			"s": 0.05
+		},
+		{
+			"name": "roll-in",
+			"label": "左から転がって",
+			"o": 0,
+			"x": "-100%",
+			"r": "-120deg"
+		},
+		{
+			"name": "jack-in-the-box",
+			"label": "びっくり箱",
+			"o": 0,
+			"s": 0.1,
+			"r": "30deg",
+			"origin": "50% 100%",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "bounce-in",
+			"label": "バウンス",
+			"o": 0,
+			"s": 0.3,
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "bounce-in-up",
+			"label": "下から弾んで",
+			"o": 0,
+			"y": "120px",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "bounce-in-down",
+			"label": "上から落ちて弾む",
+			"o": 0,
+			"y": "-120px",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "bounce-in-left",
+			"label": "右から弾んで",
+			"o": 0,
+			"x": "120px",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "bounce-in-right",
+			"label": "左から弾んで",
+			"o": 0,
+			"x": "-120px",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "elastic-in",
+			"label": "ゴムのように",
+			"o": 0,
+			"sx": 0.4,
+			"sy": 1.4,
+			"ease": "cubic-bezier(.5,1.9,.45,.8)"
+		},
+		{
+			"name": "back-in-up",
+			"label": "バックイン（下から）",
+			"o": 0,
+			"y": "160px",
+			"s": 0.7,
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "back-in-down",
+			"label": "バックイン（上から）",
+			"o": 0,
+			"y": "-160px",
+			"s": 0.7,
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "light-speed-in",
+			"label": "ライトスピード（右から）",
+			"o": 0,
+			"x": "100%",
+			"skew": "-30deg",
+			"ease": "cubic-bezier(.16,1,.3,1)"
+		},
+		{
+			"name": "skew-in",
+			"label": "スキュー（左から）",
+			"o": 0,
+			"x": "-120px",
+			"skew": "20deg"
+		},
+		{
+			"name": "jelly-in",
+			"label": "ゼリー",
+			"o": 0,
+			"sx": 0.6,
+			"sy": 1.3,
+			"ease": "cubic-bezier(.5,1.9,.45,.8)"
+		},
+		{
+			"name": "blur-up",
+			"label": "ぼかし＋下から",
+			"o": 0,
+			"blur": "12px",
+			"y": "40px"
+		},
+		{
+			"name": "focus-in",
+			"label": "フォーカスイン",
+			"o": 0,
+			"blur": "12px",
+			"s": 1.08
+		},
+		{
+			"name": "tracking-in",
+			"label": "字間が縮まって登場",
+			"o": 0,
+			"ls": "0.5em",
+			"blur": "6px"
+		},
+		{
+			"name": "tracking-out",
+			"label": "字間が広がった状態から",
+			"o": 0,
+			"ls": "1em"
+		},
+		{
+			"name": "pop-up",
+			"label": "ポップアップ",
+			"o": 0,
+			"y": "40px",
+			"s": 0.8,
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "clip-up",
+			"label": "下からワイプ",
+			"clip": "inset(100% 0 0 0)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-down",
+			"label": "上からワイプ",
+			"clip": "inset(0 0 100% 0)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-left",
+			"label": "右からワイプ",
+			"clip": "inset(0 0 0 100%)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-right",
+			"label": "左からワイプ",
+			"clip": "inset(0 100% 0 0)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-center-x",
+			"label": "中央から左右に開く",
+			"clip": "inset(0 50% 0 50%)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-center-y",
+			"label": "中央から上下に開く",
+			"clip": "inset(50% 0 50% 0)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "clip-circle",
+			"label": "円形に広がる",
+			"clip": "circle(0% at 50% 50%)",
+			"clipTo": "circle(75% at 50% 50%)"
+		},
+		{
+			"name": "clip-diamond",
+			"label": "ひし形に広がる",
+			"clip": "polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%)",
+			"clipTo": "polygon(50% -50%, 150% 50%, 50% 150%, -50% 50%)"
+		},
+		{
+			"name": "clip-diagonal",
+			"label": "斜めにワイプ",
+			"clip": "polygon(0 0, 0 0, 0 0)",
+			"clipTo": "polygon(0 0, 200% 0, 0 200%)"
+		},
+		{
+			"name": "mask-up",
+			"label": "せり上がる（マスク）",
+			"y": "40%",
+			"clip": "inset(0 0 100% 0)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "scale-x",
+			"label": "横に伸びる（左起点）",
+			"sx": 0,
+			"origin": "0 50%"
+		},
+		{
+			"name": "scale-y",
+			"label": "縦に伸びる（下起点）",
+			"sy": 0,
+			"origin": "50% 100%"
+		},
+		{
+			"name": "unfold",
+			"label": "展開",
+			"clip": "inset(50% 50% 50% 50%)",
+			"clipTo": "inset(0 0 0 0)"
+		},
+		{
+			"name": "slide-up",
+			"label": "スライドイン（下から）",
+			"y": "100%"
+		},
+		{
+			"name": "slide-down",
+			"label": "スライドイン（上から）",
+			"y": "-100%"
+		},
+		{
+			"name": "slide-left-full",
+			"label": "スライドイン（右から）",
+			"x": "100%"
+		},
+		{
+			"name": "slide-right-full",
+			"label": "スライドイン（左から）",
+			"x": "-100%"
+		},
+		{
+			"name": "glass-in",
+			"label": "ガラス出現",
+			"o": 0,
+			"y": "80px",
+			"s": 0.96,
+			"blur": "10px",
+			"ease": "cubic-bezier(.16,1,.3,1)"
+		},
+		{
+			"name": "spring-in",
+			"label": "スプリング",
+			"o": 0,
+			"s": 0.85,
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		},
+		{
+			"name": "rubber-in",
+			"label": "ラバーイン",
+			"o": 0,
+			"sx": 1.25,
+			"sy": 0.75,
+			"ease": "cubic-bezier(.5,1.9,.45,.8)"
+		},
+		{
+			"name": "drop-in",
+			"label": "ドロップイン",
+			"o": 0,
+			"y": "-160px",
+			"ease": "cubic-bezier(.34,1.56,.64,1)"
+		}
+	]
+}

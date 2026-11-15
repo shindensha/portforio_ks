@@ -111,3 +111,12 @@
 	.neco-hstudio__panels { max-height: 60vh; }
 	.neco-hstudio-preview { height: 70vh; }
 }
+
+.neco-hstudio-gradient { display: grid; gap: 8px; }
+.neco-hstudio-gradient .neco-hstudio-field { margin-bottom: 0; }
+.neco-hstudio-gradient__preview { height: 44px; border: 1px solid rgba(0,0,0,.12); border-radius: 6px; }
+.neco-hstudio-directions button { min-width: 34px; font-size: 16px; line-height: 1; padding: 6px 8px; }
+.neco-hstudio-advanced summary { cursor: pointer; font-size: 12px; color: #50575e; }
+.neco-hstudio-advanced[open] summary { margin-bottom: 8px; }
+.neco-hstudio-entrance { display: grid; gap: 6px; justify-items: start; }
+.neco-hstudio-entrance .components-base-control { width: 100%; }

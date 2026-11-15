@@ -50,6 +50,7 @@ function swap( area: 'header' | 'footer', html: string, enabled: boolean ) {
 }
 
 let seq = 0;
+let last: Settings | null = null;
 let timer = 0;
 async function render( settings: Settings ) {
 	const id = ++seq;
@@ -91,9 +92,14 @@ window.addEventListener( 'message', ( event: MessageEvent ) => {
 		settings?: Settings;
 		to?: string;
 	};
-	if ( data.type === 'neco-hs-update' && data.settings ) {
+	if ( data.type === 'neco-hs-replay' && last ) {
+		window.clearTimeout( timer );
+		const settings = last;
+		timer = window.setTimeout( () => render( settings ), 30 );
+	} else if ( data.type === 'neco-hs-update' && data.settings ) {
 		window.clearTimeout( timer );
 		const settings = data.settings;
+		last = settings;
 		timer = window.setTimeout( () => render( settings ), 120 );
 	} else if ( data.type === 'neco-hs-scroll' ) {
 		const footer = document.querySelector( '.neco-hf, footer' );
