@@ -651,6 +651,265 @@
 				],
 				"blocks": []
 			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.dashed",
+			"name": "点線で囲む",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "点線の枠と小さな角丸。メモや補足に。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"width": "2px",
+					"style": "dashed",
+					"color": "var:preset|color|border",
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|m",
+						"bottom": "var:preset|spacing|m",
+						"left": "var:preset|spacing|m",
+						"right": "var:preset|spacing|m"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.top-bar",
+			"name": "上に色の線",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "上辺にアクセント色の太線を引きます。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"top": {
+						"width": "4px",
+						"style": "solid",
+						"color": "var:preset|color|accent-1"
+					}
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|m",
+						"bottom": "var:preset|spacing|m",
+						"left": "var:preset|spacing|m",
+						"right": "var:preset|spacing|m"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.accent-2",
+			"name": "第2アクセント面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "2つめのアクセント色の背景に白い文字。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|accent-2",
+					"text": "var:preset|color|base"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|l",
+						"bottom": "var:preset|spacing|l",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.surface-strong",
+			"name": "濃いめの面",
+			"category": [
+				"見た目",
+				"ボックス"
+			],
+			"description": "base-3 の背景で、面の区切りをはっきりさせます。",
+			"targets": [
+				"core/group",
+				"neco/section",
+				"neco/card",
+				"neco/container",
+				"core/column",
+				"core/cover"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "var:preset|color|base-3"
+				},
+				"border": {
+					"radius": "var(--wp--custom--radius--l)"
+				},
+				"spacing": {
+					"padding": {
+						"top": "var:preset|spacing|xl",
+						"bottom": "var:preset|spacing|xl",
+						"left": "var:preset|spacing|l",
+						"right": "var:preset|spacing|l"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.image-soft",
+			"name": "角丸と影の画像",
+			"category": [
+				"見た目",
+				"画像"
+			],
+			"description": "画像の角を少し丸め、やわらかい影を付けます。",
+			"targets": [
+				"core/image"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"border": {
+					"radius": "var(--wp--custom--radius--m)"
+				},
+				"shadow": "var:preset|shadow|m"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.button-link",
+			"name": "下線の文字ボタン",
+			"category": [
+				"見た目",
+				"ボタン"
+			],
+			"description": "背景のない、下線付きの文字だけのボタン。",
+			"targets": [
+				"core/button"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"background": "transparent",
+					"text": "var:preset|color|accent-1"
+				},
+				"typography": {
+					"textDecoration": "underline"
+				},
+				"spacing": {
+					"padding": {
+						"left": "0",
+						"right": "0"
+					}
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.heading-accent",
+			"name": "アクセント色の見出し",
+			"category": [
+				"見た目",
+				"文字"
+			],
+			"description": "見出しをアクセント色にします。",
+			"targets": [
+				"core/heading",
+				"neco/heading"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"color": {
+					"text": "var:preset|color|accent-1"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.look.eyebrow",
+			"name": "見出しの上の小さなラベル",
+			"category": [
+				"見た目",
+				"文字"
+			],
+			"description": "小さく字間を広げた英字ラベル（例：ABOUT）。",
+			"targets": [
+				"core/paragraph"
+			],
+			"parts": [
+				"style"
+			],
+			"inherit": "site",
+			"style": {
+				"typography": {
+					"fontSize": "var:preset|font-size|xs",
+					"letterSpacing": "0.16em",
+					"textTransform": "uppercase"
+				},
+				"color": {
+					"text": "var:preset|color|accent-1"
+				}
+			}
 		}
 	]
 }

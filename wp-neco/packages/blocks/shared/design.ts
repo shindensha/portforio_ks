@@ -4,6 +4,8 @@
  * editor, so the saved markup and the canvas are identical. No runtime script is needed.
  */
 
+import { EDGE_SHAPES } from './edge-shapes.ts';
+
 export type ShapeType =
 	| 'none'
 	| 'wave'
@@ -15,7 +17,12 @@ export type ShapeType =
 	| 'triangle-asymmetric'
 	| 'arrow'
 	| 'split'
-	| 'book';
+	| 'book'
+	| 'swoosh'
+	| 'swoosh-layers'
+	| 'shooting-star'
+	| 'paws'
+	| 'puzzle';
 
 export const SHAPES: Array< { value: ShapeType; label: string } > = [
 	{ value: 'none', label: 'なし（四角）' },
@@ -29,6 +36,11 @@ export const SHAPES: Array< { value: ShapeType; label: string } > = [
 	{ value: 'arrow', label: '矢印' },
 	{ value: 'split', label: 'スプリット' },
 	{ value: 'book', label: 'ブック' },
+	// Shapes drawn for WP-NECO (design/shapes, tools/gen-shapes.mjs).
+	...EDGE_SHAPES.map( ( e ) => ( {
+		value: e.name as ShapeType,
+		label: e.label,
+	} ) ),
 ];
 
 export interface Shape {
@@ -123,6 +135,33 @@ export function boundary( type: ShapeType, t: number ): number {
 export function maskImage( s: Shape, position: 'top' | 'bottom' ): string {
 	if ( s.type === 'none' || s.height === 0 ) {
 		return 'linear-gradient(#000,#000)';
+	}
+	const drawn = EDGE_SHAPES.find( ( e ) => e.name === s.type );
+	if ( drawn ) {
+		// A drawn shape is made for a bottom edge (filled = stays): turned upside down for a top
+		// edge, mirrored with "flip", stretched from the middle with "width". "invert" does not apply.
+		const k = s.width / 100;
+		const t = [
+			position === 'top' ? 'translate(0 100) scale(1 -1)' : '',
+			s.flip ? 'translate(1440 0) scale(-1 1)' : '',
+			k !== 1 ? `translate(${ 720 * ( 1 - k ) } 0) scale(${ k } 1)` : '',
+		]
+			.filter( Boolean )
+			.join( ' ' );
+		const body = drawn.paths
+			.map(
+				( p ) =>
+					`<path d="${ p.d }"${
+						p.opacity !== undefined
+							? ` fill-opacity="${ p.opacity }"`
+							: ''
+					}${ p.rule === 'evenodd' ? ' fill-rule="evenodd"' : '' }/>`
+			)
+			.join( '' );
+		const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none">${
+			t ? `<g transform="${ t }">${ body }</g>` : body
+		}</svg>`;
+		return `url("data:image/svg+xml,${ encodeURIComponent( svg ) }")`;
 	}
 	const scale = s.width / 100;
 	const points: string[] = [];

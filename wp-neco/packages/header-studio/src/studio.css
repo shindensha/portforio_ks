@@ -120,3 +120,18 @@
 .neco-hstudio-advanced[open] summary { margin-bottom: 8px; }
 .neco-hstudio-entrance { display: grid; gap: 6px; justify-items: start; }
 .neco-hstudio-entrance .components-base-control { width: 100%; }
+
+.neco-hstudio-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.neco-hstudio-shapes button {
+	display: grid; gap: 4px; padding: 6px; border: 1px solid #dcdcde; border-radius: 6px;
+	background: #fff; cursor: pointer; text-align: center;
+}
+.neco-hstudio-shapes button:hover { border-color: #1e1e1e; }
+.neco-hstudio-shapes button.is-active { border-color: var(--wp-admin-theme-color, #3858e9); box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9); }
+.neco-hstudio-shapes__pic {
+	display: block; height: 30px; border-radius: 3px;
+	background: linear-gradient(180deg, #2f5bd3, #3b7dd8);
+	-webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+	-webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.neco-hstudio-shapes__name { font-size: 11px; line-height: 1.3; color: #1e1e1e; }

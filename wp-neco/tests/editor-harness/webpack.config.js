@@ -61,9 +61,15 @@ module.exports = {
 		harness: path.resolve( __dirname, 'src/index.tsx' ),
 		studio: path.resolve( __dirname, 'src/studio.tsx' ),
 		'header-studio': path.resolve( __dirname, 'src/header-studio.tsx' ),
+		patterns: path.resolve( __dirname, 'src/patterns.tsx' ),
 		'front-steps': path.resolve( __dirname, 'src/front-steps.ts' ),
 	},
 	output: { path: path.resolve( __dirname, 'dist' ), filename: '[name].js' },
+	module: {
+		...scriptConfig.module,
+		// Some packages (block-library's dependencies) import without file extensions from .mjs.
+		rules: [ ...scriptConfig.module.rules, { test: /\.m?js$/, resolve: { fullySpecified: false } } ],
+	},
 	plugins: scriptConfig.plugins.filter(
 		( plugin ) =>
 			! [ 'DependencyExtractionWebpackPlugin', 'CopyPlugin', 'RtlCssPlugin' ].includes( plugin.constructor.name )

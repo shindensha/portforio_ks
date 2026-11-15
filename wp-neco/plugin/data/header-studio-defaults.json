@@ -120,7 +120,8 @@
 			"titleDuration": 950,
 			"shape": "wave",
 			"shapeHeight": 80,
-			"shapeColor": "#ffffff",
+			"accent": "",
+			"accentWidth": 10,
 			"shapeFlip": false,
 			"scrollEffect": "parallax",
 			"breadcrumbs": true,
@@ -184,6 +185,8 @@
 		"shape": "wave",
 		"shapeHeight": 60,
 		"shapeFlip": false,
+		"shapeAccent": "",
+		"shapeAccentWidth": 10,
 		"logo": {
 			"show": true,
 			"tone": "white",

@@ -133,7 +133,6 @@
 						"gradient": "linear-gradient(180deg, #efe9df, #fbfaf7)",
 						"titleColor": "#2b2b2b",
 						"shape": "curve",
-						"shapeColor": "#ffffff",
 						"titleAnimation": "blur"
 					},
 					"scroll": {
@@ -188,7 +187,6 @@
 						"bgType": "gradient",
 						"gradient": "linear-gradient(135deg, #0b0d12, #232a3d)",
 						"shape": "slant",
-						"shapeColor": "#ffffff",
 						"titleAnimation": "zoom-in",
 						"scrollEffect": "fade"
 					},
@@ -247,7 +245,6 @@
 						"titleSpacing": 0.12,
 						"shape": "curves",
 						"shapeHeight": 110,
-						"shapeColor": "#ffffff",
 						"titleAnimation": "blur-up",
 						"titleDuration": 1300,
 						"scrollEffect": "fade",
@@ -327,7 +324,6 @@
 						"titleAlign": "left",
 						"shape": "slants",
 						"shapeHeight": 100,
-						"shapeColor": "#ffffff",
 						"titleAnimation": "clip-right",
 						"titleDuration": 1100,
 						"scrollEffect": "parallax",
@@ -408,7 +404,6 @@
 						"titleSize": 44,
 						"shape": "triangles",
 						"shapeHeight": 90,
-						"shapeColor": "#ffffff",
 						"titleAnimation": "bounce-in-up",
 						"titleSplit": true,
 						"titleDuration": 900,
@@ -582,7 +577,6 @@
 						"titleSize": 46,
 						"shape": "waves",
 						"shapeHeight": 100,
-						"shapeColor": "#ffffff",
 						"titleAnimation": "glass-in",
 						"titleDuration": 1400,
 						"scrollEffect": "blur",

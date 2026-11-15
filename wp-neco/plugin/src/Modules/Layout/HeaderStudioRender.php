@@ -18,74 +18,51 @@ defined( 'ABSPATH' ) || exit;
 final class HeaderStudioRender {
 
 	/**
-	 * Shape paths (viewBox 0 0 1440 100, filled below the line).
+	 * SVG of an edge shape used as a CSS mask: filled = the part that stays. Shapes are drawn for
+	 * a bottom edge (data/shapes.json); a top edge is the same drawing turned upside down.
 	 *
-	 * @param string $shape Shape name.
-	 * @return array<int,array{0:string,1:float}> Paths with their opacity.
+	 * @param string $shape  Shape name.
+	 * @param bool   $flip_x Mirror sideways.
+	 * @param bool   $flip_y Upside down (top edge).
 	 */
-	public static function shape_paths( string $shape ): array {
-		switch ( $shape ) {
-			case 'wave':
-				// One soft swell: a low crest on the left, a shallow trough on the right.
-				return array( array( 'M0,62 C300,24 560,22 820,54 C1060,84 1260,86 1440,56 L1440,100 L0,100 Z', 1 ) );
-			case 'waves':
-				// Three thin swells out of step with each other, like a calm sea.
-				return array(
-					array( 'M0,34 C160,14 330,12 500,32 C680,54 860,58 1040,38 C1200,20 1340,18 1440,28 L1440,100 L0,100 Z', 0.25 ),
-					array( 'M0,54 C190,72 380,76 580,58 C780,40 980,36 1180,54 C1300,64 1390,64 1440,60 L1440,100 L0,100 Z', 0.5 ),
-					array( 'M0,72 C240,60 470,58 720,72 C960,86 1200,88 1440,74 L1440,100 L0,100 Z', 1 ),
-				);
-			case 'curve':
-				return array( array( 'M0,0 Q720,130 1440,0 L1440,100 L0,100 Z', 1 ) );
-			case 'curves':
-				return array(
-					array( 'M0,0 Q720,64 1440,0 L1440,100 L0,100 Z', 0.25 ),
-					array( 'M0,16 Q720,104 1440,16 L1440,100 L0,100 Z', 0.5 ),
-					array( 'M0,36 Q720,136 1440,36 L1440,100 L0,100 Z', 1 ),
-				);
-			case 'slant':
-				return array( array( 'M0,100 L1440,0 L1440,100 Z', 1 ) );
-			case 'slants':
-				return array(
-					array( 'M0,64 L1440,0 L1440,100 L0,100 Z', 0.25 ),
-					array( 'M0,82 L1440,20 L1440,100 L0,100 Z', 0.5 ),
-					array( 'M0,100 L1440,42 L1440,100 Z', 1 ),
-				);
-			case 'triangle':
-				return array( array( 'M0,0 L720,96 L1440,0 L1440,100 L0,100 Z', 1 ) );
-			case 'triangles':
-				return array(
-					array( 'M0,0 L720,62 L1440,0 L1440,100 L0,100 Z', 0.25 ),
-					array( 'M0,20 L720,82 L1440,20 L1440,100 L0,100 Z', 0.5 ),
-					array( 'M0,40 L720,100 L1440,40 L1440,100 L0,100 Z', 1 ),
-				);
-			case 'zigzag':
-				$d = 'M0,100 L0,60';
-				for ( $x = 0; $x < 1440; $x += 80 ) {
-					$d .= ' L' . ( $x + 40 ) . ',100 L' . ( $x + 80 ) . ',60';
-				}
-				return array( array( $d . ' L1440,100 Z', 1 ) );
-		}
-		return array();
-	}
-
-	/**
-	 * SVG of a shape.
-	 *
-	 * @param string $shape Shape name.
-	 * @param string $class Class.
-	 * @param bool   $flip  Mirror sideways.
-	 */
-	public static function shape_svg( string $shape, string $class, bool $flip ): string {
-		$paths = self::shape_paths( $shape );
-		if ( ! $paths ) {
+	public static function shape_svg( string $shape, bool $flip_x = false, bool $flip_y = false ): string {
+		$data = HeaderStudioSettings::shapes()[ $shape ] ?? null;
+		if ( ! $data ) {
 			return '';
 		}
 		$out = '';
-		foreach ( $paths as [ $d, $opacity ] ) {
-			$out .= '<path d="' . esc_attr( $d ) . '"' . ( $opacity < 1 ? ' opacity="' . esc_attr( (string) $opacity ) . '"' : '' ) . '/>';
+		foreach ( (array) $data['paths'] as $path ) {
+			$d = (string) ( $path['d'] ?? '' );
+			if ( ! preg_match( '/^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]+$/', $d ) ) {
+				continue;
+			}
+			$out .= '<path d="' . $d . '"'
+				. ( isset( $path['opacity'] ) ? ' fill-opacity="' . (float) $path['opacity'] . '"' : '' )
+				. ( 'evenodd' === ( $path['rule'] ?? '' ) ? ' fill-rule="evenodd"' : '' ) . '/>';
 		}
-		return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"' . ( $flip ? ' style="transform:scaleX(-1)"' : '' ) . '>' . $out . '</svg>';
+		$transform = array();
+		if ( $flip_x ) {
+			$transform[] = 'translate(1440 0) scale(-1 1)';
+		}
+		if ( $flip_y ) {
+			$transform[] = 'translate(0 100) scale(1 -1)';
+		}
+		if ( $transform ) {
+			$out = '<g transform="' . implode( ' ', $transform ) . '">' . $out . '</g>';
+		}
+		return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none">' . $out . '</svg>';
+	}
+
+	/**
+	 * The shape as a CSS image (data URI), or "none".
+	 *
+	 * @param string $shape  Shape name.
+	 * @param bool   $flip_x Mirror sideways.
+	 * @param bool   $flip_y Upside down (top edge).
+	 */
+	public static function shape_mask( string $shape, bool $flip_x = false, bool $flip_y = false ): string {
+		$svg = self::shape_svg( $shape, $flip_x, $flip_y );
+		return '' !== $svg ? 'url("data:image/svg+xml,' . rawurlencode( $svg ) . '")' : 'none';
 	}
 
 	/**
@@ -327,6 +304,12 @@ final class HeaderStudioRender {
 		}
 		if ( $shown ) {
 			$classes[] = 'has-hero';
+			if ( 'none' !== $hero['shape'] && isset( HeaderStudioSettings::shapes()[ $hero['shape'] ] ) ) {
+				$classes[] = 'has-shape';
+				if ( '' !== $hero['accent'] && $hero['accentWidth'] > 0 ) {
+					$classes[] = 'has-accent';
+				}
+			}
 			$classes[] = 'hero-scroll-' . $hero['scrollEffect'];
 			$classes[] = 'hero-img-' . $hero['imageEffect'];
 			if ( 'none' !== $hero['titleAnimation'] ) {
@@ -416,12 +399,12 @@ final class HeaderStudioRender {
 			$title    = ! empty( $context['isFront'] ) && '' !== $hero['frontTitle'] ? $hero['frontTitle'] : (string) ( $context['title'] ?? '' );
 			$subtitle = ! empty( $context['isFront'] ) ? ( '' !== $hero['frontSubtitle'] ? $hero['frontSubtitle'] : (string) ( $context['tagline'] ?? '' ) ) : (string) ( $context['subtitle'] ?? '' );
 			$area     = sprintf(
-				'<div class="neco-hs__hero"><div class="neco-hs__hero-bg">%1$s</div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div>%4$s</div>',
+				'<div class="neco-hs__hero">%4$s<div class="neco-hs__hero-surface"><div class="neco-hs__hero-bg">%1$s</div></div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div></div>',
 				// The overlay color only darkens an image.
 				'' !== $image ? '<img class="neco-hs__hero-img" src="' . esc_url( $image ) . '" alt="" decoding="async" fetchpriority="high"><span class="neco-hs__hero-overlay"></span>' : '',
 				esc_html( $title ),
 				$hero['showSubtitle'] && '' !== $subtitle ? '<p class="neco-hs__subtitle">' . esc_html( $subtitle ) . '</p>' : '',
-				self::shape_svg( $hero['shape'], 'neco-hs__shape', $hero['shapeFlip'] )
+				'' !== $hero['accent'] && 'none' !== $hero['shape'] && $hero['accentWidth'] > 0 ? '<span class="neco-hs__hero-accent" aria-hidden="true"></span>' : ''
 			);
 		}
 
@@ -503,14 +486,17 @@ final class HeaderStudioRender {
 			'sns-' . $f['snsShape'],
 			'width-' . $f['width'],
 		);
-		if ( 'none' !== $f['shape'] ) {
+		if ( 'none' !== $f['shape'] && isset( HeaderStudioSettings::shapes()[ $f['shape'] ] ) ) {
 			$classes[] = 'has-shape';
+			if ( '' !== $f['shapeAccent'] && $f['shapeAccentWidth'] > 0 ) {
+				$classes[] = 'has-accent';
+			}
 		}
 		return sprintf(
 			'<footer class="%1$s">%2$s%3$s<div class="neco-hf__inner"><div class="neco-hf__brand">%4$s%5$s%6$s</div><nav class="neco-hf__menus" aria-label="%7$s">%8$s</nav></div><div class="neco-hf__bottom"><p class="neco-hf__copy">%9$s</p></div>%10$s</footer>',
 			esc_attr( implode( ' ', $classes ) ),
-			self::shape_svg( $f['shape'], 'neco-hf__shape', $f['shapeFlip'] ),
-			'' !== $f['bgImage'] ? '<div class="neco-hf__bg"><img src="' . esc_url( $f['bgImage'] ) . '" alt="" loading="lazy" decoding="async"><span></span></div>' : '',
+			in_array( 'has-accent', $classes, true ) ? '<span class="neco-hf__accent" aria-hidden="true"></span>' : '',
+			'<div class="neco-hf__bg">' . ( '' !== $f['bgImage'] ? '<img src="' . esc_url( $f['bgImage'] ) . '" alt="" loading="lazy" decoding="async"><span></span>' : '' ) . '</div>',
 			$logo,
 			'' !== $f['about'] ? '<p class="neco-hf__about">' . nl2br( esc_html( $f['about'] ), false ) . '</p>' : '',
 			$f['snsShow'] ? self::sns( $s['sns'], 'neco-hf__sns' ) : '',
@@ -633,8 +619,10 @@ final class HeaderStudioRender {
 			'--hs-title-color'    => self::fallback( $hero['titleColor'], '#ffffff' ),
 			'--hs-title-weight'   => (string) $hero['titleWeight'],
 			'--hs-title-ls'       => $hero['titleSpacing'] . 'em',
-			'--hs-shape-h'        => $hero['shapeHeight'] . 'px',
-			'--hs-shape-color'    => self::fallback( $hero['shapeColor'], 'var(--wp--preset--color--base, #ffffff)' ),
+			'--hs-shape-h'        => 'none' === $hero['shape'] ? '0px' : $hero['shapeHeight'] . 'px',
+			'--hs-shape-mask'     => self::shape_mask( $hero['shape'], $hero['shapeFlip'], false ),
+			'--hs-accent'         => self::fallback( $hero['accent'], 'transparent' ),
+			'--hs-accent-w'       => '' !== $hero['accent'] ? $hero['accentWidth'] . 'px' : '0px',
 			'--hs-toggle-bg'      => 'none' === $mob['toggleShape'] ? 'transparent' : self::fallback( $mob['toggleBg'], 'transparent' ),
 			'--hs-toggle-color'   => self::fallback( $mob['toggleColor'], 'currentColor' ),
 			'--hs-toggle-size'    => $mob['toggleSize'] . 'px',
@@ -655,7 +643,10 @@ final class HeaderStudioRender {
 			'--hf-text'       => self::fallback( $f['text'], 'inherit' ),
 			'--hf-link'       => self::fallback( $f['link'], 'inherit' ),
 			'--hf-link-hover' => self::fallback( $f['linkHover'], 'inherit' ),
-			'--hf-shape-h'    => $f['shapeHeight'] . 'px',
+			'--hf-shape-h'    => 'none' === $f['shape'] ? '0px' : $f['shapeHeight'] . 'px',
+			'--hf-shape-mask' => self::shape_mask( $f['shape'], $f['shapeFlip'], true ),
+			'--hf-accent'     => self::fallback( $f['shapeAccent'], 'transparent' ),
+			'--hf-accent-w'   => '' !== $f['shapeAccent'] ? $f['shapeAccentWidth'] . 'px' : '0px',
 			'--hf-logo-w'     => $f['logo']['width'] . 'px',
 			'--hf-size'       => $f['fontSize'] . 'px',
 			'--hf-title-size' => $f['titleSize'] . 'px',

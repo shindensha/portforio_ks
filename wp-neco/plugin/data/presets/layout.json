@@ -522,6 +522,104 @@
 				"layout": "vertical",
 				"mediaRatio": "1/1"
 			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.container.center-wide",
+			"name": "3列（1:2:1）",
+			"category": [
+				"レイアウト",
+				"コンテナ"
+			],
+			"description": "中央を広く、左右を細く。スマホでは1列。",
+			"targets": [
+				"neco/container"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"mode": "grid",
+				"ratios": {
+					"base": [
+						1,
+						2,
+						1
+					],
+					"mobile": [
+						1
+					]
+				},
+				"gap": "var:preset|spacing|l",
+				"bento": ""
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.section.screen",
+			"name": "画面いっぱいの帯",
+			"category": [
+				"レイアウト",
+				"セクション"
+			],
+			"description": "画面の高さいっぱいに広げ、中央に内容を置きます。",
+			"targets": [
+				"neco/section"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"minHeight": "100vh",
+				"contentWidth": "wide",
+				"verticalAlign": "center"
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.group.stack-form",
+			"name": "細い中央（フォーム向け）",
+			"category": [
+				"レイアウト",
+				"グループ"
+			],
+			"description": "幅 480px の中央寄せ。フォームや短い案内に。",
+			"targets": [
+				"core/group"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": {
+					"type": "constrained",
+					"contentSize": "480px"
+				}
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.card.wide",
+			"name": "横長の画像カード",
+			"category": [
+				"レイアウト",
+				"カード"
+			],
+			"description": "画像を 21:9 の横長にそろえたカード。",
+			"targets": [
+				"neco/card"
+			],
+			"parts": [
+				"layout"
+			],
+			"inherit": "site",
+			"attrs": {
+				"layout": "vertical",
+				"mediaRatio": "21/9"
+			}
 		}
 	]
 }

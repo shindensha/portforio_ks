@@ -25,6 +25,7 @@ import {
 	previewUrl,
 	same,
 	setAt,
+	type EdgeShape,
 	type Tree,
 } from './model';
 import { HEADER, FOOTER, COMMON, type Section } from './schema';
@@ -39,6 +40,7 @@ type Config = {
 	preview: string;
 	languages?: Array< { slug: string; name: string } >;
 	palette?: Array< { color: string; name: string } >;
+	shapes?: EdgeShape[];
 };
 
 type Tab = 'header' | 'footer' | 'common';

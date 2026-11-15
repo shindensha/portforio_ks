@@ -421,6 +421,16 @@ final class HeaderStudio {
 					'preview'   => self::PREVIEW,
 					'languages' => $languages,
 					'palette'   => wp_get_global_settings( array( 'color', 'palette', 'theme' ) ),
+					'shapes'    => array_values(
+						array_map(
+							static fn( array $shape ): array => array(
+								'name'  => (string) $shape['name'],
+								'label' => (string) $shape['label'],
+								'paths' => (array) $shape['paths'],
+							),
+							HeaderStudioSettings::shapes()
+						)
+					),
 				)
 			) . ';',
 			'before'

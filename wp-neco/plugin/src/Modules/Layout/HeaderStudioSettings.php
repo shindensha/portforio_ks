@@ -40,8 +40,6 @@ final class HeaderStudioSettings {
 		'header.hero.imageEffect'       => array( 'none', 'zoom-out', 'kenburns' ),
 		'header.hero.titleAlign'        => array( 'left', 'center', 'right' ),
 		'header.hero.titleVAlign'       => array( 'top', 'center', 'bottom' ),
-		'header.hero.shape'             => array( 'none', 'wave', 'waves', 'curve', 'curves', 'slant', 'slants', 'triangle', 'triangles', 'zigzag' ),
-		'footer.shape'                  => array( 'none', 'wave', 'waves', 'curve', 'curves', 'slant', 'slants', 'triangle', 'triangles', 'zigzag' ),
 		'header.hero.scrollEffect'      => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
 		'header.hero.breadcrumbsAlign'  => array( 'left', 'center', 'right' ),
 		'header.scroll.mode'            => array( 'static', 'sticky', 'smart', 'hide' ),
@@ -85,6 +83,8 @@ final class HeaderStudioSettings {
 		'header.hero.titleSpacing'      => array( 0, 0.5 ),
 		'header.hero.titleDuration'     => array( 200, 4000 ),
 		'header.hero.shapeHeight'       => array( 0, 240 ),
+		'header.hero.accentWidth'       => array( 0, 60 ),
+		'footer.shapeAccentWidth'       => array( 0, 60 ),
 		'header.scroll.heightScrolled'  => array( 40, 200 ),
 		'header.scroll.solidAfter'      => array( 0, 1000 ),
 		'header.scroll.scrolledBgOpacity' => array( 0, 100 ),
@@ -111,6 +111,9 @@ final class HeaderStudioSettings {
 		'zoom'    => 'zoom-in',
 		'stagger' => 'fade-up',
 	);
+
+	/** Settings that take an edge shape of data/shapes.json (or "none"). */
+	public const SHAPE_PATHS = array( 'header.hero.shape', 'footer.shape' );
 
 	public const SNS = array( 'x', 'instagram', 'facebook', 'youtube', 'line', 'tiktok', 'note', 'github', 'linkedin' );
 
@@ -161,6 +164,26 @@ final class HeaderStudioSettings {
 			foreach ( (array) ( $data['entrances'] ?? array() ) as $entry ) {
 				if ( is_array( $entry ) && isset( $entry['name'] ) ) {
 					$list[ (string) $entry['name'] ] = $entry;
+				}
+			}
+		}
+		return $list;
+	}
+
+	/**
+	 * Edge shapes (name → label and paths), see tools/gen-shapes.mjs.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function shapes(): array {
+		static $list = null;
+		if ( null === $list ) {
+			$file = dirname( __DIR__, 3 ) . '/data/shapes.json';
+			$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			$list = array();
+			foreach ( (array) ( $data['shapes'] ?? array() ) as $shape ) {
+				if ( is_array( $shape ) && isset( $shape['name'], $shape['paths'] ) ) {
+					$list[ (string) $shape['name'] ] = $shape;
 				}
 			}
 		}
@@ -267,6 +290,9 @@ final class HeaderStudioSettings {
 			return is_int( $default ) && is_int( $min ) && is_int( $max ) ? (int) round( $value ) : round( $value, 3 );
 		}
 		$raw = is_scalar( $raw ) ? (string) $raw : (string) $default;
+		if ( in_array( $path, self::SHAPE_PATHS, true ) ) {
+			return 'none' === $raw || isset( self::shapes()[ $raw ] ) ? $raw : (string) $default;
+		}
 		if ( in_array( $path, self::ANIMS, true ) ) {
 			$raw = self::OLD_ANIMS[ $raw ] ?? $raw;
 			return 'none' === $raw || isset( self::entrances()[ $raw ] ) ? $raw : (string) $default;

@@ -156,9 +156,21 @@ check( 'title entrance, letters, speed', sent.header.hero.titleAnimation === 'bo
 await page.locator( '.neco-hstudio-entrance', { has: page.getByLabel( 'タイトルの登場' ) } ).getByRole( 'button', { name: 'プレビューでもう一度見る' } ).click();
 await page.waitForTimeout( 200 );
 check( 'play again asks the preview', await frame().evaluate( () => window.got.some( ( m ) => m.type === 'neco-hs-replay' ) ) );
-await page.getByLabel( '下端の形', { exact: true } ).selectOption( 'triangles' );
+const picker = page.getByRole( 'radiogroup', { name: '下端の形' } );
+const tiles = await picker.getByRole( 'radio' ).count();
+check( 'shapes shown as pictures (built-in + drawn)', tiles === 15, String( tiles ) );
+const pic = await picker.getByRole( 'radio', { name: 'ねこの足跡' } ).locator( '.neco-hstudio-shapes__pic' ).evaluate( ( el ) => getComputedStyle( el ).maskImage || getComputedStyle( el ).webkitMaskImage );
+check( 'shape picture is the mask itself', pic.includes( 'data:image/svg+xml' ), pic.slice( 0, 60 ) );
+await picker.getByRole( 'radio', { name: '重なる三角' } ).click();
 sent = await lastSent();
 check( 'layered triangles can be chosen', sent.header.hero.shape === 'triangles' );
+await picker.getByRole( 'radio', { name: 'ねこの足跡' } ).click();
+check( 'no accent width until an accent color is set', ( await page.getByRole( 'spinbutton', { name: 'アクセントの太さ（px）' } ).count() ) === 0 );
+await page.locator( '.neco-hstudio-color', { hasText: 'アクセントカラー' } ).locator( '.neco-hstudio-color__text' ).fill( '#ffcc00' );
+await range( 'アクセントの太さ（px）', 16 );
+sent = await lastSent();
+check( 'drawn shape with an accent color', sent.header.hero.shape === 'paws' && sent.header.hero.accent === '#ffcc00' && sent.header.hero.accentWidth === 16, JSON.stringify( { s: sent.header.hero.shape, a: sent.header.hero.accent, w: sent.header.hero.accentWidth } ) );
+check( 'old "shape color" setting is gone', ( await page.getByText( '下端の形の色' ).count() ) === 0 );
 
 // Preset keeps the content.
 const menuBefore = JSON.stringify( sent.header.menu.items );

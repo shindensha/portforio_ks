@@ -62,6 +62,15 @@ layout = [
       attrs={"layout": "horizontal", "mediaRatio": "4/3"}),
     p("card.square", "正方形の画像カード", ["レイアウト", "カード"], "画像を正方形にそろえたカード。", ["neco/card"], ["layout"],
       attrs={"layout": "vertical", "mediaRatio": "1/1"}),
+    # Added (2026-11-15): more of the same kinds, no new features.
+    p("container.center-wide", "3列（1:2:1）", ["レイアウト", "コンテナ"], "中央を広く、左右を細く。スマホでは1列。", ["neco/container"], ["layout"],
+      attrs={"mode": "grid", "ratios": {"base": [1, 2, 1], "mobile": [1]}, "gap": SP("l"), "bento": ""}),
+    p("section.screen", "画面いっぱいの帯", ["レイアウト", "セクション"], "画面の高さいっぱいに広げ、中央に内容を置きます。", ["neco/section"], ["layout"],
+      attrs={"minHeight": "100vh", "contentWidth": "wide", "verticalAlign": "center"}),
+    p("group.stack-form", "細い中央（フォーム向け）", ["レイアウト", "グループ"], "幅 480px の中央寄せ。フォームや短い案内に。", ["core/group"], ["layout"],
+      attrs={"layout": {"type": "constrained", "contentSize": "480px"}}),
+    p("card.wide", "横長の画像カード", ["レイアウト", "カード"], "画像を 21:9 の横長にそろえたカード。", ["neco/card"], ["layout"],
+      attrs={"layout": "vertical", "mediaRatio": "21/9"}),
 ]
 
 look = [
@@ -106,6 +115,23 @@ look = [
     p("look.glass-panel", "すりガラスの面", ["見た目", "ボックス"], "背景をぼかした半透明の面（画像の上に）。", ANY_BOX, ["style", "effects"],
       style={"border": {"radius": R("l")}, "spacing": {"padding": {"top": SP("l"), "bottom": SP("l"), "left": SP("l"), "right": SP("l")}}},
       effects={"static": {"glass": {"blur": 14, "alpha": 0.4}}}),
+    # Added (2026-11-15).
+    p("look.dashed", "点線で囲む", ["見た目", "ボックス"], "点線の枠と小さな角丸。メモや補足に。", ANY_BOX, ["style"],
+      style={"border": {"width": "2px", "style": "dashed", "color": C("border"), "radius": R("m")}, "spacing": {"padding": {"top": SP("m"), "bottom": SP("m"), "left": SP("m"), "right": SP("m")}}}),
+    p("look.top-bar", "上に色の線", ["見た目", "ボックス"], "上辺にアクセント色の太線を引きます。", ANY_BOX, ["style"],
+      style={"border": {"top": {"width": "4px", "style": "solid", "color": C("accent-1")}}, "spacing": {"padding": {"top": SP("m"), "bottom": SP("m"), "left": SP("m"), "right": SP("m")}}}),
+    p("look.accent-2", "第2アクセント面", ["見た目", "ボックス"], "2つめのアクセント色の背景に白い文字。", ANY_BOX, ["style"],
+      style={"color": {"background": C("accent-2"), "text": C("base")}, "border": {"radius": R("m")}, "spacing": {"padding": {"top": SP("l"), "bottom": SP("l"), "left": SP("l"), "right": SP("l")}}}),
+    p("look.surface-strong", "濃いめの面", ["見た目", "ボックス"], "base-3 の背景で、面の区切りをはっきりさせます。", ANY_BOX, ["style"],
+      style={"color": {"background": C("base-3")}, "border": {"radius": R("l")}, "spacing": {"padding": {"top": SP("xl"), "bottom": SP("xl"), "left": SP("l"), "right": SP("l")}}}),
+    p("look.image-soft", "角丸と影の画像", ["見た目", "画像"], "画像の角を少し丸め、やわらかい影を付けます。", ["core/image"], ["style"],
+      style={"border": {"radius": R("m")}, "shadow": SH("m")}),
+    p("look.button-link", "下線の文字ボタン", ["見た目", "ボタン"], "背景のない、下線付きの文字だけのボタン。", ["core/button"], ["style"],
+      style={"color": {"background": "transparent", "text": C("accent-1")}, "typography": {"textDecoration": "underline"}, "spacing": {"padding": {"left": "0", "right": "0"}}}),
+    p("look.heading-accent", "アクセント色の見出し", ["見た目", "文字"], "見出しをアクセント色にします。", ["core/heading", "neco/heading"], ["style"],
+      style={"color": {"text": C("accent-1")}}),
+    p("look.eyebrow", "見出しの上の小さなラベル", ["見た目", "文字"], "小さく字間を広げた英字ラベル（例：ABOUT）。", ["core/paragraph"], ["style"],
+      style={"typography": {"fontSize": "var:preset|font-size|xs", "letterSpacing": "0.16em", "textTransform": "uppercase"}, "color": {"text": C("accent-1")}}),
 ]
 
 ANY = ["*"]
@@ -135,9 +161,18 @@ motion = [
     p("motion.parallax", "ゆるやかなパララックス", ["動き", "スクロール"], "スクロールに合わせて少しゆっくり動きます。", ANY, ["effects"], effects={"anim": [{"trigger": "scroll", "effect": "scroll.parallax", "params": {"y": -40}}]}),
     p("motion.scroll-zoom", "スクロールで拡大", ["動き", "スクロール"], "通り過ぎる間に少しずつ拡大します。", ["core/image", "core/cover", "neco/section"], ["effects"], effects={"anim": [{"trigger": "scroll", "effect": "scroll.zoom", "params": {"to": 1.15}}]}),
     p("motion.lightbox", "クリックで拡大表示", ["動き", "クリック"], "画像をクリックすると大きく表示します。", ["core/image", "core/gallery", "core/media-text"], ["effects"], effects={"interact": [{"trigger": "click", "effect": "click.lightbox"}]}),
+    # Added (2026-11-15).
+    p("motion.flip", "裏返って登場", ["動き", "登場"], "カードが縦に裏返りながら表示されます。", ANY, ["effects"], effects=fx_reveal("reveal.flip-x")),
+    p("motion.bounce", "弾んで登場", ["動き", "登場"], "下から弾むように表示されます。", ANY, ["effects"], effects=fx_reveal("reveal.bounce-in-up")),
+    p("motion.pop", "ポップアップ", ["動き", "登場"], "少し小さい状態から弾けるように表示。", ANY, ["effects"], effects=fx_reveal("reveal.pop-up")),
+    p("motion.wipe-right", "左からワイプ", ["動き", "登場"], "左から右へ切り抜きが開いて表示。", ANY, ["effects"], effects=fx_reveal("reveal.clip-right")),
+    p("motion.sway", "ゆらゆら", ["動き", "ループ"], "見えている間、左右にゆっくり揺れます。", ANY, ["effects"], effects={"anim": [{"trigger": "visible", "effect": "loop.sway"}]}),
+    p("motion.hover-glow", "ホバーで光る", ["動き", "ホバー"], "ポインターを重ねるとふんわり光ります。", ["core/button", "core/group", "neco/card", "core/image"], ["effects"], effects={"interact": [{"trigger": "hover", "effect": "hover.glow"}]}),
+    p("motion.hover-shine", "ホバーで光が走る", ["動き", "ホバー"], "ポインターを重ねると表面を光が横切ります。", ["core/button", "neco/card", "core/image", "core/group"], ["effects"], effects={"interact": [{"trigger": "hover", "effect": "hover.shine-sweep"}]}),
+    p("motion.scroll-blur", "スクロールでぼかしが晴れる", ["動き", "スクロール"], "近づくにつれて、ぼかしが取れていきます。", ["core/image", "core/cover", "core/group", "neco/section"], ["effects"], effects={"anim": [{"trigger": "scroll", "effect": "scroll.blur-reveal"}]}),
 ]
 
-assert len(layout) == 20 and len(look) == 20 and len(motion) == 20
+assert len(layout) == 24 and len(look) == 28 and len(motion) == 28
 for name, items in (("layout", layout), ("look", look), ("motion", motion)):
     with open(os.path.join(OUT, f"{name}.json"), "w", encoding="utf-8") as f:
         json.dump({"schema": 1, "presets": items}, f, ensure_ascii=False, indent="\t")

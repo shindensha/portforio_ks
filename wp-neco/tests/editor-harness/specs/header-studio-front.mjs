@@ -134,11 +134,12 @@ const state = ( p ) =>
 	check( 'footer comes in', foot.cls.includes( 'is-in' ), foot.cls );
 	check( 'back-to-top shows after scrolling', foot.top );
 	const shape = await p.evaluate( () => {
-		const f = document.querySelector( '.neco-hf' ).getBoundingClientRect();
-		const svg = document.querySelector( '.neco-hf__shape' ).getBoundingClientRect();
-		return { gap: Math.round( f.top - svg.bottom ), h: Math.round( svg.height ), fill: getComputedStyle( document.querySelector( '.neco-hf__shape' ) ).fill };
+		const f = document.querySelector( '.neco-hf' );
+		const bg = getComputedStyle( f.querySelector( '.neco-hf__bg' ) );
+		const mask = bg.maskImage || bg.webkitMaskImage || '';
+		return { mask: mask.includes( 'data:image/svg+xml' ) && mask.includes( 'linear-gradient' ), pad: getComputedStyle( f ).paddingTop, bg: bg.backgroundColor, svg: decodeURIComponent( getComputedStyle( f ).getPropertyValue( '--hf-shape-mask' ) ).includes( 'scale(1 -1)' ) };
 	} );
-	check( 'footer wave sits on top of the footer', Math.abs( shape.gap ) <= 1 && shape.h === 60 && shape.fill === 'rgb(14, 26, 43)', JSON.stringify( shape ) );
+	check( 'footer top edge is a mask of its background (shape upside down)', shape.mask && shape.svg && shape.pad === '124px' && shape.bg === 'rgb(14, 26, 43)', JSON.stringify( shape ) );
 	if ( shots ) {
 		await p.screenshot( { path: path.join( shots, 'hs-default-footer.png' ) } );
 	}
@@ -287,8 +288,12 @@ for ( const width of [ 1280, 1600, 390 ] ) {
 		check( 'title letters come in one by one', split.split && split.n === [ ...split.text ].length && split.label === split.text && split.anim === 'neco-hs-in' && split.delay === '0.24s' && split.op === '1', JSON.stringify( split ) );
 		const bar = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__inner' ) ).animationName );
 		check( 'bar comes in on page load', bar === 'neco-hs-in', bar );
-		const shape = await p.evaluate( () => document.querySelectorAll( '.neco-hs__shape path' ).length );
-		check( 'layered slants drawn', shape === 3 );
+		const shape = await p.evaluate( () => {
+			const hs = document.querySelector( '.neco-hs' );
+			const st = getComputedStyle( hs.querySelector( '.neco-hs__hero-surface' ) );
+			return { cls: hs.classList.contains( 'has-shape' ), mask: ( st.maskImage || st.webkitMaskImage || '' ).includes( 'data:image/svg+xml' ), paths: ( getComputedStyle( hs ).getPropertyValue( '--hs-shape-mask' ).match( /%3Cpath/g ) || [] ).length };
+		} );
+		check( 'layered slants: the header area is masked (3 layers)', shape.cls && shape.mask && shape.paths === 3, JSON.stringify( shape ) );
 		// Footer: hidden until it comes into view, then each column animates.
 		const before = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hf__group' ) ).visibility );
 		await scroll( p, 99999 );
@@ -310,6 +315,43 @@ for ( const width of [ 1280, 1600, 390 ] ) {
 	await p.close();
 }
 
+// ---------- Drawn shapes, accent colors, the page showing through ----------
+{
+	const { p, errors } = await open( 'mask' );
+	await p.waitForTimeout( 1400 );
+	const m = await p.evaluate( () => {
+		const hs = document.querySelector( '.neco-hs' );
+		const hero = hs.querySelector( '.neco-hs__hero' ).getBoundingClientRect();
+		const accent = hs.querySelector( '.neco-hs__hero-accent' );
+		const ac = getComputedStyle( accent );
+		const surface = getComputedStyle( hs.querySelector( '.neco-hs__hero-surface' ) );
+		// What is under a point near the bottom of the header area, in the cut-away part.
+		const probe = document.elementsFromPoint( 40, hero.bottom - 4 ).map( ( el ) => el.className || el.tagName );
+		const f = document.querySelector( '.neco-hf' );
+		return {
+			cls: hs.className.includes( 'has-accent' ),
+			accentBg: ac.backgroundColor,
+			accentMask: ( ac.maskImage || ac.webkitMaskImage || '' ).includes( 'data:image/svg+xml' ),
+			surfaceMaskPos: surface.maskPosition || surface.webkitMaskPosition,
+			paws: decodeURIComponent( getComputedStyle( hs ).getPropertyValue( '--hs-shape-mask' ) ).split( '<path' ).length - 1,
+			footerAccent: getComputedStyle( f.querySelector( '.neco-hf__accent' ) ).backgroundColor,
+			puzzle: decodeURIComponent( getComputedStyle( f ).getPropertyValue( '--hf-shape-mask' ) ).includes( 'scale(1 -1)' ),
+			probe,
+		};
+	} );
+	check( 'drawn shape (paws) used as the header mask', m.paws === 20, String( m.paws ) );
+	check( 'accent color layer under the edge', m.cls && m.accentBg === 'rgb(255, 204, 0)' && m.accentMask && /14px/.test( m.surfaceMaskPos ), JSON.stringify( m ) );
+	check( 'footer: drawn shape upside down with its accent', m.puzzle && m.footerAccent === 'rgb(255, 51, 102)', JSON.stringify( m ) );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-mask.png' ) } );
+		await scroll( p, 99999 );
+		await p.waitForTimeout( 900 );
+		await p.screenshot( { path: path.join( shots, 'hs-mask-footer.png' ) } );
+	}
+	check( 'no errors (mask)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
 // ---------- Presets ----------
 for ( const name of [ 'blueprint', 'simple', 'center', 'dark', 'natural', 'corporate', 'pop', 'minimal', 'sunset' ] ) {
 	const { p, errors } = await open( 'preset-' + name );
@@ -319,11 +361,11 @@ for ( const name of [ 'blueprint', 'simple', 'center', 'dark', 'natural', 'corpo
 		const link = hs.querySelector( '.neco-hs__menu > li > a' );
 		return {
 			cls: hs.className,
-			paths: hs.querySelectorAll( '.neco-hs__shape path' ).length,
+			paths: ( getComputedStyle( hs ).getPropertyValue( '--hs-shape-mask' ).match( /%3Cpath/g ) || [] ).length,
 			logoCenter: Math.round( logo.left + logo.width / 2 ),
 			radius: getComputedStyle( link ).borderTopLeftRadius,
 			hero: !! hs.querySelector( '.neco-hs__hero' ),
-			footerBg: getComputedStyle( document.querySelector( '.neco-hf' ) ).backgroundColor,
+			footerBg: getComputedStyle( document.querySelector( '.neco-hf__bg' ) ).backgroundColor,
 		};
 	} );
 	if ( name === 'blueprint' ) {

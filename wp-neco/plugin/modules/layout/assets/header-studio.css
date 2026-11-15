@@ -520,7 +520,6 @@
 	--hs-text-edge: max(var(--wp--style--root--padding-left, 24px), calc((100% - var(--wp--style--global--content-size, 760px)) / 2));
 	padding: 48px var(--hs-text-edge) calc(var(--hs-shape-h) + 40px);
 	overflow: hidden;
-	background: var(--hs-hero-bg);
 	color: var(--hs-title-color);
 }
 .neco-hs.is-front .neco-hs__hero { min-height: var(--hs-hero-h-front); }
@@ -532,7 +531,31 @@
 .neco-hs.title-center .neco-hs__hero { justify-content: center; text-align: center; }
 .neco-hs.title-right .neco-hs__hero { justify-content: flex-end; text-align: right; }
 
-.neco-hs__hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; will-change: transform; }
+/* The background lives in a surface that the edge shape masks (filled = stays); the image inside
+   can move (parallax, zoom) without moving the edge. */
+.neco-hs__hero-surface { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--hs-hero-bg); }
+.neco-hs__hero-bg { position: absolute; inset: 0; overflow: hidden; will-change: transform; }
+.neco-hs.has-shape .neco-hs__hero-surface {
+	-webkit-mask:
+		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) - var(--hs-accent-w) + 1px) no-repeat,
+		var(--hs-shape-mask) left 0 bottom var(--hs-accent-w) / 100% var(--hs-shape-h) no-repeat;
+	mask:
+		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) - var(--hs-accent-w) + 1px) no-repeat,
+		var(--hs-shape-mask) left 0 bottom var(--hs-accent-w) / 100% var(--hs-shape-h) no-repeat;
+}
+/* Accent: the same shape in another color, peeking out under the edge. */
+.neco-hs__hero-accent {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background: var(--hs-accent);
+	-webkit-mask:
+		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) + 1px) no-repeat,
+		var(--hs-shape-mask) left bottom / 100% var(--hs-shape-h) no-repeat;
+	mask:
+		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) + 1px) no-repeat,
+		var(--hs-shape-mask) left bottom / 100% var(--hs-shape-h) no-repeat;
+}
 .neco-hs__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .neco-hs__hero-overlay { position: absolute; inset: 0; background: var(--hs-hero-overlay); }
 .neco-hs__hero-body {
@@ -551,17 +574,6 @@
 }
 .neco-hs__subtitle { margin: .9em 0 0; font-size: max(14px, calc(var(--hs-title-size) * .4)); line-height: 1.7; opacity: .85; }
 
-.neco-hs__shape {
-	position: absolute;
-	left: 0;
-	bottom: -1px;
-	z-index: 1;
-	display: block;
-	width: 100%;
-	height: var(--hs-shape-h);
-	fill: var(--hs-shape-color);
-	pointer-events: none;
-}
 
 /* Scroll effects (--hs-p: 0 at the top, 1 once the area is gone) */
 .neco-hs.hero-scroll-parallax .neco-hs__hero-bg { transform: translate3d(0, calc(var(--hs-p, 0) * 35%), 0); }
@@ -632,25 +644,34 @@
 	z-index: 1;
 	box-sizing: border-box;
 	padding: var(--hf-pad-y) 0 28px;
-	background: var(--hf-bg);
 	color: var(--hf-text);
 	font-size: var(--hf-size);
 	line-height: 1.7;
 }
-.neco-hf.has-shape { margin-top: calc(var(--hf-shape-h) + 24px); }
+.neco-hf.has-shape { margin-top: 24px; padding-top: calc(var(--hf-pad-y) + var(--hf-shape-h)); }
 .neco-hf a { color: var(--hf-link); text-decoration: none; transition: color .25s, opacity .25s; }
 .neco-hf ul { list-style: none; margin: 0; padding: 0; }
-.neco-hf__shape {
-	position: absolute;
-	left: 0;
-	bottom: calc(100% - 1px);
-	display: block;
-	width: 100%;
-	height: var(--hf-shape-h);
-	fill: var(--hf-bg);
-	pointer-events: none;
+.neco-hf__bg { position: absolute; inset: 0; overflow: hidden; background: var(--hf-bg); }
+/* Top edge: the shape turned upside down masks the background (filled = stays). */
+.neco-hf.has-shape .neco-hf__bg {
+	-webkit-mask:
+		var(--hf-shape-mask) left 0 top var(--hf-accent-w) / 100% var(--hf-shape-h) no-repeat,
+		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) - var(--hf-accent-w) + 1px) no-repeat;
+	mask:
+		var(--hf-shape-mask) left 0 top var(--hf-accent-w) / 100% var(--hf-shape-h) no-repeat,
+		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) - var(--hf-accent-w) + 1px) no-repeat;
 }
-.neco-hf__bg { position: absolute; inset: 0; overflow: hidden; }
+.neco-hf__accent {
+	position: absolute;
+	inset: 0;
+	background: var(--hf-accent);
+	-webkit-mask:
+		var(--hf-shape-mask) left top / 100% var(--hf-shape-h) no-repeat,
+		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) + 1px) no-repeat;
+	mask:
+		var(--hf-shape-mask) left top / 100% var(--hf-shape-h) no-repeat,
+		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) + 1px) no-repeat;
+}
 .neco-hf__bg img { width: 100%; height: 100%; object-fit: cover; }
 .neco-hf__bg span { position: absolute; inset: 0; background: var(--hf-overlay); }
 .neco-hf__inner,

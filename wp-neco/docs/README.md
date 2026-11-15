@@ -2,6 +2,8 @@
 
 利用者向けの使い方ガイド：[`user-guide.md`](user-guide.md)。
 
+追加・修正（マスク方式の形・AI 連携の手順・パターン・配色・ページトランジション）：[`additions-2026-11-15.md`](additions-2026-11-15.md)。
+
 ヘッダー・フッタースタジオの実装記録：[`header-studio-2026-11-15.md`](header-studio-2026-11-15.md)。
 
 S3・S4の検査・修正と設計差分：[`s3-s4-audit-2026-11-13.md`](s3-s4-audit-2026-11-13.md)。

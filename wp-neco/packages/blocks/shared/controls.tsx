@@ -24,6 +24,7 @@ import {
 	type Fill,
 	type Shape,
 } from './design';
+import { EDGE_SHAPES } from './edge-shapes.ts';
 
 type Palette = Array< { name: string; slug: string; color: string } >;
 
@@ -271,12 +272,16 @@ export function ShapeControls( {
 						checked={ s.flip }
 						onChange={ ( flip: boolean ) => set( { flip } ) }
 					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __( '上下反転', 'wp-neco' ) }
-						checked={ s.invert }
-						onChange={ ( invert: boolean ) => set( { invert } ) }
-					/>
+					{ ! EDGE_SHAPES.some( ( e ) => e.name === s.type ) && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( '上下反転', 'wp-neco' ) }
+							checked={ s.invert }
+							onChange={ ( invert: boolean ) =>
+								set( { invert } )
+							}
+						/>
+					) }
 				</>
 			) }
 		</fieldset>

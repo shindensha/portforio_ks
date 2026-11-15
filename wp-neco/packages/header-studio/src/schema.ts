@@ -23,7 +23,8 @@ export type Field = {
 		| 'groups'
 		| 'sns'
 		| 'buttons'
-		| 'entrance';
+		| 'entrance'
+		| 'shape';
 	options?: Option[];
 	min?: number;
 	max?: number;
@@ -64,18 +65,6 @@ const TONE: Option[] = [
 	[ 'original', 'そのまま' ],
 	[ 'white', '白一色' ],
 	[ 'black', '黒一色' ],
-];
-const SHAPES: Option[] = [
-	[ 'none', 'まっすぐ（なし）' ],
-	[ 'wave', '波' ],
-	[ 'waves', '重なる波' ],
-	[ 'curve', 'カーブ' ],
-	[ 'curves', '重なるカーブ' ],
-	[ 'slant', '斜め' ],
-	[ 'slants', '重なる斜め' ],
-	[ 'triangle', '三角' ],
-	[ 'triangles', '重なる三角' ],
-	[ 'zigzag', 'ギザギザ' ],
 ];
 /** Entrances of the standard editor, in groups for the select (see fields.tsx). */
 export const ENTRANCES: Option[] = ENTRANCE_LIST;
@@ -722,8 +711,8 @@ export const HEADER: Section[] = [
 			{
 				path: 'header.hero.shape',
 				label: '下端の形',
-				type: 'select',
-				options: SHAPES,
+				type: 'shape',
+				help: '形の外側は切り抜かれて、下のページの背景が見えます。',
 				when: not( 'header.hero.show', 'none' ),
 			},
 			{
@@ -738,13 +727,25 @@ export const HEADER: Section[] = [
 					getAt( s, 'header.hero.shape' ) !== 'none',
 			},
 			{
-				path: 'header.hero.shapeColor',
-				label: '下端の形の色',
+				path: 'header.hero.accent',
+				label: 'アクセントカラー（形にそって出る色）',
 				type: 'color',
-				help: 'ページの背景色に合わせると、エリアが形に切り取られて見えます。',
+				help: '空のときは使いません。色を選ぶと、同じ形の帯が下端から少しずらして見えます。',
 				when: ( s ) =>
 					getAt( s, 'header.hero.show' ) !== 'none' &&
 					getAt( s, 'header.hero.shape' ) !== 'none',
+			},
+			{
+				path: 'header.hero.accentWidth',
+				label: 'アクセントの太さ',
+				type: 'range',
+				min: 0,
+				max: 60,
+				unit: 'px',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					getAt( s, 'header.hero.shape' ) !== 'none' &&
+					getAt( s, 'header.hero.accent' ) !== '',
 			},
 			{
 				path: 'header.hero.shapeFlip',
@@ -1113,8 +1114,8 @@ export const FOOTER: Section[] = [
 			{
 				path: 'footer.shape',
 				label: '上端の形',
-				type: 'select',
-				options: SHAPES,
+				type: 'shape',
+				help: 'ヘッダーの形を上下逆さにして使います。',
 			},
 			{
 				path: 'footer.shapeHeight',
@@ -1130,6 +1131,24 @@ export const FOOTER: Section[] = [
 				label: '形を左右反転',
 				type: 'toggle',
 				when: not( 'footer.shape', 'none' ),
+			},
+			{
+				path: 'footer.shapeAccent',
+				label: 'アクセントカラー（形にそって出る色）',
+				type: 'color',
+				help: '空のときは使いません。',
+				when: not( 'footer.shape', 'none' ),
+			},
+			{
+				path: 'footer.shapeAccentWidth',
+				label: 'アクセントの太さ',
+				type: 'range',
+				min: 0,
+				max: 60,
+				unit: 'px',
+				when: ( s ) =>
+					getAt( s, 'footer.shape' ) !== 'none' &&
+					getAt( s, 'footer.shapeAccent' ) !== '',
 			},
 			{
 				path: 'footer.animation',

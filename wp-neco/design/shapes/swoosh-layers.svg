@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_レイヤー_1" data-name=" レイヤー 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1626.67 100">
+  <defs>
+    <style>
+      .cls-1 {
+        opacity: .25;
+      }
+
+      .cls-1, .cls-2 {
+        isolation: isolate;
+      }
+
+      .cls-1, .cls-2, .cls-3 {
+        fill: #040000;
+      }
+
+      .cls-2 {
+        opacity: .5;
+      }
+    </style>
+  </defs>
+  <path class="cls-3" d="M0-1.01v43.23s23.11,49.78,380.33,50.78C737.55,94,1440-1.01,1440-1.01H0Z"/>
+  <path class="cls-2" d="M66.67-1.01v43.23s23.11,49.78,380.33,50.78C804.22,94,1506.67-1.01,1506.67-1.01H66.67Z"/>
+  <path class="cls-1" d="M186.67-1.01v43.23s23.11,49.78,380.33,50.78C924.22,94,1626.67-1.01,1626.67-1.01H186.67Z"/>
+</svg>

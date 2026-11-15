@@ -1,0 +1,10 @@
+{
+	"note": "Edge shapes drawn for WP-NECO by the project owner (black = the part that stays, transparent = cut away; drawn for a bottom edge). Converted by tools/gen-shapes.mjs.",
+	"shapes": [
+		{ "name": "swoosh", "label": "スウッシュ", "file": "swoosh.svg" },
+		{ "name": "swoosh-layers", "label": "重なるスウッシュ", "file": "swoosh-layers.svg" },
+		{ "name": "shooting-star", "label": "流れ星", "file": "shooting-star.svg" },
+		{ "name": "paws", "label": "ねこの足跡", "file": "paws.svg" },
+		{ "name": "puzzle", "label": "ジグソーパズル", "file": "puzzle.svg" }
+	]
+}

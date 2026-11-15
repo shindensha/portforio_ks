@@ -6,6 +6,7 @@
 import apiFetch from '@wordpress/api-fetch';
 import defaults from '../../../plugin/data/header-studio-defaults.json';
 import presets from '../../../plugin/data/header-studio-presets.json';
+import shapes from '../../../plugin/data/shapes.json';
 
 const requests: any[] = [];
 ( window as any ).hsRequests = requests;
@@ -19,6 +20,7 @@ const base = window.location.href.replace( /[^/]*$/, '' );
 		{ label: '固定ページ：会社概要', url: base + 'hs-preview.html?page=about' },
 	],
 	preview: 'neco_hs_preview',
+	shapes: shapes.shapes,
 	languages: [
 		{ slug: 'ja', name: '日本語' },
 		{ slug: 'en', name: 'English' },

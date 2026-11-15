@@ -92,8 +92,45 @@ final class SiteMotion {
 				)
 			) ?? 1500 ),
 			'loaderOnce'  => ! isset( $raw['loaderOnce'] ) || ! empty( $raw['loaderOnce'] ),
-			'transition'  => Sanitizer::enum( $raw['transition'] ?? 'off', array( 'off', 'fade', 'slide', 'zoom' ) ) ?? 'off',
+			'transition'  => Sanitizer::enum( $raw['transition'] ?? 'off', array_merge( array( 'off' ), array_keys( self::TRANSITIONS ) ) ) ?? 'off',
 		);
+	}
+
+	/**
+	 * Page transitions: label, the old page leaving and the new page coming in (keyframes), and
+	 * the two durations in ms. Cross-document View Transitions animate snapshots of the pages,
+	 * so these never touch the page's own layout.
+	 */
+	public const TRANSITIONS = array(
+		'fade'        => array( 'フェード', 'to{opacity:0}', 'from{opacity:0}', 280, 360 ),
+		'slide'       => array( '少しスライド（上へ）', 'to{opacity:0;transform:translateY(-24px)}', 'from{opacity:0;transform:translateY(24px)}', 280, 360 ),
+		'zoom'        => array( '少しズーム', 'to{opacity:0;transform:scale(.98)}', 'from{opacity:0;transform:scale(1.02)}', 280, 360 ),
+		'slide-left'  => array( '横に流れる', 'to{opacity:0;transform:translateX(-60px)}', 'from{opacity:0;transform:translateX(60px)}', 300, 420 ),
+		'push'        => array( '押し出す（横）', 'to{transform:translateX(-100%)}', 'from{transform:translateX(100%)}', 520, 520 ),
+		'cover-up'    => array( '下から重なる', 'to{opacity:.6;transform:scale(.96)}', 'from{transform:translateY(100%)}', 560, 560 ),
+		'zoom-out'    => array( '奥へ遠ざかる', 'to{opacity:0;transform:scale(.88)}', 'from{opacity:0;transform:scale(1.08)}', 380, 460 ),
+		'blur'        => array( 'ぼかして切り替え', 'to{opacity:0;filter:blur(12px)}', 'from{opacity:0;filter:blur(12px)}', 340, 420 ),
+		'wipe'        => array( 'ワイプ（左から）', 'to{opacity:1}', 'from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}', 600, 600 ),
+		'circle'      => array( '円が広がる', 'to{opacity:1}', 'from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}', 650, 650 ),
+		'flip'        => array( 'くるっと回る（3D）', 'to{opacity:0;transform:perspective(1400px) rotateY(-70deg)}', 'from{opacity:0;transform:perspective(1400px) rotateY(70deg)}', 360, 440 ),
+		'curtain'     => array( 'カーテン（上から下りる）', 'to{opacity:1}', 'from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}', 620, 620 ),
+	);
+
+	/**
+	 * CSS of a page transition.
+	 *
+	 * @param string $name Transition.
+	 */
+	public static function transition_css( string $name ): string {
+		[ , $out, $in, $out_ms, $in_ms ] = self::TRANSITIONS[ $name ];
+		// Effects that reveal the new page over the old one keep the old one still underneath.
+		$over = str_contains( $in, 'clip-path' ) || in_array( $name, array( 'cover-up' ), true );
+		return '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}'
+			. '@keyframes neco-vt-out{' . $out . '}@keyframes neco-vt-in{' . $in . '}'
+			. '::view-transition-old(root){animation:neco-vt-out ' . $out_ms . 'ms cubic-bezier(.33,1,.68,1) both}'
+			. '::view-transition-new(root){animation:neco-vt-in ' . $in_ms . 'ms cubic-bezier(.33,1,.68,1) both' . ( $over ? ';z-index:1' : '' ) . '}'
+			. ( 'flip' === $name ? '::view-transition-group(root){animation-duration:' . ( $out_ms + $in_ms ) . 'ms}::view-transition-new(root){animation-delay:' . (int) ( $out_ms * 0.6 ) . 'ms}' : '' )
+			. '}';
 	}
 
 	/**
@@ -102,14 +139,8 @@ final class SiteMotion {
 	public function head(): void {
 		$s   = self::settings();
 		$css = '';
-		if ( 'off' !== $s['transition'] ) {
-			$keyframes = array(
-				'fade'  => '@keyframes neco-vt-out{to{opacity:0}}@keyframes neco-vt-in{from{opacity:0}}',
-				'slide' => '@keyframes neco-vt-out{to{opacity:0;transform:translateY(-24px)}}@keyframes neco-vt-in{from{opacity:0;transform:translateY(24px)}}',
-				'zoom'  => '@keyframes neco-vt-out{to{opacity:0;transform:scale(.98)}}@keyframes neco-vt-in{from{opacity:0;transform:scale(1.02)}}',
-			);
-			$css      .= '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}' . $keyframes[ $s['transition'] ]
-				. '::view-transition-old(root){animation:neco-vt-out .28s cubic-bezier(.33,1,.68,1) both}::view-transition-new(root){animation:neco-vt-in .36s cubic-bezier(.33,1,.68,1) both}}';
+		if ( 'off' !== $s['transition'] && isset( self::TRANSITIONS[ $s['transition'] ] ) ) {
+			$css .= self::transition_css( $s['transition'] );
 		}
 		if ( 'off' !== $s['loader'] ) {
 			$css .= '.neco-loader{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:' . $s['loaderBg'] . ';pointer-events:none;transition:opacity .35s ease,visibility .35s}'
@@ -262,11 +293,9 @@ final class SiteMotion {
 				self::select(
 					'transition',
 					$s['transition'],
-					array(
-						'off'   => __( 'なし', 'wp-neco' ),
-						'fade'  => __( 'フェード', 'wp-neco' ),
-						'slide' => __( '少しスライド', 'wp-neco' ),
-						'zoom'  => __( '少しズーム', 'wp-neco' ),
+					array_merge(
+						array( 'off' => __( 'なし', 'wp-neco' ) ),
+						array_map( static fn( array $t ): string => __( $t[0], 'wp-neco' ), self::TRANSITIONS ) // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- labels of the table above.
 					)
 				) . '<p class="description">' . esc_html__( 'サイト内のリンクで移動するとき、ページを滑らかに切り替えます（対応ブラウザーのみ。動きを減らす設定の閲覧者には使いません）。', 'wp-neco' ) . '</p>',
 			),

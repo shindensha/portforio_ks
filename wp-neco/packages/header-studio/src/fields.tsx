@@ -18,6 +18,8 @@ import {
 	move,
 	newItem,
 	parseGradient,
+	shapeMask,
+	type EdgeShape,
 	type Gradient,
 	type MenuItem,
 	type Tree,
@@ -33,6 +35,7 @@ import {
 
 type Change = ( path: string, value: unknown ) => void;
 type Config = {
+	shapes?: EdgeShape[];
 	palette?: Array< { color: string; name: string } >;
 	languages?: Array< { slug: string; name: string } >;
 };
@@ -819,6 +822,84 @@ export function EntranceField( {
 }
 
 /**
+ * Edge shapes as small pictures (the part that stays is drawn in the theme color).
+ * @param root0
+ * @param root0.label
+ * @param root0.value
+ * @param root0.onChange
+ * @param root0.shapes
+ * @param root0.flipY
+ * @param root0.help
+ */
+export function ShapeField( {
+	label,
+	value,
+	onChange,
+	shapes,
+	flipY,
+	help,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+	shapes: EdgeShape[];
+	flipY?: boolean;
+	help?: string;
+} ) {
+	return (
+		<div className="neco-hstudio-field">
+			<span className="neco-hstudio-label">{ label }</span>
+			<div
+				className="neco-hstudio-shapes"
+				role="radiogroup"
+				aria-label={ label }
+			>
+				{ [
+					{ name: 'none', label: 'まっすぐ（なし）', paths: [] },
+					...shapes,
+				].map( ( shape ) => {
+					const mask =
+						shape.name === 'none'
+							? 'none'
+							: shapeMask( shape, false, flipY );
+					return (
+						<button
+							key={ shape.name }
+							type="button"
+							role="radio"
+							aria-checked={ value === shape.name }
+							className={
+								value === shape.name ? 'is-active' : ''
+							}
+							onClick={ () => onChange( shape.name ) }
+						>
+							<span
+								className={ `neco-hstudio-shapes__pic${
+									flipY ? ' is-top' : ''
+								}` }
+								style={
+									shape.name === 'none'
+										? {}
+										: ( {
+												WebkitMaskImage: mask,
+												maskImage: mask,
+										  } as Record< string, string > )
+								}
+								aria-hidden="true"
+							/>
+							<span className="neco-hstudio-shapes__name">
+								{ shape.label }
+							</span>
+						</button>
+					);
+				} ) }
+			</div>
+			{ help && <p className="neco-hstudio-help">{ help }</p> }
+		</div>
+	);
+}
+
+/**
  * Any field of the schema.
  * @param root0
  * @param root0.field
@@ -976,6 +1057,17 @@ export function FieldControl( {
 					value={ String( value ?? '' ) }
 					onChange={ set }
 					palette={ config.palette }
+				/>
+			);
+		case 'shape':
+			return (
+				<ShapeField
+					label={ field.label }
+					value={ String( value ?? 'none' ) }
+					onChange={ set }
+					shapes={ config.shapes || [] }
+					flipY={ field.path.startsWith( 'footer.' ) }
+					help={ field.help }
 				/>
 			);
 		case 'entrance':

@@ -174,7 +174,8 @@ check( 'items of another language are hidden', ! str_contains( $html, '/en/' ) )
 check( 'site name is escaped', str_contains( $html, 'NECO &lt;Site&gt;' ) && ! str_contains( $html, 'NECO <Site>' ) );
 check( 'header area on a page', str_contains( $html, 'has-hero' ) && str_contains( $html, '<h1 class="neco-hs__title">私たちについて</h1>' ) && str_contains( $html, 'neco-hs__subtitle' ) );
 check( 'transparent over the header area', str_contains( $html, ' is-overlay' ) );
-check( 'wave shape at the bottom', str_contains( $html, '<svg class="neco-hs__shape"' ) );
+check( 'header area: masked surface, no painted shape', str_contains( $html, ' has-shape' ) && str_contains( $html, '<div class="neco-hs__hero-surface"><div class="neco-hs__hero-bg">' ) && ! str_contains( $html, '<svg class="neco-hs__shape"' ) );
+check( 'no accent layer without an accent color', ! str_contains( $html, 'neco-hs__hero-accent' ) && ! str_contains( $html, ' has-accent' ) );
 check( 'breadcrumbs after the header', (bool) preg_match( '#</header><nav class="neco-hs__crumbs is-right"#', $html ) && str_contains( $html, '<li aria-current="page">私たちについて</li>' ) );
 check( 'phone menu starts hidden', str_contains( $html, 'id="neco-hs-panel" role="dialog" aria-modal="true"' ) && str_contains( $html, ' hidden><div class="neco-hs__panel-inner">' ) );
 check( 'phone menu items are numbered for the stagger', str_contains( $html, 'style="--i:0"' ) && str_contains( $html, 'style="--i:2"' ) );
@@ -214,19 +215,41 @@ $foot = R::footer( $on, $page );
 check( 'footer element with classes', str_contains( $foot, '<footer class="neco-hf neco-hf--columns menu-columns' ) && str_contains( $foot, ' has-shape' ) );
 check( 'copyright placeholders', str_contains( $foot, '© 2026 NECO &lt;Site&gt;' ) );
 check( 'footer groups with titles', str_contains( $foot, '<p class="neco-hf__title">メニュー</p>' ) );
-check( 'footer shape and back to top', str_contains( $foot, '<svg class="neco-hf__shape"' ) && str_contains( $foot, 'class="neco-hf__top is-circle"' ) );
+check( 'footer: masked background and back to top', str_contains( $foot, '<div class="neco-hf__bg"></div>' ) && ! str_contains( $foot, 'neco-hf__shape' ) && str_contains( $foot, 'class="neco-hf__top is-circle"' ) );
 $row                            = $on;
 $row['footer']['menuDisplay']   = 'row';
 check( 'row display has no group titles', ! str_contains( R::footer( $row, $page ), 'neco-hf__title' ) );
 
-// ---------- Shapes ----------
-foreach ( array( 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ) as $shape ) {
-	$svg = R::shape_svg( $shape, 'x', false );
-	check( "shape $shape", str_starts_with( $svg, '<svg class="x" viewBox="0 0 1440 100" preserveAspectRatio="none"' ) && str_contains( $svg, '<path d="M' ) );
+// ---------- Shapes (masks) ----------
+$all = S::shapes();
+check( 'built-in and owner shapes', 14 === count( $all ) && isset( $all['swoosh'], $all['swoosh-layers'], $all['shooting-star'], $all['paws'], $all['puzzle'], $all['triangles'] ) );
+foreach ( $all as $name => $shape ) {
+	$svg = R::shape_svg( $name );
+	check( "shape $name", str_starts_with( $svg, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none"><path d="M' ) && substr_count( $svg, '<path' ) === count( $shape['paths'] ) );
 }
-check( 'layered waves have 3 paths', 3 === substr_count( R::shape_svg( 'waves', 'x', false ), '<path' ) );
-check( 'no shape draws nothing', '' === R::shape_svg( 'none', 'x', false ) );
-check( 'flipped shape', str_contains( R::shape_svg( 'wave', 'x', true ), 'scaleX(-1)' ) );
+check( 'layered shapes keep their transparency', str_contains( R::shape_svg( 'waves' ), 'fill-opacity="0.35"' ) && str_contains( R::shape_svg( 'swoosh-layers' ), 'fill-opacity="0.25"' ) );
+check( 'no shape draws nothing', '' === R::shape_svg( 'none' ) && 'none' === R::shape_mask( 'none' ) );
+check( 'mirrored shape', str_contains( R::shape_svg( 'wave', true ), '<g transform="translate(1440 0) scale(-1 1)">' ) );
+check( 'top edge is upside down', str_contains( R::shape_svg( 'wave', false, true ), '<g transform="translate(0 100) scale(1 -1)">' ) );
+$mask = R::shape_mask( 'paws' );
+check( 'mask is a CSS image without breaking characters', str_starts_with( $mask, 'url("data:image/svg+xml,%3Csvg' ) && ! preg_match( '/[;{}<>]/', $mask ) );
+check( 'unknown shape falls back', 'wave' === S::clean( array( 'header' => array( 'hero' => array( 'shape' => '../evil' ) ) ) )['header']['hero']['shape'] );
+check( 'owner shape accepted', 'paws' === S::clean( array( 'footer' => array( 'shape' => 'paws' ) ) )['footer']['shape'] );
+
+// Accent color.
+$acc                                       = $on;
+$acc['header']['hero']['accent']           = '#ffcc00';
+$acc['header']['hero']['accentWidth']      = 14;
+$acc['footer']['shapeAccent']              = '#ff3366';
+$acc_html                                  = R::header( $acc, $page );
+check( 'accent layer under the header edge', str_contains( $acc_html, ' has-accent' ) && str_contains( $acc_html, '<div class="neco-hs__hero"><span class="neco-hs__hero-accent" aria-hidden="true"></span><div class="neco-hs__hero-surface">' ) );
+check( 'accent layer on the footer edge', str_contains( R::footer( $acc, $page ), '<span class="neco-hf__accent" aria-hidden="true"></span><div class="neco-hf__bg">' ) );
+$acc_css = R::css( $acc );
+check( 'accent css', str_contains( $acc_css, '--hs-accent:#ffcc00;--hs-accent-w:14px;' ) && str_contains( $acc_css, '--hf-accent:#ff3366;--hf-accent-w:10px;' ) );
+check( 'shape masks in css (footer upside down)', str_contains( $acc_css, '--hs-shape-mask:url("data:image/svg+xml,' ) && str_contains( $acc_css, '--hf-shape-mask:url("data:image/svg+xml,' ) && str_contains( rawurldecode( $acc_css ), 'scale(1 -1)' ) );
+$flat                            = $on;
+$flat['header']['hero']['shape'] = 'none';
+check( 'no shape: no height, no mask', str_contains( R::css( $flat ), '--hs-shape-h:0px;--hs-shape-mask:none;' ) && ! str_contains( R::header( $flat, $page ), ' has-shape' ) );
 
 // ---------- CSS ----------
 $css = R::css( $on );
@@ -269,7 +292,7 @@ check( 'no entrance', '--in-name:none;' === R::entrance_vars( 'none' ) );
 $cssa = R::css( $anim );
 check( 'entrance css for title, bar, phone items, footer', str_contains( $cssa, '.neco-hs .neco-hs__hero-body{--in-name:neco-hs-in;' ) && str_contains( $cssa, '--in-dur:4000ms}' ) && str_contains( $cssa, '.neco-hs .neco-hs__bar{--in-name:neco-hs-in;' ) && str_contains( $cssa, '.neco-hf{--in-name:neco-hs-in;' ) );
 foreach ( array( 'curves', 'slants', 'triangles' ) as $shape ) {
-	check( "layered $shape (3 layers)", 3 === substr_count( R::shape_svg( $shape, 'x', false ), '<path' ) );
+	check( "layered $shape (3 layers)", 3 === substr_count( R::shape_svg( $shape ), '<path' ) );
 }
 check( 'layered shapes are accepted', 'triangles' === S::clean( array( 'header' => array( 'hero' => array( 'shape' => 'triangles' ) ) ) )['header']['hero']['shape'] );
 $cls = R::header( array_replace_recursive( $on, array( 'header' => array( 'barAnimation' => 'fade-down', 'hero' => array( 'titleSplit' => true ) ) ) ), $page );
@@ -286,7 +309,7 @@ if ( '' !== $out ) {
 	$write    = static function ( string $name, array $settings, array $context ) use ( $out, $css_file, $body ) {
 		$html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $name . '</title>'
 			. '<link rel="stylesheet" href="file://' . $css_file . '"><style id="neco-header-studio-inline-css">' . R::css( $settings ) . '</style>'
-			. '<style>body{margin:0;font-family:sans-serif}</style></head><body>'
+			. '<style>body{margin:0;font-family:sans-serif;background:repeating-linear-gradient(45deg,#fff 0 14px,#f2f4f8 14px 28px)}</style></head><body>'
 			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . $body . '</main>' . R::footer( $settings, $context )
 			. '</body></html>';
 		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
@@ -326,6 +349,17 @@ if ( '' !== $out ) {
 	$left['footer']['animation']               = 'zoom-in-up';
 	$left['footer']['stagger']                 = true;
 	$write( 'left', $left, $page );
+	$mask                                    = $on;
+	$mask['header']['hero']['shape']         = 'paws';
+	$mask['header']['hero']['shapeHeight']   = 110;
+	$mask['header']['hero']['accent']        = '#ffcc00';
+	$mask['header']['hero']['accentWidth']   = 14;
+	$mask['header']['hero']['bgType']        = 'gradient';
+	$mask['footer']['shape']                 = 'puzzle';
+	$mask['footer']['shapeHeight']           = 90;
+	$mask['footer']['shapeAccent']           = '#ff3366';
+	$mask['footer']['animation']             = 'none';
+	$write( 'mask', $mask, $page );
 	echo "pages written to $out\n";
 }
 

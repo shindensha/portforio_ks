@@ -661,6 +661,263 @@
 				],
 				"blocks": []
 			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.flip",
+			"name": "裏返って登場",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "カードが縦に裏返りながら表示されます。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.flip-x"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.bounce",
+			"name": "弾んで登場",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "下から弾むように表示されます。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.bounce-in-up"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.pop",
+			"name": "ポップアップ",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "少し小さい状態から弾けるように表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.pop-up"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.wipe-right",
+			"name": "左からワイプ",
+			"category": [
+				"動き",
+				"登場"
+			],
+			"description": "左から右へ切り抜きが開いて表示。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "inview",
+						"effect": "reveal.clip-right"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.sway",
+			"name": "ゆらゆら",
+			"category": [
+				"動き",
+				"ループ"
+			],
+			"description": "見えている間、左右にゆっくり揺れます。",
+			"targets": [
+				"*"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "visible",
+						"effect": "loop.sway"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.hover-glow",
+			"name": "ホバーで光る",
+			"category": [
+				"動き",
+				"ホバー"
+			],
+			"description": "ポインターを重ねるとふんわり光ります。",
+			"targets": [
+				"core/button",
+				"core/group",
+				"neco/card",
+				"core/image"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "hover",
+						"effect": "hover.glow"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.hover-shine",
+			"name": "ホバーで光が走る",
+			"category": [
+				"動き",
+				"ホバー"
+			],
+			"description": "ポインターを重ねると表面を光が横切ります。",
+			"targets": [
+				"core/button",
+				"neco/card",
+				"core/image",
+				"core/group"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"interact": [
+					{
+						"trigger": "hover",
+						"effect": "hover.shine-sweep"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
+			"id": "neco.motion.scroll-blur",
+			"name": "スクロールでぼかしが晴れる",
+			"category": [
+				"動き",
+				"スクロール"
+			],
+			"description": "近づくにつれて、ぼかしが取れていきます。",
+			"targets": [
+				"core/image",
+				"core/cover",
+				"core/group",
+				"neco/section"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "scroll",
+						"effect": "scroll.blur-reveal"
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
 		}
 	]
 }

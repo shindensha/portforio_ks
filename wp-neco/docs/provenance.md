@@ -95,3 +95,12 @@ Web 上で公開されている Claude 向け Skills のうち、効果・アニ
 どの効果も、視差効果を減らす設定（`prefers-reduced-motion`）では動きを止め、ホバーの見た目はキーボードのフォーカスでも同じように出る。ガラス系は `prefers-reduced-transparency` で不透明な背景に切り替える。
 
 `css-animation-creator` のキーフレーム名（rubberBand、flash、slideInUp など）は Animate.css（MIT、© Daniel Eden）で広く使われている名前と同じだが、WP-NECO の実装は名前と動きの考え方を参考にしただけで、Animate.css のコードは使っていない（キーフレームの値は WP-NECO のループ変数に合わせて新たに書いた）。
+
+## 形（マスク）とパターンの出所（2026-11-15）
+
+| 対象 | 出所 | ライセンス・扱い |
+| --- | --- | --- |
+| 形5種（スウッシュ・重なるスウッシュ・流れ星・ねこの足跡・ジグソーパズル） | サイトのオーナーが WP-NECO のために描いて提供した SVG（`design/shapes/`） | WP-NECO の一部として配布（プラグインと同じ GPL-2.0-or-later） |
+| ほかの形（波・カーブ・斜め・三角・ギザギザとその重なり） | WP-NECO で作成（`tools/gen-shapes.mjs`） | 同上 |
+| テーマのブロックパターン17種・プレースホルダー画像 | WP-NECO で作成（`tools/patterns-def.mjs`、`theme/assets/images/placeholder.svg`） | 同上 |
+| `@wordpress/block-library` | WordPress（npm） | GPL-2.0-or-later。パターンの書き出しと検査に使う開発用の依存で、配布物には含めない |

@@ -276,3 +276,45 @@ export const DIRECTIONS: Array< [ number, string, string ] > = [
 	[ 270, '←', '右から左へ' ],
 	[ 315, '↖', '右下から左上へ' ],
 ];
+
+export type EdgePath = { d: string; opacity?: number; rule?: string };
+export type EdgeShape = { name: string; label: string; paths: EdgePath[] };
+
+/**
+ * An edge shape as a CSS image (same drawing as HeaderStudioRender::shape_svg()).
+ * @param shape
+ * @param flipX
+ * @param flipY
+ */
+export function shapeMask(
+	shape: EdgeShape | undefined,
+	flipX = false,
+	flipY = false
+): string {
+	if ( ! shape ) {
+		return 'none';
+	}
+	let body = shape.paths
+		.filter( ( p ) => /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]+$/.test( p.d ) )
+		.map(
+			( p ) =>
+				`<path d="${ p.d }"${
+					p.opacity !== undefined
+						? ` fill-opacity="${ p.opacity }"`
+						: ''
+				}${ p.rule === 'evenodd' ? ' fill-rule="evenodd"' : '' }/>`
+		)
+		.join( '' );
+	const t = [
+		flipX ? 'translate(1440 0) scale(-1 1)' : '',
+		flipY ? 'translate(0 100) scale(1 -1)' : '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+	if ( t ) {
+		body = `<g transform="${ t }">${ body }</g>`;
+	}
+	return `url("data:image/svg+xml,${ encodeURIComponent(
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 100" preserveAspectRatio="none">${ body }</svg>`
+	) }")`;
+}
