@@ -71,6 +71,7 @@ final class Module extends BaseModule {
 	public function boot(): void {
 		$this->display()->hooks();
 		PartRules::hooks();
+		HeaderStudio::hooks();
 		LanguageNav::hooks();
 		add_filter( 'render_block', array( $this, 'builder_assets' ), 10, 2 );
 		add_action( 'pre_get_posts', array( PostListArchive::class, 'pre_get_posts' ) );

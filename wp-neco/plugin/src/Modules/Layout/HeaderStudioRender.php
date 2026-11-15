@@ -1,0 +1,596 @@
+<?php
+/**
+ * ヘッダー・フッタースタジオ — markup of the header and footer, and the CSS made from the
+ * settings (sizes, colors and the phone breakpoint). The page facts (title, logo, menus'
+ * current page, breadcrumbs, languages) come in a context array, so this class needs no
+ * WordPress state of its own.
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Layout;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Header / footer markup and CSS.
+ */
+final class HeaderStudioRender {
+
+	/**
+	 * Shape paths (viewBox 0 0 1440 100, filled below the line).
+	 *
+	 * @param string $shape Shape name.
+	 * @return array<int,array{0:string,1:float}> Paths with their opacity.
+	 */
+	public static function shape_paths( string $shape ): array {
+		switch ( $shape ) {
+			case 'wave':
+				return array( array( 'M0,58 C240,96 480,100 720,70 C960,40 1200,8 1440,30 L1440,100 L0,100 Z', 1 ) );
+			case 'waves':
+				return array(
+					array( 'M0,40 C260,86 520,92 760,60 C1000,28 1220,4 1440,22 L1440,100 L0,100 Z', 0.3 ),
+					array( 'M0,56 C280,100 560,96 800,70 C1040,44 1260,24 1440,40 L1440,100 L0,100 Z', 0.55 ),
+					array( 'M0,72 C300,104 600,100 840,82 C1080,64 1280,52 1440,60 L1440,100 L0,100 Z', 1 ),
+				);
+			case 'curve':
+				return array( array( 'M0,0 Q720,130 1440,0 L1440,100 L0,100 Z', 1 ) );
+			case 'slant':
+				return array( array( 'M0,100 L1440,0 L1440,100 Z', 1 ) );
+			case 'triangle':
+				return array( array( 'M0,0 L720,96 L1440,0 L1440,100 L0,100 Z', 1 ) );
+			case 'zigzag':
+				$d = 'M0,100 L0,60';
+				for ( $x = 0; $x < 1440; $x += 80 ) {
+					$d .= ' L' . ( $x + 40 ) . ',100 L' . ( $x + 80 ) . ',60';
+				}
+				return array( array( $d . ' L1440,100 Z', 1 ) );
+		}
+		return array();
+	}
+
+	/**
+	 * SVG of a shape.
+	 *
+	 * @param string $shape Shape name.
+	 * @param string $class Class.
+	 * @param bool   $flip  Mirror sideways.
+	 */
+	public static function shape_svg( string $shape, string $class, bool $flip ): string {
+		$paths = self::shape_paths( $shape );
+		if ( ! $paths ) {
+			return '';
+		}
+		$out = '';
+		foreach ( $paths as [ $d, $opacity ] ) {
+			$out .= '<path d="' . esc_attr( $d ) . '"' . ( $opacity < 1 ? ' opacity="' . esc_attr( (string) $opacity ) . '"' : '' ) . '/>';
+		}
+		return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"' . ( $flip ? ' style="transform:scaleX(-1)"' : '' ) . '>' . $out . '</svg>';
+	}
+
+	/**
+	 * Small icons (drawn for WP-NECO).
+	 *
+	 * @param string $name Icon name.
+	 */
+	public static function icon( string $name ): string {
+		$paths = array(
+			'x'         => '<path d="M3.5 4h5l12 16h-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.5 4l-6.2 7M10.7 13l-6.2 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+			'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
+			'facebook'  => '<path d="M14 21v-7h2.6l.4-3H14V9.2c0-.9.3-1.5 1.6-1.5H17V5.1c-.3 0-1.2-.1-2.3-.1-2.3 0-3.7 1.4-3.7 3.9V11H8.5v3H11v7z" fill="currentColor"/>',
+			'youtube'   => '<rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/>',
+			'line'      => '<path d="M12 4C7 4 3 7.2 3 11.2c0 3.5 3.2 6.4 7.5 7l-.6 2.3c-.1.4.3.7.7.5l3.2-2.3C18.1 18.2 21 15 21 11.2 21 7.2 17 4 12 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+			'tiktok'    => '<path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M14 4c.4 2.6 2 4.2 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+			'note'      => '<path d="M6 19V5h7.5a4.5 4.5 0 0 1 4.5 4.5V19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+			'github'    => '<path d="M12 3a9 9 0 0 0-2.8 17.5c.5.1.6-.2.6-.4v-1.6c-2.5.5-3-1.1-3-1.1-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.6.8.1-.6.3-1 .6-1.2-2-.2-4.1-1-4.1-4.4 0-1 .3-1.8.9-2.4-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.5 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.6.9 1.4.9 2.4 0 3.4-2.1 4.2-4.1 4.4.3.3.6.8.6 1.6v2.4c0 .2.1.5.6.4A9 9 0 0 0 12 3z" fill="currentColor"/>',
+			'linkedin'  => '<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+			'search'    => '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+			'up'        => '<path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+			'chevron'   => '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+		);
+		return isset( $paths[ $name ] ) ? '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>' : '';
+	}
+
+	/** SNS names for screen readers. */
+	private const SNS_NAMES = array(
+		'x'         => 'X',
+		'instagram' => 'Instagram',
+		'facebook'  => 'Facebook',
+		'youtube'   => 'YouTube',
+		'line'      => 'LINE',
+		'tiktok'    => 'TikTok',
+		'note'      => 'note',
+		'github'    => 'GitHub',
+		'linkedin'  => 'LinkedIn',
+	);
+
+	/**
+	 * SNS links.
+	 *
+	 * @param array<int,array{service:string,url:string}> $sns   Links.
+	 * @param string                                      $class Class.
+	 */
+	public static function sns( array $sns, string $class ): string {
+		$out = '';
+		foreach ( $sns as $item ) {
+			if ( '' === $item['url'] ) {
+				continue;
+			}
+			$out .= sprintf( '<li><a href="%1$s" target="_blank" rel="noopener" aria-label="%2$s">%3$s</a></li>', esc_url( $item['url'] ), esc_attr( self::SNS_NAMES[ $item['service'] ] ?? $item['service'] ), self::icon( $item['service'] ) );
+		}
+		return '' !== $out ? '<ul class="' . esc_attr( $class ) . '">' . $out . '</ul>' : '';
+	}
+
+	/**
+	 * Whether a menu link is the page shown.
+	 *
+	 * @param string $url     Link.
+	 * @param string $current Current URL (path).
+	 */
+	private static function is_current( string $url, string $current ): bool {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$here = (string) wp_parse_url( $current, PHP_URL_PATH );
+		return '' !== $path && untrailingslashit( $path ) === untrailingslashit( $here );
+	}
+
+	/**
+	 * Menu list.
+	 *
+	 * @param array<int,array<string,mixed>> $items   Items.
+	 * @param array<string,mixed>            $context Page context.
+	 * @param string                         $class   List class.
+	 * @param bool                           $panel   For the phone menu (numbered for the stagger).
+	 */
+	public static function menu( array $items, array $context, string $class, bool $panel = false ): string {
+		$lang = (string) ( $context['lang'] ?? '' );
+		$out  = '';
+		$i    = 0;
+		foreach ( $items as $index => $item ) {
+			if ( '' !== $item['lang'] && '' !== $lang && $item['lang'] !== $lang ) {
+				continue;
+			}
+			$current  = self::is_current( $item['url'], (string) ( $context['url'] ?? '' ) );
+			$children = '';
+			foreach ( $item['children'] as $child ) {
+				if ( '' !== $child['lang'] && '' !== $lang && $child['lang'] !== $lang ) {
+					continue;
+				}
+				$children .= sprintf( '<li><a href="%1$s"%2$s>%3$s</a></li>', esc_url( $child['url'] ), self::is_current( $child['url'], (string) ( $context['url'] ?? '' ) ) ? ' aria-current="page"' : '', esc_html( $child['label'] ) );
+			}
+			$sub = '';
+			if ( '' !== $children ) {
+				$sub = sprintf(
+					'<button type="button" class="neco-hs__sub-toggle" aria-expanded="false" aria-label="%1$s">%2$s</button><ul class="neco-hs__sub">%3$s</ul>',
+					/* translators: %s: menu item */
+					esc_attr( sprintf( __( '%s のサブメニュー', 'wp-neco' ), $item['label'] ) ),
+					self::icon( 'chevron' ),
+					$children
+				);
+			}
+			$out .= sprintf(
+				'<li class="%1$s"%2$s><a href="%3$s"%4$s data-label="%5$s"><span>%6$s</span></a>%7$s</li>',
+				'' !== $children ? 'has-sub' : '',
+				$panel ? ' style="--i:' . (int) $i . '"' : '',
+				esc_url( $item['url'] ),
+				$current ? ' aria-current="page"' : '',
+				esc_attr( $item['label'] ),
+				esc_html( $item['label'] ),
+				$sub
+			);
+			++$i;
+			unset( $index );
+		}
+		return '<ul class="' . esc_attr( $class ) . '">' . $out . '</ul>';
+	}
+
+	/**
+	 * Logo (image or site name).
+	 *
+	 * @param array<string,mixed> $logo    Logo settings.
+	 * @param array<string,mixed> $context Page context.
+	 * @param string              $class   Class.
+	 */
+	public static function logo( array $logo, array $context, string $class ): string {
+		$url = '';
+		if ( 'custom' === ( $logo['source'] ?? 'site' ) ) {
+			$url = (string) ( $logo['url'] ?? '' );
+		} elseif ( 'site' === ( $logo['source'] ?? 'site' ) ) {
+			$url = (string) ( $context['logoUrl'] ?? '' );
+		}
+		$name  = (string) ( $context['siteName'] ?? '' );
+		$inner = '' !== $url
+			? '<img class="neco-hs__logo-img" src="' . esc_url( $url ) . '" alt="' . esc_attr( $name ) . '">'
+			: '<span class="neco-hs__site-name">' . esc_html( $name ) . '</span>';
+		if ( ! empty( $logo['showTagline'] ) && '' !== (string) ( $context['tagline'] ?? '' ) ) {
+			$inner .= '<span class="neco-hs__tagline">' . esc_html( (string) $context['tagline'] ) . '</span>';
+		}
+		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( (string) ( $context['home'] ?? '/' ) ) . '" rel="home">' . $inner . '</a>';
+	}
+
+	/**
+	 * Hex color with opacity as rgba(), else color-mix().
+	 *
+	 * @param string $color   Color.
+	 * @param int    $opacity 0–100.
+	 */
+	public static function alpha( string $color, int $opacity ): string {
+		if ( '' === $color ) {
+			return 'transparent';
+		}
+		if ( preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color, $m ) ) {
+			$hex = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : $m[1];
+			return sprintf( 'rgba(%d,%d,%d,%s)', hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ), rtrim( rtrim( number_format( $opacity / 100, 2, '.', '' ), '0' ), '.' ) );
+		}
+		return $opacity >= 100 ? $color : sprintf( 'color-mix(in srgb, %s %d%%, transparent)', $color, $opacity );
+	}
+
+	/**
+	 * A value, or a fallback when it is empty.
+	 *
+	 * @param string $value    Value.
+	 * @param string $fallback Fallback.
+	 */
+	private static function fallback( string $value, string $fallback ): string {
+		return '' !== $value ? $value : $fallback;
+	}
+
+	/**
+	 * Whether the header area (page title) shows on this page.
+	 *
+	 * @param array<string,mixed> $hero    Header area settings.
+	 * @param array<string,mixed> $context Page context.
+	 */
+	public static function hero_shown( array $hero, array $context ): bool {
+		$front = ! empty( $context['isFront'] );
+		switch ( $hero['show'] ) {
+			case 'all':
+				return true;
+			case 'pages':
+				return ! $front;
+			case 'front':
+				return $front;
+		}
+		return false;
+	}
+
+	/**
+	 * The header.
+	 *
+	 * @param array<string,mixed> $s       Clean settings.
+	 * @param array<string,mixed> $context Page context.
+	 */
+	public static function header( array $s, array $context ): string {
+		$h      = $s['header'];
+		$hero   = $h['hero'];
+		$shown  = self::hero_shown( $hero, $context );
+		$mobile = $h['mobile'];
+		$scroll = $h['scroll'];
+		$menu   = $h['menu'];
+		$classes = array(
+			'neco-hs',
+			'neco-hs--' . $h['layout'],
+			'is-menu-' . $menu['position'],
+			'is-scroll-' . $scroll['mode'],
+			'is-hide-' . $scroll['hideAnimation'],
+			'hover-' . $menu['hover'],
+			'shape-' . $menu['shape'],
+			'sep-' . $menu['separator'],
+			'dd-' . $menu['dropdown'],
+			'panel-' . $mobile['panel'],
+			'items-' . $mobile['itemAnimation'],
+			'toggle-' . $mobile['toggleStyle'],
+			'toggle-shape-' . $mobile['toggleShape'],
+			'panel-align-' . $mobile['align'],
+			'logo-' . $h['logo']['tone'],
+			'logo-over-' . $h['logo']['toneOverlay'],
+			'width-' . $h['width'],
+		);
+		if ( $scroll['shrink'] ) {
+			$classes[] = 'is-shrink';
+		}
+		if ( $menu['uppercase'] ) {
+			$classes[] = 'is-upper';
+		}
+		if ( $menu['activeMark'] ) {
+			$classes[] = 'has-active-mark';
+		}
+		if ( ! empty( $context['isFront'] ) ) {
+			$classes[] = 'is-front';
+		}
+		if ( $shown ) {
+			$classes[] = 'has-hero';
+			$classes[] = 'hero-scroll-' . $hero['scrollEffect'];
+			$classes[] = 'hero-img-' . $hero['imageEffect'];
+			$classes[] = 'title-' . $hero['titleAnimation'];
+			$classes[] = 'title-' . $hero['titleAlign'];
+			$classes[] = 'title-v-' . $hero['titleVAlign'];
+			if ( $h['overlayHero'] ) {
+				$classes[] = 'is-overlay';
+			}
+		}
+		$data = array(
+			'mode'       => $scroll['mode'],
+			'solidAfter' => $scroll['solidAfter'],
+			'progress'   => $scroll['progress'],
+			'bp'         => $mobile['breakpoint'],
+		);
+
+		// Notice bar.
+		$notice = '';
+		if ( $h['notice']['show'] && '' !== $h['notice']['text'] ) {
+			$text   = esc_html( $h['notice']['text'] );
+			$notice = sprintf(
+				'<div class="neco-hs__notice" data-neco-notice="%1$s">%2$s%3$s</div>',
+				esc_attr( substr( md5( $h['notice']['text'] ), 0, 8 ) ),
+				'' !== $h['notice']['url'] ? '<a href="' . esc_url( $h['notice']['url'] ) . '">' . $text . '</a>' : '<span>' . $text . '</span>',
+				$h['notice']['dismissible'] ? '<button type="button" class="neco-hs__notice-close" aria-label="' . esc_attr__( 'お知らせを閉じる', 'wp-neco' ) . '">×</button>' : ''
+			);
+		}
+
+		// Tools: search, languages, SNS, button.
+		$tools = '';
+		if ( $h['search'] ) {
+			$tools .= sprintf(
+				'<form class="neco-hs__search" role="search" method="get" action="%1$s"><label><span class="screen-reader-text">%2$s</span><input type="search" name="s" placeholder="%2$s"></label><button type="submit" aria-label="%2$s">%3$s</button></form>',
+				esc_url( (string) ( $context['home'] ?? '/' ) ),
+				esc_attr__( 'サイト内を検索', 'wp-neco' ),
+				self::icon( 'search' )
+			);
+		}
+		$languages = '';
+		if ( $h['language'] && ! empty( $context['languages'] ) ) {
+			foreach ( (array) $context['languages'] as $language ) {
+				$languages .= sprintf( '<li><a href="%1$s" lang="%2$s"%3$s>%4$s</a></li>', esc_url( (string) $language['url'] ), esc_attr( (string) $language['slug'] ), ! empty( $language['current'] ) ? ' aria-current="true"' : '', esc_html( strtoupper( (string) $language['slug'] ) ) );
+			}
+			$languages = '<ul class="neco-hs__langs" aria-label="' . esc_attr__( '言語', 'wp-neco' ) . '">' . $languages . '</ul>';
+			$tools    .= $languages;
+		}
+		$sns = self::sns( $s['sns'], 'neco-hs__sns' );
+		if ( $h['sns'] ) {
+			$tools .= $sns;
+		}
+		$cta = '';
+		if ( $h['cta']['show'] && '' !== $h['cta']['label'] ) {
+			$cta    = sprintf( '<a class="neco-hs__cta is-%1$s" href="%2$s">%3$s</a>', esc_attr( $h['cta']['style'] ), esc_url( $h['cta']['url'] ), esc_html( $h['cta']['label'] ) );
+			$tools .= $cta;
+		}
+		$toggle = sprintf(
+			'<button type="button" class="neco-hs__toggle" aria-expanded="false" aria-controls="neco-hs-panel" aria-label="%1$s" data-label-open="%1$s" data-label-close="%2$s"><span class="neco-hs__bars" aria-hidden="true"><i></i><i></i><i></i></span>%3$s</button>',
+			esc_attr__( 'メニューを開く', 'wp-neco' ),
+			esc_attr__( 'メニューを閉じる', 'wp-neco' ),
+			$mobile['toggleLabel'] || 'text' === $mobile['toggleStyle'] ? '<span class="neco-hs__toggle-text">MENU</span>' : ''
+		);
+		$bar = sprintf(
+			'<div class="neco-hs__bar">%7$s<div class="neco-hs__inner">%1$s<nav class="neco-hs__nav" aria-label="%2$s">%3$s</nav><div class="neco-hs__tools">%4$s</div>%5$s</div>%6$s</div>',
+			self::logo( $h['logo'], $context, 'neco-hs__logo' ),
+			esc_attr__( 'メインメニュー', 'wp-neco' ),
+			self::menu( $menu['items'], $context, 'neco-hs__menu' ),
+			$tools,
+			$toggle,
+			$scroll['progress'] ? '<span class="neco-hs__progress" aria-hidden="true"></span>' : '',
+			$notice
+		);
+
+		// Header area (page title).
+		$area = '';
+		if ( $shown ) {
+			$image = '';
+			if ( 'image' === $hero['bgType'] ) {
+				$image = $hero['useFeatured'] && ! empty( $context['featured'] ) ? (string) $context['featured'] : $hero['image'];
+			} elseif ( $hero['useFeatured'] && ! empty( $context['featured'] ) && 'image' !== $hero['bgType'] ) {
+				$image = '';
+			}
+			$title    = ! empty( $context['isFront'] ) && '' !== $hero['frontTitle'] ? $hero['frontTitle'] : (string) ( $context['title'] ?? '' );
+			$subtitle = ! empty( $context['isFront'] ) ? ( '' !== $hero['frontSubtitle'] ? $hero['frontSubtitle'] : (string) ( $context['tagline'] ?? '' ) ) : (string) ( $context['subtitle'] ?? '' );
+			$area     = sprintf(
+				'<div class="neco-hs__hero"><div class="neco-hs__hero-bg">%1$s<span class="neco-hs__hero-overlay"></span></div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div>%4$s</div>',
+				'' !== $image ? '<img class="neco-hs__hero-img" src="' . esc_url( $image ) . '" alt="" decoding="async" fetchpriority="high">' : '',
+				esc_html( $title ),
+				$hero['showSubtitle'] && '' !== $subtitle ? '<p class="neco-hs__subtitle">' . esc_html( $subtitle ) . '</p>' : '',
+				self::shape_svg( $hero['shape'], 'neco-hs__shape', $hero['shapeFlip'] )
+			);
+		}
+
+		// Phone menu.
+		$panel = sprintf(
+			'<div class="neco-hs__panel" id="neco-hs-panel" role="dialog" aria-modal="true" aria-label="%1$s" hidden><div class="neco-hs__panel-inner"><nav aria-label="%1$s">%2$s</nav>%3$s%4$s%5$s</div></div>',
+			esc_attr__( 'メニュー', 'wp-neco' ),
+			self::menu( $menu['items'], $context, 'neco-hs__pmenu', true ),
+			$mobile['showCta'] ? $cta : '',
+			$languages,
+			$mobile['showSns'] ? $sns : ''
+		);
+
+		$crumbs = '';
+		if ( $shown && $hero['breadcrumbs'] && empty( $context['isFront'] ) && ! empty( $context['breadcrumbs'] ) ) {
+			$list = '';
+			foreach ( (array) $context['breadcrumbs'] as $i => $crumb ) {
+				$last  = $i === count( $context['breadcrumbs'] ) - 1;
+				$list .= $last || '' === (string) ( $crumb['url'] ?? '' )
+					? '<li aria-current="page">' . esc_html( (string) $crumb['label'] ) . '</li>'
+					: '<li><a href="' . esc_url( (string) $crumb['url'] ) . '">' . esc_html( (string) $crumb['label'] ) . '</a></li>';
+			}
+			$crumbs = '<nav class="neco-hs__crumbs is-' . esc_attr( $hero['breadcrumbsAlign'] ) . '" aria-label="' . esc_attr__( 'パンくずリスト', 'wp-neco' ) . '"><ol>' . $list . '</ol></nav>';
+		}
+
+		return sprintf(
+			'%1$s<header class="%2$s" data-neco-hs="%3$s">%4$s%5$s%6$s</header>%7$s',
+			'',
+			esc_attr( implode( ' ', $classes ) ),
+			esc_attr( (string) wp_json_encode( $data ) ),
+			$bar,
+			$area,
+			$panel,
+			$crumbs
+		);
+	}
+
+	/**
+	 * The footer.
+	 *
+	 * @param array<string,mixed> $s       Clean settings.
+	 * @param array<string,mixed> $context Page context.
+	 */
+	public static function footer( array $s, array $context ): string {
+		$f      = $s['footer'];
+		$groups = '';
+		foreach ( $f['groups'] as $group ) {
+			$groups .= sprintf(
+				'<div class="neco-hf__group">%1$s%2$s</div>',
+				'' !== $group['title'] && 'row' !== $f['menuDisplay'] ? '<p class="neco-hf__title">' . esc_html( $group['title'] ) . '</p>' : '',
+				self::menu( $group['items'], $context, 'neco-hf__menu' )
+			);
+		}
+		$logo = $f['logo']['show'] ? self::logo(
+			array(
+				'source' => $s['header']['logo']['source'],
+				'url'    => $s['header']['logo']['url'],
+			),
+			$context,
+			'neco-hf__logo'
+		) : '';
+		$copy = strtr(
+			$f['copyright'],
+			array(
+				'{year}' => (string) ( $context['year'] ?? gmdate( 'Y' ) ),
+				'{site}' => (string) ( $context['siteName'] ?? '' ),
+			)
+		);
+		$classes = array(
+			'neco-hf',
+			'neco-hf--' . $f['layout'],
+			'menu-' . $f['menuDisplay'],
+			'menu-align-' . $f['menuAlign'],
+			'hover-' . $f['hover'],
+			'sep-' . $f['separator'],
+			'anim-' . $f['animation'],
+			'logo-' . $f['logo']['tone'],
+			'sns-' . $f['snsShape'],
+			'width-' . $f['width'],
+		);
+		if ( 'none' !== $f['shape'] ) {
+			$classes[] = 'has-shape';
+		}
+		return sprintf(
+			'<footer class="%1$s">%2$s%3$s<div class="neco-hf__inner"><div class="neco-hf__brand">%4$s%5$s%6$s</div><nav class="neco-hf__menus" aria-label="%7$s">%8$s</nav></div><div class="neco-hf__bottom"><p class="neco-hf__copy">%9$s</p></div>%10$s</footer>',
+			esc_attr( implode( ' ', $classes ) ),
+			self::shape_svg( $f['shape'], 'neco-hf__shape', $f['shapeFlip'] ),
+			'' !== $f['bgImage'] ? '<div class="neco-hf__bg"><img src="' . esc_url( $f['bgImage'] ) . '" alt="" loading="lazy" decoding="async"><span></span></div>' : '',
+			$logo,
+			'' !== $f['about'] ? '<p class="neco-hf__about">' . nl2br( esc_html( $f['about'] ), false ) . '</p>' : '',
+			$f['snsShow'] ? self::sns( $s['sns'], 'neco-hf__sns' ) : '',
+			esc_attr__( 'フッターメニュー', 'wp-neco' ),
+			$groups,
+			esc_html( $copy ),
+			$f['backToTop']['show'] ? '<a class="neco-hf__top is-' . esc_attr( $f['backToTop']['style'] ) . '" href="#" aria-label="' . esc_attr__( 'ページの先頭へ', 'wp-neco' ) . '">' . self::icon( 'up' ) . ( 'text' === $f['backToTop']['style'] ? '<span>PAGE TOP</span>' : '' ) . '</a>' : ''
+		);
+	}
+
+	/**
+	 * CSS made from the settings (custom properties and the phone breakpoint).
+	 *
+	 * @param array<string,mixed> $s Clean settings.
+	 */
+	public static function css( array $s ): string {
+		$h      = $s['header'];
+		$f      = $s['footer'];
+		$m      = $h['menu'];
+		$hero   = $h['hero'];
+		$sc     = $h['scroll'];
+		$mob    = $h['mobile'];
+		$shadow = array(
+			'none'   => 'none',
+			'soft'   => '0 2px 16px rgba(0,0,0,.08)',
+			'strong' => '0 6px 28px rgba(0,0,0,.22)',
+		);
+		$width  = array(
+			'full'    => 'none',
+			'wide'    => 'var(--wp--style--global--wide-size, 1200px)',
+			'content' => 'var(--wp--style--global--content-size, 760px)',
+		);
+		$vars   = array(
+			'--hs-bar-h'          => $h['height'] . 'px',
+			'--hs-bar-h-sp'       => $h['heightMobile'] . 'px',
+			'--hs-bar-h-scrolled' => $sc['heightScrolled'] . 'px',
+			'--hs-pad-x'          => $h['paddingX'] . 'px',
+			'--hs-max'            => $width[ $h['width'] ],
+			'--hs-bg'             => self::alpha( $h['bg'], $h['bgOpacity'] ),
+			'--hs-blur'           => $h['blur'] . 'px',
+			'--hs-text'           => self::fallback( $h['text'], 'inherit' ),
+			'--hs-over-text'      => self::fallback( $h['overlayText'], '#ffffff' ),
+			'--hs-border'         => $h['border'] ? '1px solid ' . self::fallback( $h['borderColor'], 'rgba(0,0,0,.12)' ) : '0 solid transparent',
+			'--hs-shadow'         => $shadow[ $h['shadow'] ],
+			'--hs-s-bg'           => '' !== $sc['scrolledBg'] ? self::alpha( $sc['scrolledBg'], $sc['scrolledBgOpacity'] ) : 'var(--hs-bg)',
+			'--hs-s-text'         => self::fallback( $sc['scrolledText'], 'var(--hs-text)' ),
+			'--hs-s-shadow'       => $shadow[ $sc['scrolledShadow'] ],
+			'--hs-progress'       => self::fallback( $sc['progressColor'], 'currentColor' ),
+			'--hs-logo-w'         => $h['logo']['width'] . 'px',
+			'--hs-logo-w-sp'      => $h['logo']['widthMobile'] . 'px',
+			'--hs-logo-text'      => $h['logo']['textSize'] . 'px',
+			'--hs-menu-size'      => $m['fontSize'] . 'px',
+			'--hs-menu-weight'    => (string) $m['weight'],
+			'--hs-menu-ls'        => $m['letterSpacing'] . 'em',
+			'--hs-menu-gap'       => $m['gap'] . 'px',
+			'--hs-menu-bw'        => $m['borderWidth'] . 'px',
+			'--hs-menu-radius'    => $m['radius'] . 'px',
+			'--hs-menu-hover'     => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'currentColor',
+			'--hs-menu-hover-color' => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'var(--wp--preset--color--accent-1, #0f6b5c)',
+			'--hs-dd-bg'          => self::fallback( $m['dropdownBg'], '#ffffff' ),
+			'--hs-dd-text'        => self::fallback( $m['dropdownText'], '#1e1e1e' ),
+			'--hs-cta-bg'         => self::fallback( $h['cta']['bg'], 'currentColor' ),
+			'--hs-cta-text'       => self::fallback( $h['cta']['color'], '#ffffff' ),
+			'--hs-cta-radius'     => $h['cta']['radius'] . 'px',
+			'--hs-hero-h'         => $hero['height'] . 'vh',
+			'--hs-hero-h-front'   => $hero['heightFront'] . 'vh',
+			'--hs-hero-h-sp'      => $hero['heightMobile'] . 'vh',
+			'--hs-hero-bg'        => self::fallback( 'gradient' === $hero['bgType'] ? $hero['gradient'] : $hero['bgColor'], '#0e4ea3' ),
+			'--hs-hero-overlay'   => self::alpha( $hero['overlayColor'], $hero['overlayOpacity'] ),
+			'--hs-title-size'     => $hero['titleSize'] . 'px',
+			'--hs-title-size-sp'  => $hero['titleSizeMobile'] . 'px',
+			'--hs-title-color'    => self::fallback( $hero['titleColor'], '#ffffff' ),
+			'--hs-title-weight'   => (string) $hero['titleWeight'],
+			'--hs-title-ls'       => $hero['titleSpacing'] . 'em',
+			'--hs-shape-h'        => $hero['shapeHeight'] . 'px',
+			'--hs-shape-color'    => self::fallback( $hero['shapeColor'], 'var(--wp--preset--color--base, #ffffff)' ),
+			'--hs-toggle-bg'      => 'none' === $mob['toggleShape'] ? 'transparent' : self::fallback( $mob['toggleBg'], 'transparent' ),
+			'--hs-toggle-color'   => self::fallback( $mob['toggleColor'], 'currentColor' ),
+			'--hs-toggle-size'    => $mob['toggleSize'] . 'px',
+			'--hs-panel-w'        => $mob['panelWidth'] . 'vw',
+			'--hs-panel-bg'       => self::alpha( $mob['panelBg'], $mob['panelOpacity'] ),
+			'--hs-panel-blur'     => $mob['panelBlur'] . 'px',
+			'--hs-panel-text'     => self::fallback( $mob['panelText'], '#ffffff' ),
+			'--hs-panel-size'     => $mob['fontSize'] . 'px',
+			'--hs-notice-bg'      => self::fallback( $h['notice']['bg'], '#1e1e1e' ),
+			'--hs-notice-text'    => self::fallback( $h['notice']['color'], '#ffffff' ),
+		);
+		$fvars = array(
+			'--hf-max'        => $width[ $f['width'] ],
+			'--hf-pad-y'      => $f['paddingY'] . 'px',
+			'--hf-pad-x'      => $h['paddingX'] . 'px',
+			'--hf-bg'         => self::fallback( $f['bg'], '#1e1e1e' ),
+			'--hf-overlay'    => self::alpha( $f['bg'], $f['overlayOpacity'] ),
+			'--hf-text'       => self::fallback( $f['text'], 'inherit' ),
+			'--hf-link'       => self::fallback( $f['link'], 'inherit' ),
+			'--hf-link-hover' => self::fallback( $f['linkHover'], 'inherit' ),
+			'--hf-shape-h'    => $f['shapeHeight'] . 'px',
+			'--hf-logo-w'     => $f['logo']['width'] . 'px',
+			'--hf-size'       => $f['fontSize'] . 'px',
+			'--hf-title-size' => $f['titleSize'] . 'px',
+			'--hf-sns-size'   => $f['snsSize'] . 'px',
+			'--hf-top-bg'     => self::fallback( $f['backToTop']['bg'], '#1e1e1e' ),
+			'--hf-top-text'   => self::fallback( $f['backToTop']['color'], '#ffffff' ),
+		);
+		$decl = static function ( array $list ): string {
+			$out = '';
+			foreach ( $list as $name => $value ) {
+				// Values come from clean settings; strip anything that could end the rule.
+				$out .= $name . ':' . str_replace( array( ';', '{', '}', '<' ), '', (string) $value ) . ';';
+			}
+			return $out;
+		};
+		$bp = (int) $mob['breakpoint'];
+		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}'
+			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}}'
+			. '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}';
+	}
+}

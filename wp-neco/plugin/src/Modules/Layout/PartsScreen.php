@@ -23,7 +23,7 @@ final class PartsScreen {
 	 * Hooks.
 	 */
 	public function hooks(): void {
-		add_action( 'admin_menu', array( $this, 'menu' ), 22 );
+		// The menu entry belongs to the header / footer studio, which shows these rules too.
 		add_action( 'admin_post_neco_part_rules', array( $this, 'save' ) );
 	}
 
@@ -81,6 +81,15 @@ final class PartsScreen {
 	 * Render.
 	 */
 	public function render(): void {
+		echo '<div class="wrap"><h1>' . esc_html__( 'ヘッダー・フッター', 'wp-neco' ) . '</h1>';
+		$this->render_rules();
+		echo '</div>';
+	}
+
+	/**
+	 * The rules form (shown under the header / footer studio).
+	 */
+	public function render_rules(): void {
 		if ( ! current_user_can( 'neco_edit_site_design' ) ) {
 			return;
 		}
@@ -117,7 +126,7 @@ final class PartsScreen {
 				}
 			}
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'ヘッダー・フッター', 'wp-neco' ) . '</h1>';
+		echo '<div class="neco-part-rules-wrap">';
 		if ( isset( $_GET['neco_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( '保存しました。', 'wp-neco' ) . '</p></div>';
 		}

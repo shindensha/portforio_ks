@@ -1,0 +1,62 @@
+{
+	"presets": [
+		{
+			"name": "simple",
+			"label": "シンプル（白いバー）",
+			"settings": {
+				"header": {
+					"overlayHero": false, "bg": "#ffffff", "text": "#1e1e1e", "border": true, "shadow": "none",
+					"menu": { "hover": "underline", "shape": "none" },
+					"hero": { "show": "none" },
+					"scroll": { "mode": "sticky", "shrink": true, "scrolledShadow": "soft" },
+					"mobile": { "panel": "slide-right", "panelBg": "#ffffff", "panelText": "#1e1e1e", "toggleBg": "#ffffff", "toggleColor": "#1e1e1e", "toggleShape": "none" }
+				},
+				"footer": { "bg": "#f4f5f7", "text": "#4b5563", "link": "#1e1e1e", "linkHover": "#0f6b5c", "shape": "none", "logo": { "tone": "original" }, "backToTop": { "bg": "#1e1e1e", "color": "#ffffff" } }
+			}
+		},
+		{
+			"name": "blueprint",
+			"label": "透明ヘッダー＋青い背景＋波（参考画像の雰囲気）",
+			"settings": {
+				"header": {
+					"overlayHero": true, "overlayText": "#ffffff", "bg": "#0e4ea3", "text": "#ffffff", "shadow": "none",
+					"logo": { "toneOverlay": "white", "tone": "white" },
+					"menu": { "hover": "underline-center", "fontSize": 13, "letterSpacing": 0.12, "position": "right" },
+					"hero": { "show": "all", "bgType": "color", "bgColor": "#0e4ea3", "height": 62, "heightFront": 92, "shape": "waves", "shapeHeight": 90, "titleAnimation": "fade-up", "scrollEffect": "parallax", "titleSize": 34, "titleSpacing": 0.14, "breadcrumbs": true, "breadcrumbsAlign": "right" },
+					"scroll": { "mode": "smart", "hideAnimation": "slide", "scrolledBg": "#0e4ea3", "scrolledText": "#ffffff", "scrolledBgOpacity": 92 },
+					"mobile": { "panel": "circle", "toggleBg": "#111111", "toggleColor": "#ffffff", "toggleShape": "square", "panelBg": "#0b3f87", "align": "center" }
+				},
+				"footer": { "bg": "#0b2f63", "shape": "waves", "text": "#c9d8ee", "linkHover": "#8fc1ff" }
+			}
+		},
+		{
+			"name": "center",
+			"label": "ロゴ中央・メニュー下段",
+			"settings": {
+				"header": {
+					"layout": "logo-center-stack", "height": 120, "overlayHero": false, "bg": "#fbfaf7", "text": "#2b2b2b", "border": true,
+					"menu": { "position": "center", "separator": "slash", "hover": "fade", "letterSpacing": 0.2, "uppercase": true },
+					"hero": { "show": "pages", "bgType": "gradient", "gradient": "linear-gradient(180deg, #efe9df, #fbfaf7)", "titleColor": "#2b2b2b", "shape": "curve", "shapeColor": "#ffffff", "titleAnimation": "blur" },
+					"scroll": { "mode": "sticky", "shrink": true, "heightScrolled": 72, "scrolledBg": "#fbfaf7", "scrolledText": "#2b2b2b" },
+					"mobile": { "panel": "fade", "panelBg": "#fbfaf7", "panelText": "#2b2b2b", "align": "center", "toggleBg": "#2b2b2b" }
+				},
+				"footer": { "layout": "center", "bg": "#2b2b2b", "shape": "none", "menuDisplay": "row", "separator": "dot" }
+			}
+		},
+		{
+			"name": "dark",
+			"label": "ダーク・ガラス風",
+			"settings": {
+				"header": {
+					"overlayHero": true, "bg": "#0b0d12", "bgOpacity": 60, "blur": 12, "text": "#f1f3f7", "overlayText": "#ffffff",
+					"menu": { "shape": "pill", "hover": "fill", "hoverColor": "#ffffff", "radius": 999 },
+					"cta": { "show": true, "style": "outline", "bg": "#ffffff", "color": "#ffffff" },
+					"hero": { "show": "all", "bgType": "gradient", "gradient": "linear-gradient(135deg, #0b0d12, #232a3d)", "shape": "slant", "shapeColor": "#ffffff", "titleAnimation": "zoom", "scrollEffect": "fade" },
+					"scroll": { "mode": "sticky", "scrolledBg": "#0b0d12", "scrolledBgOpacity": 80, "scrolledText": "#f1f3f7", "progress": true, "progressColor": "#8fc1ff" },
+					"mobile": { "panel": "slide-down", "panelBg": "#0b0d12", "panelOpacity": 85, "panelBlur": 16, "toggleShape": "round", "toggleBg": "#ffffff", "toggleColor": "#0b0d12" }
+				},
+				"footer": { "bg": "#0b0d12", "shape": "none", "hover": "underline" }
+			}
+		}
+	]
+}

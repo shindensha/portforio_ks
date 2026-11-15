@@ -36,10 +36,13 @@ const scriptEntries = {
 	'assist-editor': path.resolve( __dirname, 'packages/assist/src/index.tsx' ),
 	'design-studio': path.resolve( __dirname, 'packages/design-studio/src/index.tsx' ),
 	'scene-studio': path.resolve( __dirname, 'packages/scene-studio/src/index.tsx' ),
+	'header-studio': path.resolve( __dirname, 'packages/header-studio/src/index.tsx' ),
+	'header-studio-preview': path.resolve( __dirname, 'packages/header-studio/src/preview.ts' ),
 };
 const moduleEntries = {
 	'motion-runtime': path.resolve( __dirname, 'packages/motion/src/runtime.ts' ),
 	'layout-header': path.resolve( __dirname, 'packages/layout-editor/src/header-runtime.ts' ),
+	'header-studio-runtime': path.resolve( __dirname, 'packages/header-studio/src/runtime.ts' ),
 };
 
 for ( const name of blocks ) {

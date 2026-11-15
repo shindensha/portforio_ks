@@ -60,6 +60,7 @@ module.exports = {
 	entry: {
 		harness: path.resolve( __dirname, 'src/index.tsx' ),
 		studio: path.resolve( __dirname, 'src/studio.tsx' ),
+		'header-studio': path.resolve( __dirname, 'src/header-studio.tsx' ),
 		'front-steps': path.resolve( __dirname, 'src/front-steps.ts' ),
 	},
 	output: { path: path.resolve( __dirname, 'dist' ), filename: '[name].js' },

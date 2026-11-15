@@ -1,0 +1,384 @@
+/**
+ * ヘッダー・フッタースタジオ — front behaviour: the bar on scroll (fixed, colors, shrink,
+ * hide), reading progress, the header area's scroll effect, the phone menu, dropdowns,
+ * the notice, back-to-top and the footer coming in.
+ *
+ * init() can run again (the studio preview swaps the markup), so every listener is
+ * removed by the cleanup of the previous run.
+ */
+
+type Data = {
+	mode?: string;
+	solidAfter?: number;
+	progress?: boolean;
+	bp?: number;
+};
+
+const reduced = () =>
+	window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+let cleanup: Array< () => void > = [];
+
+function on< K extends keyof WindowEventMap >(
+	target: Window,
+	type: K,
+	fn: ( e: WindowEventMap[ K ] ) => void,
+	opts?: AddEventListenerOptions
+): void;
+function on(
+	target: EventTarget,
+	type: string,
+	fn: ( e: any ) => void,
+	opts?: AddEventListenerOptions
+): void;
+function on(
+	target: EventTarget,
+	type: string,
+	fn: ( e: any ) => void,
+	opts?: AddEventListenerOptions
+) {
+	target.addEventListener( type, fn, opts );
+	cleanup.push( () => target.removeEventListener( type, fn, opts ) );
+}
+
+function adminBarOffset(): number {
+	const bar = document.getElementById( 'wpadminbar' );
+	if ( ! bar ) {
+		return 0;
+	}
+	const style = window.getComputedStyle( bar );
+	if ( style.position !== 'fixed' ) {
+		return Math.max( 0, bar.offsetHeight - window.scrollY );
+	}
+	return bar.offsetHeight;
+}
+
+function header( root: HTMLElement ) {
+	let data: Data = {};
+	try {
+		data = JSON.parse( root.dataset.necoHs || '{}' );
+	} catch {
+		data = {};
+	}
+	const bar = root.querySelector< HTMLElement >( '.neco-hs__bar' );
+	if ( ! bar ) {
+		return;
+	}
+	const mode = data.mode || 'sticky';
+	const solidAfter = Number( data.solidAfter ?? 40 );
+	const hero = root.querySelector< HTMLElement >( '.neco-hs__hero' );
+	const progress = root.querySelector< HTMLElement >( '.neco-hs__progress' );
+	const toggle =
+		root.querySelector< HTMLButtonElement >( '.neco-hs__toggle' );
+	const panel = root.querySelector< HTMLElement >( '.neco-hs__panel' );
+
+	// Space kept under a fixed bar (measured at rest, so shrinking does not move the page).
+	const measure = () => {
+		if ( ! root.classList.contains( 'is-scrolled' ) ) {
+			root.style.setProperty(
+				'--hs-bar-space',
+				`${ bar.offsetHeight }px`
+			);
+		}
+		root.style.setProperty( '--hs-top', `${ adminBarOffset() }px` );
+	};
+
+	let lastY = window.scrollY;
+	let ticking = false;
+	const update = () => {
+		ticking = false;
+		const y = Math.max( 0, window.scrollY );
+		root.classList.toggle( 'is-scrolled', y > solidAfter );
+		if ( mode === 'smart' || mode === 'hide' ) {
+			const past = y > Math.max( solidAfter, bar.offsetHeight );
+			if ( root.classList.contains( 'is-panel-open' ) ) {
+				root.classList.remove( 'is-hidden' );
+			} else if ( mode === 'smart' ) {
+				if ( Math.abs( y - lastY ) > 4 ) {
+					root.classList.toggle( 'is-hidden', past && y > lastY );
+				}
+			} else {
+				root.classList.toggle( 'is-hidden', past );
+			}
+		}
+		if ( Math.abs( y - lastY ) > 4 ) {
+			lastY = y;
+		}
+		if ( progress ) {
+			const max =
+				document.documentElement.scrollHeight - window.innerHeight;
+			root.style.setProperty(
+				'--hs-read',
+				String( max > 0 ? Math.min( 1, y / max ) : 0 )
+			);
+		}
+		if ( hero && ! reduced() ) {
+			const h = hero.offsetHeight || 1;
+			root.style.setProperty(
+				'--hs-p',
+				String( Math.min( 1, y / h ).toFixed( 4 ) )
+			);
+		}
+		if ( document.getElementById( 'wpadminbar' ) ) {
+			root.style.setProperty( '--hs-top', `${ adminBarOffset() }px` );
+		}
+	};
+	const request = () => {
+		if ( ! ticking ) {
+			ticking = true;
+			window.requestAnimationFrame( update );
+		}
+	};
+	on( window, 'scroll', request, { passive: true } );
+	on( window, 'resize', () => {
+		measure();
+		request();
+		if (
+			panel &&
+			window.innerWidth > Number( data.bp || 1024 ) &&
+			root.classList.contains( 'is-panel-open' )
+		) {
+			close( false );
+		}
+	} );
+	measure();
+	update();
+	if ( typeof ResizeObserver !== 'undefined' ) {
+		const ro = new ResizeObserver( measure );
+		ro.observe( bar );
+		cleanup.push( () => ro.disconnect() );
+	}
+
+	// Dropdowns and the phone menu's sub menus.
+	root.querySelectorAll< HTMLButtonElement >(
+		'.neco-hs__sub-toggle'
+	).forEach( ( button ) => {
+		on( button, 'click', ( e: Event ) => {
+			e.preventDefault();
+			const li = button.closest( 'li' );
+			if ( ! li ) {
+				return;
+			}
+			const open = ! li.classList.contains( 'is-open' );
+			li.parentElement
+				?.querySelectorAll( ':scope > li.is-open' )
+				.forEach( ( other ) => {
+					if ( other !== li ) {
+						other.classList.remove( 'is-open' );
+						other
+							.querySelector( '.neco-hs__sub-toggle' )
+							?.setAttribute( 'aria-expanded', 'false' );
+					}
+				} );
+			li.classList.toggle( 'is-open', open );
+			button.setAttribute( 'aria-expanded', String( open ) );
+		} );
+	} );
+	on( document, 'click', ( e: Event ) => {
+		const target = e.target as Node;
+		root.querySelectorAll( '.neco-hs__menu > li.is-open' ).forEach(
+			( li ) => {
+				if ( ! li.contains( target ) ) {
+					li.classList.remove( 'is-open' );
+					li
+						.querySelector( '.neco-hs__sub-toggle' )
+						?.setAttribute( 'aria-expanded', 'false' );
+				}
+			}
+		);
+	} );
+
+	// Phone menu.
+	let closeTimer = 0;
+	const focusables = () =>
+		panel
+			? Array.from(
+					panel.querySelectorAll< HTMLElement >(
+						'a[href], button, input'
+					)
+			  ).filter( ( el ) => el.offsetParent !== null )
+			: [];
+	const open = () => {
+		if ( ! panel || ! toggle ) {
+			return;
+		}
+		window.clearTimeout( closeTimer );
+		panel.hidden = false;
+		// Next frame, so the start state is painted before the transition.
+		void panel.offsetWidth;
+		root.classList.add( 'is-panel-open' );
+		root.classList.remove( 'is-hidden' );
+		toggle.setAttribute( 'aria-expanded', 'true' );
+		toggle.setAttribute( 'aria-label', toggle.dataset.labelClose || '' );
+		const text = toggle.querySelector( '.neco-hs__toggle-text' );
+		if ( text ) {
+			text.textContent = 'CLOSE';
+		}
+		document.documentElement.classList.add( 'neco-hs-lock' );
+		document.documentElement.style.overflow = 'hidden';
+		window.setTimeout(
+			() => focusables()[ 0 ]?.focus( { preventScroll: true } ),
+			60
+		);
+	};
+	const close = ( returnFocus = true ) => {
+		if ( ! panel || ! toggle || panel.hidden ) {
+			return;
+		}
+		root.classList.remove( 'is-panel-open' );
+		toggle.setAttribute( 'aria-expanded', 'false' );
+		toggle.setAttribute( 'aria-label', toggle.dataset.labelOpen || '' );
+		const text = toggle.querySelector( '.neco-hs__toggle-text' );
+		if ( text ) {
+			text.textContent = 'MENU';
+		}
+		document.documentElement.classList.remove( 'neco-hs-lock' );
+		document.documentElement.style.overflow = '';
+		closeTimer = window.setTimeout(
+			() => {
+				panel.hidden = true;
+			},
+			reduced() ? 0 : 600
+		);
+		if ( returnFocus ) {
+			toggle.focus( { preventScroll: true } );
+		}
+	};
+	if ( toggle && panel ) {
+		on( toggle, 'click', () =>
+			root.classList.contains( 'is-panel-open' ) ? close() : open()
+		);
+		on( panel, 'click', ( e: Event ) => {
+			const target = e.target as HTMLElement;
+			if ( target === panel ) {
+				close();
+			} else if (
+				target.closest( 'a[href]' ) &&
+				! target.closest( '.neco-hs__sub-toggle' )
+			) {
+				close( false );
+			}
+		} );
+		on( document, 'keydown', ( e: KeyboardEvent ) => {
+			if ( ! root.classList.contains( 'is-panel-open' ) ) {
+				return;
+			}
+			if ( e.key === 'Escape' ) {
+				e.preventDefault();
+				close();
+				return;
+			}
+			if ( e.key === 'Tab' ) {
+				const list = [ toggle, ...focusables() ];
+				const first = list[ 0 ];
+				const last = list[ list.length - 1 ];
+				const active = root.ownerDocument
+					.activeElement as HTMLElement | null;
+				if ( e.shiftKey && active === first ) {
+					e.preventDefault();
+					last.focus();
+				} else if ( ! e.shiftKey && active === last ) {
+					e.preventDefault();
+					first.focus();
+				} else if ( active && ! list.includes( active ) ) {
+					e.preventDefault();
+					first.focus();
+				}
+			}
+		} );
+		cleanup.push( () => {
+			document.documentElement.classList.remove( 'neco-hs-lock' );
+			document.documentElement.style.overflow = '';
+			window.clearTimeout( closeTimer );
+		} );
+	}
+
+	// Notice.
+	const notice = root.querySelector< HTMLElement >( '.neco-hs__notice' );
+	if ( notice ) {
+		const key = `neco-hs-notice-${ notice.dataset.necoNotice || '' }`;
+		let dismissed = false;
+		try {
+			dismissed = window.localStorage.getItem( key ) === '1';
+		} catch {
+			dismissed = false;
+		}
+		if ( dismissed && ! root.closest( '[data-neco-hs-preview]' ) ) {
+			notice.remove();
+			measure();
+		}
+		const button = notice.querySelector( '.neco-hs__notice-close' );
+		if ( button ) {
+			on( button, 'click', () => {
+				try {
+					window.localStorage.setItem( key, '1' );
+				} catch {
+					// Storage may be blocked; hiding for this page view is enough.
+				}
+				notice.remove();
+				root.style.removeProperty( '--hs-bar-space' );
+				measure();
+			} );
+		}
+	}
+}
+
+function footer( root: HTMLElement ) {
+	const top = root.querySelector< HTMLAnchorElement >( '.neco-hf__top' );
+	if ( top ) {
+		const show = () =>
+			top.classList.toggle(
+				'is-visible',
+				window.scrollY > Math.min( 400, window.innerHeight * 0.6 )
+			);
+		on( window, 'scroll', show, { passive: true } );
+		show();
+		on( top, 'click', ( e: Event ) => {
+			e.preventDefault();
+			window.scrollTo( {
+				top: 0,
+				behavior: reduced() ? 'auto' : 'smooth',
+			} );
+			const target = document.querySelector< HTMLElement >(
+				'.neco-hs__logo, a, button'
+			);
+			target?.focus( { preventScroll: true } );
+		} );
+	}
+	const animated = [ 'anim-fade-up', 'anim-fade', 'anim-stagger' ].some(
+		( c ) => root.classList.contains( c )
+	);
+	if (
+		animated &&
+		! reduced() &&
+		typeof IntersectionObserver !== 'undefined'
+	) {
+		root.classList.add( 'is-anim-ready' );
+		const io = new IntersectionObserver(
+			( entries ) => {
+				if ( entries.some( ( entry ) => entry.isIntersecting ) ) {
+					root.classList.add( 'is-in' );
+					io.disconnect();
+				}
+			},
+			{ rootMargin: '0px 0px -10% 0px' }
+		);
+		io.observe( root );
+		cleanup.push( () => io.disconnect() );
+	}
+}
+
+export function init() {
+	cleanup.forEach( ( fn ) => fn() );
+	cleanup = [];
+	document.querySelectorAll< HTMLElement >( '.neco-hs' ).forEach( header );
+	document.querySelectorAll< HTMLElement >( '.neco-hf' ).forEach( footer );
+}
+
+( window as any ).necoHsRuntime = { init };
+
+if ( document.readyState === 'loading' ) {
+	document.addEventListener( 'DOMContentLoaded', init );
+} else {
+	init();
+}

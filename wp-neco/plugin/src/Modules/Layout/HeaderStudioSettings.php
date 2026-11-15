@@ -1,0 +1,304 @@
+<?php
+/**
+ * ヘッダー・フッタースタジオ — the settings: defaults (plugin/data/header-studio-defaults.json),
+ * presets and cleaning. Every value printed later comes from clean().
+ *
+ * @package WPNeco
+ */
+
+namespace WPNeco\Modules\Layout;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Settings of the header / footer studio.
+ */
+final class HeaderStudioSettings {
+
+	public const OPTION = 'neco_header_studio';
+
+	/** Allowed values of choice settings, by path. */
+	public const ENUMS = array(
+		'header.layout'                 => array( 'logo-left', 'logo-center', 'logo-right', 'logo-center-stack' ),
+		'header.width'                  => array( 'full', 'wide', 'content' ),
+		'footer.width'                  => array( 'full', 'wide', 'content' ),
+		'header.shadow'                 => array( 'none', 'soft', 'strong' ),
+		'header.scroll.scrolledShadow'  => array( 'none', 'soft', 'strong' ),
+		'header.logo.source'            => array( 'site', 'custom', 'text' ),
+		'header.logo.tone'              => array( 'original', 'white', 'black' ),
+		'header.logo.toneOverlay'       => array( 'original', 'white', 'black' ),
+		'footer.logo.tone'              => array( 'original', 'white', 'black' ),
+		'header.menu.position'          => array( 'right', 'left', 'center' ),
+		'header.menu.separator'         => array( 'none', 'line', 'slash', 'dot' ),
+		'footer.separator'              => array( 'none', 'line', 'slash', 'dot' ),
+		'header.menu.shape'             => array( 'none', 'underline', 'box', 'pill' ),
+		'header.menu.hover'             => array( 'none', 'underline', 'underline-center', 'overline', 'fade', 'color', 'lift', 'fill', 'box', 'flip' ),
+		'header.menu.dropdown'          => array( 'fade', 'slide', 'scale' ),
+		'header.cta.style'              => array( 'fill', 'outline', 'text' ),
+		'header.hero.show'              => array( 'all', 'pages', 'front', 'none' ),
+		'header.hero.bgType'            => array( 'color', 'gradient', 'image' ),
+		'header.hero.imageEffect'       => array( 'none', 'zoom-out', 'kenburns' ),
+		'header.hero.titleAlign'        => array( 'left', 'center', 'right' ),
+		'header.hero.titleVAlign'       => array( 'top', 'center', 'bottom' ),
+		'header.hero.titleAnimation'    => array( 'none', 'fade', 'fade-up', 'zoom', 'blur', 'slide-left', 'spacing' ),
+		'header.hero.shape'             => array( 'none', 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ),
+		'footer.shape'                  => array( 'none', 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ),
+		'header.hero.scrollEffect'      => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
+		'header.hero.breadcrumbsAlign'  => array( 'left', 'center', 'right' ),
+		'header.scroll.mode'            => array( 'static', 'sticky', 'smart', 'hide' ),
+		'header.scroll.hideAnimation'   => array( 'slide', 'fade', 'slide-fade', 'scale' ),
+		'header.mobile.toggleStyle'     => array( 'lines', 'lines-short', 'dots', 'text' ),
+		'header.mobile.toggleShape'     => array( 'square', 'round', 'none' ),
+		'header.mobile.panel'           => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
+		'header.mobile.align'           => array( 'left', 'center' ),
+		'header.mobile.itemAnimation'   => array( 'none', 'stagger', 'fade' ),
+		'footer.layout'                 => array( 'columns', 'center', 'simple' ),
+		'footer.menuDisplay'            => array( 'columns', 'row', 'list' ),
+		'footer.menuAlign'              => array( 'left', 'center', 'right' ),
+		'footer.hover'                  => array( 'none', 'underline', 'slide', 'color', 'fade' ),
+		'footer.snsShape'               => array( 'circle', 'square', 'none' ),
+		'footer.backToTop.style'        => array( 'circle', 'square', 'text' ),
+		'footer.animation'              => array( 'none', 'fade-up', 'fade', 'stagger' ),
+	);
+
+	/** Number ranges, by path. */
+	public const RANGES = array(
+		'header.height'                 => array( 40, 240 ),
+		'header.heightMobile'           => array( 40, 160 ),
+		'header.paddingX'               => array( 0, 120 ),
+		'header.bgOpacity'              => array( 0, 100 ),
+		'header.blur'                   => array( 0, 40 ),
+		'header.logo.width'             => array( 20, 600 ),
+		'header.logo.widthMobile'       => array( 20, 400 ),
+		'header.logo.textSize'          => array( 10, 60 ),
+		'header.menu.fontSize'          => array( 10, 32 ),
+		'header.menu.weight'            => array( 100, 900 ),
+		'header.menu.letterSpacing'     => array( 0, 0.5 ),
+		'header.menu.gap'               => array( 0, 80 ),
+		'header.menu.borderWidth'       => array( 0, 6 ),
+		'header.menu.radius'            => array( 0, 999 ),
+		'header.cta.radius'             => array( 0, 999 ),
+		'header.hero.height'            => array( 10, 100 ),
+		'header.hero.heightFront'       => array( 10, 100 ),
+		'header.hero.heightMobile'      => array( 10, 100 ),
+		'header.hero.overlayOpacity'    => array( 0, 100 ),
+		'header.hero.titleSize'         => array( 14, 120 ),
+		'header.hero.titleSizeMobile'   => array( 12, 80 ),
+		'header.hero.titleWeight'       => array( 100, 900 ),
+		'header.hero.titleSpacing'      => array( 0, 0.5 ),
+		'header.hero.shapeHeight'       => array( 0, 240 ),
+		'header.scroll.heightScrolled'  => array( 40, 200 ),
+		'header.scroll.solidAfter'      => array( 0, 1000 ),
+		'header.scroll.scrolledBgOpacity' => array( 0, 100 ),
+		'header.mobile.breakpoint'      => array( 480, 1440 ),
+		'header.mobile.toggleSize'      => array( 32, 80 ),
+		'header.mobile.panelWidth'      => array( 50, 100 ),
+		'header.mobile.panelOpacity'    => array( 0, 100 ),
+		'header.mobile.panelBlur'       => array( 0, 40 ),
+		'header.mobile.fontSize'        => array( 12, 40 ),
+		'footer.paddingY'               => array( 0, 200 ),
+		'footer.overlayOpacity'         => array( 0, 100 ),
+		'footer.shapeHeight'            => array( 0, 240 ),
+		'footer.logo.width'             => array( 20, 500 ),
+		'footer.fontSize'               => array( 10, 24 ),
+		'footer.titleSize'              => array( 10, 24 ),
+		'footer.snsSize'                => array( 24, 64 ),
+	);
+
+	public const SNS = array( 'x', 'instagram', 'facebook', 'youtube', 'line', 'tiktok', 'note', 'github', 'linkedin' );
+
+	/** Keys whose value is a URL. */
+	private const URLS = array( 'url', 'image', 'bgImage' );
+
+	/** Keys whose value is free text (one line / several lines). "text" is a color except in the notice. */
+	private const TEXTS = array( 'label', 'title', 'frontTitle', 'frontSubtitle', 'copyright' );
+	private const TEXTAREAS = array( 'about' );
+
+	/**
+	 * Defaults.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function defaults(): array {
+		static $defaults = null;
+		if ( null === $defaults ) {
+			$file     = dirname( __DIR__, 3 ) . '/data/header-studio-defaults.json';
+			$data     = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+			$defaults = is_array( $data ) ? $data : array();
+		}
+		return $defaults;
+	}
+
+	/**
+	 * Presets (each a partial settings tree laid over the defaults).
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function presets(): array {
+		$file = dirname( __DIR__, 3 ) . '/data/header-studio-presets.json';
+		$data = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
+		return is_array( $data['presets'] ?? null ) ? $data['presets'] : array();
+	}
+
+	/**
+	 * Saved settings (clean).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function get(): array {
+		$raw = function_exists( 'get_option' ) ? get_option( self::OPTION, array() ) : array();
+		return self::clean( is_array( $raw ) ? $raw : array() );
+	}
+
+	/**
+	 * A CSS color (hex, rgb/hsl, a theme variable, a name) or "".
+	 *
+	 * @param mixed $value Value.
+	 */
+	public static function color( $value ): string {
+		$value = trim( (string) $value );
+		return preg_match( '/^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/deg]+\)|var\(--[a-z0-9-]+\)|[a-z]{3,20})$/i', $value ) ? $value : '';
+	}
+
+	/**
+	 * A CSS gradient without urls or breaking characters, or "".
+	 *
+	 * @param mixed $value Value.
+	 */
+	public static function gradient( $value ): string {
+		$value = trim( (string) $value );
+		if ( strlen( $value ) > 400 || ! preg_match( '/^(repeating-)?(linear|radial|conic)-gradient\(/i', $value ) || preg_match( '/url\s*\(|[;{}<>"\\\\]|expression/i', $value ) ) {
+			return '';
+		}
+		return $value;
+	}
+
+	/**
+	 * Clean settings: the defaults' shape, with every value checked.
+	 *
+	 * @param array<string,mixed> $raw Untrusted settings.
+	 * @return array<string,mixed>
+	 */
+	public static function clean( array $raw ): array {
+		$out        = self::node( self::defaults(), $raw, '' );
+		$out['v']   = 1;
+		$out['sns'] = self::sns( $raw['sns'] ?? self::defaults()['sns'] ?? array() );
+		return $out;
+	}
+
+	/**
+	 * Clean one branch of the settings against its default.
+	 *
+	 * @param mixed  $default Default value (decides the type).
+	 * @param mixed  $raw     Untrusted value.
+	 * @param string $path    Dotted path.
+	 * @return mixed
+	 */
+	private static function node( $default, $raw, string $path ) {
+		$key = (string) substr( (string) strrchr( '.' . $path, '.' ), 1 );
+		if ( 'items' === $key ) {
+			return self::items( is_array( $raw ) ? $raw : $default );
+		}
+		if ( 'groups' === $key ) {
+			$groups = array();
+			foreach ( array_slice( is_array( $raw ) ? $raw : $default, 0, 6 ) as $group ) {
+				if ( is_array( $group ) ) {
+					$groups[] = array(
+						'title' => mb_substr( sanitize_text_field( (string) ( $group['title'] ?? '' ) ), 0, 60 ),
+						'items' => self::items( is_array( $group['items'] ?? null ) ? $group['items'] : array() ),
+					);
+				}
+			}
+			return $groups;
+		}
+		if ( is_array( $default ) ) {
+			$out = array();
+			foreach ( $default as $k => $value ) {
+				$out[ $k ] = self::node( $value, is_array( $raw ) && array_key_exists( $k, $raw ) ? $raw[ $k ] : $value, '' === $path ? (string) $k : $path . '.' . $k );
+			}
+			return $out;
+		}
+		if ( is_bool( $default ) ) {
+			if ( null === $raw ) {
+				return $default;
+			}
+			return in_array( $raw, array( true, 1, '1', 'true', 'on' ), true );
+		}
+		if ( is_int( $default ) || is_float( $default ) ) {
+			if ( ! is_numeric( $raw ) ) {
+				return $default;
+			}
+			[ $min, $max ] = self::RANGES[ $path ] ?? array( -100000, 100000 );
+			$value         = max( $min, min( $max, (float) $raw ) );
+			return is_int( $default ) && is_int( $min ) && is_int( $max ) ? (int) round( $value ) : round( $value, 3 );
+		}
+		$raw = is_scalar( $raw ) ? (string) $raw : (string) $default;
+		if ( isset( self::ENUMS[ $path ] ) ) {
+			return in_array( $raw, self::ENUMS[ $path ], true ) ? $raw : (string) $default;
+		}
+		if ( 'gradient' === $key ) {
+			$clean = self::gradient( $raw );
+			return '' !== $clean ? $clean : (string) $default;
+		}
+		if ( in_array( $key, self::URLS, true ) ) {
+			return esc_url_raw( $raw );
+		}
+		if ( in_array( $key, self::TEXTAREAS, true ) ) {
+			return mb_substr( sanitize_textarea_field( $raw ), 0, 600 );
+		}
+		if ( in_array( $key, self::TEXTS, true ) || 'header.notice.text' === $path ) {
+			return mb_substr( sanitize_text_field( $raw ), 0, 200 );
+		}
+		// Colors: defaults that are colors, and the optional hover color.
+		if ( '' === $raw ) {
+			return '';
+		}
+		return self::color( $raw );
+	}
+
+	/**
+	 * Menu items (one level of children).
+	 *
+	 * @param array<int,mixed> $raw   Untrusted items.
+	 * @param int              $depth Depth (0 = top).
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function items( array $raw, int $depth = 0 ): array {
+		$out = array();
+		foreach ( array_slice( $raw, 0, $depth ? 20 : 40 ) as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			$label = mb_substr( sanitize_text_field( (string) ( $item['label'] ?? '' ) ), 0, 80 );
+			if ( '' === $label ) {
+				continue;
+			}
+			$out[] = array(
+				'label'    => $label,
+				'url'      => esc_url_raw( (string) ( $item['url'] ?? '' ) ),
+				'lang'     => sanitize_key( (string) ( $item['lang'] ?? '' ) ),
+				'children' => $depth ? array() : self::items( is_array( $item['children'] ?? null ) ? $item['children'] : array(), 1 ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * SNS links.
+	 *
+	 * @param mixed $raw Untrusted list.
+	 * @return array<int,array{service:string,url:string}>
+	 */
+	public static function sns( $raw ): array {
+		$out = array();
+		foreach ( array_slice( is_array( $raw ) ? $raw : array(), 0, 12 ) as $item ) {
+			if ( is_array( $item ) && in_array( $item['service'] ?? '', self::SNS, true ) ) {
+				$out[] = array(
+					'service' => (string) $item['service'],
+					'url'     => esc_url_raw( (string) ( $item['url'] ?? '' ) ),
+				);
+			}
+		}
+		return $out;
+	}
+}

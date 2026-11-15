@@ -1,0 +1,825 @@
+/**
+ * ヘッダー・フッタースタジオ — the controls drawn from the schema.
+ */
+import { useState, useEffect, useRef } from '@wordpress/element';
+import {
+	Button,
+	RangeControl,
+	SelectControl,
+	TextControl,
+	TextareaControl,
+	ToggleControl,
+} from '@wordpress/components';
+import apiFetch from '@wordpress/api-fetch';
+import { getAt, move, newItem, type MenuItem, type Tree } from './model';
+import { GRADIENTS, SNS_SERVICES, type Field } from './schema';
+
+type Change = ( path: string, value: unknown ) => void;
+type Config = {
+	palette?: Array< { color: string; name: string } >;
+	languages?: Array< { slug: string; name: string } >;
+};
+
+export function ColorField( {
+	label,
+	value,
+	onChange,
+	palette,
+	help,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+	palette?: Config[ 'palette' ];
+	help?: string;
+} ) {
+	let hex = '#ffffff';
+	if ( /^#[0-9a-f]{6}$/i.test( value ) ) {
+		hex = value;
+	} else if ( /^#[0-9a-f]{3}$/i.test( value ) ) {
+		hex = value.replace( /^#(.)(.)(.)$/, '#$1$1$2$2$3$3' );
+	}
+	return (
+		<div className="neco-hstudio-field neco-hstudio-color">
+			<span className="neco-hstudio-label">{ label }</span>
+			<div className="neco-hstudio-color__row">
+				<input
+					type="color"
+					value={ hex }
+					aria-label={ label }
+					onChange={ ( e ) => onChange( e.target.value ) }
+				/>
+				<input
+					type="text"
+					className="neco-hstudio-color__text"
+					value={ value }
+					placeholder="（なし）"
+					aria-label={ `${ label }（コード）` }
+					onChange={ ( e ) => onChange( e.target.value.trim() ) }
+				/>
+				<Button
+					size="small"
+					variant="tertiary"
+					onClick={ () => onChange( '' ) }
+					disabled={ value === '' }
+				>
+					クリア
+				</Button>
+			</div>
+			{ !! palette?.length && (
+				<div className="neco-hstudio-swatches">
+					{ palette.slice( 0, 12 ).map( ( item ) => (
+						<button
+							key={ item.color + item.name }
+							type="button"
+							title={ item.name }
+							aria-label={ item.name }
+							style={ { background: item.color } }
+							className={
+								item.color === value ? 'is-active' : ''
+							}
+							onClick={ () => onChange( item.color ) }
+						/>
+					) ) }
+				</div>
+			) }
+			{ help && <p className="neco-hstudio-help">{ help }</p> }
+		</div>
+	);
+}
+
+export function MediaField( {
+	label,
+	value,
+	onChange,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+} ) {
+	const pick = () => {
+		const media = ( window as any ).wp?.media;
+		if ( ! media ) {
+			// eslint-disable-next-line no-alert
+			const url = window.prompt( '画像のURL', value );
+			if ( url !== null ) {
+				onChange( url.trim() );
+			}
+			return;
+		}
+		const frame = media( {
+			title: label,
+			library: { type: 'image' },
+			multiple: false,
+			button: { text: 'この画像を使う' },
+		} );
+		frame.on( 'select', () => {
+			const item = frame.state().get( 'selection' ).first()?.toJSON();
+			if ( item?.url ) {
+				onChange( item.url );
+			}
+		} );
+		frame.open();
+	};
+	return (
+		<div className="neco-hstudio-field neco-hstudio-media">
+			<span className="neco-hstudio-label">{ label }</span>
+			{ value && <img src={ value } alt="" /> }
+			<div className="neco-hstudio-media__row">
+				<Button variant="secondary" size="small" onClick={ pick }>
+					{ value ? '画像を変える' : '画像を選ぶ' }
+				</Button>
+				{ value && (
+					<Button
+						variant="tertiary"
+						size="small"
+						isDestructive
+						onClick={ () => onChange( '' ) }
+					>
+						外す
+					</Button>
+				) }
+			</div>
+		</div>
+	);
+}
+
+type Found = { id: number; title: string; url: string; subtype?: string };
+
+/**
+ * A link: typed, or picked from the site's pages and posts.
+ * @param root0
+ * @param root0.label
+ * @param root0.value
+ * @param root0.onChange
+ * @param root0.onPick
+ */
+export function LinkField( {
+	label,
+	value,
+	onChange,
+	onPick,
+}: {
+	label: string;
+	value: string;
+	onChange: ( v: string ) => void;
+	onPick?: ( found: Found ) => void;
+} ) {
+	const [ open, setOpen ] = useState( false );
+	const [ term, setTerm ] = useState( '' );
+	const [ found, setFound ] = useState< Found[] >( [] );
+	useEffect( () => {
+		if ( ! open ) {
+			return;
+		}
+		let live = true;
+		const t = window.setTimeout( () => {
+			apiFetch< Found[] >( {
+				path: `/wp/v2/search?per_page=8&type=post&search=${ encodeURIComponent(
+					term
+				) }`,
+			} )
+				.then(
+					( list ) =>
+						live && setFound( Array.isArray( list ) ? list : [] )
+				)
+				.catch( () => live && setFound( [] ) );
+		}, 200 );
+		return () => {
+			live = false;
+			window.clearTimeout( t );
+		};
+	}, [ open, term ] );
+	const toPath = ( url: string ) => {
+		try {
+			const u = new URL( url );
+			return u.origin === window.location.origin
+				? u.pathname + u.search + u.hash
+				: url;
+		} catch {
+			return url;
+		}
+	};
+	return (
+		<div className="neco-hstudio-field neco-hstudio-link">
+			<div className="neco-hstudio-link__row">
+				<TextControl
+					__nextHasNoMarginBottom
+					label={ label }
+					value={ value }
+					placeholder="/about/ や https://…"
+					onChange={ ( v ) => onChange( v ) }
+				/>
+				<Button
+					size="small"
+					variant="secondary"
+					onClick={ () => setOpen( ! open ) }
+					aria-expanded={ open }
+				>
+					ページから選ぶ
+				</Button>
+			</div>
+			{ open && (
+				<div className="neco-hstudio-link__search">
+					<input
+						type="search"
+						placeholder="ページを検索"
+						aria-label="ページを検索"
+						value={ term }
+						onChange={ ( e ) => setTerm( e.target.value ) }
+					/>
+					<ul>
+						{ found.map( ( item ) => (
+							<li key={ item.id }>
+								<button
+									type="button"
+									onClick={ () => {
+										onChange( toPath( item.url ) );
+										onPick?.( {
+											...item,
+											url: toPath( item.url ),
+										} );
+										setOpen( false );
+									} }
+								>
+									<span
+										dangerouslySetInnerHTML={ {
+											__html: item.title || '（無題）',
+										} }
+									/>
+									<small>{ toPath( item.url ) }</small>
+								</button>
+							</li>
+						) ) }
+						{ ! found.length && (
+							<li className="is-empty">見つかりません</li>
+						) }
+					</ul>
+				</div>
+			) }
+		</div>
+	);
+}
+
+/**
+ * Menu items (one level of sub items).
+ * @param root0
+ * @param root0.items
+ * @param root0.onChange
+ * @param root0.languages
+ * @param root0.depth
+ */
+export function MenuEditor( {
+	items,
+	onChange,
+	languages,
+	depth = 0,
+}: {
+	items: MenuItem[];
+	onChange: ( items: MenuItem[] ) => void;
+	languages?: Config[ 'languages' ];
+	depth?: number;
+} ) {
+	const [ openIndex, setOpenIndex ] = useState< number | null >( null );
+	const set = ( index: number, patch: Partial< MenuItem > ) =>
+		onChange(
+			items.map( ( item, i ) =>
+				i === index ? { ...item, ...patch } : item
+			)
+		);
+	return (
+		<div className={ `neco-hstudio-menu depth-${ depth }` }>
+			<ol>
+				{ items.map( ( item, index ) => (
+					<li
+						key={ index }
+						className={ openIndex === index ? 'is-open' : '' }
+					>
+						<div className="neco-hstudio-menu__head">
+							<button
+								type="button"
+								className="neco-hstudio-menu__name"
+								onClick={ () =>
+									setOpenIndex(
+										openIndex === index ? null : index
+									)
+								}
+								aria-expanded={ openIndex === index }
+							>
+								<strong>
+									{ item.label || '（名前なし）' }
+								</strong>
+								<small>
+									{ item.url }
+									{ item.children?.length
+										? ` · サブ ${ item.children.length }件`
+										: '' }
+									{ item.lang ? ` [${ item.lang }]` : '' }
+								</small>
+							</button>
+							<Button
+								size="small"
+								icon="arrow-up-alt2"
+								label="上へ"
+								disabled={ index === 0 }
+								onClick={ () =>
+									onChange( move( items, index, -1 ) )
+								}
+							/>
+							<Button
+								size="small"
+								icon="arrow-down-alt2"
+								label="下へ"
+								disabled={ index === items.length - 1 }
+								onClick={ () =>
+									onChange( move( items, index, 1 ) )
+								}
+							/>
+							<Button
+								size="small"
+								icon="trash"
+								label="削除"
+								isDestructive
+								onClick={ () =>
+									onChange(
+										items.filter( ( _, i ) => i !== index )
+									)
+								}
+							/>
+						</div>
+						{ openIndex === index && (
+							<div className="neco-hstudio-menu__body">
+								<TextControl
+									__nextHasNoMarginBottom
+									label="表示名"
+									value={ item.label }
+									onChange={ ( v ) =>
+										set( index, { label: v } )
+									}
+								/>
+								<LinkField
+									label="リンク先"
+									value={ item.url }
+									onChange={ ( v ) =>
+										set( index, { url: v } )
+									}
+									onPick={ ( found ) =>
+										! item.label &&
+										set( index, {
+											url: found.url,
+											label: found.title.replace(
+												/<[^>]+>/g,
+												''
+											),
+										} )
+									}
+								/>
+								{ !! languages?.length && (
+									<SelectControl
+										__nextHasNoMarginBottom
+										label="表示する言語"
+										value={ item.lang }
+										options={ [
+											{
+												value: '',
+												label: 'すべての言語',
+											},
+											...languages.map( ( l ) => ( {
+												value: l.slug,
+												label: l.name,
+											} ) ),
+										] }
+										onChange={ ( v ) =>
+											set( index, { lang: v } )
+										}
+									/>
+								) }
+								{ depth === 0 && (
+									<div className="neco-hstudio-menu__children">
+										<span className="neco-hstudio-label">
+											サブメニュー（マウスを乗せると出ます）
+										</span>
+										<MenuEditor
+											items={ item.children || [] }
+											depth={ 1 }
+											languages={ languages }
+											onChange={ ( children ) =>
+												set( index, { children } )
+											}
+										/>
+									</div>
+								) }
+							</div>
+						) }
+					</li>
+				) ) }
+			</ol>
+			<Button
+				variant="secondary"
+				size="small"
+				icon="plus"
+				onClick={ () => {
+					onChange( [
+						...items,
+						newItem( depth ? 'サブ項目' : '新しい項目', '/' ),
+					] );
+					setOpenIndex( items.length );
+				} }
+			>
+				{ depth ? 'サブ項目を追加' : '項目を追加' }
+			</Button>
+		</div>
+	);
+}
+
+type Group = { title: string; items: MenuItem[] };
+
+export function GroupsEditor( {
+	groups,
+	onChange,
+	languages,
+}: {
+	groups: Group[];
+	onChange: ( groups: Group[] ) => void;
+	languages?: Config[ 'languages' ];
+} ) {
+	return (
+		<div className="neco-hstudio-groups">
+			{ groups.map( ( group, index ) => (
+				<fieldset key={ index } className="neco-hstudio-group">
+					<div className="neco-hstudio-group__head">
+						<TextControl
+							__nextHasNoMarginBottom
+							label={ `見出し ${ index + 1 }` }
+							value={ group.title }
+							placeholder="（見出しなし）"
+							onChange={ ( title ) =>
+								onChange(
+									groups.map( ( g, i ) =>
+										i === index ? { ...g, title } : g
+									)
+								)
+							}
+						/>
+						<Button
+							size="small"
+							icon="arrow-up-alt2"
+							label="上へ"
+							disabled={ index === 0 }
+							onClick={ () =>
+								onChange( move( groups, index, -1 ) )
+							}
+						/>
+						<Button
+							size="small"
+							icon="arrow-down-alt2"
+							label="下へ"
+							disabled={ index === groups.length - 1 }
+							onClick={ () =>
+								onChange( move( groups, index, 1 ) )
+							}
+						/>
+						<Button
+							size="small"
+							icon="trash"
+							label="このまとまりを削除"
+							isDestructive
+							onClick={ () =>
+								onChange(
+									groups.filter( ( _, i ) => i !== index )
+								)
+							}
+						/>
+					</div>
+					<MenuEditor
+						items={ group.items }
+						languages={ languages }
+						onChange={ ( items ) =>
+							onChange(
+								groups.map( ( g, i ) =>
+									i === index ? { ...g, items } : g
+								)
+							)
+						}
+					/>
+				</fieldset>
+			) ) }
+			<Button
+				variant="secondary"
+				size="small"
+				icon="plus"
+				onClick={ () =>
+					onChange( [
+						...groups,
+						{ title: '', items: [ newItem( '新しい項目', '/' ) ] },
+					] )
+				}
+			>
+				まとまり（列）を追加
+			</Button>
+		</div>
+	);
+}
+
+type Sns = { service: string; url: string };
+
+export function SnsEditor( {
+	list,
+	onChange,
+}: {
+	list: Sns[];
+	onChange: ( list: Sns[] ) => void;
+} ) {
+	return (
+		<div className="neco-hstudio-sns">
+			{ list.map( ( item, index ) => (
+				<div key={ index } className="neco-hstudio-sns__row">
+					<SelectControl
+						__nextHasNoMarginBottom
+						label="サービス"
+						hideLabelFromVision
+						value={ item.service }
+						options={ SNS_SERVICES.map( ( [ value, label ] ) => ( {
+							value,
+							label,
+						} ) ) }
+						onChange={ ( service ) =>
+							onChange(
+								list.map( ( s, i ) =>
+									i === index ? { ...s, service } : s
+								)
+							)
+						}
+					/>
+					<TextControl
+						__nextHasNoMarginBottom
+						label="URL"
+						hideLabelFromVision
+						placeholder="https://…"
+						value={ item.url }
+						onChange={ ( url ) =>
+							onChange(
+								list.map( ( s, i ) =>
+									i === index ? { ...s, url } : s
+								)
+							)
+						}
+					/>
+					<Button
+						size="small"
+						icon="arrow-up-alt2"
+						label="上へ"
+						disabled={ index === 0 }
+						onClick={ () => onChange( move( list, index, -1 ) ) }
+					/>
+					<Button
+						size="small"
+						icon="trash"
+						label="削除"
+						isDestructive
+						onClick={ () =>
+							onChange( list.filter( ( _, i ) => i !== index ) )
+						}
+					/>
+				</div>
+			) ) }
+			<Button
+				variant="secondary"
+				size="small"
+				icon="plus"
+				onClick={ () =>
+					onChange( [
+						...list,
+						{
+							service:
+								SNS_SERVICES.find(
+									( [ s ] ) =>
+										! list.some(
+											( item ) => item.service === s
+										)
+								)?.[ 0 ] || 'x',
+							url: '',
+						},
+					] )
+				}
+			>
+				SNSを追加
+			</Button>
+		</div>
+	);
+}
+
+/**
+ * Any field of the schema.
+ * @param root0
+ * @param root0.field
+ * @param root0.settings
+ * @param root0.onChange
+ * @param root0.config
+ */
+export function FieldControl( {
+	field,
+	settings,
+	onChange,
+	config,
+}: {
+	field: Field;
+	settings: Tree;
+	onChange: Change;
+	config: Config;
+} ) {
+	const value = getAt( settings, field.path );
+	const set = ( v: unknown ) => onChange( field.path, v );
+	const ref = useRef< HTMLDivElement >( null );
+	switch ( field.type ) {
+		case 'range':
+			return (
+				<div className="neco-hstudio-field">
+					<RangeControl
+						__nextHasNoMarginBottom
+						label={ `${ field.label }${
+							field.unit ? `（${ field.unit }）` : ''
+						}` }
+						value={ Number( value ) }
+						min={ field.min }
+						max={ field.max }
+						step={ field.step || 1 }
+						help={ field.help }
+						onChange={ ( v ) =>
+							set( typeof v === 'number' ? v : field.min )
+						}
+					/>
+				</div>
+			);
+		case 'color':
+			return (
+				<ColorField
+					label={ field.label }
+					value={ String( value ?? '' ) }
+					onChange={ set }
+					palette={ config.palette }
+					help={ field.help }
+				/>
+			);
+		case 'toggle':
+			return (
+				<div className="neco-hstudio-field">
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ field.label }
+						checked={ !! value }
+						help={ field.help }
+						onChange={ ( v ) => set( v ) }
+					/>
+				</div>
+			);
+		case 'select':
+			return (
+				<div className="neco-hstudio-field">
+					<SelectControl
+						__nextHasNoMarginBottom
+						label={ field.label }
+						value={ String( value ) }
+						help={ field.help }
+						options={ ( field.options || [] ).map(
+							( [ v, label ] ) => ( { value: v, label } )
+						) }
+						onChange={ ( v ) =>
+							set( typeof value === 'number' ? Number( v ) : v )
+						}
+					/>
+				</div>
+			);
+		case 'buttons':
+			return (
+				<div className="neco-hstudio-field" ref={ ref }>
+					<span className="neco-hstudio-label">{ field.label }</span>
+					<div
+						className="neco-hstudio-buttons"
+						role="radiogroup"
+						aria-label={ field.label }
+					>
+						{ ( field.options || [] ).map( ( [ v, label ] ) => (
+							<button
+								key={ v }
+								type="button"
+								role="radio"
+								aria-checked={ String( value ) === v }
+								className={
+									String( value ) === v ? 'is-active' : ''
+								}
+								onClick={ () => set( v ) }
+							>
+								{ label }
+							</button>
+						) ) }
+					</div>
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+				</div>
+			);
+		case 'text':
+			return (
+				<div className="neco-hstudio-field">
+					<TextControl
+						__nextHasNoMarginBottom
+						label={ field.label }
+						value={ String( value ?? '' ) }
+						help={ field.help }
+						onChange={ set }
+					/>
+				</div>
+			);
+		case 'textarea':
+			return (
+				<div className="neco-hstudio-field">
+					<TextareaControl
+						__nextHasNoMarginBottom
+						label={ field.label }
+						value={ String( value ?? '' ) }
+						help={ field.help }
+						onChange={ set }
+						rows={ 4 }
+					/>
+				</div>
+			);
+		case 'link':
+			return (
+				<LinkField
+					label={ field.label }
+					value={ String( value ?? '' ) }
+					onChange={ set }
+				/>
+			);
+		case 'media':
+			return (
+				<MediaField
+					label={ field.label }
+					value={ String( value ?? '' ) }
+					onChange={ set }
+				/>
+			);
+		case 'gradient':
+			return (
+				<div className="neco-hstudio-field">
+					<span className="neco-hstudio-label">{ field.label }</span>
+					<div className="neco-hstudio-gradients">
+						{ GRADIENTS.map( ( [ g, label ] ) => (
+							<button
+								key={ g }
+								type="button"
+								title={ label }
+								aria-label={ label }
+								className={ g === value ? 'is-active' : '' }
+								style={ { background: g } }
+								onClick={ () => set( g ) }
+							/>
+						) ) }
+					</div>
+					<TextControl
+						__nextHasNoMarginBottom
+						label="CSSで指定"
+						value={ String( value ?? '' ) }
+						onChange={ set }
+						help="例：linear-gradient(135deg, #0e4ea3, #3b7dd8)"
+					/>
+				</div>
+			);
+		case 'menu':
+			return (
+				<div className="neco-hstudio-field">
+					<span className="neco-hstudio-label">{ field.label }</span>
+					<MenuEditor
+						items={ ( value as MenuItem[] ) || [] }
+						onChange={ set }
+						languages={ config.languages }
+					/>
+				</div>
+			);
+		case 'groups':
+			return (
+				<div className="neco-hstudio-field">
+					<span className="neco-hstudio-label">{ field.label }</span>
+					<GroupsEditor
+						groups={ ( value as Group[] ) || [] }
+						onChange={ set }
+						languages={ config.languages }
+					/>
+				</div>
+			);
+		case 'sns':
+			return (
+				<div className="neco-hstudio-field">
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+					<SnsEditor
+						list={ ( value as Sns[] ) || [] }
+						onChange={ set }
+					/>
+				</div>
+			);
+	}
+	return null;
+}

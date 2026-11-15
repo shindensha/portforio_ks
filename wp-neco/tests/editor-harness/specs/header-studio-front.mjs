@@ -1,0 +1,300 @@
+// ヘッダー・フッタースタジオ: the public header and footer — fixed / transparent / scrolled bar,
+// shrink, hide on scroll, reading progress, header area scroll effect, hover and dropdowns,
+// the phone menu (open, focus, Esc, sub menus, animations), the notice, back-to-top, the
+// footer coming in, logo tone and the presets.
+import { check } from '../lib.mjs';
+import { chromium } from 'playwright-core';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../../..' );
+const dir = mkdtempSync( path.join( tmpdir(), 'neco-hs-' ) );
+const php = spawnSync( 'php', [ path.join( root, 'tests/php-standalone/header-studio.php' ), dir ], { encoding: 'utf8' } );
+check( 'header studio markup builds (PHP checks pass)', php.status === 0, php.stdout + php.stderr );
+const runtime = readFileSync( path.join( root, 'plugin/build/header-studio-runtime.js' ), 'utf8' );
+for ( const file of readdirSync( dir ).filter( ( f ) => f.endsWith( '.html' ) ) ) {
+	const html = readFileSync( path.join( dir, file ), 'utf8' ).replace( '</body>', `<script type="module">${ runtime }</script></body>` );
+	writeFileSync( path.join( dir, file ), html );
+}
+const url = ( name ) => 'file://' + path.join( dir, name + '.html' );
+const shots = process.env.NECO_SHOTS || '';
+
+const browser = await chromium.launch( { executablePath: '/opt/pw-browsers/chromium' } );
+const open = async ( name, width = 1280, height = 800 ) => {
+	const p = await browser.newPage( { viewport: { width, height } } );
+	const errors = [];
+	p.on( 'pageerror', ( e ) => errors.push( String( e ) ) );
+	p.on( 'console', ( m ) => m.type() === 'error' && ! /ERR_FILE_NOT_FOUND|Failed to load resource/.test( m.text() ) && errors.push( m.text() ) );
+	await p.goto( url( name ) );
+	await p.waitForTimeout( 250 );
+	return { p, errors };
+};
+const scroll = async ( p, y ) => {
+	await p.evaluate( ( y ) => window.scrollTo( 0, y ), y );
+	await p.waitForTimeout( 450 );
+};
+const state = ( p ) =>
+	p.evaluate( () => {
+		const hs = document.querySelector( '.neco-hs' );
+		const bar = hs.querySelector( '.neco-hs__bar' );
+		const inner = hs.querySelector( '.neco-hs__inner' );
+		const hero = hs.querySelector( '.neco-hs__hero' );
+		const cs = getComputedStyle( bar );
+		return {
+			cls: hs.className,
+			position: cs.position,
+			bg: cs.backgroundColor,
+			color: cs.color,
+			opacity: Number( cs.opacity ),
+			transform: cs.transform,
+			barTop: Math.round( bar.getBoundingClientRect().top ),
+			barBottom: Math.round( bar.getBoundingClientRect().bottom ),
+			innerH: Math.round( inner.getBoundingClientRect().height ),
+			heroTop: hero ? Math.round( hero.getBoundingClientRect().top + window.scrollY ) : null,
+			read: Number( hs.style.getPropertyValue( '--hs-read' ) || 0 ),
+			p: Number( hs.style.getPropertyValue( '--hs-p' ) || 0 ),
+			navShown: getComputedStyle( hs.querySelector( '.neco-hs__nav' ) ).display !== 'none',
+			toggleShown: getComputedStyle( hs.querySelector( '.neco-hs__toggle' ) ).display !== 'none',
+		};
+	} );
+
+// ---------- PC: transparent, sticky, shrink, progress, parallax ----------
+{
+	const { p, errors } = await open( 'default' );
+	let s = await state( p );
+	check( 'bar is fixed (sticky)', s.position === 'fixed', s.position );
+	check( 'transparent over the header area at the top', s.bg === 'rgba(0, 0, 0, 0)' && ! s.cls.includes( 'is-scrolled' ), s.bg );
+	check( 'header area starts under the bar (overlay)', s.heroTop === 0, String( s.heroTop ) );
+	check( 'PC shows the menu, not the toggle', s.navShown && ! s.toggleShown );
+	const title = await p.evaluate( () => {
+		const t = document.querySelector( '.neco-hs__title' );
+		return { size: getComputedStyle( t ).fontSize, top: t.getBoundingClientRect().top, color: getComputedStyle( t ).color };
+	} );
+	check( 'title size and color', title.size === '40px' && title.color === 'rgb(255, 255, 255)', JSON.stringify( title ) );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-default-top.png' ) } );
+	}
+	await scroll( p, 260 );
+	s = await state( p );
+	check( 'scrolled: solid background', s.cls.includes( 'is-scrolled' ) && s.bg === 'rgba(255, 255, 255, 0.95)', s.bg );
+	check( 'scrolled: dark text', s.color === 'rgb(30, 30, 30)', s.color );
+	check( 'scrolled: bar shrinks to 60px', s.innerH === 60, String( s.innerH ) );
+	check( 'reading progress moves', s.read > 0 && s.read < 1, String( s.read ) );
+	check( 'header area scroll progress (--hs-p)', s.p > 0, String( s.p ) );
+	const bgMove = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__hero-bg' ) ).transform );
+	check( 'parallax moves the background', bgMove !== 'none' && ! bgMove.endsWith( ', 0)' ), bgMove );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-default-scrolled.png' ) } );
+	}
+	await scroll( p, 0 );
+
+	// Hover underline and dropdown.
+	const link = p.locator( '.neco-hs__menu > li:first-child > a' );
+	await link.hover();
+	await p.waitForTimeout( 450 );
+	const under = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__menu > li:first-child > a' ), '::after' ).transform );
+	check( 'hover: underline grows', under === 'matrix(1, 0, 0, 1, 0, 0)' || under === 'none', under );
+	await p.locator( '.neco-hs__menu > li.has-sub' ).hover();
+	await p.waitForTimeout( 400 );
+	const sub = await p.evaluate( () => {
+		const el = document.querySelector( '.neco-hs__menu > li.has-sub > .neco-hs__sub' );
+		return { opacity: getComputedStyle( el ).opacity, visibility: getComputedStyle( el ).visibility };
+	} );
+	check( 'hover opens the dropdown', sub.opacity === '1' && sub.visibility === 'visible', JSON.stringify( sub ) );
+	await p.mouse.move( 640, 600 );
+	await p.waitForTimeout( 400 );
+	const closed = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__menu > li.has-sub > .neco-hs__sub' ) ).visibility );
+	check( 'dropdown closes when the mouse leaves', closed === 'hidden', closed );
+	await p.click( '.neco-hs__menu .neco-hs__sub-toggle' );
+	await p.waitForTimeout( 350 );
+	const clickOpen = await p.evaluate( () => ( { open: document.querySelector( '.neco-hs__menu > li.has-sub' ).classList.contains( 'is-open' ), expanded: document.querySelector( '.neco-hs__menu .neco-hs__sub-toggle' ).getAttribute( 'aria-expanded' ) } ) );
+	check( 'dropdown opens by its button (keyboard / touch)', clickOpen.open && clickOpen.expanded === 'true' );
+
+	// Notice.
+	check( 'notice bar shown', await p.locator( '.neco-hs__notice' ).count() === 1 );
+	const before = ( await state( p ) ).barBottom;
+	await p.click( '.neco-hs__notice-close' );
+	await p.waitForTimeout( 200 );
+	const after = await state( p );
+	check( 'notice closes and the bar gets shorter', ( await p.locator( '.neco-hs__notice' ).count() ) === 0 && after.barBottom < before, `${ before } → ${ after.barBottom }` );
+	await p.reload();
+	await p.waitForTimeout( 250 );
+	check( 'closed notice stays closed', ( await p.locator( '.neco-hs__notice' ).count() ) === 0 );
+
+	// Back to top and footer.
+	check( 'back-to-top hidden at the top', await p.evaluate( () => ! document.querySelector( '.neco-hf__top' ).classList.contains( 'is-visible' ) ) );
+	const footerReady = await p.evaluate( () => document.querySelector( '.neco-hf' ).className );
+	check( 'footer waits to come in', footerReady.includes( 'is-anim-ready' ) && ! footerReady.includes( 'is-in' ), footerReady );
+	await scroll( p, 99999 );
+	await p.waitForTimeout( 300 );
+	const foot = await p.evaluate( () => ( { cls: document.querySelector( '.neco-hf' ).className, top: document.querySelector( '.neco-hf__top' ).classList.contains( 'is-visible' ), op: getComputedStyle( document.querySelector( '.neco-hf__inner' ) ).opacity } ) );
+	check( 'footer comes in', foot.cls.includes( 'is-in' ), foot.cls );
+	check( 'back-to-top shows after scrolling', foot.top );
+	const shape = await p.evaluate( () => {
+		const f = document.querySelector( '.neco-hf' ).getBoundingClientRect();
+		const svg = document.querySelector( '.neco-hf__shape' ).getBoundingClientRect();
+		return { gap: Math.round( f.top - svg.bottom ), h: Math.round( svg.height ), fill: getComputedStyle( document.querySelector( '.neco-hf__shape' ) ).fill };
+	} );
+	check( 'footer wave sits on top of the footer', Math.abs( shape.gap ) <= 1 && shape.h === 60 && shape.fill === 'rgb(14, 26, 43)', JSON.stringify( shape ) );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-default-footer.png' ) } );
+	}
+	await p.click( '.neco-hf__top' );
+	await p.waitForTimeout( 1500 );
+	check( 'back-to-top scrolls up', ( await p.evaluate( () => window.scrollY ) ) < 5 );
+	check( 'no errors on the page (PC)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
+// ---------- Phone: menu panel ----------
+{
+	const { p, errors } = await open( 'default', 390, 760 );
+	await p.evaluate( () => localStorage.clear() );
+	let s = await state( p );
+	check( 'phone hides the menu and shows the toggle', ! s.navShown && s.toggleShown );
+	check( 'phone bar height', s.innerH === 64, String( s.innerH ) );
+	const toggleBox = await p.locator( '.neco-hs__toggle' ).boundingBox();
+	check( 'toggle size', Math.round( toggleBox.width ) === 52 && Math.round( toggleBox.height ) === 52, JSON.stringify( toggleBox ) );
+	await p.click( '.neco-hs__toggle' );
+	await p.waitForTimeout( 1100 );
+	const opened = await p.evaluate( () => {
+		const panel = document.getElementById( 'neco-hs-panel' );
+		const inner = panel.querySelector( '.neco-hs__panel-inner' );
+		const toggle = document.querySelector( '.neco-hs__toggle' );
+		return {
+			hidden: panel.hidden,
+			open: document.querySelector( '.neco-hs' ).classList.contains( 'is-panel-open' ),
+			expanded: toggle.getAttribute( 'aria-expanded' ),
+			label: toggle.getAttribute( 'aria-label' ),
+			left: Math.round( inner.getBoundingClientRect().left ),
+			focusInPanel: panel.contains( document.activeElement ),
+			locked: document.documentElement.style.overflow === 'hidden',
+			itemOpacity: getComputedStyle( panel.querySelector( '.neco-hs__pmenu > li:last-child' ) ).opacity,
+			toggleAbove: document.elementFromPoint( toggle.getBoundingClientRect().left + 20, toggle.getBoundingClientRect().top + 20 )?.closest( '.neco-hs__toggle' ) === toggle,
+		};
+	} );
+	check( 'toggle opens the phone menu', ! opened.hidden && opened.open && opened.expanded === 'true' && opened.label === 'メニューを閉じる', JSON.stringify( opened ) );
+	check( 'slides in from the right to 80% width', opened.left === 78, String( opened.left ) );
+	check( 'focus moves into the menu, page is locked', opened.focusInPanel && opened.locked );
+	check( 'items come in one by one', opened.itemOpacity === '1', opened.itemOpacity );
+	check( 'toggle stays on top to close', opened.toggleAbove );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-phone-open.png' ) } );
+	}
+	// Focus stays inside.
+	for ( let i = 0; i < 25; i++ ) {
+		await p.keyboard.press( 'Tab' );
+	}
+	const trapped = await p.evaluate( () => document.getElementById( 'neco-hs-panel' ).contains( document.activeElement ) || document.activeElement === document.querySelector( '.neco-hs__toggle' ) );
+	check( 'focus is kept in the menu', trapped );
+	// Sub menu.
+	await p.click( '.neco-hs__pmenu .neco-hs__sub-toggle' );
+	await p.waitForTimeout( 200 );
+	const subShown = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__pmenu .neco-hs__sub' ) ).display );
+	check( 'sub menu opens in the phone menu', subShown === 'block', subShown );
+	await p.keyboard.press( 'Escape' );
+	await p.waitForTimeout( 800 );
+	const shut = await p.evaluate( () => ( {
+		hidden: document.getElementById( 'neco-hs-panel' ).hidden,
+		expanded: document.querySelector( '.neco-hs__toggle' ).getAttribute( 'aria-expanded' ),
+		focus: document.activeElement === document.querySelector( '.neco-hs__toggle' ),
+		locked: document.documentElement.style.overflow === 'hidden',
+	} ) );
+	check( 'Esc closes and returns focus to the toggle', shut.hidden && shut.expanded === 'false' && shut.focus && ! shut.locked, JSON.stringify( shut ) );
+	s = await state( p );
+	check( 'title is the phone size', ( await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__title' ) ).fontSize ) ) === '26px' );
+	check( 'no errors on the page (phone)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
+// ---------- Smart hide, circle menu, text toggle ----------
+{
+	const { p, errors } = await open( 'smart' );
+	await scroll( p, 700 );
+	await scroll( p, 900 );
+	let s = await state( p );
+	check( 'smart: hides when going down', s.cls.includes( 'is-hidden' ) && s.opacity === 0, `${ s.cls } ${ s.opacity }` );
+	await scroll( p, 800 );
+	s = await state( p );
+	check( 'smart: comes back when going up', ! s.cls.includes( 'is-hidden' ) && s.opacity === 1, `${ s.cls } ${ s.opacity }` );
+	await scroll( p, 0 );
+	s = await state( p );
+	check( 'smart: shown at the top', ! s.cls.includes( 'is-hidden' ) );
+	await p.setViewportSize( { width: 390, height: 760 } );
+	await p.waitForTimeout( 200 );
+	check( 'text toggle says MENU', ( await p.locator( '.neco-hs__toggle-text' ).textContent() ) === 'MENU' );
+	await p.click( '.neco-hs__toggle' );
+	await p.waitForTimeout( 800 );
+	const circle = await p.evaluate( () => ( { clip: getComputedStyle( document.querySelector( '.neco-hs__panel-inner' ) ).clipPath, text: document.querySelector( '.neco-hs__toggle-text' ).textContent } ) );
+	check( 'circle menu spreads from the button', circle.clip.startsWith( 'circle(150%' ), circle.clip );
+	check( 'text toggle says CLOSE when open', circle.text === 'CLOSE' );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-phone-circle.png' ) } );
+	}
+	await p.click( '.neco-hs__toggle' );
+	await p.waitForTimeout( 800 );
+	check( 'toggle closes the menu', await p.evaluate( () => document.getElementById( 'neco-hs-panel' ).hidden ) );
+	await p.click( '.neco-hs__toggle' );
+	await p.waitForTimeout( 300 );
+	await p.setViewportSize( { width: 1280, height: 800 } );
+	await p.waitForTimeout( 300 );
+	check( 'menu closes when the screen gets wide', await p.evaluate( () => ! document.querySelector( '.neco-hs' ).classList.contains( 'is-panel-open' ) ) );
+	check( 'no errors on the page (smart)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
+// ---------- Static bar, black logo, notice pushing the page ----------
+{
+	const { p, errors } = await open( 'static' );
+	let s = await state( p );
+	check( 'static bar is in the flow', s.position === 'relative' && ! s.cls.includes( 'is-overlay' ), s.position );
+	check( 'header area below the bar', s.heroTop >= s.barBottom - 1, `${ s.heroTop } / ${ s.barBottom }` );
+	const filter = await p.evaluate( () => getComputedStyle( document.querySelector( '.neco-hs__logo-img' ) ).filter );
+	check( 'logo shown in black', filter === 'brightness(0)', filter );
+	await scroll( p, 400 );
+	s = await state( p );
+	check( 'static bar scrolls away', s.barBottom < 0, String( s.barBottom ) );
+	check( 'no errors on the page (static)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
+// ---------- Presets ----------
+for ( const name of [ 'blueprint', 'simple', 'center', 'dark' ] ) {
+	const { p, errors } = await open( 'preset-' + name );
+	const look = await p.evaluate( () => {
+		const hs = document.querySelector( '.neco-hs' );
+		const logo = hs.querySelector( '.neco-hs__logo' ).getBoundingClientRect();
+		const link = hs.querySelector( '.neco-hs__menu > li > a' );
+		return {
+			cls: hs.className,
+			paths: hs.querySelectorAll( '.neco-hs__shape path' ).length,
+			logoCenter: Math.round( logo.left + logo.width / 2 ),
+			radius: getComputedStyle( link ).borderTopLeftRadius,
+			hero: !! hs.querySelector( '.neco-hs__hero' ),
+			footerBg: getComputedStyle( document.querySelector( '.neco-hf' ) ).backgroundColor,
+		};
+	} );
+	if ( name === 'blueprint' ) {
+		check( 'blueprint: layered waves and white logo over the area', look.paths === 3 && look.cls.includes( 'logo-over-white' ) && look.cls.includes( 'is-overlay' ), look.cls );
+		check( 'blueprint: footer in deep blue', look.footerBg === 'rgb(11, 47, 99)', look.footerBg );
+	} else if ( name === 'simple' ) {
+		check( 'simple: no header area, white bar', ! look.hero && ( await state( p ) ).bg === 'rgb(255, 255, 255)' );
+	} else if ( name === 'center' ) {
+		check( 'center: logo in the middle', Math.abs( look.logoCenter - 640 ) <= 2, String( look.logoCenter ) );
+	} else if ( name === 'dark' ) {
+		check( 'dark: pill menu items', look.radius === '999px', look.radius );
+	}
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, `hs-${ name }.png` ) } );
+		await p.setViewportSize( { width: 390, height: 760 } );
+		await p.waitForTimeout( 200 );
+		await p.screenshot( { path: path.join( shots, `hs-${ name }-phone.png` ) } );
+	}
+	check( `no errors (${ name })`, errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
+await browser.close();

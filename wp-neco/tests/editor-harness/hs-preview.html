@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>preview</title></head>
+<body><header>テーマのヘッダー</header><main style="height:3000px">本文</main><footer>フッター</footer>
+<script>
+// Stand-in for the site page opened in the studio preview: records what the studio sends.
+window.got = [];
+window.addEventListener( 'message', ( e ) => {
+	if ( e.origin === location.origin ) {
+		window.got.push( e.data );
+	}
+} );
+parent.postMessage( { source: 'neco-hs-preview', type: 'ready', url: location.href }, location.origin );
+setInterval( () => {
+	const last = window.got.filter( ( m ) => m.type === 'neco-hs-update' ).length;
+	if ( last && last !== window.answered ) {
+		window.answered = last;
+		parent.postMessage( { source: 'neco-hs-preview', type: 'rendered' }, location.origin );
+	}
+}, 100 );
+</script></body></html>

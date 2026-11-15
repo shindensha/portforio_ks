@@ -1,0 +1,286 @@
+<?php
+/**
+ * Stand-alone checks (plain PHP, no WordPress) for ヘッダー・フッタースタジオ: cleaning of the
+ * settings, the header / footer markup and the CSS made from the settings.
+ * Run: php tests/php-standalone/header-studio.php [out-dir]
+ * With out-dir, sample pages (one per preset and situation) are written for the browser checks.
+ */
+
+define( 'ABSPATH', __DIR__ . '/' );
+$failures = 0;
+function check( string $name, bool $ok, string $detail = '' ): void {
+	global $failures;
+	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . ( $ok ? '' : ' ' . $detail ) . "\n";
+	if ( ! $ok ) {
+		++$failures;
+	}
+}
+require __DIR__ . '/wp-stubs.php';
+function sanitize_key( $s ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) );
+}
+function wp_parse_url( $url, $component = -1 ) {
+	return parse_url( (string) $url, $component );
+}
+function untrailingslashit( $s ) {
+	return rtrim( (string) $s, '/\\' );
+}
+require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioSettings.php';
+require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioRender.php';
+use WPNeco\Modules\Layout\HeaderStudioSettings as S;
+use WPNeco\Modules\Layout\HeaderStudioRender as R;
+
+// ---------- Cleaning ----------
+$defaults = S::defaults();
+$clean    = S::clean( array() );
+check( 'defaults load', isset( $defaults['header']['menu']['items'] ) && isset( $defaults['footer']['groups'] ) );
+check( 'clean([]) keeps the defaults', $clean['header']['height'] === 80 && $clean['header']['scroll']['mode'] === 'sticky' && $clean['footer']['copyright'] === '© {year} {site}' );
+check( 'studio is off until switched on', false === $clean['header']['enabled'] && false === $clean['footer']['enabled'] );
+
+$dirty = S::clean(
+	array(
+		'header' => array(
+			'enabled'  => 'false',
+			'height'   => 9999,
+			'layout'   => 'evil',
+			'bg'       => 'red;}body{display:none',
+			'text'     => '#123456',
+			'blur'     => '12',
+			'menu'     => array(
+				'letterSpacing' => '0.123456',
+				'hover'         => 'flip',
+				'items'         => array(
+					array( 'label' => '<b>会社</b>', 'url' => 'javascript:alert(1)', 'lang' => 'JA!', 'children' => array( array( 'label' => '沿革', 'url' => '/history/', 'children' => array( array( 'label' => 'deep', 'url' => '/x/' ) ) ) ) ),
+					array( 'label' => '', 'url' => '/no-label/' ),
+					'not-an-item',
+				),
+			),
+			'hero'     => array(
+				'gradient'  => 'linear-gradient(red, url(http://x))',
+				'bgType'    => 'gradient',
+				'frontTitle' => "<script>x</script>ようこそ\n",
+			),
+			'notice'   => array( 'text' => '<i>お知らせ</i>', 'show' => 1 ),
+			'scroll'   => array( 'solidAfter' => -50 ),
+		),
+		'footer' => array(
+			'enabled' => 'on',
+			'text'    => 'expression(alert(1))',
+			'about'   => "1行目\n<script>2行目</script>",
+			'groups'  => array( array( 'title' => 'A', 'items' => array( array( 'label' => 'x', 'url' => '/x/' ) ) ), 'bad' ),
+		),
+		'sns'    => array( array( 'service' => 'x', 'url' => 'https://x.com/neco' ), array( 'service' => 'myspace', 'url' => 'https://m' ) ),
+	)
+);
+check( 'bool "false" is false', false === $dirty['header']['enabled'] );
+check( 'bool "on" is true', true === $dirty['footer']['enabled'] );
+check( 'numbers are clamped', 240 === $dirty['header']['height'] && 0 === $dirty['header']['scroll']['solidAfter'] );
+check( 'numbers from strings', 12 === $dirty['header']['blur'] );
+check( 'floats are rounded', 0.123 === $dirty['header']['menu']['letterSpacing'] );
+check( 'unknown choices fall back', 'logo-left' === $dirty['header']['layout'] );
+check( 'known choices stay', 'flip' === $dirty['header']['menu']['hover'] );
+check( 'colors with CSS in them are dropped', '' === $dirty['header']['bg'] && '' === $dirty['footer']['text'] );
+check( 'header text color is a color, not free text', '#123456' === $dirty['header']['text'] );
+check( 'gradients with url() fall back', $defaults['header']['hero']['gradient'] === $dirty['header']['hero']['gradient'] );
+check( 'texts are plain', 'xようこそ' === $dirty['header']['hero']['frontTitle'] || 'ようこそ' === $dirty['header']['hero']['frontTitle'], $dirty['header']['hero']['frontTitle'] );
+check( 'notice text is plain text', 'お知らせ' === $dirty['header']['notice']['text'] );
+$items = $dirty['header']['menu']['items'];
+check( 'menu items without a label are dropped', 1 === count( $items ) );
+check( 'menu label is plain', '会社' === $items[0]['label'] );
+check( 'javascript: links are dropped', '' === $items[0]['url'] );
+check( 'language code is a key', 'ja' === $items[0]['lang'] );
+check( 'one level of sub items', 1 === count( $items[0]['children'] ) && array() === $items[0]['children'][0]['children'] );
+check( 'footer groups are cleaned', 1 === count( $dirty['footer']['groups'] ) && 'x' === $dirty['footer']['groups'][0]['items'][0]['label'] );
+check( 'about keeps lines without tags', "1行目\n2行目" === $dirty['footer']['about'] );
+check( 'unknown SNS are dropped', 1 === count( $dirty['sns'] ) && 'https://x.com/neco' === $dirty['sns'][0]['url'] );
+check( 'unknown keys are not stored', ! array_key_exists( 'evil', $dirty['header'] ) );
+check( 'color helper', '#fff' === S::color( '#fff' ) && 'var(--wp--preset--color--base)' === S::color( 'var(--wp--preset--color--base)' ) && 'rgba(0,0,0,.5)' === S::color( 'rgba(0,0,0,.5)' ) && '' === S::color( 'url(x)' ) );
+
+// Every preset cleans to itself (its values are valid).
+foreach ( S::presets() as $preset ) {
+	$applied = S::clean( array_replace_recursive( $defaults, $preset['settings'] ) );
+	$lost    = array();
+	$walk    = static function ( $over, $got, $path ) use ( &$walk, &$lost ) {
+		foreach ( $over as $k => $v ) {
+			if ( is_array( $v ) && ! array_is_list( $v ) ) {
+				$walk( $v, $got[ $k ] ?? array(), "$path.$k" );
+			} elseif ( ( $got[ $k ] ?? null ) != $v ) { // phpcs:ignore Universal.Operators.StrictComparisons -- 1 vs 1.0.
+				$lost[] = "$path.$k";
+			}
+		}
+	};
+	$walk( $preset['settings'], $applied, '' );
+	check( "preset {$preset['name']} keeps all its values", ! $lost, implode( ', ', $lost ) );
+}
+
+// ---------- Markup ----------
+$on                      = $clean;
+$on['header']['enabled'] = true;
+$on['footer']['enabled'] = true;
+$on['sns']               = array(
+	array(
+		'service' => 'x',
+		'url'     => 'https://x.com/neco',
+	),
+	array(
+		'service' => 'instagram',
+		'url'     => '',
+	),
+);
+$on['header']['menu']['items'][1]['children'] = array(
+	array(
+		'label'    => '沿革',
+		'url'      => '/about/history/',
+		'lang'     => '',
+		'children' => array(),
+	),
+);
+$on['header']['menu']['items'][] = array(
+	'label'    => 'English',
+	'url'      => '/en/',
+	'lang'     => 'en',
+	'children' => array(),
+);
+$page = array(
+	'title'       => '私たちについて',
+	'subtitle'    => '小さな会社です',
+	'featured'    => '',
+	'isFront'     => false,
+	'url'         => '/about/?neco_hs_preview=1',
+	'home'        => '/',
+	'siteName'    => 'NECO <Site>',
+	'tagline'     => 'ねこのサイト',
+	'logoUrl'     => '',
+	'lang'        => 'ja',
+	'languages'   => array(),
+	'breadcrumbs' => array(
+		array(
+			'label' => 'HOME',
+			'url'   => '/',
+		),
+		array(
+			'label' => '私たちについて',
+			'url'   => '',
+		),
+	),
+	'year'        => '2026',
+);
+$html = R::header( $on, $page );
+check( 'header element with settings classes', str_contains( $html, '<header class="neco-hs neco-hs--logo-left is-menu-right is-scroll-sticky' ) );
+check( 'header carries runtime data', str_contains( $html, 'data-neco-hs="{&quot;mode&quot;:&quot;sticky&quot;' ) );
+check( 'current page is marked', (bool) preg_match( '#<a href="/about/" aria-current="page" data-label="私たちについて">#u', $html ) );
+check( 'sub menu with a toggle', str_contains( $html, 'class="has-sub"' ) && str_contains( $html, 'neco-hs__sub-toggle' ) && str_contains( $html, '/about/history/' ) );
+check( 'items of another language are hidden', ! str_contains( $html, '/en/' ) );
+check( 'site name is escaped', str_contains( $html, 'NECO &lt;Site&gt;' ) && ! str_contains( $html, 'NECO <Site>' ) );
+check( 'header area on a page', str_contains( $html, 'has-hero' ) && str_contains( $html, '<h1 class="neco-hs__title">私たちについて</h1>' ) && str_contains( $html, 'neco-hs__subtitle' ) );
+check( 'transparent over the header area', str_contains( $html, ' is-overlay' ) );
+check( 'wave shape at the bottom', str_contains( $html, '<svg class="neco-hs__shape"' ) );
+check( 'breadcrumbs after the header', (bool) preg_match( '#</header><nav class="neco-hs__crumbs is-right"#', $html ) && str_contains( $html, '<li aria-current="page">私たちについて</li>' ) );
+check( 'phone menu starts hidden', str_contains( $html, 'id="neco-hs-panel" role="dialog" aria-modal="true"' ) && str_contains( $html, ' hidden><div class="neco-hs__panel-inner">' ) );
+check( 'phone menu items are numbered for the stagger', str_contains( $html, 'style="--i:0"' ) && str_contains( $html, 'style="--i:2"' ) );
+check( 'toggle controls the panel', str_contains( $html, 'aria-controls="neco-hs-panel"' ) && str_contains( $html, 'aria-expanded="false"' ) );
+check( 'SNS without URL are skipped', str_contains( $html, 'https://x.com/neco' ) && ! str_contains( $html, 'aria-label="Instagram"' ) );
+
+$front = R::header( $on, array_merge( $page, array( 'isFront' => true ) ) );
+check( 'no header area on the front page with "pages"', ! str_contains( $front, 'neco-hs__hero' ) && ! str_contains( $front, ' is-overlay' ) && str_contains( $front, ' is-front' ) );
+$on2                                 = $on;
+$on2['header']['hero']['show']       = 'all';
+$on2['header']['hero']['frontTitle'] = 'ようこそ';
+$front2                              = R::header( $on2, array_merge( $page, array( 'isFront' => true ) ) );
+check( 'front title replaces the site name', str_contains( $front2, '<h1 class="neco-hs__title">ようこそ</h1>' ) && str_contains( $front2, 'ねこのサイト' ) );
+check( 'no breadcrumbs on the front page', ! str_contains( $front2, 'neco-hs__crumbs' ) );
+
+$on3                                   = $on;
+$on3['header']['notice']['show']       = true;
+$on3['header']['notice']['text']       = '年末年始の休業';
+$on3['header']['cta']['show']          = true;
+$on3['header']['search']               = true;
+$on3['header']['hero']['bgType']       = 'image';
+$on3['header']['hero']['image']        = '/img/hero.jpg';
+$on3['header']['logo']['source']       = 'custom';
+$on3['header']['logo']['url']          = '/img/logo.png';
+$on3['header']['scroll']['progress']   = true;
+$html3                                 = R::header( $on3, $page );
+check( 'notice bar inside the bar, with close', str_contains( $html3, '<div class="neco-hs__bar"><div class="neco-hs__notice" data-neco-notice="' ) && str_contains( $html3, 'neco-hs__notice-close' ) );
+check( 'button, search and progress', str_contains( $html3, 'neco-hs__cta is-fill' ) && str_contains( $html3, 'role="search"' ) && str_contains( $html3, 'neco-hs__progress' ) );
+check( 'background image', str_contains( $html3, '<img class="neco-hs__hero-img" src="/img/hero.jpg"' ) );
+check( 'custom logo image', str_contains( $html3, '<img class="neco-hs__logo-img" src="/img/logo.png" alt="NECO &lt;Site&gt;">' ) );
+check( 'phone menu shows the button', 2 === substr_count( $html3, 'neco-hs__cta is-fill' ) );
+$feat = R::header( $on3, array_merge( $page, array( 'featured' => '/img/featured.jpg' ) ) );
+check( 'featured image replaces the background', str_contains( $feat, 'src="/img/featured.jpg"' ) );
+
+$foot = R::footer( $on, $page );
+check( 'footer element with classes', str_contains( $foot, '<footer class="neco-hf neco-hf--columns menu-columns' ) && str_contains( $foot, ' has-shape' ) );
+check( 'copyright placeholders', str_contains( $foot, '© 2026 NECO &lt;Site&gt;' ) );
+check( 'footer groups with titles', str_contains( $foot, '<p class="neco-hf__title">メニュー</p>' ) );
+check( 'footer shape and back to top', str_contains( $foot, '<svg class="neco-hf__shape"' ) && str_contains( $foot, 'class="neco-hf__top is-circle"' ) );
+$row                            = $on;
+$row['footer']['menuDisplay']   = 'row';
+check( 'row display has no group titles', ! str_contains( R::footer( $row, $page ), 'neco-hf__title' ) );
+
+// ---------- Shapes ----------
+foreach ( array( 'wave', 'waves', 'curve', 'slant', 'triangle', 'zigzag' ) as $shape ) {
+	$svg = R::shape_svg( $shape, 'x', false );
+	check( "shape $shape", str_starts_with( $svg, '<svg class="x" viewBox="0 0 1440 100" preserveAspectRatio="none"' ) && str_contains( $svg, '<path d="M' ) );
+}
+check( 'layered waves have 3 paths', 3 === substr_count( R::shape_svg( 'waves', 'x', false ), '<path' ) );
+check( 'no shape draws nothing', '' === R::shape_svg( 'none', 'x', false ) );
+check( 'flipped shape', str_contains( R::shape_svg( 'wave', 'x', true ), 'scaleX(-1)' ) );
+
+// ---------- CSS ----------
+$css = R::css( $on );
+check( 'css variables', str_contains( $css, '--hs-bar-h:80px;' ) && str_contains( $css, '--hs-hero-h:56vh;' ) && str_contains( $css, '--hf-bg:#0e1a2b;' ) );
+check( 'phone breakpoint', str_contains( $css, '@media (max-width:1024px)' ) && str_contains( $css, '@media (min-width:1025px)' ) );
+check( 'opacity as rgba', str_contains( $css, '--hs-s-bg:rgba(255,255,255,0.95);' ) );
+check( 'alpha of a variable', 'color-mix(in srgb, var(--x) 40%, transparent)' === R::alpha( 'var(--x)', 40 ) );
+$empty                       = $on;
+$empty['header']['scroll']['scrolledBg'] = '';
+$empty['footer']['bg']                   = '';
+$css2                                    = R::css( $empty );
+check( 'empty colors fall back', str_contains( $css2, '--hs-s-bg:var(--hs-bg);' ) && str_contains( $css2, '--hf-bg:#1e1e1e;' ) );
+$bad                       = $on;
+$bad['header']['hero']['gradient'] = 'linear-gradient(red,blue)}</style><script>';
+check( 'css cannot break out', ! str_contains( R::css( $bad ), '</style' ) && ! str_contains( R::css( $bad ), '}<' ) );
+
+// ---------- Sample pages for the browser checks ----------
+$out = $argv[1] ?? '';
+if ( '' !== $out ) {
+	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	$css_file = realpath( __DIR__ . '/../../plugin/modules/layout/assets/header-studio.css' );
+	$body     = str_repeat( '<p style="margin:0 auto;max-width:760px;padding:12px 24px;line-height:2">本文のダミーです。スクロールの確認用に長く続きます。</p>', 80 );
+	$write    = static function ( string $name, array $settings, array $context ) use ( $out, $css_file, $body ) {
+		$html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $name . '</title>'
+			. '<link rel="stylesheet" href="file://' . $css_file . '"><style id="neco-header-studio-inline-css">' . R::css( $settings ) . '</style>'
+			. '<style>body{margin:0;font-family:sans-serif}</style></head><body>'
+			. R::header( $settings, $context ) . '<main id="main">' . $body . '</main>' . R::footer( $settings, $context )
+			. '</body></html>';
+		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+	};
+	$write( 'default', $on3, $page );
+	foreach ( S::presets() as $preset ) {
+		$s                      = S::clean( array_replace_recursive( $on, $preset['settings'] ) );
+		$s['header']['enabled'] = true;
+		$s['footer']['enabled'] = true;
+		$s['sns']               = $on['sns'];
+		$write( 'preset-' . $preset['name'], $s, $page );
+	}
+	$smart                                     = $on;
+	$smart['header']['scroll']['mode']         = 'smart';
+	$smart['header']['scroll']['hideAnimation'] = 'fade';
+	$smart['header']['mobile']['panel']        = 'circle';
+	$smart['header']['mobile']['toggleStyle']  = 'text';
+	$write( 'smart', $smart, $page );
+	$static                                    = $on;
+	$static['header']['scroll']['mode']        = 'static';
+	$static['header']['overlayHero']           = false;
+	$static['header']['logo']['tone']          = 'black';
+	$static['header']['logo']['source']        = 'custom';
+	$static['header']['logo']['url']           = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Crect width='160' height='40' fill='%23d33'/%3E%3C/svg%3E";
+	$static['header']['notice']['show']        = true;
+	$static['header']['notice']['text']        = 'お知らせ';
+	$write( 'static', $static, $page );
+	echo "pages written to $out\n";
+}
+
+echo $failures ? "\n$failures FAILED\n" : "\nall header studio checks passed\n";
+exit( $failures ? 1 : 0 );

@@ -1,0 +1,198 @@
+{
+	"v": 1,
+	"sns": [
+		{ "service": "x", "url": "" },
+		{ "service": "instagram", "url": "" }
+	],
+	"header": {
+		"enabled": false,
+		"layout": "logo-left",
+		"width": "wide",
+		"height": 80,
+		"heightMobile": 64,
+		"paddingX": 32,
+		"bg": "#ffffff",
+		"bgOpacity": 100,
+		"blur": 0,
+		"text": "#1e1e1e",
+		"border": false,
+		"borderColor": "#e0e0e0",
+		"shadow": "none",
+		"overlayHero": true,
+		"overlayText": "#ffffff",
+		"logo": {
+			"source": "site",
+			"url": "",
+			"width": 160,
+			"widthMobile": 120,
+			"tone": "original",
+			"toneOverlay": "white",
+			"showTagline": false,
+			"textSize": 22
+		},
+		"menu": {
+			"items": [
+				{ "label": "ホーム", "url": "/", "lang": "", "children": [] },
+				{ "label": "私たちについて", "url": "/about/", "lang": "", "children": [] },
+				{ "label": "サービス", "url": "/service/", "lang": "", "children": [] },
+				{ "label": "お知らせ", "url": "/news/", "lang": "", "children": [] }
+			],
+			"position": "right",
+			"fontSize": 14,
+			"weight": 500,
+			"letterSpacing": 0.06,
+			"gap": 28,
+			"uppercase": false,
+			"separator": "none",
+			"shape": "none",
+			"borderWidth": 1,
+			"radius": 4,
+			"hover": "underline",
+			"hoverColor": "",
+			"activeMark": true,
+			"dropdown": "fade",
+			"dropdownBg": "#ffffff",
+			"dropdownText": "#1e1e1e"
+		},
+		"cta": {
+			"show": false,
+			"label": "お問い合わせ",
+			"url": "/contact/",
+			"style": "fill",
+			"bg": "#0f6b5c",
+			"color": "#ffffff",
+			"radius": 999
+		},
+		"search": false,
+		"language": false,
+		"sns": false,
+		"hero": {
+			"show": "pages",
+			"height": 56,
+			"heightFront": 90,
+			"heightMobile": 44,
+			"bgType": "color",
+			"bgColor": "#0e4ea3",
+			"gradient": "linear-gradient(135deg, #0e4ea3, #3b7dd8)",
+			"image": "",
+			"useFeatured": true,
+			"overlayColor": "#000000",
+			"overlayOpacity": 20,
+			"imageEffect": "none",
+			"frontTitle": "",
+			"frontSubtitle": "",
+			"showSubtitle": true,
+			"titleSize": 40,
+			"titleSizeMobile": 26,
+			"titleColor": "#ffffff",
+			"titleAlign": "center",
+			"titleVAlign": "center",
+			"titleWeight": 700,
+			"titleSpacing": 0.1,
+			"titleAnimation": "fade-up",
+			"shape": "wave",
+			"shapeHeight": 80,
+			"shapeColor": "#ffffff",
+			"shapeFlip": false,
+			"scrollEffect": "parallax",
+			"breadcrumbs": true,
+			"breadcrumbsAlign": "right"
+		},
+		"scroll": {
+			"mode": "sticky",
+			"hideAnimation": "slide",
+			"shrink": true,
+			"heightScrolled": 60,
+			"solidAfter": 40,
+			"scrolledBg": "#ffffff",
+			"scrolledBgOpacity": 95,
+			"scrolledText": "#1e1e1e",
+			"scrolledShadow": "soft",
+			"progress": false,
+			"progressColor": "#0f6b5c"
+		},
+		"mobile": {
+			"breakpoint": 1024,
+			"toggleStyle": "lines",
+			"toggleLabel": false,
+			"toggleBg": "#111111",
+			"toggleColor": "#ffffff",
+			"toggleShape": "square",
+			"toggleSize": 52,
+			"panel": "slide-right",
+			"panelWidth": 80,
+			"panelBg": "#0e1a2b",
+			"panelOpacity": 96,
+			"panelBlur": 8,
+			"panelText": "#ffffff",
+			"fontSize": 20,
+			"align": "left",
+			"itemAnimation": "stagger",
+			"showCta": true,
+			"showSns": true
+		},
+		"notice": {
+			"show": false,
+			"text": "",
+			"url": "",
+			"bg": "#0f6b5c",
+			"color": "#ffffff",
+			"dismissible": true
+		}
+	},
+	"footer": {
+		"enabled": false,
+		"layout": "columns",
+		"width": "wide",
+		"paddingY": 64,
+		"bg": "#0e1a2b",
+		"bgImage": "",
+		"overlayOpacity": 70,
+		"text": "#c9d2dc",
+		"link": "#ffffff",
+		"linkHover": "#8fc1ff",
+		"shape": "wave",
+		"shapeHeight": 60,
+		"shapeFlip": false,
+		"logo": {
+			"show": true,
+			"tone": "white",
+			"width": 150
+		},
+		"about": "",
+		"groups": [
+			{
+				"title": "メニュー",
+				"items": [
+					{ "label": "ホーム", "url": "/", "lang": "", "children": [] },
+					{ "label": "私たちについて", "url": "/about/", "lang": "", "children": [] },
+					{ "label": "サービス", "url": "/service/", "lang": "", "children": [] }
+				]
+			},
+			{
+				"title": "サポート",
+				"items": [
+					{ "label": "お問い合わせ", "url": "/contact/", "lang": "", "children": [] },
+					{ "label": "プライバシーポリシー", "url": "/privacy-policy/", "lang": "", "children": [] }
+				]
+			}
+		],
+		"menuDisplay": "columns",
+		"menuAlign": "left",
+		"fontSize": 14,
+		"titleSize": 13,
+		"hover": "slide",
+		"separator": "none",
+		"snsShow": true,
+		"snsShape": "circle",
+		"snsSize": 38,
+		"copyright": "© {year} {site}",
+		"backToTop": {
+			"show": true,
+			"style": "circle",
+			"bg": "#ffffff",
+			"color": "#0e1a2b"
+		},
+		"animation": "fade-up"
+	}
+}
