@@ -140,7 +140,12 @@ export function App() {
 	const [ data, setData ] = useState< StudioData | null >( null );
 	const [ error, setError ] = useState( '' );
 	const [ changes, setChanges ] = useState< Record< string, unknown > >( {} );
-	const [ section, setSection ] = useState( 'brand' );
+	// Another screen can open a section directly (…&section=type).
+	const [ section, setSection ] = useState(
+		() =>
+			new URLSearchParams( window.location.search ).get( 'section' ) ||
+			'brand'
+	);
 	const [ query, setQuery ] = useState( '' );
 	const [ highlight, setHighlight ] = useState( '' );
 	const [ saveState, setSaveState ] = useState<
@@ -581,6 +586,14 @@ export function App() {
 						.includes( q )
 				: field.studio.section === section
 		)
+		// Settings of the theme's header are left out while the header studio replaces it.
+		.filter(
+			( field ) =>
+				! (
+					field.id.startsWith( 'studio.header.' ) &&
+					data.elsewhere?.headerStudio?.header
+				)
+		)
 		.sort( ( a, b ) => a.studio.order - b.studio.order );
 	const changedIds = Object.keys( changes ).filter( ( id ) => byId[ id ] );
 	const width = DEVICES.find( ( [ id ] ) => id === device )?.[ 2 ] ?? null;
@@ -652,6 +665,39 @@ export function App() {
 					{ ! q && section === 'button' && (
 						<ButtonTypes applyMany={ applyMany } />
 					) }
+					{ ! q && section === 'type' && data.elsewhere?.fonts && (
+						<p className="neco-studio-field__help neco-studio__elsewhere">
+							{ __(
+								'書体の選択肢には、使える状態のフォントが並びます。フォントの追加や、インストールしただけのフォントを使うときは「フォント」画面へ（そこで本文・見出しの書体も選べます）。',
+								'wp-neco'
+							) }{ ' ' }
+							<ExternalLink href={ data.elsewhere.fonts }>
+								{ __( 'フォント画面を開く', 'wp-neco' ) }
+							</ExternalLink>
+						</p>
+					) }
+					{ ! q &&
+						section === 'header' &&
+						data.elsewhere?.headerStudio &&
+						( data.elsewhere.headerStudio.header ||
+							data.elsewhere.headerStudio.footer ) && (
+							<div className="neco-studio__elsewhere is-notice">
+								<p>
+									{ __(
+										'ヘッダー・フッタースタジオを使っています。ヘッダーとフッターの色・高さ・メニュー・動きは、すべてヘッダー・フッタースタジオで設定します（ここの「ヘッダーの高さ」はテーマのヘッダー用のため表示していません）。',
+										'wp-neco'
+									) }
+								</p>
+								<ExternalLink
+									href={ data.elsewhere.headerStudio.url }
+								>
+									{ __(
+										'ヘッダー・フッタースタジオを開く',
+										'wp-neco'
+									) }
+								</ExternalLink>
+							</div>
+						) }
 					{ visible.map( ( field ) => (
 						<FieldRow
 							key={ field.id }

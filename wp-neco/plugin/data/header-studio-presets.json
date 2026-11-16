@@ -179,8 +179,8 @@
 					"cta": {
 						"show": true,
 						"style": "outline",
-						"bg": "#ffffff",
-						"color": "#ffffff"
+						"bg": "",
+						"color": ""
 					},
 					"hero": {
 						"show": "all",
@@ -564,8 +564,8 @@
 					"cta": {
 						"show": true,
 						"style": "outline",
-						"bg": "#ffffff",
-						"color": "#ffffff",
+						"bg": "",
+						"color": "",
 						"radius": 999
 					},
 					"barAnimation": "fade-down",

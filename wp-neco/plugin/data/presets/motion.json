@@ -887,6 +887,43 @@
 		},
 		{
 			"schema": 1,
+			"id": "neco.motion.horizontal-cards",
+			"name": "横に流れるカード（スクロール連動）",
+			"category": [
+				"動き",
+				"スクロール"
+			],
+			"description": "下にスクロールすると、中のカードが横に流れます。カード幅は PC 360px・スマホ 80%。スマホでは指で横にスワイプする列になります。",
+			"targets": [
+				"core/group",
+				"neco/container",
+				"core/columns"
+			],
+			"parts": [
+				"effects"
+			],
+			"inherit": "site",
+			"effects": {
+				"anim": [
+					{
+						"trigger": "scroll",
+						"effect": "scroll.horizontal",
+						"params": {
+							"width": 360,
+							"widthMobile": 80
+						}
+					}
+				]
+			},
+			"requires": {
+				"modules": [
+					"motion"
+				],
+				"blocks": []
+			}
+		},
+		{
+			"schema": 1,
 			"id": "neco.motion.scroll-blur",
 			"name": "スクロールでぼかしが晴れる",
 			"category": [

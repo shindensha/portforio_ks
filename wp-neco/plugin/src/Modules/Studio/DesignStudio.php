@@ -318,6 +318,15 @@ final class DesignStudio {
 			) : array(),
 			'canPublish' => current_user_can( Changeset::CAP ),
 			'logo'       => $this->logo_url(),
+			// Where related settings live, so the sections can point there.
+			'elsewhere'  => array(
+				'fonts'        => admin_url( 'admin.php?page=wp-neco-fonts#site-fonts' ),
+				'headerStudio' => class_exists( \WPNeco\Modules\Layout\HeaderStudioSettings::class ) ? array(
+					'header' => (bool) \WPNeco\Modules\Layout\HeaderStudioSettings::get()['header']['enabled'],
+					'footer' => (bool) \WPNeco\Modules\Layout\HeaderStudioSettings::get()['footer']['enabled'],
+					'url'    => admin_url( 'admin.php?page=' . \WPNeco\Modules\Layout\HeaderStudio::PAGE ),
+				) : null,
+			),
 		);
 	}
 

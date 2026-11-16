@@ -47,6 +47,12 @@ namespace {
 	require __DIR__ . '/../../plugin/src/Modules/Motion/SiteMotion.php';
 	require __DIR__ . '/../../plugin/src/Modules/Assist/Providers.php';
 	require __DIR__ . '/../../plugin/src/Modules/Assist/SettingsScreen.php';
+	require __DIR__ . '/../../plugin/src/Modules/Fonts/SiteFonts.php';
+	if ( ! function_exists( 'sanitize_key' ) ) {
+		function sanitize_key( $s ) {
+			return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) );
+		}
+	}
 
 	// ---------- Page transitions ----------
 	$list = WPNeco\Modules\Motion\SiteMotion::TRANSITIONS;
@@ -96,6 +102,34 @@ namespace {
 		$out = shell_exec( 'php -l ' . escapeshellarg( $file ) . ' 2>&1' );
 		check( 'php syntax ' . basename( $file ), str_contains( (string) $out, 'No syntax errors' ) );
 	}
+
+	// ---------- Site fonts ----------
+	$F = WPNeco\Modules\Fonts\SiteFonts::class;
+	check( 'font slug from both forms', 'noto-sans-jp' === $F::slug( 'var:preset|font-family|noto-sans-jp' ) && 'kaisei' === $F::slug( 'var(--wp--preset--font-family--kaisei)' ) && '' === $F::slug( 'Arial, sans-serif' ) );
+	$entry = $F::entry(
+		array( 'slug' => 'zen-maru', 'name' => 'Zen Maru Gothic', 'fontFamily' => '"Zen Maru Gothic", sans-serif' ),
+		array( array( 'fontFamily' => 'Zen Maru Gothic', 'fontWeight' => '400', 'fontStyle' => 'normal', 'src' => 'https://example.test/zen.woff2' ), array( 'fontWeight' => '700' ) )
+	);
+	check( 'font library family becomes a theme.json entry (faces without files dropped)', 'zen-maru' === $entry['slug'] && 1 === count( $entry['fontFace'] ) && 'https://example.test/zen.woff2' === $entry['fontFace'][0]['src'] );
+	$json = $F::apply(
+		array(
+			'version'  => 3,
+			'settings' => array( 'typography' => array( 'fontFamilies' => array( 'custom' => array( array( 'slug' => 'kaisei', 'name' => 'Kaisei' ) ) ) ) ),
+			'styles'   => array( 'color' => array( 'text' => '#111' ) ),
+		),
+		'zen-maru',
+		'kaisei',
+		array( $entry )
+	);
+	check( 'body and heading typefaces set', 'var:preset|font-family|zen-maru' === $json['styles']['typography']['fontFamily'] && 'var:preset|font-family|kaisei' === $json['styles']['elements']['heading']['typography']['fontFamily'] );
+	check( 'chosen library family activated once, others kept', 2 === count( $json['settings']['typography']['fontFamilies']['custom'] ) && '#111' === $json['styles']['color']['text'] && true === $json['isGlobalStylesUserThemeJSON'] );
+	$again = $F::apply( $json, '', 'kaisei', array( $entry ) );
+	check( 'theme default removes the body choice; no double activation', ! isset( $again['styles']['typography']['fontFamily'] ) && 2 === count( $again['settings']['typography']['fontFamilies']['custom'] ) );
+
+	// ---------- Design studio transitions = motion settings ----------
+	$registry = json_decode( (string) file_get_contents( __DIR__ . '/../../plugin/data/registry/studio.json' ), true );
+	$field    = array_values( array_filter( $registry['settings'], static fn( $f ) => 'studio.site.transition' === $f['id'] ) )[0];
+	check( 'design studio offers the same page transitions', array_slice( $field['options'], 1 ) === array_keys( $list ) && count( $field['studio']['labels'] ) === count( $field['options'] ) );
 
 	// ---------- Color variations ----------
 	$lum = static function ( string $hex ): float {

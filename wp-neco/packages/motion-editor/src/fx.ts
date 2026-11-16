@@ -484,6 +484,12 @@ export function computeOutput(
 			out.data[ 'data-neco-scroll-video' ] = String( p.length ?? 200 );
 		} else {
 			out.data[ 'data-neco-horizontal' ] = p.mobile ? 'all' : 'desktop';
+			if ( Number( p.width ) > 0 ) {
+				out.style[ '--neco-hz-w' ] = `${ Number( p.width ) }px`;
+			}
+			out.style[ '--neco-hz-w-sp' ] = `${ Number(
+				p.widthMobile ?? 80
+			) }vw`;
 		}
 	}
 

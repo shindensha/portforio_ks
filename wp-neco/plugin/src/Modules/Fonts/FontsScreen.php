@@ -28,6 +28,90 @@ final class FontsScreen {
 		add_action( 'admin_menu', array( $this, 'menu' ), 20 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'save' ) );
 		add_action( 'admin_post_neco_font_sources', array( $this, 'save_sources' ) );
+		add_action( 'admin_post_' . SiteFonts::ACTION, array( $this, 'save_site_fonts' ) );
+	}
+
+	/**
+	 * Save the site's body and heading typefaces.
+	 */
+	public function save_site_fonts(): void {
+		if ( ! current_user_can( 'neco_manage_fonts' ) || ! current_user_can( 'edit_theme_options' ) ) {
+			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
+		}
+		check_admin_referer( SiteFonts::ACTION );
+		$body    = isset( $_POST['body'] ) ? sanitize_key( wp_unslash( $_POST['body'] ) ) : '';
+		$heading = isset( $_POST['heading'] ) ? sanitize_key( wp_unslash( $_POST['heading'] ) ) : '';
+		$ok      = SiteFonts::save( $body, $heading );
+		if ( ! $ok ) {
+			set_transient( 'neco_site_fonts_error_' . get_current_user_id(), __( 'サイトのフォントを保存できませんでした。', 'wp-neco' ), 60 );
+		}
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'                     => self::PAGE,
+					$ok ? 'updated' : 'neco_error' => 1,
+				),
+				admin_url( 'admin.php' )
+			) . '#site-fonts'
+		);
+		exit;
+	}
+
+	/**
+	 * "サイトのフォント": the body and heading typefaces of the whole site.
+	 */
+	private function render_site_fonts(): void {
+		$choices = SiteFonts::choices();
+		$current = SiteFonts::current();
+		$studio  = admin_url( 'admin.php?page=' . \WPNeco\Modules\Studio\DesignStudio::PAGE . '&section=type' );
+		$select  = static function ( string $name, string $value ) use ( $choices ): string {
+			$active   = array_filter( $choices, static fn( $c ) => $c['active'] );
+			$inactive = array_filter( $choices, static fn( $c ) => ! $c['active'] );
+			$html     = '<select name="' . esc_attr( $name ) . '" id="neco-site-font-' . esc_attr( $name ) . '" class="neco-site-font">';
+			$html    .= '<option value="">' . esc_html__( 'テーマの標準', 'wp-neco' ) . '</option>';
+			$group    = static function ( string $label, array $list ) use ( $value ): string {
+				if ( ! $list ) {
+					return '';
+				}
+				$out = '<optgroup label="' . esc_attr( $label ) . '">';
+				foreach ( $list as $c ) {
+					$out .= '<option value="' . esc_attr( $c['slug'] ) . '" data-family="' . esc_attr( $c['fontFamily'] ) . '"' . selected( $value, $c['slug'], false ) . '>' . esc_html( $c['name'] ) . '</option>';
+				}
+				return $out . '</optgroup>';
+			};
+			$html .= $group( __( '使える書体', 'wp-neco' ), $active );
+			$html .= $group( __( 'インストール済み（選ぶと有効にします）', 'wp-neco' ), $inactive );
+			return $html . '</select>';
+		};
+		echo '<h2 id="site-fonts">' . esc_html__( 'サイトのフォント', 'wp-neco' ) . '</h2>';
+		$error = get_transient( 'neco_site_fonts_error_' . get_current_user_id() );
+		if ( is_string( $error ) ) {
+			delete_transient( 'neco_site_fonts_error_' . get_current_user_id() );
+			echo '<div class="notice notice-error inline"><p>' . esc_html( $error ) . '</p></div>';
+		}
+		echo '<p>' . esc_html__( 'サイト全体の本文と見出しの書体を選びます。フォントライブラリでインストールしただけの書体も、ここで選ぶと自動で有効になります。デザインスタジオの「文字」と同じ設定なので、どちらで変えても同じです。', 'wp-neco' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="neco-site-fonts">';
+		wp_nonce_field( SiteFonts::ACTION );
+		echo '<input type="hidden" name="action" value="' . esc_attr( SiteFonts::ACTION ) . '">';
+		echo '<table class="form-table" role="presentation"><tbody>';
+		foreach ( array(
+			'body'    => __( '本文の書体', 'wp-neco' ),
+			'heading' => __( '見出しの書体', 'wp-neco' ),
+		) as $name => $label ) {
+			printf(
+				'<tr><th scope="row"><label for="neco-site-font-%1$s">%2$s</label></th><td>%3$s<div class="neco-fonts__sample neco-site-font-sample" data-for="%1$s"%5$s>%4$s</div></td></tr>',
+				esc_attr( $name ),
+				esc_html( $label ),
+				$select( $name, $current[ $name ] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+				'heading' === $name ? esc_html__( '見出しの見本 Heading 123', 'wp-neco' ) : esc_html__( '本文の見本です。The quick brown fox 0123456789。', 'wp-neco' ),
+				'heading' === $name ? ' style="font-weight:700;font-size:22px"' : ''
+			);
+		}
+		echo '</tbody></table>';
+		submit_button( __( 'サイトのフォントを保存', 'wp-neco' ), 'primary', 'submit', false );
+		echo ' <a class="button" href="' . esc_url( $studio ) . '">' . esc_html__( 'デザインスタジオで文字の大きさなども調整する', 'wp-neco' ) . '</a>';
+		echo '</form>';
+		echo '<script>document.querySelectorAll(".neco-site-font").forEach(function(s){var p=document.querySelector(".neco-site-font-sample[data-for="+s.name+"]");var u=function(){var o=s.options[s.selectedIndex];p.style.fontFamily=o&&o.dataset.family?o.dataset.family:"";};s.addEventListener("change",u);u();});</script>';
 	}
 
 	/**
@@ -196,6 +280,8 @@ final class FontsScreen {
 				<?php esc_html_e( 'フォントの追加（手持ちのフォントファイルのアップロードを含む）と削除は、WordPress のフォントライブラリで行います。追加した書体はここと各ブロックの書体の選択肢に表示されます。公開ページでは、そのページで使われている書体の @font-face だけを読み込みます。', 'wp-neco' ); ?>
 			</p>
 			<p><a class="button button-primary" href="<?php echo esc_url( $library ); ?>"><?php esc_html_e( 'フォントライブラリを開く', 'wp-neco' ); ?></a></p>
+
+			<?php $this->render_site_fonts(); ?>
 
 			<h2><?php esc_html_e( '登録されている書体', 'wp-neco' ); ?></h2>
 			<table class="widefat striped">

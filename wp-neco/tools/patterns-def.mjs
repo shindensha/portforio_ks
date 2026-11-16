@@ -243,6 +243,32 @@ export const PATTERNS = [
 			] ),
 		],
 	},
+	{
+		slug: 'horizontal-cards',
+		title: 'スクロールで横に流れるカード',
+		categories: [ 'neco-corporate', 'neco-hero' ],
+		keywords: [ '横スクロール', 'カード', 'スライド', '事例', '実績' ],
+		description: '下にスクロールすると、カードの列が横に流れていきます（PC）。スマホでは指で横にスワイプして見られます。カードの幅は「動き」の「横スクロールセクション」で変えられます。',
+		blocks: [
+			GROUP( {}, [ P( 'WORKS', { fontSize: 's', textColor: 'accent-1' } ), H( '制作事例', 2 ), P( '下にスクロールすると、事例のカードが横に流れていきます。' ) ] ),
+			[
+				'core/group',
+				{
+					align: 'full',
+					layout: { type: 'grid', minimumColumnWidth: '16rem' },
+					necoFx: { anim: [ { trigger: 'scroll', effect: 'scroll.horizontal', params: { width: 360, widthMobile: 80 } } ] },
+				},
+				[ '01', '02', '03', '04', '05', '06' ].map( ( n ) =>
+					CARD( [
+						[ 'core/image', { sizeSlug: 'large', alt: '', url: '{{THEME}}/assets/images/placeholder.svg' } ],
+						P( n, { fontSize: 's', textColor: 'accent-1' } ),
+						H( `事例のタイトル ${ n }`, 3 ),
+						P( '事例の内容を1〜2文で紹介します。' ),
+					] )
+				),
+			],
+		],
+	},
 	// ---------- 記事装飾 ----------
 	{
 		slug: 'point-box',

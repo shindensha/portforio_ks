@@ -110,10 +110,13 @@ function header( root: HTMLElement ) {
 	const update = () => {
 		ticking = false;
 		const y = Math.max( 0, window.scrollY );
-		root.classList.toggle( 'is-scrolled', y > solidAfter );
+		// The studio preview can ask for the scrolled look without scrolling.
+		const forced =
+			document.documentElement.dataset.necoHsState === 'scrolled';
+		root.classList.toggle( 'is-scrolled', forced || y > solidAfter );
 		if ( mode === 'smart' || mode === 'hide' ) {
 			const past = y > Math.max( solidAfter, bar.offsetHeight );
-			if ( root.classList.contains( 'is-panel-open' ) ) {
+			if ( forced || root.classList.contains( 'is-panel-open' ) ) {
 				root.classList.remove( 'is-hidden' );
 			} else if ( mode === 'smart' ) {
 				if ( Math.abs( y - lastY ) > 4 ) {

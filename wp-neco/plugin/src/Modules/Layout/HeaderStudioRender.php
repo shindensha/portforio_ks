@@ -607,7 +607,7 @@ final class HeaderStudioRender {
 			'--hs-dd-bg'          => self::fallback( $m['dropdownBg'], '#ffffff' ),
 			'--hs-dd-text'        => self::fallback( $m['dropdownText'], '#1e1e1e' ),
 			'--hs-cta-bg'         => self::fallback( $h['cta']['bg'], 'currentColor' ),
-			'--hs-cta-text'       => self::fallback( $h['cta']['color'], '#ffffff' ),
+			'--hs-cta-text'       => self::fallback( $h['cta']['color'], 'fill' === $h['cta']['style'] ? '#ffffff' : 'currentColor' ),
 			'--hs-cta-radius'     => $h['cta']['radius'] . 'px',
 			'--hs-hero-h'         => $hero['height'] . 'vh',
 			'--hs-hero-h-front'   => $hero['heightFront'] . 'vh',

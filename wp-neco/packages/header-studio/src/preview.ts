@@ -91,6 +91,8 @@ window.addEventListener( 'message', ( event: MessageEvent ) => {
 		type?: string;
 		settings?: Settings;
 		to?: string;
+		state?: string;
+		scroll?: boolean;
 	};
 	if ( data.type === 'neco-hs-replay' && last ) {
 		window.clearTimeout( timer );
@@ -101,6 +103,17 @@ window.addEventListener( 'message', ( event: MessageEvent ) => {
 		const settings = data.settings;
 		last = settings;
 		timer = window.setTimeout( () => render( settings ), 120 );
+	} else if ( data.type === 'neco-hs-state' ) {
+		// The studio shows the bar as it looks at the top of the page or after scrolling.
+		if ( data.state === 'scrolled' ) {
+			document.documentElement.dataset.necoHsState = 'scrolled';
+		} else {
+			delete document.documentElement.dataset.necoHsState;
+			if ( data.scroll ) {
+				window.scrollTo( { top: 0 } );
+			}
+		}
+		window.dispatchEvent( new window.Event( 'scroll' ) );
 	} else if ( data.type === 'neco-hs-scroll' ) {
 		const footer = document.querySelector( '.neco-hf, footer' );
 		window.scrollTo( {

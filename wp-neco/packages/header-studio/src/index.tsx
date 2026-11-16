@@ -28,7 +28,7 @@ import {
 	type EdgeShape,
 	type Tree,
 } from './model';
-import { HEADER, FOOTER, COMMON, type Section } from './schema';
+import { HEADER, FOOTER, COMMON, SCROLLED_PATHS, type Section } from './schema';
 import { FieldControl } from './fields';
 import './studio.css';
 
@@ -58,12 +58,16 @@ function Preview( {
 	device,
 	tab,
 	onPage,
+	state,
+	onState,
 }: {
 	settings: Tree;
 	page: string;
 	device: Device;
 	tab: Tab;
 	onPage: ( url: string ) => void;
+	state: BarState;
+	onState: ( state: BarState ) => void;
 } ) {
 	const frame = useRef< HTMLIFrameElement >( null );
 	const box = useRef< HTMLDivElement >( null );
@@ -73,12 +77,27 @@ function Preview( {
 	latest.current = settings;
 	const config = ( window as any ).necoHeaderStudio as Config;
 
+	const stateRef = useRef( state );
+	stateRef.current = state;
 	const send = useCallback( () => {
 		frame.current?.contentWindow?.postMessage(
 			{ type: 'neco-hs-update', settings: latest.current },
 			window.location.origin
 		);
+		frame.current?.contentWindow?.postMessage(
+			{ type: 'neco-hs-state', state: stateRef.current },
+			window.location.origin
+		);
 	}, [] );
+
+	useEffect( () => {
+		frame.current?.contentWindow?.postMessage(
+			{ type: 'neco-hs-state', state, scroll: tab !== 'footer' },
+			window.location.origin
+		);
+		// Only when the state changes; the tab's own scroll is handled below.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ state ] );
 
 	useEffect( () => {
 		const el = box.current;
@@ -164,8 +183,35 @@ function Preview( {
 			{ busy && (
 				<span className="neco-hstudio-preview__busy">更新中…</span>
 			) }
+			{ state === 'scrolled' && (
+				<div className="neco-hstudio-preview__state" role="status">
+					<span>スクロールした後のヘッダーバーを表示中</span>
+					<Button
+						size="small"
+						variant="secondary"
+						onClick={ () => onState( 'top' ) }
+					>
+						ページの一番上の見た目に戻す
+					</Button>
+				</div>
+			) }
 		</div>
 	);
+}
+
+type BarState = 'top' | 'scrolled';
+
+/**
+ * Which state of the bar the preview should show after a change of this setting.
+ * @param path
+ */
+function barState( path: string ): BarState | null {
+	if ( SCROLLED_PATHS.includes( path ) ) {
+		return 'scrolled';
+	}
+	return path.startsWith( 'header.' ) && path !== 'header.scroll.solidAfter'
+		? 'top'
+		: null;
 }
 
 function hint( header: boolean, footer: boolean ): string {
@@ -203,11 +249,15 @@ function Studio( { config }: { config: Config } ) {
 		return () => window.removeEventListener( 'beforeunload', warn );
 	}, [ dirty ] );
 
-	const change = useCallback(
-		( path: string, value: unknown ) =>
-			setSettings( ( s ) => setAt( s, path, value ) ),
-		[]
-	);
+	const [ barView, setBarView ] = useState< BarState >( 'top' );
+	useEffect( () => setBarView( 'top' ), [ tab ] );
+	const change = useCallback( ( path: string, value: unknown ) => {
+		setSettings( ( s ) => setAt( s, path, value ) );
+		const next = barState( path );
+		if ( next ) {
+			setBarView( next );
+		}
+	}, [] );
 
 	const save = async () => {
 		setSaving( true );
@@ -355,7 +405,7 @@ function Studio( { config }: { config: Config } ) {
 									)
 									.map( ( field ) => (
 										<FieldControl
-											key={ field.path }
+											key={ field.path || field.label }
 											field={ field }
 											settings={ settings }
 											onChange={ change }
@@ -447,6 +497,8 @@ function Studio( { config }: { config: Config } ) {
 						device={ device }
 						tab={ tab }
 						onPage={ onPage }
+						state={ barView }
+						onState={ setBarView }
 					/>
 				</section>
 			</div>

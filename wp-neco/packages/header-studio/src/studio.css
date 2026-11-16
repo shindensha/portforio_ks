@@ -135,3 +135,12 @@
 	-webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 .neco-hstudio-shapes__name { font-size: 11px; line-height: 1.3; color: #1e1e1e; }
+
+.neco-hstudio-subhead { margin: 20px 0 10px; padding-top: 12px; border-top: 1px solid #e0e0e0; }
+.neco-hstudio-subhead h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.neco-hstudio-preview__state {
+	position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+	display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px;
+	background: rgba(30,30,30,.88); color: #fff; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+.neco-hstudio-preview__state .components-button { color: #1e1e1e; background: #fff; }

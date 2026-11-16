@@ -1772,8 +1772,17 @@
 				"labels": {
 					"off": "なし",
 					"fade": "フェード",
-					"slide": "スライド",
-					"zoom": "ズーム"
+					"slide": "少しスライド（上へ）",
+					"zoom": "少しズーム",
+					"slide-left": "横に流れる",
+					"push": "押し出す（横）",
+					"cover-up": "下から重なる",
+					"zoom-out": "奥へ遠ざかる",
+					"blur": "ぼかして切り替え",
+					"wipe": "ワイプ（左から）",
+					"circle": "円が広がる",
+					"flip": "くるっと回る（3D）",
+					"curtain": "カーテン（上から下りる）"
 				}
 			},
 			"since": "0.2.0",
@@ -1789,7 +1798,16 @@
 				"off",
 				"fade",
 				"slide",
-				"zoom"
+				"zoom",
+				"slide-left",
+				"push",
+				"cover-up",
+				"zoom-out",
+				"blur",
+				"wipe",
+				"circle",
+				"flip",
+				"curtain"
 			],
 			"default": "off"
 		},

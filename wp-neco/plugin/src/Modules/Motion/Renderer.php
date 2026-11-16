@@ -343,6 +343,10 @@ final class Renderer {
 					break;
 				default:
 					$data['data-neco-horizontal'] = $special['mobile'] ? 'all' : 'desktop';
+					if ( ! empty( $special['width'] ) ) {
+						$style[] = '--neco-hz-w:' . (int) $special['width'] . 'px';
+					}
+					$style[] = '--neco-hz-w-sp:' . (int) ( $special['widthMobile'] ?? 80 ) . 'vw';
 			}
 			if ( $special['mobileOff'] ?? false ) {
 				$off[] = 'sp';

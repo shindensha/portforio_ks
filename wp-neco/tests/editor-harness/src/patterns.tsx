@@ -6,6 +6,10 @@
 import { createBlock, parse, serialize, getSaveContent } from '@wordpress/blocks';
 import { registerCoreBlocks } from '@wordpress/block-library';
 
+// The WP-NECO attributes on every block (necoFx …), as in the editor.
+/* eslint-disable import/first */
+const { registerNecoId } = require( '../../../packages/editor-core/src/neco-id.ts' );
+registerNecoId();
 registerCoreBlocks();
 /* eslint-disable import/first */
 require( '../../../packages/blocks/post-cards/index.tsx' );

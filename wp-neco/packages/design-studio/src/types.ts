@@ -73,6 +73,10 @@ export interface StudioData {
 		radius?: Record< string, string >;
 	} >;
 	logo?: string;
+	elsewhere?: {
+		fonts: string;
+		headerStudio: { header: boolean; footer: boolean; url: string } | null;
+	};
 	languages: Array< { slug: string } >;
 	canPublish: boolean;
 }

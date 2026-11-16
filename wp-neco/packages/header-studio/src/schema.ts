@@ -24,7 +24,8 @@ export type Field = {
 		| 'sns'
 		| 'buttons'
 		| 'entrance'
-		| 'shape';
+		| 'shape'
+		| 'heading';
 	options?: Option[];
 	min?: number;
 	max?: number;
@@ -174,6 +175,39 @@ export const HEADER: Section[] = [
 				help: '背景を半透明にすると、後ろがぼけて見えます。',
 			},
 			{ path: 'header.text', label: '文字色', type: 'color' },
+			{
+				path: '',
+				label: 'スクロールした後の色',
+				type: 'heading',
+				help: 'ページを下に進めると（「スクロールしたとき」の「見た目が変わる位置」より下）、ヘッダーバーはここの色に変わります。ここを触っている間は、プレビューもスクロールした後の見た目になります。',
+			},
+			{
+				path: 'header.scroll.scrolledBg',
+				label: 'スクロールした後の背景色',
+				type: 'color',
+				help: '空のときは上の背景色のままです。',
+			},
+			{
+				path: 'header.scroll.scrolledBgOpacity',
+				label: 'スクロールした後の背景の不透明度',
+				type: 'range',
+				min: 0,
+				max: 100,
+				unit: '%',
+			},
+			{
+				path: 'header.scroll.scrolledText',
+				label: 'スクロールした後の文字色',
+				type: 'color',
+				help: '空のときは上の文字色のままです。',
+			},
+			{
+				path: 'header.scroll.scrolledShadow',
+				label: 'スクロールした後の影',
+				type: 'select',
+				options: SHADOW,
+			},
+			{ path: '', label: 'ヘッダーバーの形', type: 'heading' },
 			{ path: 'header.border', label: '下に罫線を引く', type: 'toggle' },
 			{
 				path: 'header.borderColor',
@@ -453,12 +487,14 @@ export const HEADER: Section[] = [
 				path: 'header.cta.bg',
 				label: 'ボタンの色',
 				type: 'color',
+				help: '「塗り」では背景、「枠線」では枠の色です。空のときはヘッダーの文字色に合わせます。',
 				when: on( 'header.cta.show' ),
 			},
 			{
 				path: 'header.cta.color',
 				label: 'ボタンの文字色',
 				type: 'color',
+				help: '空のとき、「塗り」は白、「枠線」「文字だけ」はヘッダーの文字色（スクロールした後はその文字色）に合わせます。',
 				when: on( 'header.cta.show' ),
 			},
 			{
@@ -832,31 +868,6 @@ export const HEADER: Section[] = [
 				max: 200,
 				unit: 'px',
 				when: on( 'header.scroll.shrink' ),
-			},
-			{
-				path: 'header.scroll.scrolledBg',
-				label: 'スクロール後の背景色',
-				type: 'color',
-				help: '空のときはヘッダーの背景色のままです。',
-			},
-			{
-				path: 'header.scroll.scrolledBgOpacity',
-				label: 'スクロール後の背景の不透明度',
-				type: 'range',
-				min: 0,
-				max: 100,
-				unit: '%',
-			},
-			{
-				path: 'header.scroll.scrolledText',
-				label: 'スクロール後の文字色',
-				type: 'color',
-			},
-			{
-				path: 'header.scroll.scrolledShadow',
-				label: 'スクロール後の影',
-				type: 'select',
-				options: SHADOW,
 			},
 			{
 				path: 'header.scroll.progress',
@@ -1374,5 +1385,20 @@ export const GRADIENTS: Option[] = [
 
 /** Every path the panels edit (tests check them against the defaults). */
 export const ALL_PATHS = [ ...HEADER, ...FOOTER, ...COMMON ].flatMap(
-	( section ) => section.fields.map( ( field ) => field.path )
+	( section ) =>
+		section.fields
+			.filter( ( field ) => field.type !== 'heading' )
+			.map( ( field ) => field.path )
 );
+
+/** Settings shown in the scrolled state (the preview then shows the bar scrolled). */
+export const SCROLLED_PATHS = [
+	'header.scroll.scrolledBg',
+	'header.scroll.scrolledBgOpacity',
+	'header.scroll.scrolledText',
+	'header.scroll.scrolledShadow',
+	'header.scroll.shrink',
+	'header.scroll.heightScrolled',
+	'header.scroll.progress',
+	'header.scroll.progressColor',
+];

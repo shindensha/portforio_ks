@@ -67,6 +67,19 @@ sent = await lastSent();
 check( 'switch, range and choice go to the preview', sent.header.enabled === true && sent.header.height === 96 && sent.header.layout === 'logo-center', JSON.stringify( { e: sent.header.enabled, h: sent.header.height, l: sent.header.layout } ) );
 check( 'save is enabled after a change', await page.getByRole( 'button', { name: '保存する' } ).isEnabled() );
 
+// Colors after scrolling sit with the bar colors; the preview shows that state.
+check( 'scrolled colors are in the bar section', ( await page.locator( '.neco-hstudio-subhead', { hasText: 'スクロールした後の色' } ).count() ) === 1 );
+await page.locator( '.neco-hstudio-color', { hasText: 'スクロールした後の背景色' } ).locator( '.neco-hstudio-color__text' ).fill( '#222222' );
+await page.waitForTimeout( 500 );
+const scrolledMsg = await frame().evaluate( () => window.got.filter( ( m ) => m.type === 'neco-hs-state' ).pop() );
+check( 'preview switches to the scrolled look', scrolledMsg?.state === 'scrolled' && ( await page.locator( '.neco-hstudio-preview__state' ).count() ) === 1, JSON.stringify( scrolledMsg ) );
+await page.getByRole( 'button', { name: 'ページの一番上の見た目に戻す' } ).click();
+await page.waitForTimeout( 300 );
+const topMsg = await frame().evaluate( () => window.got.filter( ( m ) => m.type === 'neco-hs-state' ).pop() );
+check( 'back to the top look', topMsg?.state === 'top' && topMsg.scroll === true && ( await page.locator( '.neco-hstudio-preview__state' ).count() ) === 0 );
+await page.locator( '.neco-hstudio-color', { hasText: 'スクロールした後の背景色' } ).getByRole( 'button', { name: 'クリア' } ).click();
+check( 'scrolled colors left the scroll section', ( await page.getByText( 'スクロールした後の背景色' ).count() ) === 1 );
+
 // Fields that depend on a choice.
 check( 'border color hidden while the border is off', ( await page.getByText( '罫線の色' ).count() ) === 0 );
 await page.getByLabel( '下に罫線を引く' ).check();

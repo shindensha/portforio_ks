@@ -91,6 +91,21 @@ const state = ( p ) =>
 	}
 	await scroll( p, 0 );
 
+	// The studio preview can show the scrolled bar without scrolling.
+	await p.evaluate( () => {
+		document.documentElement.dataset.necoHsState = 'scrolled';
+		window.dispatchEvent( new Event( 'scroll' ) );
+	} );
+	await p.waitForTimeout( 400 );
+	const forced = await state( p );
+	check( 'forced scrolled look at the top (studio preview)', forced.cls.includes( 'is-scrolled' ) && forced.bg === 'rgba(255, 255, 255, 0.95)', forced.bg );
+	await p.evaluate( () => {
+		delete document.documentElement.dataset.necoHsState;
+		window.dispatchEvent( new Event( 'scroll' ) );
+	} );
+	await p.waitForTimeout( 400 );
+	check( 'back to the top look', ! ( await state( p ) ).cls.includes( 'is-scrolled' ) );
+
 	// Hover underline and dropdown.
 	const link = p.locator( '.neco-hs__menu > li:first-child > a' );
 	await link.hover();

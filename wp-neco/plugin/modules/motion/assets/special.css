@@ -52,6 +52,8 @@
 /* Horizontal scroll section. */
 .neco-sp-horizontal.is-neco-sp-ready {
 	position: relative;
+	/* Whatever layout the block had (grid, flex, columns), the moving row takes the full width. */
+	display: block !important;
 	height: var(--neco-hz-len, 200vh);
 }
 .neco-hz__sticky {
@@ -69,9 +71,43 @@
 	translate: calc(var(--neco-hz-x, 0) * -1px) 0;
 	will-change: translate;
 }
+.neco-hz__track {
+	/* The first card starts where the page's text starts. */
+	flex: none;
+	box-sizing: border-box;
+	padding-inline: max(var(--wp--style--root--padding-left, 24px), calc((100% - var(--wp--style--global--content-size, 760px)) / 2));
+}
 .neco-hz__track > * {
 	flex: none;
 	margin: 0 !important;
+}
+.neco-hz__track > * {
+	box-sizing: border-box;
+	width: var(--neco-hz-w, auto);
+	max-width: min(85vw, var(--neco-hz-w, 9999px));
+}
+@media (max-width: 781px) {
+	.neco-sp-horizontal .neco-hz__track > * { width: var(--neco-hz-w-sp, 80vw); }
+	/* Phones without the scroll effect: a row of cards to swipe sideways. */
+	.neco-sp-horizontal:not(.is-neco-sp-ready) {
+		display: flex !important;
+		flex-wrap: nowrap !important;
+		gap: var(--wp--style--block-gap, 1rem);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: var(--wp--style--root--padding-left, 16px);
+		padding-inline: var(--wp--style--root--padding-left, 16px);
+		padding-bottom: 8px;
+		-webkit-overflow-scrolling: touch;
+	}
+	.neco-sp-horizontal:not(.is-neco-sp-ready) > * {
+		box-sizing: border-box;
+		flex: 0 0 var(--neco-hz-w-sp, 80vw) !important;
+		max-width: none !important;
+		margin: 0 !important;
+		scroll-snap-align: start;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

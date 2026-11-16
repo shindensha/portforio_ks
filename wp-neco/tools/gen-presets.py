@@ -169,10 +169,11 @@ motion = [
     p("motion.sway", "ゆらゆら", ["動き", "ループ"], "見えている間、左右にゆっくり揺れます。", ANY, ["effects"], effects={"anim": [{"trigger": "visible", "effect": "loop.sway"}]}),
     p("motion.hover-glow", "ホバーで光る", ["動き", "ホバー"], "ポインターを重ねるとふんわり光ります。", ["core/button", "core/group", "neco/card", "core/image"], ["effects"], effects={"interact": [{"trigger": "hover", "effect": "hover.glow"}]}),
     p("motion.hover-shine", "ホバーで光が走る", ["動き", "ホバー"], "ポインターを重ねると表面を光が横切ります。", ["core/button", "neco/card", "core/image", "core/group"], ["effects"], effects={"interact": [{"trigger": "hover", "effect": "hover.shine-sweep"}]}),
+    p("motion.horizontal-cards", "横に流れるカード（スクロール連動）", ["動き", "スクロール"], "下にスクロールすると、中のカードが横に流れます。カード幅は PC 360px・スマホ 80%。スマホでは指で横にスワイプする列になります。", ["core/group", "neco/container", "core/columns"], ["effects"], effects={"anim": [{"trigger": "scroll", "effect": "scroll.horizontal", "params": {"width": 360, "widthMobile": 80}}]}),
     p("motion.scroll-blur", "スクロールでぼかしが晴れる", ["動き", "スクロール"], "近づくにつれて、ぼかしが取れていきます。", ["core/image", "core/cover", "core/group", "neco/section"], ["effects"], effects={"anim": [{"trigger": "scroll", "effect": "scroll.blur-reveal"}]}),
 ]
 
-assert len(layout) == 24 and len(look) == 28 and len(motion) == 28
+assert len(layout) == 24 and len(look) == 28 and len(motion) == 29
 for name, items in (("layout", layout), ("look", look), ("motion", motion)):
     with open(os.path.join(OUT, f"{name}.json"), "w", encoding="utf-8") as f:
         json.dump({"schema": 1, "presets": items}, f, ensure_ascii=False, indent="\t")

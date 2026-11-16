@@ -773,8 +773,25 @@ final class Fx {
 					) ?? 200 ),
 				);
 			default: // scroll.horizontal.
+				// Card width (PC px / phone % of the screen); 0 = the blocks keep their own width.
 				return $base + array(
-					'mobile' => true === ( $params['mobile'] ?? false ),
+					'mobile'      => true === ( $params['mobile'] ?? false ),
+					'width'       => (int) ( Sanitizer::number(
+						$params['width'] ?? 0,
+						array(
+							'min'     => 0,
+							'max'     => 1200,
+							'integer' => true,
+						)
+					) ?? 0 ),
+					'widthMobile' => (int) ( Sanitizer::number(
+						$params['widthMobile'] ?? 80,
+						array(
+							'min'     => 40,
+							'max'     => 100,
+							'integer' => true,
+						)
+					) ?? 80 ),
 				);
 		}
 	}

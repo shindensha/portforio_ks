@@ -300,6 +300,21 @@ check( 'classes for the entrances', str_contains( $cls, ' title-anim' ) && str_c
 check( 'footer entrance classes', str_contains( R::footer( $anim, $page ), ' has-anim is-stagger' ) );
 check( 'nine presets', count( S::presets() ) >= 9 );
 
+// ---------- Button colors follow the header text ----------
+$btn                          = $on;
+$btn['header']['cta']['show'] = true;
+$btn['header']['cta']['color'] = '';
+$btn['header']['cta']['style'] = 'outline';
+check( 'outline button without a color follows the text color', str_contains( R::css( $btn ), '--hs-cta-text:currentColor;' ) );
+$btn['header']['cta']['style'] = 'fill';
+check( 'filled button without a color has white text', str_contains( R::css( $btn ), '--hs-cta-text:#ffffff;' ) );
+foreach ( S::presets() as $preset ) {
+	$cta = $preset['settings']['header']['cta'] ?? array();
+	if ( 'outline' === ( $cta['style'] ?? '' ) ) {
+		check( "preset {$preset['name']}: outline button follows the text", '' === ( $cta['color'] ?? null ) );
+	}
+}
+
 // ---------- Sample pages for the browser checks ----------
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {

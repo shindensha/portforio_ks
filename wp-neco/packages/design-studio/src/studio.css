@@ -475,3 +475,7 @@
 	border-radius: 6px;
 	background: #fff;
 }
+
+.neco-studio__elsewhere { margin: 12px 0; }
+.neco-studio__elsewhere.is-notice { padding: 10px 12px; border-left: 4px solid var(--wp-admin-theme-color, #3858e9); background: #f0f4ff; font-size: 12px; }
+.neco-studio__elsewhere.is-notice p { margin: 0 0 6px; }

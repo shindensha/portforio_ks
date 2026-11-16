@@ -187,14 +187,63 @@ export function SpecialSection(
 						/>
 					) }
 					{ special?.effect === 'scroll.horizontal' && (
-						<ToggleControl
-							__nextHasNoMarginBottom
-							label={ __( 'スマホでも横に流す', 'wp-neco' ) }
-							checked={ Boolean( special.params?.mobile ) }
-							onChange={ ( mobile: boolean ) =>
-								update( 'special', special, { mobile } )
-							}
-						/>
+						<>
+							<RangeControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __(
+									'カード1枚の幅（PC・px、0 は中身のまま）',
+									'wp-neco'
+								) }
+								help={ __(
+									'中のブロック（カード）を同じ幅にそろえて横に並べます。',
+									'wp-neco'
+								) }
+								value={ special.params?.width ?? 0 }
+								min={ 0 }
+								max={ 1200 }
+								step={ 10 }
+								allowReset
+								resetFallbackValue={ 0 }
+								onChange={ ( width?: number ) =>
+									update( 'special', special, {
+										width: width ?? 0,
+									} )
+								}
+							/>
+							<RangeControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __(
+									'カード1枚の幅（スマホ・画面の %）',
+									'wp-neco'
+								) }
+								value={ special.params?.widthMobile ?? 80 }
+								min={ 40 }
+								max={ 100 }
+								step={ 5 }
+								onChange={ ( widthMobile?: number ) =>
+									update( 'special', special, {
+										widthMobile: widthMobile ?? 80,
+									} )
+								}
+							/>
+							<ToggleControl
+								__nextHasNoMarginBottom
+								label={ __(
+									'スマホでもスクロールで横に流す',
+									'wp-neco'
+								) }
+								help={ __(
+									'オフのとき、スマホでは指で横にスワイプして見るカードの列になります。',
+									'wp-neco'
+								) }
+								checked={ Boolean( special.params?.mobile ) }
+								onChange={ ( mobile: boolean ) =>
+									update( 'special', special, { mobile } )
+								}
+							/>
+						</>
 					) }
 				</div>
 			) }

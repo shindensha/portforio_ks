@@ -1059,6 +1059,15 @@ export function FieldControl( {
 					palette={ config.palette }
 				/>
 			);
+		case 'heading':
+			return (
+				<div className="neco-hstudio-subhead">
+					<h3>{ field.label }</h3>
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+				</div>
+			);
 		case 'shape':
 			return (
 				<ShapeField
