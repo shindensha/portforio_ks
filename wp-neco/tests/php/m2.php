@@ -160,10 +160,15 @@ try {
 				global $wpdb;
 				$payload = array( 'title' => 'English title', 'content' => $text );
 				$wpdb->update( Schema::table( 'items' ), array( 'lease_until' => '2000-01-01 00:00:00' ), array( 'id' => $item['id'] ) );
-				$expired = Jobs::complete( $item['id'], $item['token'], $payload );
-				$check( 'expired lease cannot save a translation', is_wp_error( $expired ) && 'neco_tr_lease' === $expired->get_error_code() );
+				$renewed = Jobs::renew( $item['id'], $item['token'] );
+				$until   = $wpdb->get_var( $wpdb->prepare( 'SELECT lease_until FROM ' . Schema::table( 'items' ) . ' WHERE id = %d', $item['id'] ) );
+				$check( 'a long translation renews its lease (even past the deadline, when nobody took over)', ! is_wp_error( $renewed ) && $until > gmdate( 'Y-m-d H:i:s' ) );
+				$wpdb->update( Schema::table( 'items' ), array( 'lease_until' => '2000-01-01 00:00:00' ), array( 'id' => $item['id'] ) );
 				$next = Jobs::lease( $job_id );
 				$check( 'another session can resume an expired lease', is_array( $next ) && $item['token'] !== $next['token'] );
+				$taken = Jobs::complete( $item['id'], $item['token'], $payload );
+				$check( 'the screen that was taken over cannot save', is_wp_error( $taken ) && 'neco_tr_lease' === $taken->get_error_code() );
+				$check( 'the screen that was taken over cannot renew', is_wp_error( Jobs::renew( $item['id'], $item['token'] ) ) );
 				if ( is_array( $next ) ) {
 					wp_update_post( array( 'ID' => $source_id, 'post_title' => 'Changed during translation' ) );
 					$stale = Jobs::complete( $next['id'], $next['token'], $payload );

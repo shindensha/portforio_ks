@@ -112,6 +112,19 @@ final class RestController extends BaseController {
 			) + $payload
 		);
 		$this->route(
+			'/translate/items/(?P<id>\d+)/renew',
+			WP_REST_Server::CREATABLE,
+			array( $this, 'renew' ),
+			$this->require_cap( 'neco_translate_bulk' ),
+			array(
+				'id'    => $id,
+				'token' => array(
+					'type'     => 'string',
+					'required' => true,
+				),
+			)
+		);
+		$this->route(
 			'/translate/items/(?P<id>\d+)/fail',
 			WP_REST_Server::CREATABLE,
 			array( $this, 'fail' ),
@@ -313,6 +326,16 @@ final class RestController extends BaseController {
 				'segments' => (array) $request['segments'],
 			)
 		);
+	}
+
+	/**
+	 * Extend the lease of an item being translated.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public function renew( WP_REST_Request $request ) {
+		return Jobs::renew( (int) $request['id'], (string) $request['token'] );
 	}
 
 	/**

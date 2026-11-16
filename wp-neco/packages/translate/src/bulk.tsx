@@ -1,6 +1,7 @@
 /**
  * "WP-NECO → 翻訳" bulk screen (design §7.5.7): create a job (scope and target languages) and
- * run this browser as a worker. Each item is leased for 5 minutes; closing the tab or a sleeping
+ * run this browser as a worker. Each item is leased for 5 minutes and the lease is renewed every
+ * minute while it is translated (a long article can take longer); closing the tab or a sleeping
  * PC lets any session continue later. Failed items can be retried; reasons are listed.
  */
 import { __, sprintf } from '@wordpress/i18n';
@@ -239,6 +240,15 @@ function App() {
 						item.targetLang
 					)
 				);
+				const title = source?.title || item.postId;
+				// Keep the item while it is being translated.
+				const renew = window.setInterval( () => {
+					apiFetch( {
+						path: `/neco/v1/translate/items/${ item.id }/renew`,
+						method: 'POST',
+						data: { token: item.token },
+					} ).catch( () => {} );
+				}, 60000 );
 				try {
 					if ( ! source ) {
 						throw new Error(
@@ -253,7 +263,19 @@ function App() {
 						lookup: ( texts ) =>
 							lookup( texts, source.lang, item.targetLang ),
 						signal: controller.signal,
-						progress: () => {},
+						progress: ( done: number, total: number ) =>
+							say(
+								sprintf(
+									/* translators: 1: title, 2: language, 3: done, 4: total */ __(
+										'「%1$s」を %2$s に翻訳しています…（%3$d / %4$d）',
+										'wp-neco'
+									),
+									title,
+									item.targetLang,
+									done,
+									total
+								)
+							),
 					} );
 					await apiFetch( {
 						path: `/neco/v1/translate/items/${ item.id }/complete`,
@@ -288,6 +310,8 @@ function App() {
 							data: { token: item.token, error: message( e ) },
 						} ).catch( () => {} );
 					}
+				} finally {
+					window.clearInterval( renew );
 				}
 				reload();
 			}

@@ -252,7 +252,9 @@ final class Jobs {
 	}
 
 	/**
-	 * Leased item by id and token.
+	 * Leased item by id and token. An expired lease still belongs to its screen until another
+	 * screen leases the item again (which changes the token): a long translation that passed
+	 * the deadline can still be saved, a screen that was taken over cannot.
 	 *
 	 * @param int    $item_id Item.
 	 * @param string $token   Lease token.
@@ -262,10 +264,35 @@ final class Jobs {
 		global $wpdb;
 		$items = Schema::table( 'items' );
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$items} WHERE id = %d", $item_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
-		if ( ! $row || 'leased' !== $row['status'] || ! hash_equals( (string) $row['lease_token'], $token ) || empty( $row['lease_until'] ) || $row['lease_until'] <= gmdate( 'Y-m-d H:i:s' ) ) {
-			return new WP_Error( 'neco_tr_lease', __( 'この項目の受付期限が切れました（別の画面が引き継いだ可能性があります）。', 'wp-neco' ), array( 'status' => 409 ) );
+		if ( ! $row || 'leased' !== $row['status'] || '' === $token || ! hash_equals( (string) $row['lease_token'], $token ) ) {
+			return new WP_Error( 'neco_tr_lease', __( 'この項目はほかの画面が引き継ぎました。この画面の翻訳は保存しません。', 'wp-neco' ), array( 'status' => 409 ) );
 		}
 		return $row;
+	}
+
+	/**
+	 * Extend the lease of an item while its translation is running (called about every minute
+	 * by the translating screen).
+	 *
+	 * @param int    $item_id Item.
+	 * @param string $token   Lease token.
+	 * @return array<string,mixed>|WP_Error
+	 */
+	public static function renew( int $item_id, string $token ) {
+		global $wpdb;
+		$row = self::leased( $item_id, $token );
+		if ( is_wp_error( $row ) ) {
+			return $row;
+		}
+		$until = gmdate( 'Y-m-d H:i:s', time() + self::LEASE_SECONDS );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lease state of the uncached custom job queue.
+		$updated = $wpdb->query(
+			$wpdb->prepare( 'UPDATE ' . Schema::table( 'items' ) . " SET lease_until = %s WHERE id = %d AND status = 'leased' AND lease_token = %s", $until, $item_id, $token ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin table name.
+		);
+		if ( ! $updated ) {
+			return new WP_Error( 'neco_tr_lease', __( 'この項目はほかの画面が引き継ぎました。この画面の翻訳は保存しません。', 'wp-neco' ), array( 'status' => 409 ) );
+		}
+		return array( 'leaseUntil' => $until );
 	}
 
 	/**
