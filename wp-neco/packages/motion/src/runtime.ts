@@ -1119,6 +1119,9 @@ function init(): void {
 	}
 	startSpecial();
 	revealFirstScreen();
+	// Every block is set up (hidden at its start, or left as authored): the early cloak
+	// printed in the head (Module::print_wait) is not needed any more.
+	document.documentElement.classList.remove( 'neco-motion-wait' );
 	// Late layout (web fonts, images without size) can move elements onto the first screen.
 	window.addEventListener( 'load', revealFirstScreen, { once: true } );
 	// Coming back through bfcache: show everything in its final state.

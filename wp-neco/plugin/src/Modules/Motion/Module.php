@@ -135,6 +135,7 @@ final class Module extends BaseModule {
 	public function boot(): void {
 		( new Renderer( $this->fx(), $this->plugin->assets() ) )->hooks();
 		( new SiteMotion( $this->url() ) )->hooks();
+		add_action( 'wp_head', array( self::class, 'print_wait' ), 1 );
 
 		add_action(
 			'rest_api_init',
@@ -160,6 +161,28 @@ final class Module extends BaseModule {
 		$data['mobileMax']      = 781;
 		$data['revealStart']    = 85;
 		return $data;
+	}
+
+	/**
+	 * Blocks with an entrance stay hidden from the first paint until the runtime has taken
+	 * them over, so they do not show, vanish and then come in. The runtime is a module and
+	 * starts after the first paint; it removes the class when it has set every block up.
+	 * Without the runtime (blocked script, error) the blocks show after 4 seconds; visitors
+	 * who prefer reduced motion are never held back.
+	 */
+	public static function print_wait(): void {
+		if ( is_admin() ) {
+			return;
+		}
+		echo '<style id="neco-motion-wait">.neco-motion-wait .neco-rv:not(.is-neco-in){opacity:0!important}</style>' . "\n";
+		echo '<script id="neco-motion-wait-js">' . self::wait_script() . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed script.
+	}
+
+	/**
+	 * The small script of print_wait() (separate so tests can read it).
+	 */
+	public static function wait_script(): string {
+		return '(function(d,w){if(w.matchMedia&&w.matchMedia("(prefers-reduced-motion: reduce)").matches){return;}var h=d.documentElement;h.classList.add("neco-motion-wait");w.setTimeout(function(){h.classList.remove("neco-motion-wait");},4000);})(document,window);';
 	}
 
 	/**
