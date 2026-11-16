@@ -1,0 +1,22 @@
+/*
+ * "枠の中の画像をそろえる" on standard blocks (group / row / stack / grid, columns): the first
+ * image of every inner box gets the same frame. The class and variables are added when the
+ * block is rendered (Blocks\Module::render_box_media), so the saved HTML is unchanged.
+ */
+.has-box-media > * > .wp-block-image:first-child,
+.has-box-media > .wp-block-image {
+	display: block;
+	float: none;
+	width: auto;
+	margin-inline: 0;
+}
+/* Doubled class: the outer setting wins over a card's own setting inside it. */
+.has-box-media.has-box-media > * > .wp-block-image:first-child img,
+.has-box-media.has-box-media > .wp-block-image img {
+	display: block;
+	width: 100% !important;
+	height: auto;
+	aspect-ratio: var(--neco-box-ratio, 4 / 3);
+	object-fit: var(--neco-box-fit, contain);
+	background: var(--neco-box-bg, var(--wp--preset--color--base-2, #f3f4f6));
+}

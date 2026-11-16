@@ -143,8 +143,11 @@ register(
 		},
 	} )
 );
-registerCoreStubs();
 /* eslint-disable import/first */
+// Extensions of core blocks (attributes are added when the core blocks are registered).
+require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
+require( '../../../plugin/modules/blocks/assets/box-media.css' );
+registerCoreStubs();
 require( '../../../packages/blocks/slider/index.tsx' );
 require( '../../../packages/blocks/hotspot/index.tsx' );
 require( '../../../packages/blocks/compare/index.tsx' );

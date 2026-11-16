@@ -1,7 +1,8 @@
 <?php
 /**
  * Stand-alone checks (plain PHP, no WordPress) of: page transitions, the AI setup guide of the
- * AIアシスト screen, theme block patterns and the theme's color variations.
+ * AIアシスト screen, theme block patterns, the theme's color variations and "枠の中の画像をそろえる"
+ * on standard blocks.
  * Run: php tests/php-standalone/site-extras.php
  */
 
@@ -21,6 +22,14 @@ namespace WPNeco {
 				}
 			};
 		}
+	}
+}
+
+namespace WPNeco\Core {
+	/** Stand-in for the module base class. */
+	abstract class Module {
+		/** @var object */
+		public $plugin;
 	}
 }
 
@@ -146,6 +155,79 @@ namespace {
 		check( "$slug: all 14 colors", 14 === count( $p ) && ! empty( $data['title'] ) );
 		check( "$slug: text and accents readable (4.5:1)", $ratio( $p['contrast'], $p['base'] ) >= 4.5 && $ratio( $p['contrast-2'], $p['base'] ) >= 4.5 && $ratio( $p['accent-1'], $p['base'] ) >= 4.5 && $ratio( $p['accent-2'], $p['base'] ) >= 4.5 );
 	}
+
+	// ---------- 枠の中の画像をそろえる (standard blocks) ----------
+	if ( ! class_exists( 'WP_HTML_Tag_Processor' ) ) {
+		/** Minimal stand-in: first tag, class and style. */
+		final class WP_HTML_Tag_Processor {
+			private string $html;
+			private array $add  = array();
+			private ?string $style = null;
+			public function __construct( string $html ) {
+				$this->html = $html;
+			}
+			public function next_tag(): bool {
+				return (bool) preg_match( '/<[a-z]/i', $this->html );
+			}
+			public function add_class( string $c ): void {
+				$this->add[] = $c;
+			}
+			public function get_attribute( string $n ) {
+				return preg_match( '/^[^>]*?\\s' . $n . '="([^"]*)"/', $this->html, $m ) ? html_entity_decode( $m[1] ) : null;
+			}
+			public function set_attribute( string $n, string $v ): void {
+				$this->style = $v;
+			}
+			public function get_updated_html(): string {
+				$h = $this->html;
+				if ( $this->add ) {
+					$h = preg_replace( '/^([^>]*?\\sclass=")/', '$1' . implode( ' ', $this->add ) . ' ', $h, 1 );
+				}
+				if ( null !== $this->style ) {
+					$v = htmlspecialchars( $this->style, ENT_QUOTES );
+					$h = preg_match( '/^[^>]*?\\sstyle="/', $h ) ? preg_replace( '/^([^>]*?\\sstyle=")[^"]*/', '${1}' . $v, $h, 1 ) : preg_replace( '/^(<[a-z0-9]+)/i', '$1 style="' . $v . '"', $h, 1 );
+				}
+				return $h;
+			}
+		}
+	}
+	require __DIR__ . '/../../plugin/src/Modules/Blocks/Module.php';
+	$box = WPNeco\Modules\Blocks\Module::class;
+	check( 'box media: off without the setting', null === $box::box_media_style( null ) && null === $box::box_media_style( array( 'on' => false ) ) );
+	$st = $box::box_media_style( array( 'on' => true ) );
+	check( 'box media: 4:3 and whole image by default', 'has-box-media' === $st[0] && str_contains( $st[1], '--neco-box-ratio:4 / 3' ) && str_contains( $st[1], '--neco-box-fit:contain' ), $st[1] );
+	$st = $box::box_media_style( array( 'on' => true, 'ratio' => 'auto', 'fit' => 'cover', 'bg' => '#ffeedd' ) );
+	check( 'box media: original ratio with cover, color', str_contains( $st[1], '--neco-box-ratio:auto' ) && str_contains( $st[1], '--neco-box-fit:cover' ) && str_contains( $st[1], '--neco-box-bg:#ffeedd' ), $st[1] );
+	$st = $box::box_media_style( array( 'on' => true, 'ratio' => '1;x', 'fit' => 'evil', 'bg' => 'red;background:url(x)' ) );
+	check( 'box media: bad values fall back and are not output', str_contains( $st[1], '--neco-box-ratio:4 / 3' ) && str_contains( $st[1], '--neco-box-fit:contain' ) && ! str_contains( $st[1], 'url' ), $st[1] );
+	$used   = array();
+	$module = ( new ReflectionClass( $box ) )->newInstanceWithoutConstructor();
+	$module->plugin = new class( $used ) {
+		private array $used;
+		public function __construct( array &$used ) {
+			$this->used = &$used;
+		}
+		public function assets(): object {
+			$used = &$this->used;
+			return new class( $used ) {
+				private array $u;
+				public function __construct( array &$u ) {
+					$this->u = &$u;
+				}
+				public function use( string $f ): void {
+					$this->u[] = $f;
+				}
+			};
+		}
+	};
+	$grid = '<div class="wp-block-group is-layout-grid" style="padding:10px"><figure class="wp-block-image"><img src="a.jpg"/></figure></div>';
+	$out  = $module->render_box_media( $grid, array( 'blockName' => 'core/group', 'attrs' => array( 'necoBoxMedia' => array( 'on' => true, 'ratio' => '1/1' ) ) ) );
+	check( 'grid: class and variables added to the wrapper', str_contains( $out, 'class="has-box-media wp-block-group' ) && str_contains( $out, 'style="padding:10px;--neco-box-ratio:1 / 1;--neco-box-fit:contain;"' ), $out );
+	check( 'grid: the feature CSS is loaded', in_array( 'blocks:box-media', $used, true ) );
+	check( 'grid without the setting: unchanged', $grid === $module->render_box_media( $grid, array( 'blockName' => 'core/group', 'attrs' => array() ) ) );
+	check( 'other blocks: unchanged', $grid === $module->render_box_media( $grid, array( 'blockName' => 'core/cover', 'attrs' => array( 'necoBoxMedia' => array( 'on' => true ) ) ) ) );
+	$args = $module->writing_mode_attribute( array( 'attributes' => array() ), 'core/columns' );
+	check( 'columns: attribute declared', 'object' === ( $args['attributes']['necoBoxMedia']['type'] ?? '' ) );
 
 	echo $failures ? "\n$failures FAILED\n" : "\nall site extra checks passed\n";
 	exit( $failures ? 1 : 0 );

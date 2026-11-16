@@ -29,6 +29,9 @@ final class Module extends BaseModule {
 	/** Core blocks that accept a vertical writing direction (F09). */
 	public const WRITING_MODE_BLOCKS = array( 'core/paragraph', 'core/heading' );
 
+	/** Standard blocks that can frame the images of their boxes ("枠の中の画像をそろえる"). */
+	public const BOX_MEDIA_BLOCKS = array( 'core/group', 'core/columns' );
+
 	/**
 	 * Register the module’s features.
 	 */
@@ -41,6 +44,14 @@ final class Module extends BaseModule {
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
 		add_filter( 'register_block_type_args', array( self::class, 'writing_mode_attribute' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'render_writing_mode' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'render_box_media' ), 10, 2 );
+		$this->plugin->assets()->register_feature(
+			'blocks:box-media',
+			array(
+				'style'   => $this->url() . 'assets/box-media.css',
+				'version' => NECO_VERSION,
+			)
+		);
 		$this->plugin->assets()->register_feature(
 			'blocks:vertical',
 			array(
@@ -96,6 +107,7 @@ final class Module extends BaseModule {
 	public function enqueue_canvas_styles(): void {
 		if ( is_admin() ) {
 			wp_enqueue_style( 'neco-blocks-vertical', $this->url() . 'assets/vertical.css', array(), NECO_VERSION );
+			wp_enqueue_style( 'neco-blocks-box-media', $this->url() . 'assets/box-media.css', array(), NECO_VERSION );
 		}
 	}
 
@@ -107,6 +119,10 @@ final class Module extends BaseModule {
 	 * @return array<string,mixed>
 	 */
 	public static function writing_mode_attribute( array $args, string $name ): array {
+		if ( in_array( $name, self::BOX_MEDIA_BLOCKS, true ) && ! isset( $args['attributes']['necoBoxMedia'] ) ) {
+			$args['attributes']                 = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
+			$args['attributes']['necoBoxMedia'] = array( 'type' => 'object' );
+		}
 		if ( in_array( $name, self::WRITING_MODE_BLOCKS, true ) && ! isset( $args['attributes']['necoWritingMode'] ) ) {
 			$args['attributes']                    = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
 			$args['attributes']['necoWritingMode'] = array(
@@ -134,6 +150,55 @@ final class Module extends BaseModule {
 		}
 		$processor->add_class( 'neco-vertical' );
 		$this->plugin->assets()->use( 'blocks:vertical' );
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * Class and variables of "枠の中の画像をそろえる" for a frame setting (shared with the editor's
+	 * preview: packages/blocks-editor/src/box-media.tsx).
+	 *
+	 * @param mixed $setting necoBoxMedia attribute.
+	 * @return array{0:string,1:string}|null Class and style, or null when off.
+	 */
+	public static function box_media_style( $setting ): ?array {
+		if ( ! is_array( $setting ) || empty( $setting['on'] ) ) {
+			return null;
+		}
+		$ratios = array( 'auto', '16/9', '4/3', '1/1', '3/4' );
+		$ratio  = in_array( $setting['ratio'] ?? '4/3', $ratios, true ) ? (string) ( $setting['ratio'] ?? '4/3' ) : '4/3';
+		$fit    = 'cover' === ( $setting['fit'] ?? 'contain' ) ? 'cover' : 'contain';
+		$frame  = 'auto' === $ratio ? ( 'cover' === $fit ? 'auto' : '4 / 3' ) : str_replace( '/', ' / ', $ratio );
+		$style  = '--neco-box-ratio:' . $frame . ';--neco-box-fit:' . $fit . ';';
+		$bg     = (string) ( $setting['bg'] ?? '' );
+		if ( '' !== $bg && preg_match( '/^(#[0-9a-f]{3,8}|rgba?\([0-9.,%\s\/]+\)|var\(--[a-z0-9-]+\))$/i', $bg ) ) {
+			$style .= '--neco-box-bg:' . $bg . ';';
+		}
+		return array( 'has-box-media', $style );
+	}
+
+	/**
+	 * "枠の中の画像をそろえる" on groups and columns: class and variables added when rendering.
+	 *
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function render_box_media( $html, array $block ): string {
+		$html = (string) $html;
+		if ( '' === $html || ! in_array( $block['blockName'] ?? '', self::BOX_MEDIA_BLOCKS, true ) ) {
+			return $html;
+		}
+		$frame = self::box_media_style( $block['attrs']['necoBoxMedia'] ?? null );
+		if ( ! $frame ) {
+			return $html;
+		}
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		if ( ! $processor->next_tag() ) {
+			return $html;
+		}
+		$processor->add_class( $frame[0] );
+		$style = (string) $processor->get_attribute( 'style' );
+		$processor->set_attribute( 'style', ( '' !== $style ? rtrim( $style, '; ' ) . ';' : '' ) . $frame[1] );
+		$this->plugin->assets()->use( 'blocks:box-media' );
 		return $processor->get_updated_html();
 	}
 

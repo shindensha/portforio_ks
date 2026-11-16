@@ -3,5 +3,7 @@
  * Blocks module is on.
  */
 import { registerWritingMode } from './writing-mode';
+import { registerBoxMedia } from './box-media';
 
 registerWritingMode();
+registerBoxMedia();
