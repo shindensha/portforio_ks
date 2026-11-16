@@ -3,7 +3,8 @@
  * Stand-alone checks (plain PHP, no WordPress) of the translation job lease: a long translation
  * renews its lease and can still save after the deadline when nobody took it over; a screen
  * that was taken over (the token changed) can neither renew nor save; the same save sent again
- * returns the saved draft; the message tells the item's state.
+ * returns the saved draft; the message tells the item's state; the lease keeps the key the screen
+ * sent, and an item already taken is never taken again (even when the read was stale).
  * Run: php tests/php-standalone/translate-lease.php
  */
 
@@ -38,6 +39,40 @@ namespace {
 	if ( ! defined( 'ARRAY_A' ) ) {
 		define( 'ARRAY_A', 'ARRAY_A' );
 	}
+	function current_time( $type, $gmt = 0 ) {
+		return gmdate( 'Y-m-d H:i:s' );
+	}
+	function get_current_user_id() {
+		return 1;
+	}
+	function current_user_can( ...$args ) {
+		return true;
+	}
+	function mysql_to_rfc3339( $d ) {
+		return $d;
+	}
+	function get_the_title( $id ) {
+		return '原文';
+	}
+	/** Minimal WP_Post. */
+	final class WP_Post {
+		public int $ID;
+		public string $post_type    = 'post';
+		public string $post_title   = '原文';
+		public string $post_excerpt = '';
+		public string $post_content = '本文';
+	}
+	function get_post( $id ) {
+		$post     = new WP_Post();
+		$post->ID = (int) $id;
+		return $post;
+	}
+	function get_post_type_object( $type ) {
+		return (object) array( 'cap' => (object) array( 'create_posts' => 'edit_posts' ) );
+	}
+	function wp_generate_password( $length = 12, $special = true, $extra = false ) {
+		return substr( bin2hex( random_bytes( 32 ) ), 0, $length );
+	}
 	function get_edit_post_link( $id, $context = 'display' ) {
 		return 'https://example.test/wp-admin/post.php?post=' . $id . '&action=edit';
 	}
@@ -64,11 +99,36 @@ namespace {
 		public function prepare( string $query, ...$args ): array {
 			return array( $query, $args );
 		}
+		public array $job      = array( 'id' => 3, 'created_by' => 1, 'status' => 'open', 'source_lang' => 'ja', 'target_langs' => '["en"]', 'created_at' => '2026-11-16 00:00:00' );
+		public bool $stale     = false; // The "free item" read returns the row even when it is taken.
+		private function free( string $now ): bool {
+			return 'pending' === $this->row['status'] || ( 'leased' === $this->row['status'] && $this->row['lease_until'] < $now );
+		}
 		public function get_row( $prepared, $output = null ) {
-			return (int) $prepared[1][0] === (int) $this->row['id'] ? $this->row : null;
+			[ $sql, $args ] = $prepared;
+			if ( str_contains( $sql, 'neco_tr_jobs' ) ) {
+				return $this->job;
+			}
+			if ( str_contains( $sql, "status = 'pending' OR" ) ) {
+				return ( $this->stale || $this->free( $args[1] ) ) ? $this->row : null;
+			}
+			return (int) $args[0] === (int) $this->row['id'] ? $this->row : null;
+		}
+		public function get_results( $prepared, $output = null ) {
+			return array();
+		}
+		public function get_var( $prepared ) {
+			return in_array( $this->row['status'], array( 'pending', 'leased' ), true ) ? 1 : 0;
 		}
 		public function query( $prepared ) {
 			[ $sql, $args ] = $prepared;
+			if ( str_contains( $sql, "SET status = 'leased'" ) ) {
+				if ( (int) $args[4] === (int) $this->row['id'] && $this->free( $args[5] ) ) {
+					$this->row = array_merge( $this->row, array( 'status' => 'leased', 'lease_token' => $args[0], 'lease_until' => $args[1], 'source_hash' => $args[2], 'attempts' => $args[3] ) );
+					return 1;
+				}
+				return 0;
+			}
 			if ( str_contains( $sql, 'SET lease_until' ) ) {
 				if ( 'leased' === $this->row['status'] && $this->row['lease_token'] === $args[2] && (int) $args[1] === (int) $this->row['id'] ) {
 					$this->row['lease_until'] = $args[0];
@@ -92,6 +152,7 @@ namespace {
 		'attempts'    => 1,
 	);
 	require __DIR__ . '/../../plugin/src/Modules/Translate/Schema.php';
+	require __DIR__ . '/../../plugin/src/Modules/Translate/Hashes.php';
 	require __DIR__ . '/../../plugin/src/Modules/Translate/Jobs.php';
 	$jobs = WPNeco\Modules\Translate\Jobs::class;
 
@@ -128,6 +189,24 @@ namespace {
 	check( 'repeated save: the saved draft is returned', ! is_wp_error( $r ) && 42 === $r['postId'] && ! empty( $r['repeated'] ), print_r( $r, true ) );
 	$r = $jobs::complete( 7, 'tokenX', array() );
 	check( 'a finished item: another token gets "already translated"', is_wp_error( $r ) && str_contains( $r->get_error_message(), '翻訳済み' ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+
+	// Leasing: the key the screen sent is the token; a taken item is never taken again.
+	$GLOBALS['wpdb']->row = array( 'id' => 9, 'job_id' => 3, 'post_id' => 5, 'target_lang' => 'en', 'status' => 'pending', 'lease_token' => '', 'lease_until' => null, 'attempts' => 0, 'source_hash' => '', 'result_post_id' => 0 );
+	$key = str_repeat( 'a1', 16 );
+	$r   = $jobs::lease( 3, $key );
+	check( 'lease: the screen\'s key becomes the token (returned and recorded)', is_array( $r ) && $key === $r['token'] && $key === $GLOBALS['wpdb']->row['lease_token'] && 1 === (int) $GLOBALS['wpdb']->row['attempts'], print_r( $r, true ) );
+	$GLOBALS['wpdb']->stale = true;
+	$r = $jobs::lease( 3, str_repeat( 'b2', 16 ) );
+	$GLOBALS['wpdb']->stale = false;
+	check( 'lease: a stale read cannot take the item again (token and attempt unchanged)', is_wp_error( $r ) && 'neco_locked' === $r->get_error_code() && $key === $GLOBALS['wpdb']->row['lease_token'] && 1 === (int) $GLOBALS['wpdb']->row['attempts'], is_wp_error( $r ) ? $r->get_error_message() : print_r( $r, true ) );
+	$r = $jobs::renew( 9, $key );
+	check( 'lease: the screen renews with its own key', ! is_wp_error( $r ) );
+	$GLOBALS['wpdb']->row['lease_token'] = 'zzzzzzzzzzzzzzzzzz';
+	$r = $jobs::renew( 9, $key );
+	check( 'mismatch: the message shows both keys (start only)', is_wp_error( $r ) && str_contains( $r->get_error_message(), 'a1a1a1…' ) && str_contains( $r->get_error_message(), 'zzzzzz…' ) && ! str_contains( $r->get_error_message(), $key ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'pending', 'lease_token' => '' ) );
+	$r = $jobs::lease( 3, 'bad key!' );
+	check( 'lease: an invalid key is replaced by one made on the server', is_array( $r ) && 32 === strlen( $r['token'] ) && $r['token'] === $GLOBALS['wpdb']->row['lease_token'], print_r( $r, true ) );
 
 	echo $failures ? "\n$failures FAILED\n" : "\nall translate lease checks passed\n";
 	exit( $failures ? 1 : 0 );

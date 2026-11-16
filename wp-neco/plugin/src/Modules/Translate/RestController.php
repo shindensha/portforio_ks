@@ -96,7 +96,19 @@ final class RestController extends BaseController {
 			)
 		);
 		$this->route( '/translate/jobs/(?P<id>\d+)', WP_REST_Server::READABLE, array( $this, 'job' ), $this->require_cap( 'neco_translate_bulk' ), array( 'id' => $id ) );
-		$this->route( '/translate/jobs/(?P<id>\d+)/lease', WP_REST_Server::CREATABLE, array( $this, 'lease' ), $this->require_cap( 'neco_translate_bulk' ), array( 'id' => $id ) );
+		$this->route(
+			'/translate/jobs/(?P<id>\d+)/lease',
+			WP_REST_Server::CREATABLE,
+			array( $this, 'lease' ),
+			$this->require_cap( 'neco_translate_bulk' ),
+			array(
+				'id'  => $id,
+				'key' => array(
+					'type'    => 'string',
+					'default' => '',
+				),
+			)
+		);
 		$this->route( '/translate/jobs/(?P<id>\d+)/retry', WP_REST_Server::CREATABLE, array( $this, 'retry' ), $this->require_cap( 'neco_translate_bulk' ), array( 'id' => $id ) );
 		$this->route(
 			'/translate/items/(?P<id>\d+)/complete',
@@ -288,7 +300,7 @@ final class RestController extends BaseController {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function lease( WP_REST_Request $request ) {
-		$item = Jobs::lease( (int) $request['id'] );
+		$item = Jobs::lease( (int) $request['id'], (string) $request['key'] );
 		if ( is_wp_error( $item ) ) {
 			return $item;
 		}

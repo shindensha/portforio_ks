@@ -180,10 +180,13 @@ final class Jobs {
 	/**
 	 * Lease the next item of a job (pending, or leased but expired).
 	 *
-	 * @param int $job_id Job id.
+	 * @param int    $job_id Job id.
+	 * @param string $key    Lease key made by the translating screen (kept as the lease token, so
+	 *                       the screen does not depend on reading it back from the response).
+	 *                       A key is made here when none (or an invalid one) is given.
 	 * @return array<string,mixed>|null|WP_Error Item, or null when nothing is left.
 	 */
-	public static function lease( int $job_id ) {
+	public static function lease( int $job_id, string $key = '' ) {
 		global $wpdb;
 		$job = self::summary( $job_id );
 		if ( is_wp_error( $job ) ) {
@@ -227,18 +230,24 @@ final class Jobs {
 			if ( ! $source || ! $type || ! current_user_can( 'edit_post', $source->ID ) || ! current_user_can( $type->cap->create_posts ) ) {
 				return new WP_Error( 'neco_forbidden', __( 'この原文を翻訳する権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
 			}
-			$token = wp_generate_password( 32, false, false );
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
-				$items,
-				array(
-					'status'      => 'leased',
-					'lease_token' => $token,
-					'lease_until' => gmdate( 'Y-m-d H:i:s', time() + self::LEASE_SECONDS ),
-					'source_hash' => Hashes::source( $source ),
-					'attempts'    => (int) $row['attempts'] + 1,
-				),
-				array( 'id' => (int) $row['id'] )
+			$token = preg_match( '/^[A-Za-z0-9_-]{16,64}$/', $key ) ? $key : wp_generate_password( 32, false, false );
+			// Only when the item is still free (pending or expired): two requests can never both
+			// take it, whatever happens to the lock.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Lease state of the uncached custom job queue.
+			$taken = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$items} SET status = 'leased', lease_token = %s, lease_until = %s, source_hash = %s, attempts = %d WHERE id = %d AND ( status = 'pending' OR ( status = 'leased' AND lease_until < %s ) )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed plugin table name.
+					$token,
+					gmdate( 'Y-m-d H:i:s', time() + self::LEASE_SECONDS ),
+					Hashes::source( $source ),
+					(int) $row['attempts'] + 1,
+					(int) $row['id'],
+					$now
+				)
 			);
+			if ( 1 !== (int) $taken ) {
+				return new WP_Error( 'neco_locked', __( 'ほかの画面が項目を取得中です。少し待って再試行します。', 'wp-neco' ), array( 'status' => 409 ) );
+			}
 			return array(
 				'id'         => (int) $row['id'],
 				'postId'     => (int) $row['post_id'],
@@ -290,9 +299,11 @@ final class Jobs {
 			);
 		} else {
 			$message = sprintf(
-				/* translators: %d: attempt */
-				__( 'この項目はほかの画面（またはこの画面で前に始めた実行）が引き継ぎました（%d 回目の受付）。この画面の翻訳は保存しません。', 'wp-neco' ),
-				(int) $row['attempts']
+				/* translators: 1: attempt, 2: key sent by the screen (start), 3: key recorded (start) */
+				__( 'この項目はほかの画面（またはこの画面で前に始めた実行）が引き継ぎました（%1$d 回目の受付。この画面の合言葉：%2$s、記録：%3$s）。この画面の翻訳は保存しません。', 'wp-neco' ),
+				(int) $row['attempts'],
+				'' === $token ? __( '空', 'wp-neco' ) : substr( $token, 0, 6 ) . '…',
+				'' === (string) $row['lease_token'] ? __( '空', 'wp-neco' ) : substr( (string) $row['lease_token'], 0, 6 ) . '…'
 			);
 		}
 		return new WP_Error( 'neco_tr_lease', $message, array( 'status' => 409 ) );

@@ -39,6 +39,15 @@ interface Job {
 	} >;
 }
 
+/** A random lease key for one run (32 letters and digits). */
+function leaseKey(): string {
+	const bytes = new Uint8Array( 16 );
+	window.crypto.getRandomValues( bytes );
+	return Array.from( bytes, ( b ) =>
+		b.toString( 16 ).padStart( 2, '0' )
+	).join( '' );
+}
+
 /**
  * Holds the browser-wide "bulk translation" lock (Web Locks) while a run lasts. Resolves to the
  * release function, or null when another tab holds it. Browsers without Web Locks always run.
@@ -242,6 +251,9 @@ function App() {
 			return;
 		}
 		setRunning( job.id );
+		// This run's lease key: sent with each lease and kept by the server as the item's token,
+		// so the run does not depend on reading the token back from the response.
+		const runKey = leaseKey();
 		const release = await keepAwake();
 		const chosen = engineFor( engine );
 		const glossary = ( await apiFetch( {
@@ -257,6 +269,7 @@ function App() {
 					leased = await apiFetch( {
 						path: `/neco/v1/translate/jobs/${ job.id }/lease`,
 						method: 'POST',
+						data: { key: runKey },
 					} );
 				} catch ( e: any ) {
 					if ( e?.code === 'neco_locked' ) {
@@ -272,6 +285,15 @@ function App() {
 					break;
 				}
 				const { item, source } = leased;
+				if ( item?.token !== runKey ) {
+					// The answer is not the one to this request (a cache or a relay on the way).
+					throw new Error(
+						__(
+							'サーバーの応答が、この画面の送った内容と食い違っています。REST API（/wp-json/）の応答がキャッシュや中継で書き換えられている可能性があります。キャッシュ（サーバー・プラグイン・CDN）の対象から /wp-json/ を外してから、もう一度実行してください。',
+							'wp-neco'
+						)
+					);
+				}
 				say(
 					sprintf(
 						/* translators: 1: title, 2: language */ __(
@@ -288,7 +310,7 @@ function App() {
 					apiFetch( {
 						path: `/neco/v1/translate/items/${ item.id }/renew`,
 						method: 'POST',
-						data: { token: item.token },
+						data: { token: runKey },
 					} ).catch( () => {} );
 				}, 60000 );
 				let stage: 'translate' | 'save' = 'translate';
@@ -326,7 +348,7 @@ function App() {
 						path: `/neco/v1/translate/items/${ item.id }/complete`,
 						method: 'POST',
 						data: {
-							token: item.token,
+							token: runKey,
 							lang: item.targetLang,
 							title: result.title,
 							excerpt: result.excerpt,
@@ -361,7 +383,7 @@ function App() {
 						await apiFetch( {
 							path: `/neco/v1/translate/items/${ item.id }/fail`,
 							method: 'POST',
-							data: { token: item.token, error: message( e ) },
+							data: { token: runKey, error: message( e ) },
 						} ).catch( () => {} );
 					}
 				} finally {
