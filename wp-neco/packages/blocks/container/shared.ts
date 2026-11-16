@@ -19,6 +19,11 @@ export interface ContainerAttributes {
 	itemWidth?: number;
 	/** What happens to the rest of a row: boxes grow, or stay at their width (left / centre). */
 	itemFit?: 'fill' | 'start' | 'center';
+	/** The first image of every box gets the same frame (cards made of groups or card blocks). */
+	boxMedia?: boolean;
+	boxMediaRatio?: string;
+	boxMediaFit?: 'cover' | 'contain';
+	boxMediaBg?: string;
 	necoId?: string;
 }
 
@@ -118,6 +123,20 @@ export function classesAndStyle( attributes: ContainerAttributes ): {
 			attributes.flexWrap ? 'is-wrap' : 'is-nowrap',
 			`is-justify-${ attributes.justify }`
 		);
+	}
+	if ( attributes.boxMedia ) {
+		classes.push( 'has-box-media' );
+		const ratio = attributes.boxMediaRatio ?? '4/3';
+		// "元の比率" has no frame; the whole image needs one, so 4:3 is used then.
+		let frame = ratio.replace( '/', ' / ' );
+		if ( ratio === 'auto' ) {
+			frame = attributes.boxMediaFit === 'cover' ? 'auto' : '4 / 3';
+		}
+		style[ '--neco-box-ratio' ] = frame;
+		style[ '--neco-box-fit' ] = attributes.boxMediaFit ?? 'contain';
+		if ( attributes.boxMediaBg ) {
+			style[ '--neco-box-bg' ] = attributes.boxMediaBg;
+		}
 	}
 	return { className: classes.join( ' ' ), style };
 }

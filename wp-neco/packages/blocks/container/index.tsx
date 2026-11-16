@@ -25,6 +25,7 @@ import {
 	ToolbarButton,
 	ToolbarGroup,
 	Notice,
+	ColorPalette,
 } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useState } from '@wordpress/element';
@@ -135,32 +136,10 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 			select( blockEditorStore ).getBlockOrder( clientId ) as string[],
 		[ clientId ]
 	);
-	const { insertBlocks, removeBlocks, updateBlockAttributes } = useDispatch(
+	const { insertBlocks, removeBlocks } = useDispatch(
 		blockEditorStore
 	) as any;
-	// Cards anywhere inside (directly or in the boxes), for the bulk image settings.
-	const cardIds: string[] = useSelect(
-		( select: any ) => {
-			const out: string[] = [];
-			const walk = ( blocks: any[] ) =>
-				blocks.forEach( ( b ) => {
-					if ( b.name === 'neco/card' ) {
-						out.push( b.clientId );
-					}
-					walk( b.innerBlocks || [] );
-				} );
-			walk(
-				select( blockEditorStore ).getBlock( clientId )?.innerBlocks ||
-					[]
-			);
-			return out;
-		},
-		[ clientId ]
-	);
-	const [ bulk, setBulk ] = useState< { mediaRatio: any; mediaFit: any } >( {
-		mediaRatio: '4/3',
-		mediaFit: 'contain',
-	} );
+	const [ palette ] = useSettings( 'color.palette' );
 	const count = childIds.length;
 	const isCard = Boolean( attrs.bento );
 	// Adds boxes at the end / removes them from the end (undo restores them).
@@ -602,85 +581,105 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 						onChange={ ( gap: string ) => setAttributes( { gap } ) }
 					/>
 				</PanelBody>
-				{ cardIds.length > 0 && (
-					<PanelBody
-						title={ __(
-							'中のカードの画像（まとめて設定）',
+				<PanelBody
+					title={ __( '枠の中の画像をそろえる', 'wp-neco' ) }
+					initialOpen={ !! attrs.boxMedia }
+				>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( '画像の大きさをそろえる', 'wp-neco' ) }
+						help={ __(
+							'中の枠（カード）それぞれの最初の画像を、同じ形の枠にそろえます。カード風のグループでも、WP-NECO カードでも使えます。縦横比のそろわない画像を並べても、カードの高さがそろいます。',
 							'wp-neco'
 						) }
-						initialOpen={ false }
-					>
-						<p className="components-base-control__help">
-							{ sprintf(
-								/* translators: %d: number of cards */
-								__(
-									'中にあるカード %d 枚の画像の縦横比と収め方を、まとめてそろえます。カードごとの設定はあとから個別に変えられます。',
-									'wp-neco'
-								),
-								cardIds.length
+						checked={ !! attrs.boxMedia }
+						onChange={ ( boxMedia: boolean ) =>
+							setAttributes( { boxMedia } )
+						}
+					/>
+					{ attrs.boxMedia && (
+						<>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '画像の縦横比', 'wp-neco' ) }
+								value={
+									( attrs.boxMediaRatio ?? '4/3' ) as any
+								}
+								options={ [
+									{
+										value: 'auto',
+										label: __( '元の比率', 'wp-neco' ),
+									},
+									{ value: '16/9', label: '16:9' },
+									{ value: '4/3', label: '4:3' },
+									{ value: '1/1', label: '1:1' },
+									{ value: '3/4', label: '3:4' },
+								] }
+								onChange={ ( boxMediaRatio: string ) =>
+									setAttributes( { boxMediaRatio } )
+								}
+							/>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '画像の収め方', 'wp-neco' ) }
+								help={
+									( attrs.boxMediaFit ?? 'contain' ) ===
+									'contain'
+										? __(
+												'画像全体を枠に収め、足りないところ（縦長なら左右、横長なら上下）を余白で埋めます。「元の比率」のときは 4:3 の枠です。',
+												'wp-neco'
+										  )
+										: __(
+												'枠いっぱいに広げ、はみ出したところを切り取ります。',
+												'wp-neco'
+										  )
+								}
+								value={
+									( attrs.boxMediaFit ?? 'contain' ) as any
+								}
+								options={ [
+									{
+										value: 'cover',
+										label: __(
+											'枠いっぱい（はみ出しは切り取る）',
+											'wp-neco'
+										),
+									},
+									{
+										value: 'contain',
+										label: __(
+											'画像全体を見せる（余白を入れる）',
+											'wp-neco'
+										),
+									},
+								] }
+								onChange={ ( boxMediaFit: string ) =>
+									setAttributes( { boxMediaFit } )
+								}
+							/>
+							{ ( attrs.boxMediaFit ?? 'contain' ) ===
+								'contain' && (
+								<div className="neco-container__media-bg">
+									<span className="components-base-control__label">
+										{ __( '余白の色', 'wp-neco' ) }
+									</span>
+									<ColorPalette
+										colors={ ( palette as any[] ) ?? [] }
+										value={ attrs.boxMediaBg || undefined }
+										onChange={ ( boxMediaBg?: string ) =>
+											setAttributes( {
+												boxMediaBg: boxMediaBg ?? '',
+											} )
+										}
+										clearable
+									/>
+								</div>
 							) }
-						</p>
-						<SelectControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							label={ __( '画像の縦横比', 'wp-neco' ) }
-							value={ bulk.mediaRatio }
-							options={ [
-								{
-									value: 'auto',
-									label: __( '元の比率', 'wp-neco' ),
-								},
-								{ value: '16/9', label: '16:9' },
-								{ value: '4/3', label: '4:3' },
-								{ value: '1/1', label: '1:1' },
-								{ value: '3/4', label: '3:4' },
-							] }
-							onChange={ ( mediaRatio: string ) =>
-								setBulk( { ...bulk, mediaRatio } )
-							}
-						/>
-						<SelectControl
-							__nextHasNoMarginBottom
-							__next40pxDefaultSize
-							label={ __( '画像の収め方', 'wp-neco' ) }
-							value={ bulk.mediaFit }
-							options={ [
-								{
-									value: 'cover',
-									label: __(
-										'枠いっぱい（はみ出しは切り取る）',
-										'wp-neco'
-									),
-								},
-								{
-									value: 'contain',
-									label: __(
-										'画像全体を見せる（余白を入れる）',
-										'wp-neco'
-									),
-								},
-							] }
-							onChange={ ( mediaFit: string ) =>
-								setBulk( { ...bulk, mediaFit } )
-							}
-						/>
-						<Button
-							variant="secondary"
-							onClick={ () =>
-								updateBlockAttributes( cardIds, {
-									mediaRatio: bulk.mediaRatio,
-									mediaFit: bulk.mediaFit,
-								} )
-							}
-						>
-							{ sprintf(
-								/* translators: %d: number of cards */
-								__( 'カード %d 枚に反映', 'wp-neco' ),
-								cardIds.length
-							) }
-						</Button>
-					</PanelBody>
-				) }
+						</>
+					) }
+				</PanelBody>
 			</InspectorControls>
 			<div { ...innerBlocksProps }>
 				{ innerBlocksProps.children }

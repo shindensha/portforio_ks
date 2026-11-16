@@ -5,8 +5,10 @@ import { open, blocks, check } from '../lib.mjs';
 
 const svg = ( w, h, c ) => 'data:image/svg+xml;utf8,' + encodeURIComponent( `<svg xmlns="http://www.w3.org/2000/svg" width="${ w }" height="${ h }"><rect width="${ w }" height="${ h }" fill="${ c }"/></svg>` );
 const card = ( url ) => [ 'neco/card', {}, [ [ 'core/image', { url } ], [ 'core/heading', { content: 'カード' } ], [ 'core/paragraph', { content: '本文の説明です。' } ] ] ];
+// A "card" of the container / bento: a group with the card look.
+const groupCard = ( url ) => [ 'core/group', { className: 'is-style-neco-card' }, [ [ 'core/image', { url } ], [ 'core/heading', { content: 'カード' } ], [ 'core/paragraph', { content: '本文の説明です。' } ] ] ];
 const { browser, page, errors } = await open(
-	[ [ 'neco/container', { ratios: { base: [ 1, 1, 1 ] } }, [ card( svg( 800, 450, '#d33' ) ), card( svg( 400, 900, '#3a3' ) ), card( svg( 600, 600, '#33d' ) ) ] ] ],
+	[ [ 'neco/container', { ratios: { base: [ 1, 1, 1 ] } }, [ card( svg( 800, 450, '#d33' ) ), card( svg( 400, 900, '#3a3' ) ), card( svg( 600, 600, '#33d' ) ), groupCard( svg( 300, 900, '#a3a' ) ), groupCard( svg( 900, 300, '#aa3' ) ) ] ] ],
 	{ width: 1400 }
 );
 const select = ( path ) =>
@@ -22,7 +24,7 @@ const select = ( path ) =>
 	}, path );
 const frames = () =>
 	page.evaluate( () =>
-		[ ...document.querySelectorAll( '.wp-block-neco-card' ) ].map( ( c ) => {
+		[ ...document.querySelectorAll( '.wp-block-neco-container > .wp-block' ) ].filter( ( c ) => c.querySelector( 'img' ) ).map( ( c ) => {
 			const img = c.querySelector( 'img' );
 			const r = img.getBoundingClientRect();
 			const cs = getComputedStyle( img );
@@ -45,18 +47,27 @@ await page.locator( '.neco-card__media-bg button[aria-label]' ).first().click().
 let attrs = ( await blocks( page ) )[ 0 ].innerBlocks[ 1 ].attributes;
 check( 'contain is saved on the card', attrs.mediaFit === 'contain' );
 
-// All cards at once from the container.
+// All boxes at once from the container (card blocks and card-style groups).
 await select( [ 0 ] );
 await page.waitForTimeout( 300 );
-await page.getByRole( 'button', { name: '中のカードの画像（まとめて設定）' } ).click();
-await page.getByRole( 'button', { name: 'カード 3 枚に反映' } ).click();
+await page.getByRole( 'button', { name: '枠の中の画像をそろえる' } ).click();
+await page.getByLabel( '画像の大きさをそろえる' ).check();
 await page.waitForTimeout( 300 );
-const list = ( await blocks( page ) )[ 0 ].innerBlocks;
-check( 'bulk: every card gets 4:3 and "whole image"', list.every( ( c ) => c.attributes.mediaRatio === '4/3' && c.attributes.mediaFit === 'contain' ), JSON.stringify( list.map( ( c ) => c.attributes ) ) );
+const ca = ( await blocks( page ) )[ 0 ].attributes;
+check( 'container: image frames on (4:3, whole image by default)', ca.boxMedia === true && ca.boxMediaRatio === '4/3' && ca.boxMediaFit === 'contain', JSON.stringify( ca ) );
 f = await frames();
-check( 'bulk: the three images have equal frames', new Set( f.map( ( x ) => x.h ) ).size === 1, JSON.stringify( f.map( ( x ) => x.h ) ) );
-const tops = await page.evaluate( () => [ ...document.querySelectorAll( '.wp-block-neco-card h2, .wp-block-neco-card h3' ) ].map( ( h ) => Math.round( h.getBoundingClientRect().top ) ) );
-check( 'bulk: the headings of the cards line up', new Set( tops ).size === 1, JSON.stringify( tops ) );
+check( 'container: all five images (cards and groups) have equal 4:3 frames', f.length === 5 && f.every( ( x ) => x.fit === 'contain' && Math.abs( x.h - x.w * 0.75 ) <= 2 ) && Math.max( ...f.map( ( x ) => x.h ) ) - Math.min( ...f.map( ( x ) => x.h ) ) <= 2, JSON.stringify( f ) );
+const tops = await page.evaluate( () => {
+	const hs = [ ...document.querySelectorAll( '.wp-block-neco-container > .wp-block h2, .wp-block-neco-container > .wp-block h3' ) ].map( ( h ) => h.getBoundingClientRect() );
+	const row = hs.filter( ( r ) => Math.abs( r.top - hs[ 0 ].top ) < 40 );
+	return row.map( ( r ) => Math.round( r.top ) );
+} );
+check( 'container: headings in a row line up', tops.length >= 2 && new Set( tops ).size === 1, JSON.stringify( tops ) );
+await page.getByLabel( '画像の縦横比' ).selectOption( '1/1' );
+await page.waitForTimeout( 200 );
+f = await frames();
+check( 'container: 1:1 frames', f.every( ( x ) => Math.abs( x.h - x.w ) <= 2 ), JSON.stringify( f.map( ( x ) => [ x.w, x.h ] ) ) );
+await page.getByLabel( '画像の縦横比' ).selectOption( '4/3' );
 
 // Width-based grid.
 await page.getByLabel( 'カードの幅で並べる' ).check();
@@ -70,7 +81,7 @@ check( 'width grid: settings saved', attrs.itemWidth === 300 && attrs.itemFit ==
 check( 'width grid: every card is 300px wide', f.every( ( x ) => x.cardW === 300 ), JSON.stringify( f.map( ( x ) => x.cardW ) ) );
 const pos = await page.evaluate( () => {
 	const c = document.querySelector( '.wp-block-neco-container' ).getBoundingClientRect();
-	const all = [ ...document.querySelectorAll( '.wp-block-neco-card' ) ].map( ( x ) => x.getBoundingClientRect() );
+	const all = [ ...document.querySelectorAll( '.wp-block-neco-container > .wp-block:not(.block-list-appender)' ) ].map( ( x ) => x.getBoundingClientRect() );
 	// The first row (cards at the same height as the first one).
 	const cards = all.filter( ( r ) => Math.abs( r.top - all[ 0 ].top ) < 2 );
 	return { left: Math.round( cards[ 0 ].left - c.left ), right: Math.round( c.right - cards[ cards.length - 1 ].right ), perRow: cards.length };
@@ -81,7 +92,7 @@ check( 'ratio controls hidden while laying out by width', ( await page.getByRole
 // Saved markup.
 const saved = await page.evaluate( () => window.harness.serialize( window.harness.select( 'core/block-editor' ).getBlocks() ) );
 check( 'saved: container has the width grid', saved.includes( 'is-item-width is-items-center' ) && saved.includes( 'repeat(auto-fit, min(100%, 300px))' ), saved.slice( 0, 400 ) );
-check( 'saved: cards carry "whole image"', ( saved.match( /is-media-contain/g ) || [] ).length === 3 );
+check( 'saved: container carries the image frame', saved.includes( 'has-box-media' ) && saved.includes( '--neco-box-ratio:4 / 3' ) && saved.includes( '--neco-box-fit:contain' ) );
 const reparsed = await page.evaluate( ( m ) => {
 	const out = [];
 	const walk = ( list ) => list.forEach( ( b ) => { if ( b.name.startsWith( 'neco/' ) ) out.push( b.isValid ); walk( b.innerBlocks ); } );
@@ -89,6 +100,8 @@ const reparsed = await page.evaluate( ( m ) => {
 	return out;
 }, saved );
 check( 'saved markup parses back as valid blocks', reparsed.length === 4 && reparsed.every( Boolean ), JSON.stringify( reparsed ) );
+const oldBox = await page.evaluate( () => window.harness.serialize( [ window.harness.createBlock( 'neco/container', {} ) ] ) );
+check( 'containers without the new settings save as before', ! oldBox.includes( 'has-box-media' ) && ! oldBox.includes( 'is-item-width' ) );
 // An old card (no new settings) keeps its saved markup.
 const old = await page.evaluate( () => {
 	const h = window.harness;

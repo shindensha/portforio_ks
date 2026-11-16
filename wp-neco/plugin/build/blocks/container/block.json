@@ -102,6 +102,33 @@
 				"center"
 			],
 			"default": "fill"
+		},
+		"boxMedia": {
+			"type": "boolean",
+			"default": false
+		},
+		"boxMediaRatio": {
+			"type": "string",
+			"enum": [
+				"auto",
+				"16/9",
+				"4/3",
+				"1/1",
+				"3/4"
+			],
+			"default": "4/3"
+		},
+		"boxMediaFit": {
+			"type": "string",
+			"enum": [
+				"cover",
+				"contain"
+			],
+			"default": "contain"
+		},
+		"boxMediaBg": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {

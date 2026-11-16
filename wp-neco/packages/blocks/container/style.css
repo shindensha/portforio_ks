@@ -119,3 +119,23 @@
 }
 .wp-block-neco-container.is-item-width.is-items-center { justify-content: center; }
 .wp-block-neco-container.is-item-width.is-items-start { justify-content: start; }
+
+/* "枠の中の画像をそろえる": the first image of each box (a card group, a card block, or an image
+   placed directly) gets the same frame; "contain" shows the whole image with padding. */
+.wp-block-neco-container.has-box-media > * > .wp-block-image:first-child,
+.wp-block-neco-container.has-box-media > .wp-block-image {
+	display: block;
+	float: none;
+	width: auto;
+	margin-inline: 0;
+}
+/* Doubled class: the container's setting wins over a card's own setting inside it. */
+.wp-block-neco-container.wp-block-neco-container.has-box-media > * > .wp-block-image:first-child img,
+.wp-block-neco-container.wp-block-neco-container.has-box-media > .wp-block-image img {
+	display: block;
+	width: 100% !important;
+	height: auto;
+	aspect-ratio: var(--neco-box-ratio, 4 / 3);
+	object-fit: var(--neco-box-fit, contain);
+	background: var(--neco-box-bg, var(--wp--preset--color--base-2, #f3f4f6));
+}
