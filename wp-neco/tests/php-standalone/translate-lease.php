@@ -208,6 +208,29 @@ namespace {
 	$r = $jobs::lease( 3, 'bad key!' );
 	check( 'lease: an invalid key is replaced by one made on the server', is_array( $r ) && 32 === strlen( $r['token'] ) && $r['token'] === $GLOBALS['wpdb']->row['lease_token'], print_r( $r, true ) );
 
+	// WP-NECO's REST answers carry no-cache headers (a host's proxy cache must not keep them).
+	if ( ! class_exists( 'WP_HTTP_Response' ) ) {
+		/** Minimal response. */
+		class WP_HTTP_Response {
+			public array $headers = array();
+			public function header( $key, $value ) {
+				$this->headers[ $key ] = $value;
+			}
+		}
+	}
+	$request = new class() {
+		public string $route = '/neco/v1/translate/jobs/3/lease';
+		public function get_route() {
+			return $this->route;
+		}
+	};
+	require __DIR__ . '/../../plugin/src/Core/Rest/NoCache.php';
+	$out = WPNeco\Core\Rest\NoCache::headers( new WP_HTTP_Response(), null, $request );
+	check( 'neco/v1 answers: not kept by proxy caches (X-Accel-Expires: 0, no-store)', '0' === ( $out->headers['X-Accel-Expires'] ?? '' ) && str_contains( $out->headers['Cache-Control'] ?? '', 'no-store' ) && str_contains( $out->headers['Cache-Control'] ?? '', 'private' ) );
+	$request->route = '/wp/v2/posts';
+	$out            = WPNeco\Core\Rest\NoCache::headers( new WP_HTTP_Response(), null, $request );
+	check( 'other REST answers are left alone', array() === $out->headers );
+
 	echo $failures ? "\n$failures FAILED\n" : "\nall translate lease checks passed\n";
 	exit( $failures ? 1 : 0 );
 }

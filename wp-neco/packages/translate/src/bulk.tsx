@@ -39,6 +39,19 @@ interface Job {
 	} >;
 }
 
+/**
+ * A path no cache on the way can answer from memory (a unique query each time).
+ *
+ * @param path REST path.
+ */
+function fresh( path: string ): string {
+	return `${ path }${
+		path.includes( '?' ) ? '&' : '?'
+	}_neco=${ Date.now().toString( 36 ) }${ Math.random()
+		.toString( 36 )
+		.slice( 2, 8 ) }`;
+}
+
 /** A random lease key for one run (32 letters and digits). */
 function leaseKey(): string {
 	const bytes = new Uint8Array( 16 );
@@ -267,7 +280,9 @@ function App() {
 				let leased: any;
 				try {
 					leased = await apiFetch( {
-						path: `/neco/v1/translate/jobs/${ job.id }/lease`,
+						path: fresh(
+							`/neco/v1/translate/jobs/${ job.id }/lease`
+						),
 						method: 'POST',
 						data: { key: runKey },
 					} );
@@ -308,7 +323,9 @@ function App() {
 				// Keep the item while it is being translated.
 				const renew = window.setInterval( () => {
 					apiFetch( {
-						path: `/neco/v1/translate/items/${ item.id }/renew`,
+						path: fresh(
+							`/neco/v1/translate/items/${ item.id }/renew`
+						),
 						method: 'POST',
 						data: { token: runKey },
 					} ).catch( () => {} );
@@ -345,7 +362,9 @@ function App() {
 					controller.signal.throwIfAborted();
 					stage = 'save';
 					await apiFetch( {
-						path: `/neco/v1/translate/items/${ item.id }/complete`,
+						path: fresh(
+							`/neco/v1/translate/items/${ item.id }/complete`
+						),
 						method: 'POST',
 						data: {
 							token: runKey,
@@ -381,7 +400,9 @@ function App() {
 						e?.code !== 'neco_tr_lease'
 					) {
 						await apiFetch( {
-							path: `/neco/v1/translate/items/${ item.id }/fail`,
+							path: fresh(
+								`/neco/v1/translate/items/${ item.id }/fail`
+							),
 							method: 'POST',
 							data: { token: runKey, error: message( e ) },
 						} ).catch( () => {} );

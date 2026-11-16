@@ -19,6 +19,7 @@ use WPNeco\Core\ModuleManager;
 use WPNeco\Core\Rest\ModulesController;
 use WPNeco\Core\Rest\SettingsController;
 use WPNeco\Core\Rest\SiteController;
+use WPNeco\Core\Rest\NoCache;
 use WPNeco\Core\Security\Caps;
 use WPNeco\Core\Security\ClientEditor;
 use WPNeco\Core\Security\Secrets;
@@ -171,6 +172,7 @@ final class Plugin {
 		$plugin->modules->discover();
 		$plugin->modules->load_enabled( $plugin );
 
+		NoCache::hooks();
 		add_action(
 			'rest_api_init',
 			static function () use ( $plugin ): void {
