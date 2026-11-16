@@ -60,8 +60,10 @@
 	position: sticky;
 	top: var(--neco-header-offset, 0px);
 	display: flex;
+	/* A row taller than this area is scaled down around its middle (--neco-hz-fit). */
 	align-items: center;
-	height: 100vh;
+	/* The screen below a fixed header. */
+	height: calc(100vh - var(--neco-header-offset, 0px));
 	overflow: hidden;
 }
 .neco-hz__track {
@@ -69,6 +71,8 @@
 	flex-wrap: nowrap;
 	gap: var(--wp--style--block-gap, 1.5rem);
 	translate: calc(var(--neco-hz-x, 0) * -1px) 0;
+	/* Cards taller than the pinned area are scaled to fit (set by the runtime). */
+	scale: var(--neco-hz-fit, 1);
 	will-change: translate;
 }
 .neco-hz__track {

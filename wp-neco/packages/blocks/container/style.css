@@ -126,16 +126,26 @@
 .wp-block-neco-container.has-box-media > .wp-block-image {
 	display: block;
 	float: none;
-	width: auto;
+	width: auto !important;
 	margin-inline: 0;
 }
-/* Doubled class: the container's setting wins over a card's own setting inside it. */
+/*
+ * Doubled class: the container's setting wins over a card's own setting inside it.
+ * !important: wins over the inline size / aspect ratio of an image resized in the image block.
+ */
 .wp-block-neco-container.wp-block-neco-container.has-box-media > * > .wp-block-image:first-child img,
 .wp-block-neco-container.wp-block-neco-container.has-box-media > .wp-block-image img {
 	display: block;
 	width: 100% !important;
-	height: auto;
-	aspect-ratio: var(--neco-box-ratio, 4 / 3);
-	object-fit: var(--neco-box-fit, contain);
+	max-width: 100% !important;
+	height: auto !important;
+	aspect-ratio: var(--neco-box-ratio, 4 / 3) !important;
+	object-fit: var(--neco-box-fit, contain) !important;
 	background: var(--neco-box-bg, var(--wp--preset--color--base-2, #f3f4f6));
+}
+.wp-block-neco-container.wp-block-neco-container.has-box-media > * > .wp-block-image:first-child .components-resizable-box__container,
+.wp-block-neco-container.wp-block-neco-container.has-box-media > .wp-block-image .components-resizable-box__container {
+	width: auto !important;
+	max-width: 100% !important;
+	height: auto !important;
 }

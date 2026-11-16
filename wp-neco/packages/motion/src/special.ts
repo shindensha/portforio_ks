@@ -239,18 +239,41 @@ function setupHorizontal( el: HTMLElement ): void {
 	el.appendChild( sticky );
 	el.classList.add( 'is-neco-sp-ready' );
 	const measure = () => {
-		const distance = Math.max( 0, track.scrollWidth - sticky.clientWidth );
+		// Cards taller than the pinned area (short screens, tall images, a fixed header) are
+		// scaled down to fit, so their tops and bottoms are not cut off. The first card stays
+		// where the page's text starts (scaled around the track's start padding).
+		const room = sticky.clientHeight - 32;
+		const tall = track.offsetHeight;
+		const fit = tall > room && room > 0 ? Math.max( 0.5, room / tall ) : 1;
+		const start = parseFloat( getComputedStyle( track ).paddingLeft ) || 0;
+		track.style.transformOrigin = `${ start }px 50%`;
+		el.style.setProperty( '--neco-hz-fit', fit.toFixed( 4 ) );
+		const distance = Math.max(
+			0,
+			start + ( track.scrollWidth - start ) * fit - sticky.clientWidth
+		);
 		el.style.setProperty(
 			'--neco-hz-len',
-			`${ window.innerHeight + distance }px`
+			`${ sticky.clientHeight + distance }px`
 		);
 		return distance;
 	};
 	let distance = measure();
-	window.addEventListener( 'resize', () => {
+	const remeasure = () => {
 		distance = measure();
 		requestUpdate();
-	} );
+	};
+	window.addEventListener( 'resize', remeasure );
+	// Images loading later change the cards' height.
+	if ( typeof ResizeObserver !== 'undefined' ) {
+		new ResizeObserver( remeasure ).observe( track );
+	} else {
+		track
+			.querySelectorAll( 'img' )
+			.forEach( ( img ) =>
+				img.addEventListener( 'load', remeasure, { once: true } )
+			);
+	}
 	scrollItems.push( {
 		el,
 		update: () =>

@@ -143,6 +143,26 @@ register(
 		},
 	} )
 );
+// Stand-in for 'core/editor' (the side phone preview reads the post id and the device).
+register(
+	createReduxStore( 'core/editor', {
+		reducer: ( state = {} ) => state,
+		selectors: {
+			getCurrentPostId: () => 0,
+			getDeviceType: () => 'Desktop',
+		},
+		actions: { setDeviceType: () => ( { type: 'NOOP' } ) },
+	} )
+);
+// "?dual": the side phone preview (デュアルプレビュー「PC＋スマホ」) is shown.
+const dualPreview = /[?&]dual\b/.test( window.location.search );
+if ( dualPreview ) {
+	try {
+		window.localStorage.setItem( 'neco-dual-preview', 'dual' );
+	} catch {
+		// file:// without storage.
+	}
+}
 /* eslint-disable import/first */
 // Extensions of core blocks (attributes are added when the core blocks are registered).
 require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
@@ -176,6 +196,7 @@ startDragAdjust();
 const { BUILT_IN_TOOLS } = require( '../../../packages/studio-editor/src/design-bar/tools.tsx' );
 const { steadyRect } = require( '../../../packages/studio-editor/src/design-bar/steady-rect.ts' );
 ( window as any ).steadyRect = steadyRect;
+const { DualPreview } = require( '../../../packages/studio-editor/src/dual-preview.tsx' );
 const { ScrollSection } = require( '../../../packages/motion-editor/src/sections/scroll.tsx' );
 const { computeOutput } = require( '../../../packages/motion-editor/src/fx.ts' );
 // Same canvas preview of effects as the motion editor (classes / styles on the block).
@@ -293,6 +314,7 @@ function Editor( { initial }: { initial: any[] } ) {
 					</aside>
 				</div>
 				<Popover.Slot />
+				{ dualPreview && <DualPreview /> }
 			</BlockEditorProvider>
 		</SlotFillProvider>
 	);

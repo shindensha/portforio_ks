@@ -12,9 +12,10 @@ const root = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '..
 const css = [ 'core.css', 'special.css' ].map( ( f ) => readFileSync( path.join( root, 'plugin/modules/motion/assets', f ), 'utf8' ) ).join( '\n' );
 const js = readFileSync( path.join( root, 'plugin/build/motion-runtime.js' ), 'utf8' );
 const dir = mkdtempSync( path.join( tmpdir(), 'neco-hz-' ) );
-const page = ( mode ) => {
-	const cards = [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `<div class="card" style="padding:16px;border:1px solid #ccd;border-radius:12px;background:#fff"><h3>事例 ${ n }</h3><p>事例の内容を1〜2文で紹介します。長い文章でもカードの幅で折り返します。</p></div>` ).join( '' );
-	const file = path.join( dir, `${ mode }.html` );
+const page = ( mode, tall = false ) => {
+	const media = tall ? '<div class="media" style="height:520px;background:#d33"></div>' : '';
+	const cards = [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `<div class="card" style="padding:16px;border:1px solid #ccd;border-radius:12px;background:#fff">${ media }<h3>事例 ${ n }</h3><p>事例の内容を1〜2文で紹介します。長い文章でもカードの幅で折り返します。</p></div>` ).join( '' );
+	const file = path.join( dir, `${ mode }${ tall ? '-tall' : '' }.html` );
 	writeFileSync(
 		file,
 		`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font-family:sans-serif}${ css }
@@ -89,6 +90,27 @@ const scrollTo = async ( p, ratio ) => {
 	await p.waitForTimeout( 400 );
 	const s = await state( p );
 	check( 'phone with "スマホでも": the scroll effect runs with 80% cards', s.ready && s.width === 312, JSON.stringify( s ) );
+	await p.close();
+}
+{
+	// Cards taller than the screen (big images on a short window): scaled to fit, nothing cut.
+	const p = await browser.newPage( { viewport: { width: 1280, height: 500 } } );
+	await p.goto( page( 'desktop', true ) );
+	await p.waitForTimeout( 400 );
+	for ( const r of [ 0, 0.5, 1 ] ) {
+		await scrollTo( p, r );
+		const box = await p.evaluate( () => {
+			const c = [ ...document.querySelectorAll( '.card' ) ].map( ( e ) => e.getBoundingClientRect() );
+			return { top: Math.min( ...c.map( ( x ) => x.top ) ), bottom: Math.max( ...c.map( ( x ) => x.bottom ) ), first: c[ 0 ].left, last: c[ 5 ].right, text: document.querySelector( '.text' ).getBoundingClientRect().left, fit: document.querySelector( '.neco-sp-horizontal' ).style.getPropertyValue( '--neco-hz-fit' ) };
+		} );
+		check( `tall cards (scroll ${ r }): the whole card is on screen`, box.top >= 0 && box.bottom <= 500 && Number( box.fit ) < 1, JSON.stringify( box ) );
+		if ( r === 0 ) {
+			check( 'tall cards: the first card still starts where the text starts', Math.abs( box.first - box.text ) <= 2, JSON.stringify( box ) );
+		}
+		if ( r === 1 ) {
+			check( 'tall cards: at the end the last card is on screen', box.last <= 1280 && box.last > 900, JSON.stringify( box ) );
+		}
+	}
 	await p.close();
 }
 await browser.close();
