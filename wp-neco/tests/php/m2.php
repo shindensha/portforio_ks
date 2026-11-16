@@ -178,7 +178,9 @@ try {
 						$saved = Jobs::complete( $fresh['id'], $fresh['token'], $payload );
 						$check( 'resumed job creates a translation draft', ! is_wp_error( $saved ) && 'draft' === get_post_status( $saved['postId'] ) );
 						if ( ! is_wp_error( $saved ) ) { $ids[] = $saved['postId']; }
-						$check( 'completed item cannot be submitted twice', is_wp_error( Jobs::complete( $fresh['id'], $fresh['token'], $payload ) ) );
+						$again = Jobs::complete( $fresh['id'], $fresh['token'], $payload );
+						$check( 'the same save sent again returns the saved draft (no second draft)', ! is_wp_error( $again ) && ! is_wp_error( $saved ) && ! empty( $again['repeated'] ) && $saved['postId'] === $again['postId'] );
+						$check( 'a completed item cannot be saved with another token', is_wp_error( Jobs::complete( $fresh['id'], 'other-token', $payload ) ) );
 						$empty = Jobs::create( array( 'categories' => array( $category ) ), array( 'en' ) );
 						if ( ! is_wp_error( $empty ) ) { $jobs[] = $empty['id']; }
 						$check( 'existing translation is not queued again', ! is_wp_error( $empty ) && 0 === array_sum( $empty['counts'] ) );

@@ -198,6 +198,7 @@ const { steadyRect } = require( '../../../packages/studio-editor/src/design-bar/
 ( window as any ).steadyRect = steadyRect;
 const { DualPreview } = require( '../../../packages/studio-editor/src/dual-preview.tsx' );
 const { loadWllama } = require( '../../../packages/translate/src/engine.ts' );
+const { holdTab } = require( '../../../packages/translate/src/bulk.tsx' );
 const { ScrollSection } = require( '../../../packages/motion-editor/src/sections/scroll.tsx' );
 const { computeOutput } = require( '../../../packages/motion-editor/src/fx.ts' );
 // Same canvas preview of effects as the motion editor (classes / styles on the block).
@@ -331,6 +332,7 @@ function Editor( { initial }: { initial: any[] } ) {
 	serialize,
 	requests,
 	loadWllama,
+	holdTab,
 	mount( blocks: any[] ) {
 		const root = document.getElementById( 'root' ) as HTMLElement;
 		createRoot( root ).render( <Editor initial={ blocks } /> );

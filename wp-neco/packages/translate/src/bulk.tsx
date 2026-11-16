@@ -39,6 +39,31 @@ interface Job {
 	} >;
 }
 
+/**
+ * Holds the browser-wide "bulk translation" lock (Web Locks) while a run lasts. Resolves to the
+ * release function, or null when another tab holds it. Browsers without Web Locks always run.
+ */
+export function holdTab(): Promise< ( () => void ) | null > {
+	const locks = ( navigator as any ).locks;
+	if ( ! locks?.request ) {
+		return Promise.resolve( () => {} );
+	}
+	return new Promise( ( resolve ) => {
+		locks
+			.request(
+				'neco-translate-bulk',
+				{ ifAvailable: true },
+				( lock: unknown ) => {
+					if ( ! lock ) {
+						resolve( null );
+						return undefined;
+					}
+					return new Promise< void >( ( done ) => resolve( done ) );
+				}
+			)
+			.catch( () => resolve( () => {} ) );
+	} );
+}
 function Glossary() {
 	const [ terms, setTerms ] = useState<
 		Array< {
@@ -197,8 +222,25 @@ function App() {
 	};
 
 	const work = async ( job: Job ) => {
+		// One run per screen: a second start (double click) would lease items twice.
+		if ( abort.current ) {
+			return;
+		}
 		const controller = new AbortController();
 		abort.current = controller;
+		// One run per browser: another tab running the bulk translation would take the same
+		// items over (and load a second model).
+		const releaseTab = await holdTab();
+		if ( ! releaseTab ) {
+			abort.current = null;
+			say(
+				__(
+					'別のタブで一括翻訳を実行中です。そのタブで終わるのを待つか、そのタブを閉じてから実行してください。',
+					'wp-neco'
+				)
+			);
+			return;
+		}
 		setRunning( job.id );
 		const release = await keepAwake();
 		const chosen = engineFor( engine );
@@ -249,6 +291,7 @@ function App() {
 						data: { token: item.token },
 					} ).catch( () => {} );
 				}, 60000 );
+				let stage: 'translate' | 'save' = 'translate';
 				try {
 					if ( ! source ) {
 						throw new Error(
@@ -277,6 +320,8 @@ function App() {
 								)
 							),
 					} );
+					controller.signal.throwIfAborted();
+					stage = 'save';
 					await apiFetch( {
 						path: `/neco/v1/translate/items/${ item.id }/complete`,
 						method: 'POST',
@@ -294,16 +339,25 @@ function App() {
 					if ( controller.signal.aborted ) {
 						throw e;
 					}
+					const reason = message( e );
 					say(
-						sprintf(
-							/* translators: %s: reason */ __(
-								'失敗：%s',
-								'wp-neco'
-							),
-							message( e )
-						)
+						stage === 'save'
+							? sprintf(
+									/* translators: %s: reason */
+									__( '失敗（翻訳後の保存）：%s', 'wp-neco' ),
+									reason
+							  )
+							: sprintf(
+									/* translators: %s: reason */
+									__( '失敗（翻訳中）：%s', 'wp-neco' ),
+									reason
+							  )
 					);
-					if ( e?.code !== 'neco_tr_structure' ) {
+					// A screen that no longer holds the item cannot report it either.
+					if (
+						e?.code !== 'neco_tr_structure' &&
+						e?.code !== 'neco_tr_lease'
+					) {
 						await apiFetch( {
 							path: `/neco/v1/translate/items/${ item.id }/fail`,
 							method: 'POST',
@@ -318,6 +372,10 @@ function App() {
 		} catch ( e ) {
 			say( message( e ) );
 		} finally {
+			if ( abort.current === controller ) {
+				abort.current = null;
+			}
+			releaseTab();
 			release();
 			setRunning( null );
 			reload();

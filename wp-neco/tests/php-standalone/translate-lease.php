@@ -2,9 +2,27 @@
 /**
  * Stand-alone checks (plain PHP, no WordPress) of the translation job lease: a long translation
  * renews its lease and can still save after the deadline when nobody took it over; a screen
- * that was taken over (the token changed) can neither renew nor save.
+ * that was taken over (the token changed) can neither renew nor save; the same save sent again
+ * returns the saved draft; the message tells the item's state.
  * Run: php tests/php-standalone/translate-lease.php
  */
+
+namespace WPNeco {
+	/** Stand-in for the plugin: a lock that is always free. */
+	final class Plugin {
+		public static function instance(): self {
+			return new self();
+		}
+		public function lock(): object {
+			return new class() {
+				public function acquire( string $key, int $ttl ) {
+					return 'lease';
+				}
+				public function release( string $key, $lease ): void {}
+			};
+		}
+	}
+}
 
 namespace {
 	define( 'ABSPATH', __DIR__ . '/' );
@@ -19,6 +37,9 @@ namespace {
 	require __DIR__ . '/wp-stubs.php';
 	if ( ! defined( 'ARRAY_A' ) ) {
 		define( 'ARRAY_A', 'ARRAY_A' );
+	}
+	function get_edit_post_link( $id, $context = 'display' ) {
+		return 'https://example.test/wp-admin/post.php?post=' . $id . '&action=edit';
 	}
 	if ( ! class_exists( 'WP_Error' ) ) {
 		/** Minimal WP_Error. */
@@ -92,6 +113,21 @@ namespace {
 	check( 'the screen holding the item renews it', ! is_wp_error( $r ) );
 	$GLOBALS['wpdb']->row['status'] = 'done';
 	check( 'a finished item cannot be renewed', is_wp_error( $jobs::renew( 7, 'tokenB' ) ) );
+
+	// Messages tell the state.
+	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'leased', 'lease_token' => 'tokenC', 'attempts' => 2 ) );
+	$r = $jobs::renew( 7, 'tokenA' );
+	check( 'taken over: the message says so, with the attempt', is_wp_error( $r ) && str_contains( $r->get_error_message(), '引き継ぎました' ) && str_contains( $r->get_error_message(), '2 回目' ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'failed', 'lease_token' => '' ) );
+	$r = $jobs::complete( 7, 'tokenC', array() );
+	check( 'cancelled (failed): the message says so and how to retry', is_wp_error( $r ) && str_contains( $r->get_error_message(), '取り消されています' ) && str_contains( $r->get_error_message(), '失敗' ) && str_contains( $r->get_error_message(), '再試行' ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+
+	// The same save sent again (e.g. a request retried on the way): the saved draft is returned.
+	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'done', 'lease_token' => 'tokenD', 'result_post_id' => 42 ) );
+	$r = $jobs::complete( 7, 'tokenD', array() );
+	check( 'repeated save: the saved draft is returned', ! is_wp_error( $r ) && 42 === $r['postId'] && ! empty( $r['repeated'] ), print_r( $r, true ) );
+	$r = $jobs::complete( 7, 'tokenX', array() );
+	check( 'a finished item: another token gets "already translated"', is_wp_error( $r ) && str_contains( $r->get_error_message(), '翻訳済み' ), is_wp_error( $r ) ? $r->get_error_message() : '' );
 
 	echo $failures ? "\n$failures FAILED\n" : "\nall translate lease checks passed\n";
 	exit( $failures ? 1 : 0 );

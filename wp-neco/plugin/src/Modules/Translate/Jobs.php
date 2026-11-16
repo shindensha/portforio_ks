@@ -265,9 +265,37 @@ final class Jobs {
 		$items = Schema::table( 'items' );
 		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$items} WHERE id = %d", $item_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- custom table.
 		if ( ! $row || 'leased' !== $row['status'] || '' === $token || ! hash_equals( (string) $row['lease_token'], $token ) ) {
-			return new WP_Error( 'neco_tr_lease', __( 'この項目はほかの画面が引き継ぎました。この画面の翻訳は保存しません。', 'wp-neco' ), array( 'status' => 409 ) );
+			return self::lease_error( $row, $token );
 		}
 		return $row;
+	}
+
+	/**
+	 * Why a screen no longer holds an item (shown to the user, so a report tells the cause).
+	 *
+	 * @param array<string,mixed>|null $row   Item row.
+	 * @param string                   $token Token the screen sent.
+	 */
+	private static function lease_error( ?array $row, string $token ): WP_Error {
+		if ( ! $row ) {
+			$message = __( 'この項目が見つかりません（ジョブが削除された可能性があります）。', 'wp-neco' );
+		} elseif ( 'done' === $row['status'] ) {
+			$message = __( 'この項目はすでに翻訳済みです（下書きは保存されています）。', 'wp-neco' );
+		} elseif ( 'leased' !== $row['status'] ) {
+			$message = sprintf(
+				/* translators: 1: status, 2: attempt */
+				__( 'この項目の受付は取り消されています（状態：%1$s、%2$d 回目の受付）。「失敗した項目を再試行」でやり直せます。', 'wp-neco' ),
+				'failed' === $row['status'] ? __( '失敗', 'wp-neco' ) : __( '待機中', 'wp-neco' ),
+				(int) $row['attempts']
+			);
+		} else {
+			$message = sprintf(
+				/* translators: %d: attempt */
+				__( 'この項目はほかの画面（またはこの画面で前に始めた実行）が引き継ぎました（%d 回目の受付）。この画面の翻訳は保存しません。', 'wp-neco' ),
+				(int) $row['attempts']
+			);
+		}
+		return new WP_Error( 'neco_tr_lease', $message, array( 'status' => 409 ) );
 	}
 
 	/**
@@ -290,7 +318,7 @@ final class Jobs {
 			$wpdb->prepare( 'UPDATE ' . Schema::table( 'items' ) . " SET lease_until = %s WHERE id = %d AND status = 'leased' AND lease_token = %s", $until, $item_id, $token ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed plugin table name.
 		);
 		if ( ! $updated ) {
-			return new WP_Error( 'neco_tr_lease', __( 'この項目はほかの画面が引き継ぎました。この画面の翻訳は保存しません。', 'wp-neco' ), array( 'status' => 409 ) );
+			return self::lease_error( null, $token );
 		}
 		return array( 'leaseUntil' => $until );
 	}
@@ -328,6 +356,17 @@ final class Jobs {
 		global $wpdb;
 		$row = self::leased( $item_id, $token );
 		if ( is_wp_error( $row ) ) {
+			// The same save sent again (a retried request): already saved by this screen.
+			$done = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Schema::table( 'items' ) . ' WHERE id = %d', $item_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- custom table.
+			if ( $done && 'done' === $done['status'] && '' !== $token && hash_equals( (string) $done['lease_token'], $token ) && (int) $done['result_post_id'] > 0 ) {
+				return array(
+					'postId'   => (int) $done['result_post_id'],
+					'created'  => false,
+					'editUrl'  => (string) get_edit_post_link( (int) $done['result_post_id'], 'raw' ),
+					'pending'  => 0,
+					'repeated' => true,
+				);
+			}
 			return $row;
 		}
 		$source = get_post( (int) $row['post_id'] );
@@ -346,8 +385,8 @@ final class Jobs {
 		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- custom table.
 			Schema::table( 'items' ),
 			array(
+				// The token is kept so that the same save sent again is answered with this result.
 				'status'         => 'done',
-				'lease_token'    => '',
 				'error'          => null,
 				'result_post_id' => (int) $result['postId'],
 			),

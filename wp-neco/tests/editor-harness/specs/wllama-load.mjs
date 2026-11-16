@@ -1,5 +1,6 @@
 // The bundled translation engine (wllama) loads even when the server sends the file with a type
-// the browser refuses for a module (the error "Failed to fetch dynamically imported module").
+// the browser refuses for a module (the error "Failed to fetch dynamically imported module"),
+// and the bulk translation runs in one tab at a time.
 import { check } from '../lib.mjs';
 import { chromium } from 'playwright-core';
 import http from 'node:http';
@@ -50,5 +51,25 @@ r = await tryLoad( base + '/octet/wllama.mjs' );
 check( 'wrong file type: still loads (from the fetched text)', r.ok, JSON.stringify( r ) );
 r = await tryLoad( base + '/blocked/wllama.js' );
 check( 'blocked by the server: a clear message with the status', ! r.ok && /HTTP 403/.test( r.error ) && /WAF/.test( r.error ), JSON.stringify( r ) );
+
+// Bulk translation runs in one tab at a time (same browser): a second tab waits.
+const context = await browser.newContext();
+const tab1 = await context.newPage();
+const tab2 = await context.newPage();
+for ( const tab of [ tab1, tab2 ] ) {
+	await tab.goto( base + '/' );
+	await tab.waitForFunction( () => window.harness?.holdTab );
+}
+const first = await tab1.evaluate( async () => {
+	window.__release = await window.harness.holdTab();
+	return typeof window.__release === 'function';
+} );
+const second = await tab2.evaluate( async () => ( await window.harness.holdTab() ) === null );
+check( 'the first tab starts the bulk translation', first );
+check( 'a second tab cannot start while the first runs', second );
+await tab1.evaluate( () => window.__release() );
+const after = await tab2.evaluate( async () => typeof ( await window.harness.holdTab() ) === 'function' );
+check( 'after the first tab finishes, another tab can start', after );
+await context.close();
 await browser.close();
 server.close();
