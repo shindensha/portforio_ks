@@ -23,14 +23,34 @@
 
 /* The image runs to the card's edges. */
 .wp-block-neco-card > .wp-block-image:first-child {
+	display: block;
+	float: none;
+	width: auto;
 	margin: 0;
 }
 
 .wp-block-neco-card > .wp-block-image:first-child img {
 	display: block;
 	width: 100%;
+	/* An image made smaller than the card sits in the middle (or at the side it is aligned to). */
+	margin-inline: auto;
 	aspect-ratio: var(--neco-card-ratio, auto);
 	object-fit: cover;
+}
+
+.wp-block-neco-card > .wp-block-image.alignleft:first-child img,
+.wp-block-neco-card > .wp-block-image.alignleft:first-child > .components-resizable-box__container {
+	margin-left: 0;
+}
+
+.wp-block-neco-card > .wp-block-image.alignright:first-child img,
+.wp-block-neco-card > .wp-block-image.alignright:first-child > .components-resizable-box__container {
+	margin-right: 0;
+}
+
+/* Editor: the resize handle box of a smaller image is centred the same way. */
+.wp-block-neco-card > .wp-block-image:first-child > .components-resizable-box__container {
+	margin-inline: auto;
 }
 
 /* Buttons sit at the bottom so cards in a row line up. */
