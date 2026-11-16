@@ -56,7 +56,7 @@ M1 時点の「PLaMo 3 Translate WebGPU デモから取り出した 3.12.0 開�
 | 取得元 | `https://registry.npmjs.org/@wllama/wllama/-/wllama-3.13.0.tgz` |
 | tarball の integrity（npm 公表値） | `sha512-ZvoRdQAn+E+18EvQ9qS036gudiI9rbZRBJgG/qNICPPwrA0Y6SMMdbziz/j7K/0WxcbJlhaRraVIYsnEy732NA==` |
 | tarball の SHA-256 | `a9eaac205ff9a1d6fdbea395a48652bd5febc56511a7b66b736d862bf726d2d5` |
-| `wllama.mjs` | tarball の `package/esm/index.js` をそのまま改名。SHA-256 `fffd95c16ca191f31f4303664a05189c43d0cb20c52b67276c04e8857b138b64`。Worker のコードは内蔵（別ファイル不要） |
+| `wllama.js` | tarball の `package/esm/index.js`（内容は変更なし。以前は `wllama.mjs` に改名していたが、`.mjs` を JavaScript として返さないサーバーで読み込めないため、2026-11-16 に拡張子を `.js` に戻した）。SHA-256 `fffd95c16ca191f31f4303664a05189c43d0cb20c52b67276c04e8857b138b64`。Worker のコードは内蔵（別ファイル不要） |
 | `wllama.wasm` | tarball の `package/esm/wasm/wllama.wasm`。SHA-256 `79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780` |
 | 内蔵の llama.cpp | `LIBLLAMA_VERSION = "b12211-7d7f028"`。WASM に `plamo3` のモデル定義が含まれることを確認 |
 | ライセンス | `LICENSE-wllama.txt` は tarball の `package/LICENCE`（MIT、© 2024 Xuan Son NGUYEN）。llama.cpp は npm パッケージにライセンス文書が含まれないため、llama.cpp 公式リポジトリの MIT ライセンス（© 2023-2026 The ggml authors）を `LICENSE-llama.cpp.txt` として置く |

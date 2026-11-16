@@ -56,3 +56,5 @@
 | 修正：デュアルプレビュー「PC＋スマホ」で、長いページが途中までしか出なかった。標準のブロックプレビューは高さ 2000px で打ち切り、残りを隠す。スマホ側ではこの上限を外し、ページ全体をスクロールして見られるようにした | `packages/studio-editor/src/editor.css` |
 | 修正：横スクロールセクションで、画面の高さに入らないカード（大きな画像・低い画面・固定ヘッダー）の上下が切れていた。留まる領域をヘッダーの下の高さにし、カードの列が入らないときは列を縮小して収める（最小 50%、最初のカードの左端は本文の左端のまま、縮小後の長さで横の移動量を計算、画像の読み込みで高さが変わったら測り直す） | `packages/motion/src/special.ts`・`plugin/modules/motion/assets/special.css` |
 | テスト：`box-media-core.mjs`（公開ページの HTML と WordPress の CSS で、大きさを変えた画像・縦横比を指定した画像も同じ 4:3 枠に収まる）、`dual-preview.mjs`（2000px を超えるページが最後まで表示され、スクロールできる）、`horizontal-cards.mjs`（高さ 500px の画面で背の高いカードが切れない・最初と最後のカードの位置） | |
+| 修正：翻訳で「Failed to fetch dynamically imported module …/wllama.mjs」になり進めなかった。`.mjs` を JavaScript として返さない（または止める）サーバーがあり、ブラウザーがモジュールとして読み込めない。同梱の翻訳エンジンを `wllama.js` に改名（内容は同じ）し、それでも読み込めないときはファイルの中身を取得してメモリから読み込む。取得自体が止められているとき（403 など）は、HTTP の状態と確認すべき点（WAF・アップロード漏れ・CSP）を表示する | `packages/translate/src/engine.ts`（`loadWllama`）・`plugin/modules/translate/vendor/wllama/wllama.js`・`plugin/src/Modules/Translate/Module.php` |
+| テスト：`wllama-load.mjs`（JavaScript として返すと読み込める、`application/octet-stream` で返すと報告どおりのエラーになることを確認したうえで読み込める、403 のときに状態つきの案内） | |

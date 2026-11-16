@@ -26,7 +26,7 @@ try {
  t.check( 'reduced motion leaves scene text visible', await text.evaluate( el => getComputedStyle( el ).opacity ), '1' );
  const runtime = await page.evaluate( async () => {
   const base = '/wp-content/plugins/wp-neco-core/modules/translate/vendor/wllama/';
-  const module = await import( base + 'wllama.mjs' );
+  const module = await import( base + 'wllama.js' );
   const engine = new module.Wllama( { default: base + 'wllama.wasm' }, { logger: module.LoggerWithoutDebug } );
   engine.setCompat( null );
   const response = await fetch( base + 'wllama.wasm' );

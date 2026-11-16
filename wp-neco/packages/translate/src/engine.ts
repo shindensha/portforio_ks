@@ -67,6 +67,50 @@ const STOP = [ TAG, '<|plamo:bos|>' ];
 
 let browserModel: any = null;
 
+/**
+ * Loads the bundled wllama module. Some servers return the file with a type the browser does
+ * not accept for a module (or block it); then its text is fetched and loaded from memory.
+ *
+ * @param url Module URL.
+ */
+export async function loadWllama( url: string ): Promise< any > {
+	try {
+		return await import( /* webpackIgnore: true */ url );
+	} catch ( first ) {
+		let response: Response;
+		try {
+			response = await fetch( url, { credentials: 'same-origin' } );
+		} catch {
+			throw new Error(
+				`翻訳エンジンのファイルを取得できませんでした（${ url }）。通信環境か、サーバーのセキュリティ設定（WAF など）を確認してください。`
+			);
+		}
+		if ( ! response.ok ) {
+			throw new Error(
+				`翻訳エンジンのファイルを取得できませんでした（HTTP ${ response.status }: ${ url }）。` +
+					( response.status === 403
+						? 'サーバーのセキュリティ設定（WAF など）で止められている可能性があります。'
+						: 'プラグインのファイルがすべてアップロードされているか確認してください。' )
+			);
+		}
+		const code = await response.text();
+		const blob = URL.createObjectURL(
+			new Blob( [ code ], { type: 'text/javascript' } )
+		);
+		try {
+			return await import( /* webpackIgnore: true */ blob );
+		} catch {
+			throw new Error(
+				`翻訳エンジンを読み込めませんでした（${
+					( first as Error )?.message || url
+				}）。サーバーのセキュリティ設定（Content-Security-Policy など）で止められている可能性があります。`
+			);
+		} finally {
+			URL.revokeObjectURL( blob );
+		}
+	}
+}
+
 export const browserEngine: TranslationEngine = {
 	id: 'browser',
 	async load( report, signal ) {
@@ -84,9 +128,7 @@ export const browserEngine: TranslationEngine = {
 			);
 		}
 		report( '翻訳モデルを準備しています…' );
-		const module = await import(
-			/* webpackIgnore: true */ config.wllama.module
-		);
+		const module = await loadWllama( config.wllama.module );
 		const engine = new module.Wllama(
 			{ default: config.wllama.wasm },
 			{ allowOffline: true, logger: module.LoggerWithoutDebug }

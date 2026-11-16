@@ -100,7 +100,7 @@ final class Module extends BaseModule {
 			'modelUrl'     => self::MODEL_URL,
 			'licenseUrl'   => self::LICENSE_URL,
 			'wllama'       => array(
-				'module' => $this->url() . 'vendor/wllama/wllama.mjs',
+				'module' => $this->url() . 'vendor/wllama/wllama.js',
 				'wasm'   => $this->url() . 'vendor/wllama/wllama.wasm',
 			),
 			'local'        => self::settings(),
