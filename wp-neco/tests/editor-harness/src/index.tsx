@@ -155,6 +155,7 @@ require( '../../../packages/blocks/table/index.tsx' );
 require( '../../../packages/blocks/scene/index.tsx' );
 require( '../../../packages/blocks/gallery/index.tsx' );
 require( '../../../packages/blocks/container/index.tsx' );
+require( '../../../packages/blocks/card/index.tsx' );
 require( '../../../packages/blocks/steps/index.tsx' );
 require( '../../../packages/blocks/step/index.tsx' );
 

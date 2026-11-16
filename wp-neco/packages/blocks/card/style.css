@@ -48,6 +48,19 @@
 	margin-right: 0;
 }
 
+/* "画像全体を見せる": the whole image inside the frame, the rest filled with a colour. */
+.wp-block-neco-card.is-media-contain > .wp-block-image:first-child img {
+	width: 100% !important;
+	height: auto;
+	aspect-ratio: var(--neco-card-ratio, 4 / 3);
+	object-fit: contain;
+	background: var(--neco-card-media-bg, var(--wp--preset--color--base-2, #f3f4f6));
+}
+
+.wp-block-neco-card.is-media-contain.is-layout-horizontal > .wp-block-image:first-child img {
+	height: 100%;
+}
+
 /* Editor: the resize handle box of a smaller image is centred the same way. */
 .wp-block-neco-card > .wp-block-image:first-child > .components-resizable-box__container {
 	margin-inline: auto;

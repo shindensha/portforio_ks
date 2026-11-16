@@ -34,6 +34,18 @@
 			],
 			"default": "16/9"
 		},
+		"mediaFit": {
+			"type": "string",
+			"enum": [
+				"cover",
+				"contain"
+			],
+			"default": "cover"
+		},
+		"mediaBg": {
+			"type": "string",
+			"default": ""
+		},
 		"stretchedLink": {
 			"type": "boolean",
 			"default": false

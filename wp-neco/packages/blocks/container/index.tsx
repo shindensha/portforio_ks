@@ -135,9 +135,32 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 			select( blockEditorStore ).getBlockOrder( clientId ) as string[],
 		[ clientId ]
 	);
-	const { insertBlocks, removeBlocks } = useDispatch(
+	const { insertBlocks, removeBlocks, updateBlockAttributes } = useDispatch(
 		blockEditorStore
 	) as any;
+	// Cards anywhere inside (directly or in the boxes), for the bulk image settings.
+	const cardIds: string[] = useSelect(
+		( select: any ) => {
+			const out: string[] = [];
+			const walk = ( blocks: any[] ) =>
+				blocks.forEach( ( b ) => {
+					if ( b.name === 'neco/card' ) {
+						out.push( b.clientId );
+					}
+					walk( b.innerBlocks || [] );
+				} );
+			walk(
+				select( blockEditorStore ).getBlock( clientId )?.innerBlocks ||
+					[]
+			);
+			return out;
+		},
+		[ clientId ]
+	);
+	const [ bulk, setBulk ] = useState< { mediaRatio: any; mediaFit: any } >( {
+		mediaRatio: '4/3',
+		mediaFit: 'contain',
+	} );
 	const count = childIds.length;
 	const isCard = Boolean( attrs.bento );
 	// Adds boxes at the end / removes them from the end (undo restores them).
@@ -193,6 +216,7 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 		isSelected &&
 		attrs.mode === 'grid' &&
 		! attrs.bento &&
+		! ( ( attrs.itemWidth ?? 0 ) > 0 ) &&
 		current.length > 1;
 
 	return (
@@ -285,82 +309,160 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 					/>
 					{ attrs.mode === 'grid' && ! attrs.bento && (
 						<>
-							<Notice
-								status="info"
-								isDismissible={ false }
-								className="neco-container__device"
-							>
-								{ sprintf(
-									/* translators: %s: device name */
-									__(
-										'%s の比率を編集しています。端末の切り替えはエディター上部のプレビューから行います。',
-										'wp-neco'
-									),
-									DEVICE_LABEL[ device ]
-								) }
-							</Notice>
-							<RangeControl
+							<ToggleControl
 								__nextHasNoMarginBottom
-								__next40pxDefaultSize
-								label={ __( '列の数', 'wp-neco' ) }
-								value={ current.length }
-								min={ 1 }
-								max={ 6 }
+								label={ __( 'カードの幅で並べる', 'wp-neco' ) }
 								help={ __(
-									'列を増やすと、足りない枠を右に追加します。枠が列より多いときは次の段に折り返します。',
+									'中の枠（カード）をすべて同じ幅にして、画面に入るだけ横に並べます。列の数は画面の幅に合わせて自動で変わります。',
 									'wp-neco'
 								) }
-								onChange={ ( columns?: number ) => {
-									const n = columns ?? 1;
-									const next = current.slice( 0, n );
-									while ( next.length < n ) {
-										next.push( 1 );
-									}
-									setRatios( next );
-									if ( device === 'base' && count < n ) {
-										setCount( n );
-									}
-								} }
+								checked={ ( attrs.itemWidth ?? 0 ) > 0 }
+								onChange={ ( on: boolean ) =>
+									setAttributes( { itemWidth: on ? 280 : 0 } )
+								}
 							/>
-							<TextControl
-								__nextHasNoMarginBottom
-								__next40pxDefaultSize
-								label={ __( '列の比率', 'wp-neco' ) }
-								help={ __(
-									'例：1:2、1:1:1。ブロック上の境目をドラッグしても変えられます。',
-									'wp-neco'
-								) }
-								value={ ratioText ?? formatRatios( current ) }
-								onChange={ ( text: string ) => {
-									setRatioText( text );
-									const parsed = parseRatios( text );
-									if ( parsed ) {
-										setRatios( parsed );
-									}
-								} }
-								onBlur={ () => setRatioText( null ) }
-							/>
-							{ device !== 'base' && (
-								<ToggleControl
-									__nextHasNoMarginBottom
-									label={ sprintf(
+							{ ( attrs.itemWidth ?? 0 ) > 0 && (
+								<>
+									<RangeControl
+										__nextHasNoMarginBottom
+										__next40pxDefaultSize
+										label={ __(
+											'カード1枚の幅（px）',
+											'wp-neco'
+										) }
+										value={ attrs.itemWidth }
+										min={ 120 }
+										max={ 800 }
+										step={ 10 }
+										onChange={ ( itemWidth?: number ) =>
+											setAttributes( {
+												itemWidth: itemWidth ?? 280,
+											} )
+										}
+									/>
+									<SelectControl
+										__nextHasNoMarginBottom
+										__next40pxDefaultSize
+										label={ __(
+											'行の余りの扱い',
+											'wp-neco'
+										) }
+										value={ attrs.itemFit ?? 'fill' }
+										options={ [
+											{
+												value: 'fill',
+												label: __(
+													'カードを少し広げて行を埋める',
+													'wp-neco'
+												),
+											},
+											{
+												value: 'center',
+												label: __(
+													'幅を守って中央にそろえる',
+													'wp-neco'
+												),
+											},
+											{
+												value: 'start',
+												label: __(
+													'幅を守って左から並べる',
+													'wp-neco'
+												),
+											},
+										] }
+										onChange={ ( itemFit: string ) =>
+											setAttributes( { itemFit } )
+										}
+									/>
+								</>
+							) }
+						</>
+					) }
+					{ attrs.mode === 'grid' &&
+						! attrs.bento &&
+						! ( ( attrs.itemWidth ?? 0 ) > 0 ) && (
+							<>
+								<Notice
+									status="info"
+									isDismissible={ false }
+									className="neco-container__device"
+								>
+									{ sprintf(
 										/* translators: %s: device name */
 										__(
-											'%s では大きい画面の比率を使う',
+											'%s の比率を編集しています。端末の切り替えはエディター上部のプレビューから行います。',
 											'wp-neco'
 										),
 										DEVICE_LABEL[ device ]
 									) }
-									checked={ ! ownRatios }
-									onChange={ ( inherit: boolean ) =>
-										setRatios(
-											inherit ? undefined : [ ...current ]
-										)
-									}
+								</Notice>
+								<RangeControl
+									__nextHasNoMarginBottom
+									__next40pxDefaultSize
+									label={ __( '列の数', 'wp-neco' ) }
+									value={ current.length }
+									min={ 1 }
+									max={ 6 }
+									help={ __(
+										'列を増やすと、足りない枠を右に追加します。枠が列より多いときは次の段に折り返します。',
+										'wp-neco'
+									) }
+									onChange={ ( columns?: number ) => {
+										const n = columns ?? 1;
+										const next = current.slice( 0, n );
+										while ( next.length < n ) {
+											next.push( 1 );
+										}
+										setRatios( next );
+										if ( device === 'base' && count < n ) {
+											setCount( n );
+										}
+									} }
 								/>
-							) }
-						</>
-					) }
+								<TextControl
+									__nextHasNoMarginBottom
+									__next40pxDefaultSize
+									label={ __( '列の比率', 'wp-neco' ) }
+									help={ __(
+										'例：1:2、1:1:1。ブロック上の境目をドラッグしても変えられます。',
+										'wp-neco'
+									) }
+									value={
+										ratioText ?? formatRatios( current )
+									}
+									onChange={ ( text: string ) => {
+										setRatioText( text );
+										const parsed = parseRatios( text );
+										if ( parsed ) {
+											setRatios( parsed );
+										}
+									} }
+									onBlur={ () => setRatioText( null ) }
+								/>
+								{ device !== 'base' && (
+									<ToggleControl
+										__nextHasNoMarginBottom
+										label={ sprintf(
+											/* translators: %s: device name */
+											__(
+												'%s では大きい画面の比率を使う',
+												'wp-neco'
+											),
+											DEVICE_LABEL[ device ]
+										) }
+										checked={ ! ownRatios }
+										onChange={ ( inherit: boolean ) =>
+											setRatios(
+												inherit
+													? undefined
+													: [ ...current ]
+											)
+										}
+									/>
+								) }
+							</>
+						) }
 					{ attrs.mode === 'grid' && attrs.bento && (
 						<>
 							<SelectControl
@@ -500,6 +602,85 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 						onChange={ ( gap: string ) => setAttributes( { gap } ) }
 					/>
 				</PanelBody>
+				{ cardIds.length > 0 && (
+					<PanelBody
+						title={ __(
+							'中のカードの画像（まとめて設定）',
+							'wp-neco'
+						) }
+						initialOpen={ false }
+					>
+						<p className="components-base-control__help">
+							{ sprintf(
+								/* translators: %d: number of cards */
+								__(
+									'中にあるカード %d 枚の画像の縦横比と収め方を、まとめてそろえます。カードごとの設定はあとから個別に変えられます。',
+									'wp-neco'
+								),
+								cardIds.length
+							) }
+						</p>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '画像の縦横比', 'wp-neco' ) }
+							value={ bulk.mediaRatio }
+							options={ [
+								{
+									value: 'auto',
+									label: __( '元の比率', 'wp-neco' ),
+								},
+								{ value: '16/9', label: '16:9' },
+								{ value: '4/3', label: '4:3' },
+								{ value: '1/1', label: '1:1' },
+								{ value: '3/4', label: '3:4' },
+							] }
+							onChange={ ( mediaRatio: string ) =>
+								setBulk( { ...bulk, mediaRatio } )
+							}
+						/>
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '画像の収め方', 'wp-neco' ) }
+							value={ bulk.mediaFit }
+							options={ [
+								{
+									value: 'cover',
+									label: __(
+										'枠いっぱい（はみ出しは切り取る）',
+										'wp-neco'
+									),
+								},
+								{
+									value: 'contain',
+									label: __(
+										'画像全体を見せる（余白を入れる）',
+										'wp-neco'
+									),
+								},
+							] }
+							onChange={ ( mediaFit: string ) =>
+								setBulk( { ...bulk, mediaFit } )
+							}
+						/>
+						<Button
+							variant="secondary"
+							onClick={ () =>
+								updateBlockAttributes( cardIds, {
+									mediaRatio: bulk.mediaRatio,
+									mediaFit: bulk.mediaFit,
+								} )
+							}
+						>
+							{ sprintf(
+								/* translators: %d: number of cards */
+								__( 'カード %d 枚に反映', 'wp-neco' ),
+								cardIds.length
+							) }
+						</Button>
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<div { ...innerBlocksProps }>
 				{ innerBlocksProps.children }

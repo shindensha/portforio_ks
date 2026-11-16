@@ -89,6 +89,19 @@
 		"rowMin": {
 			"type": "string",
 			"default": "12rem"
+		},
+		"itemWidth": {
+			"type": "number",
+			"default": 0
+		},
+		"itemFit": {
+			"type": "string",
+			"enum": [
+				"fill",
+				"start",
+				"center"
+			],
+			"default": "fill"
 		}
 	},
 	"supports": {

@@ -112,3 +112,10 @@
 .wp-block-neco-container.is-mode-flex.is-direction-row > * {
 	flex: 1 1 14rem;
 }
+
+/* Boxes of one width ("カードの幅で並べる"): the number of columns follows the screen. */
+.wp-block-neco-container.is-mode-grid.is-item-width {
+	grid-template-columns: var(--neco-cols-base);
+}
+.wp-block-neco-container.is-item-width.is-items-center { justify-content: center; }
+.wp-block-neco-container.is-item-width.is-items-start { justify-content: start; }

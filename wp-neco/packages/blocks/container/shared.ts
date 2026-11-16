@@ -15,6 +15,10 @@ export interface ContainerAttributes {
 	justify: 'start' | 'center' | 'end' | 'space-between';
 	bento: '' | 'a' | 'b' | 'c';
 	rowMin: string;
+	/** Width of each box in px (0 = columns from the ratios). */
+	itemWidth?: number;
+	/** What happens to the rest of a row: boxes grow, or stay at their width (left / centre). */
+	itemFit?: 'fill' | 'start' | 'center';
 	necoId?: string;
 }
 
@@ -81,7 +85,19 @@ export function classesAndStyle( attributes: ContainerAttributes ): {
 		style[ '--neco-gap' ] = presetToCss( attributes.gap );
 	}
 	if ( attributes.mode === 'grid' ) {
-		if ( attributes.bento ) {
+		if ( ! attributes.bento && ( attributes.itemWidth ?? 0 ) > 0 ) {
+			// As many boxes of this width as fit; the number of columns follows the screen.
+			const w = `min(100%, ${ Math.round(
+				attributes.itemWidth as number
+			) }px)`;
+			const fit = attributes.itemFit ?? 'fill';
+			classes.push( 'is-item-width', `is-items-${ fit }` );
+			style[ '--neco-cols-base' ] =
+				fit === 'fill'
+					? `repeat(auto-fill, minmax(${ w }, 1fr))`
+					: // auto-fit: empty tracks collapse, so a short row really is centred.
+					  `repeat(auto-fit, ${ w })`;
+		} else if ( attributes.bento ) {
 			classes.push( `is-bento-${ attributes.bento }` );
 			if ( attributes.rowMin ) {
 				style[ '--neco-row-min' ] = attributes.rowMin;

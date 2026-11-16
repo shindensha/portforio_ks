@@ -79,3 +79,16 @@
 .neco-container__intro {
 	margin-top: 0;
 }
+
+/* "カードの幅で並べる": the add button sits under the row instead of taking a grid cell,
+   so the cards are placed exactly as on the page (a centred row stays centred). */
+.wp-block-neco-container.is-item-width {
+	margin-bottom: 56px;
+}
+.wp-block-neco-container.is-item-width > .block-list-appender {
+	position: absolute;
+	left: 50%;
+	bottom: -48px;
+	transform: translateX(-50%);
+	margin: 0;
+}
