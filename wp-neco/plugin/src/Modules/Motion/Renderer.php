@@ -223,6 +223,10 @@ final class Renderer {
 			if ( $groups['parallax']['mobileOff'] ) {
 				$off[] = 'px';
 			}
+			// スクロールで拡大: the page never grows sideways; images zoom inside their frame.
+			if ( 'scroll.zoom' === ( $groups['parallax']['effect'] ?? '' ) ) {
+				$classes[] = 'neco-px-zoom';
+			}
 		}
 
 		if ( isset( $groups['bgParallax'] ) ) {

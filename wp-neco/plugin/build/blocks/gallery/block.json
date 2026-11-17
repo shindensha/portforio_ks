@@ -6,7 +6,7 @@
 	"title": "WP-NECO ギャラリー",
 	"category": "neco-media",
 	"icon": "format-gallery",
-	"description": "画像を石積み（Masonry）・グリッド・横スライドで並べます。クリックで拡大表示（前後の画像へ移動可能）。",
+	"description": "画像を石積み・グリッド・行そろえ・横スライドで並べます。最初は画像を切り抜かずに全体を見せ、縦横比・高さ・収め方を選べます。クリックで拡大表示（前後の画像へ移動可能）。",
 	"keywords": [
 		"gallery",
 		"masonry",
@@ -26,7 +26,12 @@
 		},
 		"layout": {
 			"type": "string",
-			"enum": [ "masonry", "grid", "slider" ],
+			"enum": [
+				"masonry",
+				"grid",
+				"justified",
+				"slider"
+			],
 			"default": "masonry"
 		},
 		"columns": {
@@ -51,15 +56,54 @@
 		},
 		"ratio": {
 			"type": "string",
-			"enum": [ "auto", "1/1", "4/3", "3/2", "16/9" ],
+			"enum": [
+				"auto",
+				"1/1",
+				"4/3",
+				"3/2",
+				"16/9",
+				"3/4",
+				"2/3"
+			],
 			"default": "auto"
+		},
+		"fit": {
+			"type": "string",
+			"enum": [
+				"contain",
+				"cover"
+			],
+			"default": "contain"
+		},
+		"height": {
+			"type": "number",
+			"default": 0
+		},
+		"heightMobile": {
+			"type": "number",
+			"default": 0
+		},
+		"rowHeight": {
+			"type": "number",
+			"default": 240
+		},
+		"peek": {
+			"type": "boolean",
+			"default": false
+		},
+		"frameBg": {
+			"type": "string",
+			"default": ""
 		}
 	},
 	"supports": {
 		"interactivity": true,
 		"anchor": true,
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true,
 			"padding": true

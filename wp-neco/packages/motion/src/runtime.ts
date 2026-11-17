@@ -780,10 +780,12 @@ function update(): void {
 			'--neco-px-r',
 			`${ ( item.r * c ).toFixed( 2 ) }deg`
 		);
-		style.setProperty(
-			'--neco-px-s',
-			( 1 + ( item.s / 100 ) * p ).toFixed( 4 )
-		);
+		const s = ( 1 + ( item.s / 100 ) * p ).toFixed( 4 );
+		style.setProperty( '--neco-px-s', s );
+		// Inherited copy for the image of a media block zooming inside its frame.
+		if ( item.el.classList.contains( 'neco-px-zoom' ) ) {
+			style.setProperty( '--neco-zoom-s', s );
+		}
 		let o = 1;
 		if ( item.o === 'in' || item.o === 'inout' ) {
 			o = Math.min( o, p * 2.5 );

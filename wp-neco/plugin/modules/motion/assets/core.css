@@ -77,6 +77,31 @@
 	opacity: calc(var(--neco-rv-o) * var(--neco-lp-o) * var(--neco-px-o));
 }
 
+/*
+ * スクロールで拡大 (scroll.zoom). A block that grows past the screen edge made the page wider
+ * (a sideways scroll): the page clips what goes beyond the sides (clip, not hidden, so sticky
+ * elements keep working). Images, covers and media & text zoom inside their own frame instead
+ * of growing over their neighbours.
+ */
+html:has(.neco-px-zoom),
+html:has(.neco-px-zoom) body {
+	overflow-x: clip;
+}
+.neco-fx-m.neco-px-zoom:is(.wp-block-image, .wp-block-cover, .wp-block-media-text) {
+	scale:
+		calc(var(--neco-rv-s) * var(--neco-rv-sx) * var(--neco-lp-s) * var(--neco-lp-sx) * var(--neco-hv-s))
+		calc(var(--neco-rv-s) * var(--neco-rv-sy) * var(--neco-lp-s) * var(--neco-lp-sy) * var(--neco-hv-s));
+	overflow: clip;
+}
+.neco-px-zoom.wp-block-media-text .wp-block-media-text__media {
+	overflow: clip;
+}
+.neco-px-zoom.wp-block-image img,
+.neco-px-zoom.wp-block-media-text .wp-block-media-text__media img,
+.neco-px-zoom.wp-block-cover > :is(.wp-block-cover__image-background, .wp-block-cover__video-background) {
+	scale: var(--neco-zoom-s, 1);
+}
+
 /* 3D and skew need `transform`; it is applied only while an effect uses it, so blocks at rest
    keep no transform (no extra layer, no containing block for fixed descendants). */
 .neco-fx-t.is-neco-armed:not([data-neco-split]),

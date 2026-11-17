@@ -1,5 +1,5 @@
-// ギャラリー: each layout looks different (masonry columns, grid rows, one-row slider with a
-// peek and previous / next), with a description of each. 動き: the design bar position does
+// ギャラリー: each layout looks different (masonry columns, grid rows, one-row slider with
+// exactly the chosen number per view and previous / next), with a description of each. 動き: the design bar position does
 // not follow a block while an effect plays on it.
 import { open, check } from '../lib.mjs';
 
@@ -23,7 +23,8 @@ for ( const layout of [ 'masonry', 'grid', 'slider' ] ) {
 	results[ layout ].help = await page.locator( '.harness-sidebar' ).innerText();
 	if ( layout === 'slider' ) {
 		const r = results.slider;
-		check( '横スライド: one row, the next image peeks in', new Set( r.tops ).size === 1 && r.itemW * 3 < r.visibleWidth, JSON.stringify( r ) );
+		// One row of exactly three images per view (no peek unless chosen).
+		check( '横スライド: one row, exactly three images per view', r.lefts.every( ( x, i ) => i === 0 || x > r.lefts[ i - 1 ] ) && Math.abs( r.lefts[ 3 ] - r.visibleWidth ) <= 16 && r.itemW * 3 < r.visibleWidth && r.itemW * 3 > r.visibleWidth - 40, JSON.stringify( r ) );
 		const scroll = () => page.locator( '.is-root-container .neco-gallery__list' ).evaluate( ( e ) => e.scrollLeft );
 		await page.locator( '.is-root-container .neco-gallery__next' ).click();
 		await page.waitForTimeout( 700 );

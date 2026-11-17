@@ -1,18 +1,31 @@
-/* WP-NECO ギャラリー */
+/*
+ * WP-NECO ギャラリー. Images are shown whole by default; a frame (aspect ratio, or the slider's
+ * height) is optional and then shows the image whole with a margin ("contain") or cut to fill
+ * ("cover").
+ */
 @import "../shared/lightbox.css";
 
-.wp-block-neco-gallery .neco-gallery__list {
+.wp-block-neco-gallery {
 	--cols: var(--neco-gallery-columns, 3);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	gap: var(--neco-gallery-gap, 0.75rem);
+	--g: var(--neco-gallery-gap, 0.75rem);
 }
 
 @media (max-width: 781px) {
-	.wp-block-neco-gallery .neco-gallery__list {
+	.wp-block-neco-gallery {
 		--cols: var(--neco-gallery-columns-mobile, 2);
 	}
+}
+
+.wp-block-neco-gallery .neco-gallery__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	gap: var(--g);
+}
+
+.wp-block-neco-gallery .neco-gallery__item {
+	min-width: 0;
+	margin: 0;
 }
 
 .wp-block-neco-gallery .neco-gallery__figure {
@@ -21,8 +34,14 @@
 
 .wp-block-neco-gallery .neco-gallery__figure img {
 	display: block;
+	box-sizing: border-box;
 	width: 100%;
+	max-width: 100%;
 	height: auto;
+	margin: 0;
+	/* Whole image by default (themes and core may cut images in galleries). */
+	object-fit: contain;
+	aspect-ratio: auto;
 }
 
 .wp-block-neco-gallery .neco-gallery__link {
@@ -40,27 +59,64 @@
 	font-size: 0.85em;
 }
 
-/* Masonry: CSS columns keep the reading order top to bottom per column. */
+/* ---------- 石積み: CSS columns keep the reading order top to bottom per column. ---------- */
 .wp-block-neco-gallery.is-layout-masonry .neco-gallery__list {
+	display: block;
 	columns: var(--cols);
-	column-gap: var(--neco-gallery-gap, 0.75rem);
+	column-gap: var(--g);
 }
 
 .wp-block-neco-gallery.is-layout-masonry .neco-gallery__item {
 	break-inside: avoid;
-	margin-bottom: var(--neco-gallery-gap, 0.75rem);
+	margin-bottom: var(--g);
 }
 
+/* ---------- グリッド: equal columns, rows start together. ---------- */
 .wp-block-neco-gallery.is-layout-grid .neco-gallery__list {
 	display: grid;
 	grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+	align-items: start;
+}
+
+/* ---------- 行そろえ: every image keeps its proportions; a row shares one height. ---------- */
+.wp-block-neco-gallery.is-layout-justified {
+	--row-h: var(--neco-gallery-row-h, 240px);
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-gallery.is-layout-justified {
+		--row-h: calc(var(--neco-gallery-row-h, 240px) * 0.6);
+	}
+}
+
+.wp-block-neco-gallery.is-layout-justified .neco-gallery__list {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+/* Each image grows by its width ÷ height, so all images of a row end up equally high. */
+.wp-block-neco-gallery.is-layout-justified .neco-gallery__item {
+	flex: var(--neco-r, 1) 1 calc(var(--neco-r, 1) * var(--row-h));
+}
+
+/* The last row keeps about the row height instead of stretching its few images. */
+.wp-block-neco-gallery.is-layout-justified .neco-gallery__list::after {
+	content: "";
+	flex: 9999 1 0;
+}
+
+/* ---------- 横スライド: exactly "columns" images per view (a peek is optional). ---------- */
+.wp-block-neco-gallery.is-layout-slider {
+	--slide: calc((100% - (var(--cols) - 1) * var(--g)) / var(--cols));
+}
+
+.wp-block-neco-gallery.is-layout-slider.has-peek {
+	--slide: calc((100% - var(--cols) * var(--g)) / (var(--cols) + 0.25));
 }
 
 .wp-block-neco-gallery.is-layout-slider .neco-gallery__list {
-	display: grid;
-	grid-auto-flow: column;
-	/* A part of the next image shows, so it reads as something to scroll. */
-	grid-auto-columns: calc((100% - var(--cols) * var(--neco-gallery-gap, 0.75rem)) / (var(--cols) + 0.35));
+	display: flex;
+	align-items: center;
 	overflow-x: auto;
 	overscroll-behavior-x: contain;
 	scroll-snap-type: x mandatory;
@@ -68,11 +124,55 @@
 }
 
 .wp-block-neco-gallery.is-layout-slider .neco-gallery__item {
+	flex: 0 0 var(--slide);
 	scroll-snap-align: start;
 }
 
-.wp-block-neco-gallery:not(.is-layout-masonry) .neco-gallery__figure img {
-	aspect-ratio: var(--neco-gallery-ratio, auto);
+/* Without a frame: the whole image, at most 75% of the screen high, centered in its slide. */
+.wp-block-neco-gallery.is-layout-slider:not(.has-frame) .neco-gallery__figure img {
+	width: auto;
+	max-height: 75vh;
+	margin-inline: auto;
+}
+
+.wp-block-neco-gallery.is-layout-slider:not(.has-frame) .neco-gallery__caption {
+	text-align: center;
+}
+
+/* ---------- Frames (grid / slider with an aspect ratio, slider with a height). ---------- */
+.wp-block-neco-gallery.has-frame .neco-gallery__figure img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: var(--neco-gallery-ratio, 4 / 3);
+	background: var(--neco-gallery-bg, transparent);
+}
+
+.wp-block-neco-gallery.has-frame.is-fit-contain .neco-gallery__figure img {
+	object-fit: contain;
+}
+
+.wp-block-neco-gallery.has-frame.is-fit-cover .neco-gallery__figure img {
+	object-fit: cover;
+}
+
+/* Slider with a height: every slide is that high (the ratio, if any, then does not apply). */
+.wp-block-neco-gallery.is-layout-slider.has-height .neco-gallery__figure img {
+	height: var(--neco-gallery-h);
+	aspect-ratio: auto;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-gallery.is-layout-slider.has-height .neco-gallery__figure img {
+		height: var(--neco-gallery-h-sp, min(var(--neco-gallery-h), 75vw));
+	}
+}
+
+/* Galleries saved before the rebuild (until opened and saved again): a chosen aspect ratio
+   keeps cutting the images to fill, as it did. */
+.wp-block-neco-gallery:not(.has-frame)[style*="--neco-gallery-ratio"]:not(.is-layout-masonry) .neco-gallery__figure img {
+	width: 100%;
+	max-height: none;
+	aspect-ratio: var(--neco-gallery-ratio);
 	object-fit: cover;
 }
 
@@ -107,4 +207,9 @@
 /* Controls added for the Interactivity API stay hidden until the block is ready. */
 .wp-block-neco-gallery [hidden] {
 	display: none !important;
+}
+
+/* Editor: the background color picker. */
+.neco-gallery__bg-setting {
+	margin-top: 8px;
 }

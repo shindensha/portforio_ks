@@ -35,7 +35,7 @@ store( 'neco/gallery', {
 			const { index } = getContext< { index: number } >();
 			openLightbox( items, index, ref as HTMLElement );
 		},
-		/** 横スライド: scroll by most of the visible width. */
+		/** 横スライド: scroll by one page. */
 		scroll() {
 			const button = getElement().ref as HTMLElement | null;
 			const list = button
@@ -44,8 +44,13 @@ store( 'neco/gallery', {
 			const dir = button?.classList.contains( 'neco-gallery__prev' )
 				? -1
 				: 1;
-			list?.scrollBy( {
-				left: dir * list.clientWidth * 0.8,
+			if ( ! list ) {
+				return;
+			}
+			// One page: the shown images move out exactly (the slides snap).
+			const gap = parseFloat( getComputedStyle( list ).columnGap ) || 0;
+			list.scrollBy( {
+				left: dir * ( list.clientWidth + gap ),
 				behavior: window.matchMedia(
 					'(prefers-reduced-motion: reduce)'
 				).matches
