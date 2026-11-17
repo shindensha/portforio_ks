@@ -284,7 +284,7 @@ function App() {
 							`/neco/v1/translate/jobs/${ job.id }/lease`
 						),
 						method: 'POST',
-						data: { key: runKey },
+						data: { lease: runKey },
 					} );
 				} catch ( e: any ) {
 					if ( e?.code === 'neco_locked' ) {
@@ -300,13 +300,19 @@ function App() {
 					break;
 				}
 				const { item, source } = leased;
-				if ( item?.token !== runKey ) {
-					// The answer is not the one to this request (a cache or a relay on the way).
+				// The server says whether this run's key became the item's token (the key itself
+				// is not sent back, so nothing on the way can change it).
+				if ( leased.keyAccepted !== true ) {
 					throw new Error(
-						__(
-							'サーバーの応答が、この画面の送った内容と食い違っています。REST API（/wp-json/）の応答がキャッシュや中継で書き換えられている可能性があります。キャッシュ（サーバー・プラグイン・CDN）の対象から /wp-json/ を外してから、もう一度実行してください。',
-							'wp-neco'
-						)
+						leased.keyReceived === false
+							? __(
+									'サーバーがこの画面の合言葉を受け取れませんでした。送った内容が途中（セキュリティ機能など）で削られている可能性があります。',
+									'wp-neco'
+							  )
+							: __(
+									'サーバーがこの画面の合言葉を記録できませんでした。プラグインを最新の版に入れ替えてから、もう一度実行してください。',
+									'wp-neco'
+							  )
 					);
 				}
 				say(
@@ -327,7 +333,7 @@ function App() {
 							`/neco/v1/translate/items/${ item.id }/renew`
 						),
 						method: 'POST',
-						data: { token: runKey },
+						data: { lease: runKey },
 					} ).catch( () => {} );
 				}, 60000 );
 				let stage: 'translate' | 'save' = 'translate';
@@ -367,7 +373,7 @@ function App() {
 						),
 						method: 'POST',
 						data: {
-							token: runKey,
+							lease: runKey,
 							lang: item.targetLang,
 							title: result.title,
 							excerpt: result.excerpt,
@@ -404,7 +410,7 @@ function App() {
 								`/neco/v1/translate/items/${ item.id }/fail`
 							),
 							method: 'POST',
-							data: { token: runKey, error: message( e ) },
+							data: { lease: runKey, error: message( e ) },
 						} ).catch( () => {} );
 					}
 				} finally {

@@ -25,6 +25,20 @@ namespace WPNeco {
 	}
 }
 
+namespace WPNeco\Core\Rest {
+	/** Stand-in for the REST base class. */
+	abstract class BaseController {}
+}
+
+namespace WPNeco\Core\I18n {
+	/** Stand-in: languages of posts. */
+	final class Languages {
+		public static function of_post( int $id ): string {
+			return 'ja';
+		}
+	}
+}
+
 namespace {
 	define( 'ABSPATH', __DIR__ . '/' );
 	$failures = 0;
@@ -207,6 +221,42 @@ namespace {
 	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'pending', 'lease_token' => '' ) );
 	$r = $jobs::lease( 3, 'bad key!' );
 	check( 'lease: an invalid key is replaced by one made on the server', is_array( $r ) && 32 === strlen( $r['token'] ) && $r['token'] === $GLOBALS['wpdb']->row['lease_token'], print_r( $r, true ) );
+
+	// REST: the lease key is not sent back (a security function on the way could rewrite values
+	// named "token"); the answer says whether the screen's key was recorded. Saves accept the
+	// key as "lease" (and "token" from older screens).
+	if ( ! class_exists( 'WP_REST_Request' ) ) {
+		/** Minimal request. */
+		class WP_REST_Request implements ArrayAccess {
+			public function __construct( private array $p = array() ) {}
+			public function offsetExists( $k ): bool {
+				return isset( $this->p[ $k ] );
+			}
+			public function offsetGet( $k ): mixed {
+				return $this->p[ $k ] ?? '';
+			}
+			public function offsetSet( $k, $v ): void {
+				$this->p[ $k ] = $v;
+			}
+			public function offsetUnset( $k ): void {
+				unset( $this->p[ $k ] );
+			}
+		}
+	}
+	$GLOBALS['wpdb']->row = array( 'id' => 11, 'job_id' => 3, 'post_id' => 5, 'target_lang' => 'en', 'status' => 'pending', 'lease_token' => '', 'lease_until' => null, 'attempts' => 0, 'source_hash' => '', 'result_post_id' => 0 );
+	require_once __DIR__ . '/../../plugin/src/Modules/Translate/RestController.php';
+	$rest   = ( new ReflectionClass( WPNeco\Modules\Translate\RestController::class ) )->newInstanceWithoutConstructor();
+	$key    = str_repeat( 'c3', 16 );
+	$answer = $rest->lease( new WP_REST_Request( array( 'id' => 3, 'lease' => $key ) ) );
+	check( 'REST lease: the key is recorded and reported as accepted', is_array( $answer ) && true === $answer['keyAccepted'] && true === $answer['keyReceived'] && $key === $GLOBALS['wpdb']->row['lease_token'], print_r( $answer, true ) );
+	check( 'REST lease: the answer does not carry the key (nothing on the way can change it)', ! isset( $answer['item']['token'] ) && ! str_contains( json_encode( $answer ), $key ) );
+	$r = $rest->renew( new WP_REST_Request( array( 'id' => 11, 'lease' => $key ) ) );
+	check( 'REST renew with "lease"', ! is_wp_error( $r ), is_wp_error( $r ) ? $r->get_error_message() : '' );
+	$r = $rest->renew( new WP_REST_Request( array( 'id' => 11, 'token' => $key ) ) );
+	check( 'REST renew with "token" (older screens)', ! is_wp_error( $r ) );
+	$GLOBALS['wpdb']->row = array_merge( $GLOBALS['wpdb']->row, array( 'status' => 'pending', 'lease_token' => '' ) );
+	$answer = $rest->lease( new WP_REST_Request( array( 'id' => 3 ) ) );
+	check( 'REST lease without a key: reported as not received (the screen stops with a clear message)', is_array( $answer ) && false === $answer['keyAccepted'] && false === $answer['keyReceived'] );
 
 	// WP-NECO's REST answers carry no-cache headers (a host's proxy cache must not keep them).
 	if ( ! class_exists( 'WP_HTTP_Response' ) ) {

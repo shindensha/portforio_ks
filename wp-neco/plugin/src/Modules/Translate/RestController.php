@@ -107,6 +107,10 @@ final class RestController extends BaseController {
 					'type'    => 'string',
 					'default' => '',
 				),
+				'lease' => array(
+					'type'    => 'string',
+					'default' => '',
+				),
 			)
 		);
 		$this->route( '/translate/jobs/(?P<id>\d+)/retry', WP_REST_Server::CREATABLE, array( $this, 'retry' ), $this->require_cap( 'neco_translate_bulk' ), array( 'id' => $id ) );
@@ -118,8 +122,12 @@ final class RestController extends BaseController {
 			array(
 				'id'    => $id,
 				'token' => array(
-					'type'     => 'string',
-					'required' => true,
+					'type'    => 'string',
+					'default' => '',
+				),
+				'lease' => array(
+					'type'    => 'string',
+					'default' => '',
 				),
 			) + $payload
 		);
@@ -131,8 +139,12 @@ final class RestController extends BaseController {
 			array(
 				'id'    => $id,
 				'token' => array(
-					'type'     => 'string',
-					'required' => true,
+					'type'    => 'string',
+					'default' => '',
+				),
+				'lease' => array(
+					'type'    => 'string',
+					'default' => '',
 				),
 			)
 		);
@@ -144,8 +156,12 @@ final class RestController extends BaseController {
 			array(
 				'id'    => $id,
 				'token' => array(
-					'type'     => 'string',
-					'required' => true,
+					'type'    => 'string',
+					'default' => '',
+				),
+				'lease' => array(
+					'type'    => 'string',
+					'default' => '',
 				),
 				'error' => array(
 					'type'      => 'string',
@@ -300,7 +316,8 @@ final class RestController extends BaseController {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function lease( WP_REST_Request $request ) {
-		$item = Jobs::lease( (int) $request['id'], (string) $request['key'] );
+		$key  = '' !== (string) $request['lease'] ? (string) $request['lease'] : (string) $request['key'];
+		$item = Jobs::lease( (int) $request['id'], $key );
 		if ( is_wp_error( $item ) ) {
 			return $item;
 		}
@@ -308,10 +325,17 @@ final class RestController extends BaseController {
 			return array( 'done' => true );
 		}
 		$post = get_post( $item['postId'] );
+		// The lease key is not sent back: some security functions on the way rewrite values
+		// named like "token" in answers. The screen keeps its own key; the answer only says
+		// whether that key was recorded as the item's token.
+		$accepted = '' !== $key && hash_equals( (string) $item['token'], $key );
+		unset( $item['token'] );
 		return array(
-			'done'   => false,
-			'item'   => $item,
-			'source' => $post ? array(
+			'done'        => false,
+			'item'        => $item,
+			'keyAccepted' => $accepted,
+			'keyReceived' => '' !== $key,
+			'source'      => $post ? array(
 				'id'      => $post->ID,
 				'title'   => $post->post_title,
 				'excerpt' => $post->post_excerpt,
@@ -330,7 +354,7 @@ final class RestController extends BaseController {
 	public function complete( WP_REST_Request $request ) {
 		return Jobs::complete(
 			(int) $request['id'],
-			(string) $request['token'],
+			self::lease_key( $request ),
 			array(
 				'title'    => (string) $request['title'],
 				'excerpt'  => (string) $request['excerpt'],
@@ -341,13 +365,23 @@ final class RestController extends BaseController {
 	}
 
 	/**
+	 * The lease key a request carries: "lease" (current screens) or "token" (older screens).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 */
+	private static function lease_key( WP_REST_Request $request ): string {
+		$key = (string) $request['lease'];
+		return '' !== $key ? $key : (string) $request['token'];
+	}
+
+	/**
 	 * Extend the lease of an item being translated.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function renew( WP_REST_Request $request ) {
-		return Jobs::renew( (int) $request['id'], (string) $request['token'] );
+		return Jobs::renew( (int) $request['id'], self::lease_key( $request ) );
 	}
 
 	/**
@@ -357,7 +391,7 @@ final class RestController extends BaseController {
 	 * @return array<string,mixed>|WP_Error
 	 */
 	public function fail( WP_REST_Request $request ) {
-		return Jobs::fail( (int) $request['id'], (string) $request['token'], (string) $request['error'] );
+		return Jobs::fail( (int) $request['id'], self::lease_key( $request ), (string) $request['error'] );
 	}
 
 	/**
