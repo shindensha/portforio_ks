@@ -10,6 +10,7 @@ namespace WPNeco;
 use WPNeco\Core\Admin\AdminPage;
 use WPNeco\Core\Assets\AssetManager;
 use WPNeco\Core\Assets\EditorAssets;
+use WPNeco\Core\Assets\AssetVersion;
 use WPNeco\Core\Compat\ThemeCompat;
 use WPNeco\Core\Http\SafeHttp;
 use WPNeco\Core\Lock\Lock;
@@ -165,6 +166,7 @@ final class Plugin {
 		( new PageMeta() )->hooks();
 		$plugin->styles->hooks();
 		$plugin->assets->hooks();
+		AssetVersion::hooks();
 		( new EditorAssets() )->hooks();
 		( new ThemeCompat() )->hooks();
 

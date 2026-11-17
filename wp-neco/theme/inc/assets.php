@@ -8,11 +8,25 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Version of a theme file that follows its contents (theme version + modified time and size),
+ * so an updated theme reaches browsers and server caches.
+ *
+ * @param string $file Absolute path of the file.
+ */
+function neco_theme_asset_version( string $file ): string {
+	clearstatcache( true, $file );
+	if ( ! is_file( $file ) ) {
+		return NECO_THEME_VERSION;
+	}
+	return NECO_THEME_VERSION . '-' . substr( md5( filemtime( $file ) . ':' . filesize( $file ) ), 0, 8 );
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	static function (): void {
-		wp_enqueue_style( 'neco-theme-base', NECO_THEME_URI . '/assets/css/base.css', array(), NECO_THEME_VERSION );
-		wp_enqueue_style( 'neco-theme-prose', NECO_THEME_URI . '/assets/css/prose-ja.css', array( 'neco-theme-base' ), NECO_THEME_VERSION );
+		wp_enqueue_style( 'neco-theme-base', NECO_THEME_URI . '/assets/css/base.css', array(), neco_theme_asset_version( NECO_THEME_DIR . '/assets/css/base.css' ) );
+		wp_enqueue_style( 'neco-theme-prose', NECO_THEME_URI . '/assets/css/prose-ja.css', array( 'neco-theme-base' ), neco_theme_asset_version( NECO_THEME_DIR . '/assets/css/prose-ja.css' ) );
 	}
 );
 
@@ -20,7 +34,7 @@ add_action(
 add_action(
 	'enqueue_block_assets',
 	static function (): void {
-		wp_enqueue_style( 'neco-theme-layout-width', NECO_THEME_URI . '/assets/css/layout-width.css', array(), NECO_THEME_VERSION );
+		wp_enqueue_style( 'neco-theme-layout-width', NECO_THEME_URI . '/assets/css/layout-width.css', array(), neco_theme_asset_version( NECO_THEME_DIR . '/assets/css/layout-width.css' ) );
 	}
 );
 
@@ -42,7 +56,7 @@ add_action(
 					'handle' => 'neco-theme-block-' . $name,
 					'src'    => NECO_THEME_URI . '/assets/css/blocks/' . $name . '.css',
 					'path'   => $file,
-					'ver'    => NECO_THEME_VERSION,
+					'ver'    => neco_theme_asset_version( $file ),
 				)
 			);
 		}
