@@ -58,12 +58,13 @@
 }
 .neco-hz__sticky {
 	position: sticky;
-	top: var(--neco-header-offset, 0px);
+	/* Below a fixed header (or the admin bar when no header reports its height). */
+	top: var(--neco-header-offset, var(--wp-admin--admin-bar--height, 0px));
 	display: flex;
 	/* A row taller than this area is scaled down around its middle (--neco-hz-fit). */
 	align-items: center;
 	/* The screen below a fixed header. */
-	height: calc(100vh - var(--neco-header-offset, 0px));
+	height: calc(100vh - var(--neco-header-offset, var(--wp-admin--admin-bar--height, 0px)));
 	overflow: hidden;
 }
 .neco-hz__track {

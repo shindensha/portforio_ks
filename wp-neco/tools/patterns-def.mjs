@@ -257,6 +257,8 @@ export const PATTERNS = [
 					align: 'full',
 					layout: { type: 'grid', minimumColumnWidth: '16rem' },
 					necoFx: { anim: [ { trigger: 'scroll', effect: 'scroll.horizontal', params: { width: 360, widthMobile: 80 } } ] },
+					// Images of any size in equal frames (whole image shown).
+					necoBoxMedia: { on: true, ratio: '4/3', fit: 'contain' },
 				},
 				[ '01', '02', '03', '04', '05', '06' ].map( ( n ) =>
 					CARD( [

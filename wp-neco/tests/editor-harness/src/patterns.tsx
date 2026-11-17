@@ -10,6 +10,8 @@ import { registerCoreBlocks } from '@wordpress/block-library';
 /* eslint-disable import/first */
 const { registerNecoId } = require( '../../../packages/editor-core/src/neco-id.ts' );
 registerNecoId();
+// "枠の中の画像をそろえる" on groups and columns (necoBoxMedia).
+require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
 registerCoreBlocks();
 /* eslint-disable import/first */
 require( '../../../packages/blocks/post-cards/index.tsx' );

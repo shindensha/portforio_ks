@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"align":"full","layout":{"type":"grid","minimumColumnWidth":"16rem"},"necoFx":{"anim":[{"trigger":"scroll","effect":"scroll.horizontal","params":{"width":360,"widthMobile":80}}]}} -->
+<!-- wp:group {"align":"full","layout":{"type":"grid","minimumColumnWidth":"16rem"},"necoFx":{"anim":[{"trigger":"scroll","effect":"scroll.horizontal","params":{"width":360,"widthMobile":80}}]},"necoBoxMedia":{"on":true,"ratio":"4/3","fit":"contain"}} -->
 <div class="wp-block-group alignfull"><!-- wp:group {"className":"is-style-neco-card","layout":{"type":"constrained"}} -->
 <div class="wp-block-group is-style-neco-card"><!-- wp:image {"sizeSlug":"large"} -->
 <figure class="wp-block-image size-large"><img src="<?php echo esc_url( get_theme_file_uri() ); ?>/assets/images/placeholder.svg" alt=""/></figure>

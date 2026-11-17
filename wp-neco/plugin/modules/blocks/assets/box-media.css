@@ -32,3 +32,20 @@
 	max-width: 100% !important;
 	height: auto !important;
 }
+
+/* Horizontal scroll section: the runtime moves the boxes into a moving row. */
+.has-box-media > .neco-hz__sticky > .neco-hz__track > * > .wp-block-image:first-child {
+	display: block;
+	float: none;
+	width: auto !important;
+	margin-inline: 0;
+}
+.has-box-media.has-box-media > .neco-hz__sticky > .neco-hz__track > * > .wp-block-image:first-child img {
+	display: block;
+	width: 100% !important;
+	max-width: 100% !important;
+	height: auto !important;
+	aspect-ratio: var(--neco-box-ratio, 4 / 3) !important;
+	object-fit: var(--neco-box-fit, contain) !important;
+	background: var(--neco-box-bg, var(--wp--preset--color--base-2, #f3f4f6));
+}

@@ -274,13 +274,26 @@ function setupHorizontal( el: HTMLElement ): void {
 				img.addEventListener( 'load', remeasure, { once: true } )
 			);
 	}
+	// Remeasure when the pinned area changes size (window, header height).
+	if ( typeof ResizeObserver !== 'undefined' ) {
+		new ResizeObserver( remeasure ).observe( sticky );
+	}
 	scrollItems.push( {
 		el,
-		update: () =>
+		update: () => {
+			// The row is pinned from where the section reaches the pinned area's top (below a
+			// fixed header) until its end: the whole movement happens in that stretch.
+			const top = parseFloat( getComputedStyle( sticky ).top ) || 0;
+			const range = Math.max( 1, el.offsetHeight - sticky.offsetHeight );
+			const progress = Math.min(
+				1,
+				Math.max( 0, ( top - el.getBoundingClientRect().top ) / range )
+			);
 			el.style.setProperty(
 				'--neco-hz-x',
-				( passing( el, true ) * distance ).toFixed( 1 )
-			),
+				( progress * distance ).toFixed( 1 )
+			);
+		},
 	} );
 }
 

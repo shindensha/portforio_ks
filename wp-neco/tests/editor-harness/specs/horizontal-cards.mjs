@@ -113,4 +113,46 @@ const scrollTo = async ( p, ratio ) => {
 	}
 	await p.close();
 }
+{
+	// The published page as on the site: a fixed header (header studio), images of different
+	// sizes with "枠の中の画像をそろえる", a short window. Nothing goes under the header, the
+	// frames stay equal in the moving row, and all six cards come into view before the page
+	// moves on.
+	const more = [ 'plugin/modules/layout/assets/header-studio.css', 'plugin/modules/blocks/assets/box-media.css' ].map( ( f ) => readFileSync( path.join( root, f ), 'utf8' ) ).join( '\n' );
+	const hs = readFileSync( path.join( root, 'plugin/build/header-studio-runtime.js' ), 'utf8' );
+	const svg = ( w, h ) => 'data:image/svg+xml;utf8,' + encodeURIComponent( `<svg xmlns="http://www.w3.org/2000/svg" width="${ w }" height="${ h }"><rect width="${ w }" height="${ h }" fill="#8ab"/></svg>` );
+	const sizes = [ [ 1200, 800 ], [ 600, 900 ], [ 1000, 1000 ], [ 1600, 700 ], [ 700, 1000 ], [ 1200, 900 ] ];
+	const cards = sizes.map( ( [ w, h ], i ) => `<div class="card" style="padding:16px;border:1px solid #ccd;border-radius:12px;background:#fff"><figure class="wp-block-image" style="margin:0"><img width="${ w }" height="${ h }" src="${ svg( w, h ) }" alt="" style="max-width:100%;height:auto"/></figure><h3>事例 ${ i + 1 }</h3><p>事例の内容を1〜2文で紹介します。</p></div>` ).join( '' );
+	const file = path.join( dir, 'site.html' );
+	writeFileSync( file, `<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;font-family:sans-serif}${ css }${ more }.is-layout-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:24px}</style></head><body>
+		<header class="neco-hs is-scroll-sticky" data-neco-hs='{"mode":"sticky"}' style="--hs-bar-h:72px"><div class="neco-hs__bar" style="background:#222;color:#fff"><div class="neco-hs__inner">ヘッダー</div></div></header>
+		<div style="height:300px;padding:24px;max-width:760px;margin:0 auto"><p class="text">前の本文</p></div>
+		<div class="wp-block-group alignfull is-layout-grid neco-fx neco-sp-horizontal has-box-media" data-neco-horizontal="desktop" style="--neco-hz-w:360px;--neco-box-ratio:4 / 3;--neco-box-fit:contain">${ cards }</div>
+		<div style="height:1500px"></div><script type="module">${ hs }</script><script type="module">${ js }</script></body></html>` );
+	const p = await browser.newPage( { viewport: { width: 1280, height: 520 } } );
+	await p.goto( 'file://' + file );
+	await p.waitForTimeout( 500 );
+	const look = () => p.evaluate( () => {
+		const bar = document.querySelector( '.neco-hs__bar' ).getBoundingClientRect();
+		const c = [ ...document.querySelectorAll( '.card' ) ].map( ( e ) => e.getBoundingClientRect() );
+		const r = [ ...document.querySelectorAll( '.card img' ) ].map( ( i ) => { const b = i.getBoundingClientRect(); return Math.round( ( b.height / b.width ) * 100 ) / 100; } );
+		return { bar: Math.round( bar.bottom ), top: Math.round( Math.min( ...c.map( ( x ) => x.top ) ) ), bottom: Math.round( Math.max( ...c.map( ( x ) => x.bottom ) ) ), last: Math.round( c[ 5 ].right ), ratios: r };
+	} );
+	const pin = await p.evaluate( () => {
+		const el = document.querySelector( '.neco-sp-horizontal' );
+		const sticky = el.querySelector( '.neco-hz__sticky' );
+		return { start: el.getBoundingClientRect().top + window.scrollY - parseFloat( getComputedStyle( sticky ).top ), length: el.offsetHeight - sticky.offsetHeight };
+	} );
+	for ( const r of [ 0.1, 0.5, 0.999 ] ) {
+		await p.evaluate( ( y ) => window.scrollTo( 0, y ), pin.start + pin.length * r );
+		await p.waitForTimeout( 200 );
+		const s = await look();
+		check( `site (scroll ${ r }): cards below the fixed header and on screen`, s.top >= s.bar && s.bottom <= 520, JSON.stringify( s ) );
+		check( `site (scroll ${ r }): equal 4:3 frames in the moving row`, s.ratios.every( ( x ) => Math.abs( x - 0.75 ) <= 0.01 ), JSON.stringify( s.ratios ) );
+		if ( r === 0.999 ) {
+			check( 'site: the sixth card is on screen before the page moves on', s.last <= 1280 && s.last > 800, JSON.stringify( s ) );
+		}
+	}
+	await p.close();
+}
 await browser.close();

@@ -101,6 +101,16 @@ function header( root: HTMLElement ) {
 				'--hs-bar-space',
 				`${ bar.offsetHeight }px`
 			);
+			// Pinned sections (horizontal scroll, sticky, scenes) start below a fixed bar, so
+			// their tops are not hidden under it. Measured at rest, so it does not change while
+			// the bar shrinks or hides.
+			const fixed = window.getComputedStyle( bar ).position === 'fixed';
+			document.documentElement.style.setProperty(
+				'--neco-header-offset',
+				`${ Math.round(
+					adminBarOffset() + ( fixed ? bar.offsetHeight : 0 )
+				) }px`
+			);
 		}
 		root.style.setProperty( '--hs-top', `${ adminBarOffset() }px` );
 	};
