@@ -54,6 +54,28 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * How the mask is laid out across the width: a pattern shape (stars, paws … "keep" in
+	 * data/shapes.json) keeps its proportions where the area is narrower than the drawing and
+	 * shows the part around its focus; other shapes stretch to the width.
+	 *
+	 * @param string $shape  Shape name.
+	 * @param bool   $flip_x Mirrored sideways.
+	 * @param string $height CSS height of the shape (a var()).
+	 * @return array{0:string,1:string} Mask width and horizontal position.
+	 */
+	public static function shape_fit( string $shape, bool $flip_x, string $height ): array {
+		$data = HeaderStudioSettings::shapes()[ $shape ] ?? null;
+		if ( ! $data || empty( $data['keep'] ) ) {
+			return array( '100%', '0%' );
+		}
+		$focus = max( 0.0, min( 1.0, (float) ( $data['focus'] ?? 0.5 ) ) );
+		if ( $flip_x ) {
+			$focus = 1 - $focus;
+		}
+		return array( 'max(100%, calc(' . $height . ' * 14.4))', round( $focus * 100 ) . '%' );
+	}
+
+	/**
 	 * The shape as a CSS image (data URI), or "none".
 	 *
 	 * @param string $shape  Shape name.
@@ -621,6 +643,8 @@ final class HeaderStudioRender {
 			'--hs-title-ls'       => $hero['titleSpacing'] . 'em',
 			'--hs-shape-h'        => 'none' === $hero['shape'] ? '0px' : $hero['shapeHeight'] . 'px',
 			'--hs-shape-mask'     => self::shape_mask( $hero['shape'], $hero['shapeFlip'], false ),
+			'--hs-shape-w'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[0],
+			'--hs-shape-x'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[1],
 			'--hs-accent'         => self::fallback( $hero['accent'], 'transparent' ),
 			'--hs-accent-w'       => '' !== $hero['accent'] ? $hero['accentWidth'] . 'px' : '0px',
 			'--hs-toggle-bg'      => 'none' === $mob['toggleShape'] ? 'transparent' : self::fallback( $mob['toggleBg'], 'transparent' ),
@@ -645,6 +669,8 @@ final class HeaderStudioRender {
 			'--hf-link-hover' => self::fallback( $f['linkHover'], 'inherit' ),
 			'--hf-shape-h'    => 'none' === $f['shape'] ? '0px' : $f['shapeHeight'] . 'px',
 			'--hf-shape-mask' => self::shape_mask( $f['shape'], $f['shapeFlip'], true ),
+			'--hf-shape-w'    => self::shape_fit( $f['shape'], $f['shapeFlip'], 'var(--hf-shape-h)' )[0],
+			'--hf-shape-x'    => self::shape_fit( $f['shape'], $f['shapeFlip'], 'var(--hf-shape-h)' )[1],
 			'--hf-accent'     => self::fallback( $f['shapeAccent'], 'transparent' ),
 			'--hf-accent-w'   => '' !== $f['shapeAccent'] ? $f['shapeAccentWidth'] . 'px' : '0px',
 			'--hf-logo-w'     => $f['logo']['width'] . 'px',

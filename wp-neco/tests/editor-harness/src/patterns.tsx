@@ -12,6 +12,7 @@ const { registerNecoId } = require( '../../../packages/editor-core/src/neco-id.t
 registerNecoId();
 // "枠の中の画像をそろえる" on groups and columns (necoBoxMedia).
 require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
+require( '../../../packages/blocks-editor/src/stack-mobile.tsx' ).registerStackMobile();
 registerCoreBlocks();
 /* eslint-disable import/first */
 require( '../../../packages/blocks/post-cards/index.tsx' );

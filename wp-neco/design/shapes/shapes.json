@@ -1,10 +1,10 @@
 {
-	"note": "Edge shapes drawn for WP-NECO by the project owner (black = the part that stays, transparent = cut away; drawn for a bottom edge). Converted by tools/gen-shapes.mjs.",
+	"note": "Edge shapes drawn for WP-NECO by the project owner (black = the part that stays, transparent = cut away; drawn for a bottom edge). Converted by tools/gen-shapes.mjs. keep: a pattern (stars, paws …) keeps its proportions on narrow screens instead of being squeezed; the part shown is around focus (0 = left … 1 = right).",
 	"shapes": [
 		{ "name": "swoosh", "label": "スウッシュ", "file": "swoosh.svg" },
 		{ "name": "swoosh-layers", "label": "重なるスウッシュ", "file": "swoosh-layers.svg" },
-		{ "name": "shooting-star", "label": "流れ星", "file": "shooting-star.svg" },
-		{ "name": "paws", "label": "ねこの足跡", "file": "paws.svg" },
-		{ "name": "puzzle", "label": "ジグソーパズル", "file": "puzzle.svg" }
+		{ "name": "shooting-star", "label": "流れ星", "file": "shooting-star.svg", "keep": true, "focus": 0.84 },
+		{ "name": "paws", "label": "ねこの足跡", "file": "paws.svg", "keep": true, "focus": 0.85 },
+		{ "name": "puzzle", "label": "ジグソーパズル", "file": "puzzle.svg", "keep": true, "focus": 1 }
 	]
 }

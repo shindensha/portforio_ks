@@ -1,3 +1,4 @@
+@import "./shape-keep.css";
 /*
  * Edge shapes and spacing shared by the cover-type blocks. The edges are CSS masks (SVG data
  * URIs written into the saved style), so no script measures anything on the page.
@@ -21,10 +22,11 @@
 .neco-shaped:is(.has-top-shape, .has-bottom-shape) {
 	-webkit-mask-image: var(--neco-top-mask, linear-gradient(#000, #000)), var(--neco-bottom-mask, linear-gradient(#000, #000)), linear-gradient(#000, #000);
 	mask-image: var(--neco-top-mask, linear-gradient(#000, #000)), var(--neco-bottom-mask, linear-gradient(#000, #000)), linear-gradient(#000, #000);
-	-webkit-mask-size: 100% max(1px, var(--neco-top)), 100% max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
-	mask-size: 100% max(1px, var(--neco-top)), 100% max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
-	-webkit-mask-position: center top, center bottom, center calc(var(--neco-top) - 1px);
-	mask-position: center top, center bottom, center calc(var(--neco-top) - 1px);
+	/* A pattern shape keeps its proportions (--neco-*-mw / -mx: shape-keep.css). */
+	-webkit-mask-size: var(--neco-top-mw, 100%) max(1px, var(--neco-top)), var(--neco-bottom-mw, 100%) max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
+	mask-size: var(--neco-top-mw, 100%) max(1px, var(--neco-top)), var(--neco-bottom-mw, 100%) max(1px, var(--neco-bottom)), 100% calc(100% - var(--neco-top) - var(--neco-bottom) + 2px);
+	-webkit-mask-position: var(--neco-top-mx, 50%) top, var(--neco-bottom-mx, 50%) bottom, center calc(var(--neco-top) - 1px);
+	mask-position: var(--neco-top-mx, 50%) top, var(--neco-bottom-mx, 50%) bottom, center calc(var(--neco-top) - 1px);
 	-webkit-mask-repeat: no-repeat;
 	mask-repeat: no-repeat;
 }

@@ -229,6 +229,12 @@ foreach ( $all as $name => $shape ) {
 }
 check( 'layered shapes keep their transparency', str_contains( R::shape_svg( 'waves' ), 'fill-opacity="0.35"' ) && str_contains( R::shape_svg( 'swoosh-layers' ), 'fill-opacity="0.25"' ) );
 check( 'no shape draws nothing', '' === R::shape_svg( 'none' ) && 'none' === R::shape_mask( 'none' ) );
+// Pattern shapes keep their proportions on narrow screens (no squeezing), around their focus.
+[ $w, $x ] = R::shape_fit( 'paws', false, 'var(--hs-shape-h)' );
+check( 'paws: keeps its proportions (14.4 : 1) where the area is narrower', 'max(100%, calc(var(--hs-shape-h) * 14.4))' === $w && '85%' === $x, "$w $x" );
+check( 'paws mirrored: the focus is mirrored', '15%' === R::shape_fit( 'paws', true, 'var(--hs-shape-h)' )[1] );
+check( 'stars and puzzle keep their proportions too', str_starts_with( R::shape_fit( 'shooting-star', false, 'h' )[0], 'max(' ) && str_starts_with( R::shape_fit( 'puzzle', false, 'h' )[0], 'max(' ) && str_starts_with( R::shape_fit( 'zigzag', false, 'h' )[0], 'max(' ) );
+check( 'smooth shapes (wave, curve, swoosh) still stretch to the width', array( '100%', '0%' ) === R::shape_fit( 'wave', false, 'h' ) && array( '100%', '0%' ) === R::shape_fit( 'curve', false, 'h' ) && array( '100%', '0%' ) === R::shape_fit( 'swoosh', false, 'h' ) );
 check( 'mirrored shape', str_contains( R::shape_svg( 'wave', true ), '<g transform="translate(1440 0) scale(-1 1)">' ) );
 check( 'top edge is upside down', str_contains( R::shape_svg( 'wave', false, true ), '<g transform="translate(0 100) scale(1 -1)">' ) );
 $mask = R::shape_mask( 'paws' );

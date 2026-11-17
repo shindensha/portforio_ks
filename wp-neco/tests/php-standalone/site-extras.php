@@ -226,8 +226,16 @@ namespace {
 	check( 'grid: the feature CSS is loaded', in_array( 'blocks:box-media', $used, true ) );
 	check( 'grid without the setting: unchanged', $grid === $module->render_box_media( $grid, array( 'blockName' => 'core/group', 'attrs' => array() ) ) );
 	check( 'other blocks: unchanged', $grid === $module->render_box_media( $grid, array( 'blockName' => 'core/cover', 'attrs' => array( 'necoBoxMedia' => array( 'on' => true ) ) ) ) );
+	// スマホでは縦に並べる (row / grid groups).
+	$row = '<div class="wp-block-group is-layout-flex"><div>a</div><div>b</div></div>';
+	$out = $module->render_stack_mobile( $row, array( 'blockName' => 'core/group', 'attrs' => array( 'necoStackMobile' => true, 'layout' => array( 'type' => 'flex' ) ) ) );
+	check( 'row with "stack on phones": class added and CSS loaded', str_contains( $out, 'class="neco-stack-sp wp-block-group' ) && in_array( 'blocks:stack-mobile', $used, true ), $out );
+	check( 'grid with "stack on phones": class added', str_contains( $module->render_stack_mobile( $row, array( 'blockName' => 'core/group', 'attrs' => array( 'necoStackMobile' => true, 'layout' => array( 'type' => 'grid' ) ) ) ), 'neco-stack-sp' ) );
+	check( 'vertical stack / no setting: unchanged', $row === $module->render_stack_mobile( $row, array( 'blockName' => 'core/group', 'attrs' => array( 'necoStackMobile' => true, 'layout' => array( 'type' => 'flex', 'orientation' => 'vertical' ) ) ) ) && $row === $module->render_stack_mobile( $row, array( 'blockName' => 'core/group', 'attrs' => array( 'layout' => array( 'type' => 'flex' ) ) ) ) );
 	$args = $module->writing_mode_attribute( array( 'attributes' => array() ), 'core/columns' );
 	check( 'columns: attribute declared', 'object' === ( $args['attributes']['necoBoxMedia']['type'] ?? '' ) );
+	$args = $module->writing_mode_attribute( array( 'attributes' => array() ), 'core/group' );
+	check( 'group: "stack on phones" attribute declared', 'boolean' === ( $args['attributes']['necoStackMobile']['type'] ?? '' ) );
 
 	echo $failures ? "\n$failures FAILED\n" : "\nall site extra checks passed\n";
 	exit( $failures ? 1 : 0 );

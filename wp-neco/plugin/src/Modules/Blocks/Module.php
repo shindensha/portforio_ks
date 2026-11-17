@@ -45,6 +45,14 @@ final class Module extends BaseModule {
 		add_filter( 'register_block_type_args', array( self::class, 'writing_mode_attribute' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'render_writing_mode' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'render_box_media' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'render_stack_mobile' ), 10, 2 );
+		$this->plugin->assets()->register_feature(
+			'blocks:stack-mobile',
+			array(
+				'style'   => $this->url() . 'assets/stack-mobile.css',
+				'version' => NECO_VERSION,
+			)
+		);
 		$this->plugin->assets()->register_feature(
 			'blocks:box-media',
 			array(
@@ -108,6 +116,7 @@ final class Module extends BaseModule {
 		if ( is_admin() ) {
 			wp_enqueue_style( 'neco-blocks-vertical', $this->url() . 'assets/vertical.css', array(), NECO_VERSION );
 			wp_enqueue_style( 'neco-blocks-box-media', $this->url() . 'assets/box-media.css', array(), NECO_VERSION );
+			wp_enqueue_style( 'neco-blocks-stack-mobile', $this->url() . 'assets/stack-mobile.css', array(), NECO_VERSION );
 		}
 	}
 
@@ -119,6 +128,10 @@ final class Module extends BaseModule {
 	 * @return array<string,mixed>
 	 */
 	public static function writing_mode_attribute( array $args, string $name ): array {
+		if ( 'core/group' === $name && ! isset( $args['attributes']['necoStackMobile'] ) ) {
+			$args['attributes']                    = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
+			$args['attributes']['necoStackMobile'] = array( 'type' => 'boolean' );
+		}
 		if ( in_array( $name, self::BOX_MEDIA_BLOCKS, true ) && ! isset( $args['attributes']['necoBoxMedia'] ) ) {
 			$args['attributes']                 = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
 			$args['attributes']['necoBoxMedia'] = array( 'type' => 'object' );
@@ -199,6 +212,31 @@ final class Module extends BaseModule {
 		$style = (string) $processor->get_attribute( 'style' );
 		$processor->set_attribute( 'style', ( '' !== $style ? rtrim( $style, '; ' ) . ';' : '' ) . $frame[1] );
 		$this->plugin->assets()->use( 'blocks:box-media' );
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * "スマホでは縦に並べる" on a 横並び / グリッド group: class added when rendering.
+	 *
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function render_stack_mobile( $html, array $block ): string {
+		$html = (string) $html;
+		if ( '' === $html || 'core/group' !== ( $block['blockName'] ?? '' ) || empty( $block['attrs']['necoStackMobile'] ) ) {
+			return $html;
+		}
+		$layout = (array) ( $block['attrs']['layout'] ?? array() );
+		$type   = (string) ( $layout['type'] ?? '' );
+		if ( 'grid' !== $type && ! ( 'flex' === $type && 'vertical' !== ( $layout['orientation'] ?? '' ) ) ) {
+			return $html;
+		}
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		if ( ! $processor->next_tag() ) {
+			return $html;
+		}
+		$processor->add_class( 'neco-stack-sp' );
+		$this->plugin->assets()->use( 'blocks:stack-mobile' );
 		return $processor->get_updated_html();
 	}
 

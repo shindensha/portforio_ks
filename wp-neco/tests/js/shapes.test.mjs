@@ -50,3 +50,24 @@ test( 'pattern definitions: unique slugs, known categories', () => {
 		assert.ok( p.title && p.description && p.blocks.length, p.slug );
 	}
 } );
+
+test( 'pattern shapes (stars, paws, puzzle, zigzag) keep their proportions on narrow screens', () => {
+	const keep = data.shapes.filter( ( s ) => s.keep ).map( ( s ) => s.name ).sort();
+	assert.deepEqual( keep, [ 'paws', 'puzzle', 'shooting-star', 'zigzag' ] );
+	for ( const s of data.shapes.filter( ( x ) => x.keep ) ) {
+		assert.ok( s.focus >= 0 && s.focus <= 1, s.name );
+	}
+	// Smooth shapes still stretch to the width.
+	assert.ok( ! data.shapes.find( ( s ) => s.name === 'wave' ).keep );
+	assert.ok( ! data.shapes.find( ( s ) => s.name === 'swoosh' ).keep );
+	// Cover blocks: CSS for both edges of each drawn pattern shape, sized by the edge height.
+	const css = readFileSync( new URL( '../../packages/blocks/shared/shape-keep.css', import.meta.url ), 'utf8' );
+	for ( const name of [ 'paws', 'puzzle', 'shooting-star' ] ) {
+		for ( const edge of [ 'top', 'bottom' ] ) {
+			assert.match( css, new RegExp( `\\.neco-shaped\\.is-${ edge }-${ name } \\{ --neco-${ edge }-mw: max\\(100%, calc\\(var\\(--neco-${ edge }\\) \\* 14\\.4\\)\\);` ), `${ name } ${ edge }` );
+		}
+	}
+	const shape = readFileSync( new URL( '../../packages/blocks/shared/shape.css', import.meta.url ), 'utf8' );
+	assert.match( shape, /^@import "\.\/shape-keep\.css";/ );
+	assert.match( shape, /mask-size: var\(--neco-top-mw, 100%\)/ );
+} );

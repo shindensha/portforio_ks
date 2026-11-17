@@ -538,10 +538,10 @@
 .neco-hs.has-shape .neco-hs__hero-surface {
 	-webkit-mask:
 		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) - var(--hs-accent-w) + 1px) no-repeat,
-		var(--hs-shape-mask) left 0 bottom var(--hs-accent-w) / 100% var(--hs-shape-h) no-repeat;
+		var(--hs-shape-mask) left var(--hs-shape-x, 0%) bottom var(--hs-accent-w) / var(--hs-shape-w, 100%) var(--hs-shape-h) no-repeat;
 	mask:
 		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) - var(--hs-accent-w) + 1px) no-repeat,
-		var(--hs-shape-mask) left 0 bottom var(--hs-accent-w) / 100% var(--hs-shape-h) no-repeat;
+		var(--hs-shape-mask) left var(--hs-shape-x, 0%) bottom var(--hs-accent-w) / var(--hs-shape-w, 100%) var(--hs-shape-h) no-repeat;
 }
 /* Accent: the same shape in another color, peeking out under the edge. */
 .neco-hs__hero-accent {
@@ -551,10 +551,10 @@
 	background: var(--hs-accent);
 	-webkit-mask:
 		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) + 1px) no-repeat,
-		var(--hs-shape-mask) left bottom / 100% var(--hs-shape-h) no-repeat;
+		var(--hs-shape-mask) left var(--hs-shape-x, 0%) bottom 0px / var(--hs-shape-w, 100%) var(--hs-shape-h) no-repeat;
 	mask:
 		linear-gradient(#000, #000) left top / 100% calc(100% - var(--hs-shape-h) + 1px) no-repeat,
-		var(--hs-shape-mask) left bottom / 100% var(--hs-shape-h) no-repeat;
+		var(--hs-shape-mask) left var(--hs-shape-x, 0%) bottom 0px / var(--hs-shape-w, 100%) var(--hs-shape-h) no-repeat;
 }
 .neco-hs__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .neco-hs__hero-overlay { position: absolute; inset: 0; background: var(--hs-hero-overlay); }
@@ -655,10 +655,10 @@
 /* Top edge: the shape turned upside down masks the background (filled = stays). */
 .neco-hf.has-shape .neco-hf__bg {
 	-webkit-mask:
-		var(--hf-shape-mask) left 0 top var(--hf-accent-w) / 100% var(--hf-shape-h) no-repeat,
+		var(--hf-shape-mask) left var(--hf-shape-x, 0%) top var(--hf-accent-w) / var(--hf-shape-w, 100%) var(--hf-shape-h) no-repeat,
 		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) - var(--hf-accent-w) + 1px) no-repeat;
 	mask:
-		var(--hf-shape-mask) left 0 top var(--hf-accent-w) / 100% var(--hf-shape-h) no-repeat,
+		var(--hf-shape-mask) left var(--hf-shape-x, 0%) top var(--hf-accent-w) / var(--hf-shape-w, 100%) var(--hf-shape-h) no-repeat,
 		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) - var(--hf-accent-w) + 1px) no-repeat;
 }
 .neco-hf__accent {
@@ -666,10 +666,10 @@
 	inset: 0;
 	background: var(--hf-accent);
 	-webkit-mask:
-		var(--hf-shape-mask) left top / 100% var(--hf-shape-h) no-repeat,
+		var(--hf-shape-mask) left var(--hf-shape-x, 0%) top 0px / var(--hf-shape-w, 100%) var(--hf-shape-h) no-repeat,
 		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) + 1px) no-repeat;
 	mask:
-		var(--hf-shape-mask) left top / 100% var(--hf-shape-h) no-repeat,
+		var(--hf-shape-mask) left var(--hf-shape-x, 0%) top 0px / var(--hf-shape-w, 100%) var(--hf-shape-h) no-repeat,
 		linear-gradient(#000, #000) left bottom / 100% calc(100% - var(--hf-shape-h) + 1px) no-repeat;
 }
 .neco-hf__bg img { width: 100%; height: 100%; object-fit: cover; }

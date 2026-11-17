@@ -4,6 +4,8 @@
  */
 import { registerWritingMode } from './writing-mode';
 import { registerBoxMedia } from './box-media';
+import { registerStackMobile } from './stack-mobile';
 
 registerWritingMode();
 registerBoxMedia();
+registerStackMobile();

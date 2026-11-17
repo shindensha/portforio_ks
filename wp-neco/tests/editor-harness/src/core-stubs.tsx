@@ -57,10 +57,22 @@ export function registerCoreStubs() {
 	text( 'core/list-item', 'li' );
 	text( 'core/button', 'a' );
 	container( 'core/group', 'div', {
+		attributes: { layout: { type: 'object' } },
 		supports: {
 			className: true,
 			spacing: { margin: true, padding: true },
 			__experimentalBorder: { radius: true },
+		},
+		// Layout classes as WordPress's layout support adds them (is-layout-flex / -grid).
+		edit: ( { attributes }: any ) => {
+			const type = attributes.layout?.type;
+			const props = useBlockProps( {
+				className:
+					type === 'flex' || type === 'grid'
+						? `is-layout-${ type }`
+						: undefined,
+			} );
+			return <div { ...useInnerBlocksProps( props ) } />;
 		},
 	} );
 	container( 'core/list', 'ul' );
