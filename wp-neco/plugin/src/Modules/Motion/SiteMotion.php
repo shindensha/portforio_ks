@@ -63,11 +63,13 @@ final class SiteMotion {
 	/**
 	 * Settings with defaults.
 	 *
-	 * @return array{cursor:string,cursorColor:string,cursorSize:int,hideSystem:bool,loader:string,loaderColor:string,loaderBg:string,loaderMax:int,loaderOnce:bool,transition:string}
+	 * @return array{cursor:string,cursorColor:string,cursorSize:int,cursorHover:string,hideSystem:bool,loader:string,loaderColor:string,loaderBg:string,loaderMax:int,loaderOnce:bool,transition:string,transitionSpeed:string,transitionBack:bool,transitionHeader:bool}
 	 */
 	public static function settings(): array {
 		$raw = get_option( self::OPTION, array() );
 		$raw = is_array( $raw ) ? $raw : array();
+		// On / off settings: true / false from this screen, "on" / "off" from the design studio.
+		$flag = static fn( $value, bool $default ): bool => null === $value ? $default : in_array( $value, array( true, 1, '1', 'on', 'true' ), true );
 		return array(
 			'cursor'      => Sanitizer::enum( $raw['cursor'] ?? 'off', array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ) ) ?? 'off',
 			'cursorColor' => Sanitizer::color( $raw['cursorColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
@@ -79,8 +81,9 @@ final class SiteMotion {
 					'integer' => true,
 				)
 			) ?? 32 ),
-			'hideSystem'  => ! empty( $raw['hideSystem'] ),
-			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array( 'off', 'logo', 'spinner', 'bar', 'dots', 'ring', 'gradient' ) ) ?? 'off',
+			'cursorHover' => Sanitizer::enum( $raw['cursorHover'] ?? 'none', array( 'none', 'grow', 'fill' ) ) ?? 'none',
+			'hideSystem'  => $flag( $raw['hideSystem'] ?? null, false ),
+			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array_merge( array( 'off', 'logo', 'spinner', 'bar', 'dots', 'ring', 'gradient' ), self::SKILL_LOADERS ) ) ?? 'off',
 			'loaderColor' => Sanitizer::color( $raw['loaderColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
 			'loaderBg'    => Sanitizer::color( $raw['loaderBg'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
 			'loaderMax'   => (int) ( Sanitizer::number(
@@ -93,8 +96,30 @@ final class SiteMotion {
 			) ?? 1500 ),
 			'loaderOnce'  => ! isset( $raw['loaderOnce'] ) || ! empty( $raw['loaderOnce'] ),
 			'transition'  => Sanitizer::enum( $raw['transition'] ?? 'off', array_merge( array( 'off' ), array_keys( self::TRANSITIONS ) ) ) ?? 'off',
+			'transitionSpeed'  => Sanitizer::enum( $raw['transitionSpeed'] ?? 'normal', array_keys( self::SPEEDS ) ) ?? 'normal',
+			'transitionBack'   => $flag( $raw['transitionBack'] ?? null, true ),
+			'transitionHeader' => $flag( $raw['transitionHeader'] ?? null, false ),
 		);
 	}
+
+	/** Speed of a page transition: name → factor on its durations (larger = slower). */
+	public const SPEEDS = array(
+		'fast'    => 0.75,
+		'normal'  => 1.0,
+		'slow'    => 1.5,
+		'slower'  => 2.0,
+		'slowest' => 2.75,
+	);
+
+	/**
+	 * Loading screens adapted from MIT-licensed Skills (see docs/provenance.md):
+	 * bounce / orbit / stroke from dylantarre/animation-principles (loaders-spinners: squash
+	 * and stretch with a staggered bounce, a true circular orbit with a pulsing glow, an SVG
+	 * stroke-dashoffset arc); skeleton / spring from dembrandt/dembrandt-skills
+	 * (loading-states-and-perceived-performance: a shimmering skeleton of the page, a
+	 * spring-eased rotation).
+	 */
+	public const SKILL_LOADERS = array( 'bounce', 'orbit', 'stroke', 'skeleton', 'spring' );
 
 	/**
 	 * Page transitions: label, the old page leaving and the new page coming in (keyframes), and
@@ -121,16 +146,42 @@ final class SiteMotion {
 	 *
 	 * @param string $name Transition.
 	 */
-	public static function transition_css( string $name ): string {
+	public static function transition_css( string $name, string $speed = 'normal', bool $back = false, bool $header = false ): string {
 		[ , $out, $in, $out_ms, $in_ms ] = self::TRANSITIONS[ $name ];
+		$k      = self::SPEEDS[ $speed ] ?? 1.0;
+		$out_ms = (int) round( $out_ms * $k );
+		$in_ms  = (int) round( $in_ms * $k );
 		// Effects that reveal the new page over the old one keep the old one still underneath.
 		$over = str_contains( $in, 'clip-path' ) || in_array( $name, array( 'cover-up' ), true );
-		return '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}'
+		$ease = 'cubic-bezier(.33,1,.68,1)';
+		$css  = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}'
 			. '@keyframes neco-vt-out{' . $out . '}@keyframes neco-vt-in{' . $in . '}'
-			. '::view-transition-old(root){animation:neco-vt-out ' . $out_ms . 'ms cubic-bezier(.33,1,.68,1) both}'
-			. '::view-transition-new(root){animation:neco-vt-in ' . $in_ms . 'ms cubic-bezier(.33,1,.68,1) both' . ( $over ? ';z-index:1' : '' ) . '}'
-			. ( 'flip' === $name ? '::view-transition-group(root){animation-duration:' . ( $out_ms + $in_ms ) . 'ms}::view-transition-new(root){animation-delay:' . (int) ( $out_ms * 0.6 ) . 'ms}' : '' )
-			. '}';
+			. '::view-transition-old(root){animation:neco-vt-out ' . $out_ms . 'ms ' . $ease . ' both}'
+			. '::view-transition-new(root){animation:neco-vt-in ' . $in_ms . 'ms ' . $ease . ' both' . ( $over ? ';z-index:1' : '' ) . '}'
+			. ( 'flip' === $name ? '::view-transition-group(root){animation-duration:' . ( $out_ms + $in_ms ) . 'ms}::view-transition-new(root){animation-delay:' . (int) ( $out_ms * 0.6 ) . 'ms}' : '' );
+		// Going back (browser back / forward): the same motion played the other way (adapted
+		// from the directional navigation of the MIT-licensed view-transitions skill,
+		// itallstartedwithaidea/agent-skills). The type "back" is set by the small script below.
+		if ( $back && ! $over ) {
+			$css .= 'html:active-view-transition-type(back)::view-transition-old(root){animation:neco-vt-in ' . $out_ms . 'ms ' . $ease . ' reverse both}'
+				. 'html:active-view-transition-type(back)::view-transition-new(root){animation:neco-vt-out ' . $in_ms . 'ms ' . $ease . ' reverse both}';
+		}
+		// The header stays where it is while the page changes (a shared element across the two
+		// pages, as in the same skill): it gets its own name, so it is not part of "root".
+		if ( $header ) {
+			$css .= '.neco-hs__bar,.wp-site-blocks>header.wp-block-template-part:first-child{view-transition-name:neco-header}'
+				. '::view-transition-group(neco-header){animation-duration:' . $in_ms . 'ms;z-index:2}';
+		}
+		return $css . '}';
+	}
+
+	/**
+	 * Script that marks a back / forward navigation as the transition type "back" (both pages).
+	 */
+	public static function back_script(): string {
+		return '(function(){function back(a){try{var n=window.navigation;if(!n||!a||a.navigationType!=="traverse")return false;var f=a.from&&a.from.index,t=a.entry&&a.entry.index;return typeof f==="number"&&typeof t==="number"&&t<f}catch(e){return false}}'
+			. 'addEventListener("pagereveal",function(e){if(e.viewTransition&&window.navigation&&back(navigation.activation))e.viewTransition.types.add("back")});'
+			. 'addEventListener("pageswap",function(e){if(e.viewTransition&&back(e.activation))e.viewTransition.types.add("back")})})();';
 	}
 
 	/**
@@ -140,7 +191,10 @@ final class SiteMotion {
 		$s   = self::settings();
 		$css = '';
 		if ( 'off' !== $s['transition'] && isset( self::TRANSITIONS[ $s['transition'] ] ) ) {
-			$css .= self::transition_css( $s['transition'] );
+			$css .= self::transition_css( $s['transition'], $s['transitionSpeed'], $s['transitionBack'], $s['transitionHeader'] );
+			if ( $s['transitionBack'] ) {
+				wp_print_inline_script_tag( self::back_script() );
+			}
 		}
 		if ( 'off' !== $s['loader'] ) {
 			$css .= '.neco-loader{position:fixed;inset:0;z-index:99999;display:none;place-items:center;background:' . $s['loaderBg'] . ';pointer-events:none;transition:opacity .35s ease,visibility .35s}'
@@ -155,6 +209,20 @@ final class SiteMotion {
 				. '.neco-loader__gradient{width:46px;height:46px;border-radius:50%;background:conic-gradient(from 0deg,transparent,' . $s['loaderColor'] . ');-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:neco-spin .9s linear infinite}'
 				. '@keyframes neco-dot{0%,80%,100%{transform:scale(0);opacity:.5}40%{transform:scale(1);opacity:1}}'
 				. '@keyframes neco-spin{to{transform:rotate(1turn)}}@keyframes neco-bar{0%{transform:scaleX(0)}60%{transform:scaleX(.8)}100%{transform:scaleX(1);opacity:0}}@keyframes neco-pulse{50%{opacity:.55}}'
+				// bounce / orbit / stroke: adapted from the MIT-licensed loaders-spinners skill
+				// (dylantarre/animation-principles, Copyright (c) 2024 Dylan Tarre).
+				. '.neco-loader__bounce{display:flex;align-items:flex-end;gap:10px;height:42px}.neco-loader__bounce i{width:12px;height:12px;border-radius:50%;background:' . $s['loaderColor'] . ';transform-origin:50% 100%;animation:neco-bounce .62s cubic-bezier(.33,0,.66,1) infinite alternate}.neco-loader__bounce i:nth-child(2){animation-delay:.12s}.neco-loader__bounce i:nth-child(3){animation-delay:.24s}'
+				. '@keyframes neco-bounce{0%{transform:translateY(0) scale(1.25,.75)}18%{transform:translateY(-4px) scale(.95,1.08)}100%{transform:translateY(-26px) scale(.92,1.1)}}'
+				. '.neco-loader__orbit{position:relative;width:52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,' . $s['loaderColor'] . ' 18%,transparent);animation:neco-spin 1.1s linear infinite}.neco-loader__orbit::before{content:"";position:absolute;top:-5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:' . $s['loaderColor'] . ';animation:neco-glow 1.4s ease-in-out infinite}'
+				. '@keyframes neco-glow{50%{box-shadow:0 0 14px 4px color-mix(in srgb,' . $s['loaderColor'] . ' 55%,transparent)}}'
+				. '.neco-loader__stroke{width:48px;height:48px;animation:neco-spin 1.4s linear infinite}.neco-loader__stroke circle{fill:none;stroke:' . $s['loaderColor'] . ';stroke-width:4;stroke-linecap:round;stroke-dasharray:1 150;stroke-dashoffset:0;animation:neco-dash 1.4s ease-in-out infinite}'
+				. '@keyframes neco-dash{0%{stroke-dasharray:1 150;stroke-dashoffset:0}50%{stroke-dasharray:90 150;stroke-dashoffset:-35}100%{stroke-dasharray:90 150;stroke-dashoffset:-124}}'
+				// skeleton / spring: adapted from the MIT-licensed loading-states-and-perceived-performance
+				// skill (dembrandt/dembrandt-skills, Copyright (c) 2026 Dembrandt).
+				. '.neco-loader__skeleton{display:grid;gap:14px;width:min(560px,82vw)}.neco-loader__skeleton i{display:block;height:14px;border-radius:7px;background:color-mix(in srgb,' . $s['loaderColor'] . ' 10%,transparent) linear-gradient(90deg,transparent 0,color-mix(in srgb,#fff 55%,transparent) 50%,transparent 100%) 0 0/200% 100% no-repeat;animation:neco-shimmer 1.5s ease-in-out infinite}'
+				. '.neco-loader__skeleton i:nth-child(1){height:120px;border-radius:12px}.neco-loader__skeleton i:nth-child(2){width:60%;height:22px}.neco-loader__skeleton i:nth-child(4){width:88%}.neco-loader__skeleton i:nth-child(5){width:70%}'
+				. '@keyframes neco-shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}'
+				. '.neco-loader__spring{width:42px;height:42px;border:3px solid color-mix(in srgb,' . $s['loaderColor'] . ' 20%,transparent);border-top-color:' . $s['loaderColor'] . ';border-right-color:' . $s['loaderColor'] . ';border-radius:50%;animation:neco-spin .9s cubic-bezier(.4,0,.2,1) infinite}'
 				. '@media (prefers-reduced-motion:reduce){.neco-loader{display:none}}';
 		}
 		if ( 'off' !== $s['cursor'] ) {
@@ -163,11 +231,15 @@ final class SiteMotion {
 				. '.neco-cursor{position:fixed;top:0;left:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .2s ease}'
 				. '.neco-cursor.is-on{opacity:1}'
 				. '.neco-cursor__dot{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:' . $s['cursorColor'] . '}'
-				. '.neco-cursor__ring{position:fixed;width:' . $size . 'px;height:' . $size . 'px;margin:-' . ( $size / 2 ) . 'px 0 0 -' . ( $size / 2 ) . 'px;border:2px solid ' . $s['cursorColor'] . ';border-radius:50%;transition:scale .2s ease,background-color .2s ease}'
-				. '.neco-cursor.is-link .neco-cursor__ring{scale:1.6;background:color-mix(in srgb,' . $s['cursorColor'] . ' 15%,transparent)}'
+				. '.neco-cursor__ring{position:fixed;width:' . $size . 'px;height:' . $size . 'px;margin:-' . ( $size / 2 ) . 'px 0 0 -' . ( $size / 2 ) . 'px;box-sizing:border-box;border:2px solid ' . $s['cursorColor'] . ';border-radius:50%;transition:scale .2s ease,background-color .2s ease}'
+				// Over links: nothing (default), a little larger, or filled — never moved.
+				. ( 'grow' === $s['cursorHover'] ? '.neco-cursor.is-link .neco-cursor__ring{scale:1.35}.neco-cursor.is-link .neco-cursor__dot{scale:.6}' : '' )
+				. ( 'fill' === $s['cursorHover'] ? '.neco-cursor.is-link .neco-cursor__ring{background:color-mix(in srgb,' . $s['cursorColor'] . ' 22%,transparent)}.neco-cursor.is-link .neco-cursor__dot{scale:1.5}' : '' )
 				. '.neco-cursor.is-text{opacity:0}'
 				. '.neco-cursor.is-blend .neco-cursor__ring{border:0;background:#fff;mix-blend-mode:difference}'
-				. ( $s['hideSystem'] ? 'html.has-neco-cursor,html.has-neco-cursor body{cursor:none}html.has-neco-cursor :is(a,button,input,select,textarea,label,summary,[role=button],[contenteditable]){cursor:revert}' : '' )
+				// Replacing the system cursor: hidden everywhere (links and buttons too); text fields keep
+				// their caret, where the custom cursor steps aside.
+				. ( $s['hideSystem'] ? 'html.has-neco-cursor,html.has-neco-cursor *{cursor:none!important}html.has-neco-cursor :is(input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select,[contenteditable]:not([contenteditable=false])){cursor:auto!important}' : '' )
 				. '}';
 		}
 		if ( '' !== $css ) {
@@ -188,6 +260,14 @@ final class SiteMotion {
 			$inner = '<span class="neco-loader__dots"><i></i><i></i><i></i></span>';
 		} elseif ( 'ring' === $s['loader'] || 'gradient' === $s['loader'] ) {
 			$inner = '<span class="neco-loader__' . $s['loader'] . '"></span>';
+		} elseif ( 'bounce' === $s['loader'] ) {
+			$inner = '<span class="neco-loader__bounce"><i></i><i></i><i></i></span>';
+		} elseif ( 'orbit' === $s['loader'] || 'spring' === $s['loader'] ) {
+			$inner = '<span class="neco-loader__' . $s['loader'] . '"></span>';
+		} elseif ( 'stroke' === $s['loader'] ) {
+			$inner = '<svg class="neco-loader__stroke" viewBox="0 0 50 50"><circle cx="25" cy="25" r="20"/></svg>';
+		} elseif ( 'skeleton' === $s['loader'] ) {
+			$inner = '<span class="neco-loader__skeleton"><i></i><i></i><i></i><i></i><i></i></span>';
 		} elseif ( 'bar' === $s['loader'] ) {
 			$inner = '<span class="neco-loader__bar"></span>';
 		} elseif ( 'logo' === $s['loader'] ) {
@@ -250,6 +330,7 @@ final class SiteMotion {
 				'cursor'      => $text( 'cursor' ),
 				'cursorColor' => $text( 'cursorColor' ),
 				'cursorSize'  => (int) $text( 'cursorSize' ),
+				'cursorHover' => $text( 'cursorHover' ),
 				'hideSystem'  => '' !== $text( 'hideSystem' ),
 				'loader'      => $text( 'loader' ),
 				'loaderColor' => $text( 'loaderColor' ),
@@ -257,6 +338,9 @@ final class SiteMotion {
 				'loaderMax'   => (int) $text( 'loaderMax' ),
 				'loaderOnce'  => '' !== $text( 'loaderOnce' ),
 				'transition'  => $text( 'transition' ),
+				'transitionSpeed'  => $text( 'transitionSpeed' ),
+				'transitionBack'   => '' !== $text( 'transitionBack' ),
+				'transitionHeader' => '' !== $text( 'transitionHeader' ),
 			),
 			true
 		);
@@ -297,7 +381,20 @@ final class SiteMotion {
 						array( 'off' => __( 'なし', 'wp-neco' ) ),
 						array_map( static fn( array $t ): string => __( $t[0], 'wp-neco' ), self::TRANSITIONS ) // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- labels of the table above.
 					)
-				) . '<p class="description">' . esc_html__( 'サイト内のリンクで移動するとき、ページを滑らかに切り替えます（対応ブラウザーのみ。動きを減らす設定の閲覧者には使いません）。', 'wp-neco' ) . '</p>',
+				) . ' <label>' . esc_html__( '速さ', 'wp-neco' ) . ' ' . self::select(
+					'transitionSpeed',
+					$s['transitionSpeed'],
+					array(
+						'fast'    => __( '速い', 'wp-neco' ),
+						'normal'  => __( '標準', 'wp-neco' ),
+						'slow'    => __( 'ゆっくり（1.5倍）', 'wp-neco' ),
+						'slower'  => __( 'もっとゆっくり（2倍）', 'wp-neco' ),
+						'slowest' => __( 'とてもゆっくり（2.75倍）', 'wp-neco' ),
+					)
+				) . '</label>'
+					. '<p><label><input type="checkbox" name="transitionBack" value="1"' . checked( $s['transitionBack'], true, false ) . '> ' . esc_html__( 'ブラウザーの「戻る」で移動するときは逆向きに動かす', 'wp-neco' ) . '</label></p>'
+					. '<p><label><input type="checkbox" name="transitionHeader" value="1"' . checked( $s['transitionHeader'], true, false ) . '> ' . esc_html__( 'ヘッダーは動かさず、本文だけを切り替える', 'wp-neco' ) . '</label></p>'
+					. '<p class="description">' . esc_html__( 'サイト内のリンクで移動するとき、ページを滑らかに切り替えます（対応ブラウザーのみ。動きを減らす設定の閲覧者には使いません）。', 'wp-neco' ) . '</p>',
 			),
 			array(
 				__( 'カスタムカーソル（F03）', 'wp-neco' ),
@@ -313,7 +410,16 @@ final class SiteMotion {
 					)
 				) . ' <label>' . esc_html__( '大きさ', 'wp-neco' ) . ' <input type="number" name="cursorSize" min="8" max="120" value="' . esc_attr( (string) $s['cursorSize'] ) . '"> px</label>'
 					. ' <label>' . esc_html__( '色', 'wp-neco' ) . ' <input type="text" name="cursorColor" class="regular-text" value="' . esc_attr( $s['cursorColor'] ) . '" placeholder="#0f6b5c"></label>'
-					. '<p><label><input type="checkbox" name="hideSystem" value="1"' . checked( $s['hideSystem'], true, false ) . '> ' . esc_html__( '通常のカーソルを隠す（リンク・ボタン・入力欄では通常のカーソルに戻ります）', 'wp-neco' ) . '</label></p>'
+					. ' <label>' . esc_html__( 'リンクの上', 'wp-neco' ) . ' ' . self::select(
+						'cursorHover',
+						$s['cursorHover'],
+						array(
+							'none' => __( '変えない', 'wp-neco' ),
+							'grow' => __( '少し大きく', 'wp-neco' ),
+							'fill' => __( '中を塗る', 'wp-neco' ),
+						)
+					) . '</label>'
+					. '<p><label><input type="checkbox" name="hideSystem" value="1"' . checked( $s['hideSystem'], true, false ) . '> ' . esc_html__( '通常のカーソルを隠して、カスタムカーソルに置き換える（文字の入力欄だけは通常のカーソル）', 'wp-neco' ) . '</label></p>'
 					. '<p class="description">' . esc_html__( 'マウスなど細かく指せる装置でだけ表示します。タッチ操作・キーボード操作には影響しません。入力欄の上では非表示になります。', 'wp-neco' ) . '</p>',
 			),
 			array(
@@ -329,6 +435,11 @@ final class SiteMotion {
 						'dots'     => __( '3つの点', 'wp-neco' ),
 						'ring'     => __( '二重リング', 'wp-neco' ),
 						'gradient' => __( 'グラデーションの輪', 'wp-neco' ),
+						'bounce'   => __( '跳ねる3つの点', 'wp-neco' ),
+						'orbit'    => __( '円を回る光る点', 'wp-neco' ),
+						'stroke'   => __( '伸び縮みする線の輪', 'wp-neco' ),
+						'spring'   => __( 'バネのように回るインジケーター', 'wp-neco' ),
+						'skeleton' => __( '下書き表示（光が走るスケルトン）', 'wp-neco' ),
 					)
 				) . ' <label>' . esc_html__( '上限時間', 'wp-neco' ) . ' <input type="number" name="loaderMax" min="300" max="5000" step="100" value="' . esc_attr( (string) $s['loaderMax'] ) . '"> ms</label>'
 					. ' <label>' . esc_html__( '色', 'wp-neco' ) . ' <input type="text" name="loaderColor" value="' . esc_attr( $s['loaderColor'] ) . '"></label>'

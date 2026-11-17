@@ -72,6 +72,25 @@ namespace {
 		check( "transition $name", str_starts_with( $css, '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}' ) && str_contains( $css, '@keyframes neco-vt-out{' ) && str_contains( $css, '@keyframes neco-vt-in{' ) && substr_count( $css, '{' ) === substr_count( $css, '}' ) && '' !== $t[0] );
 	}
 	check( 'wipe keeps the old page under the new one', str_contains( WPNeco\Modules\Motion\SiteMotion::transition_css( 'wipe' ), 'z-index:1' ) );
+	$sm = WPNeco\Modules\Motion\SiteMotion::class;
+	check( 'speed: standard keeps the durations', str_contains( $sm::transition_css( 'fade' ), 'neco-vt-out 280ms' ) && str_contains( $sm::transition_css( 'fade' ), 'neco-vt-in 360ms' ) );
+	check( 'speed: "slower" doubles them, "fast" shortens them', str_contains( $sm::transition_css( 'fade', 'slower' ), 'neco-vt-out 560ms' ) && str_contains( $sm::transition_css( 'fade', 'slower' ), 'neco-vt-in 720ms' ) && str_contains( $sm::transition_css( 'fade', 'fast' ), 'neco-vt-out 210ms' ) );
+	check( 'speed: flip keeps its delay in step', str_contains( $sm::transition_css( 'flip', 'slow' ), 'animation-delay:324ms' ) );
+	$back = $sm::transition_css( 'slide-left', 'normal', true );
+	check( 'going back plays the motion the other way', str_contains( $back, 'html:active-view-transition-type(back)::view-transition-old(root){animation:neco-vt-in 300ms' ) && str_contains( $back, 'reverse both' ) && substr_count( $back, '{' ) === substr_count( $back, '}' ) );
+	check( 'reveal effects (wipe…) are not reversed', ! str_contains( $sm::transition_css( 'wipe', 'normal', true ), 'active-view-transition-type' ) );
+	check( 'the back script marks only history going back', str_contains( $sm::back_script(), 'navigationType!=="traverse"' ) && str_contains( $sm::back_script(), 'types.add("back")' ) && str_contains( $sm::back_script(), 'pagereveal' ) && str_contains( $sm::back_script(), 'pageswap' ) );
+	$head = $sm::transition_css( 'fade', 'normal', false, true );
+	check( 'header kept still: its own transition name', str_contains( $head, 'view-transition-name:neco-header' ) && str_contains( $head, '::view-transition-group(neco-header)' ) );
+	check( 'five loaders adapted from Skills', array( 'bounce', 'orbit', 'stroke', 'skeleton', 'spring' ) === $sm::SKILL_LOADERS );
+	foreach ( array( 'itallstartedwithaidea-agent-skills', 'dylantarre-animation-principles', 'dembrandt-skills' ) as $lic ) {
+		$text = (string) @file_get_contents( __DIR__ . "/../../plugin/licenses/$lic.txt" );
+		check( "license notice: $lic", str_contains( $text, 'MIT License' ) && str_contains( $text, 'Permission is hereby granted' ) && str_contains( $text, 'commit ' ) );
+	}
+	$registry2 = json_decode( (string) file_get_contents( __DIR__ . '/../../plugin/data/registry/studio.json' ), true );
+	$ids       = array_column( $registry2['settings'], null, 'id' );
+	check( 'design studio: speed, back, header, cursor hover and replace', isset( $ids['studio.site.transitionSpeed'], $ids['studio.site.transitionBack'], $ids['studio.site.transitionHeader'], $ids['studio.site.cursorHover'], $ids['studio.site.hideSystem'] ) && array_keys( $sm::SPEEDS ) === $ids['studio.site.transitionSpeed']['options'] );
+	check( 'design studio: the new loaders are offered', array() === array_diff( $sm::SKILL_LOADERS, $ids['studio.site.loader']['options'] ) );
 
 	// ---------- AI setup guide ----------
 	$settings = array(

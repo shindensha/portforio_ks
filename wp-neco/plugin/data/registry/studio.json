@@ -1683,6 +1683,78 @@
 			}
 		},
 		{
+			"id": "studio.site.cursorHover",
+			"label": "リンクの上でのカーソル",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.cursorHover"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 11.1,
+				"labels": {
+					"none": "変えない",
+					"grow": "少し大きく",
+					"fill": "中を塗る"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"カーソル リンク",
+					"ホバー カーソル"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"none",
+				"grow",
+				"fill"
+			],
+			"default": "none"
+		},
+		{
+			"id": "studio.site.hideSystem",
+			"label": "通常のカーソル",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.hideSystem"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 11.2,
+				"labels": {
+					"off": "カスタムカーソルと一緒に出す",
+					"on": "隠して置き換える"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"カーソル 置き換え",
+					"通常のカーソルを隠す"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"off",
+				"on"
+			],
+			"default": "off"
+		},
+		{
 			"id": "studio.site.loader",
 			"label": "ページを開くときの読み込み表示（F04）",
 			"group": "studio",
@@ -1705,7 +1777,12 @@
 					"bar": "上部のバー",
 					"dots": "3つの点",
 					"ring": "二重リング",
-					"gradient": "グラデーションの輪"
+					"gradient": "グラデーションの輪",
+					"bounce": "跳ねる3つの点",
+					"orbit": "円を回る光る点",
+					"stroke": "伸び縮みする線の輪",
+					"spring": "バネのように回るインジケーター",
+					"skeleton": "下書き表示（光が走るスケルトン）"
 				}
 			},
 			"since": "0.2.0",
@@ -1724,7 +1801,12 @@
 				"bar",
 				"dots",
 				"ring",
-				"gradient"
+				"gradient",
+				"bounce",
+				"orbit",
+				"stroke",
+				"spring",
+				"skeleton"
 			],
 			"default": "off"
 		},
@@ -1808,6 +1890,117 @@
 				"circle",
 				"flip",
 				"curtain"
+			],
+			"default": "off"
+		},
+		{
+			"id": "studio.site.transitionSpeed",
+			"label": "ページの切り替えの速さ",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.transitionSpeed"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 14.1,
+				"labels": {
+					"fast": "速い",
+					"normal": "標準",
+					"slow": "ゆっくり（1.5倍）",
+					"slower": "もっとゆっくり（2倍）",
+					"slowest": "とてもゆっくり（2.75倍）"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ページ遷移 速さ",
+					"トランジション 速度"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"fast",
+				"normal",
+				"slow",
+				"slower",
+				"slowest"
+			],
+			"default": "normal"
+		},
+		{
+			"id": "studio.site.transitionBack",
+			"label": "「戻る」で移動するときは逆向きに動かす",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.transitionBack"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 14.2,
+				"labels": {
+					"on": "逆向きに動かす",
+					"off": "同じ向き"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"戻る",
+					"ブラウザーバック"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"on",
+				"off"
+			],
+			"default": "on"
+		},
+		{
+			"id": "studio.site.transitionHeader",
+			"label": "ページの切り替え中のヘッダー",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_motion_site.transitionHeader"
+			},
+			"studio": {
+				"section": "motion",
+				"control": "enum",
+				"order": 14.3,
+				"labels": {
+					"off": "ページと一緒に切り替える",
+					"on": "動かさず、本文だけ切り替える"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"ヘッダー 固定",
+					"切り替え ヘッダー"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"off",
+				"on"
 			],
 			"default": "off"
 		},

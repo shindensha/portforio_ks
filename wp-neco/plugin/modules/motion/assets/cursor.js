@@ -1,7 +1,8 @@
 /**
  * WP-NECO custom cursor (F03, design §7.2.8). Only for a fine pointer that can hover: the
- * cursor follows the pointer, grows over links and buttons, and hides over text fields where
- * the system caret matters. Touch and keyboard use are not affected.
+ * cursor follows the pointer, marks links and buttons (as chosen: nothing, a little larger or
+ * filled), and hides over text fields where the system caret matters. With "replace" the
+ * system cursor is hidden. Touch and keyboard use are not affected.
  */
 const query = window.matchMedia( '(hover: hover) and (pointer: fine)' );
 const cursor = document.querySelector( '.neco-cursor' );
@@ -20,11 +21,13 @@ if ( cursor && query.matches ) {
 		frame = 0;
 		rx += ( x - rx ) * ( reduce ? 1 : 0.22 );
 		ry += ( y - ry ) * ( reduce ? 1 : 0.22 );
+		// The position uses `translate`, separate from the hover `scale`: with `transform` the scale
+		// also multiplied the position, so over links the cursor jumped away from the pointer.
 		if ( dot ) {
-			dot.style.transform = `translate(${ x }px, ${ y }px)`;
+			dot.style.translate = `${ x }px ${ y }px`;
 		}
 		if ( ring ) {
-			ring.style.transform = `translate(${ rx }px, ${ ry }px)`;
+			ring.style.translate = `${ rx }px ${ ry }px`;
 		}
 		if ( Math.abs( x - rx ) > 0.3 || Math.abs( y - ry ) > 0.3 ) {
 			frame = window.requestAnimationFrame( tick );

@@ -37,6 +37,7 @@
 | 2026-11-12 | wllama | 公式 npm リリースに置き換え済み（下の「wllama の取得記録」） |
 | （M2） | HTML-NE の `app.asar` | 依存関係の一覧 |
 | 2026-11-12 | 効果・アニメーションの追加（MIT の Skills から翻案） | 下の「Skills から翻案した効果（2026-11-12）」 |
+| 2026-11-17 | ページの切り替え・ローディングの追加（MIT の Skills から翻案） | 下の「Skills から翻案した効果：ページの切り替え・ローディング（2026-11-17）」 |
 | （RC） | 配布ZIP | 同梱物とライセンスの最終確認 |
 
 ## 第三者ライブラリ（M2 で追加）
@@ -95,6 +96,27 @@ Web 上で公開されている Claude 向け Skills のうち、効果・アニ
 どの効果も、視差効果を減らす設定（`prefers-reduced-motion`）では動きを止め、ホバーの見た目はキーボードのフォーカスでも同じように出る。ガラス系は `prefers-reduced-transparency` で不透明な背景に切り替える。
 
 `css-animation-creator` のキーフレーム名（rubberBand、flash、slideInUp など）は Animate.css（MIT、© Daniel Eden）で広く使われている名前と同じだが、WP-NECO の実装は名前と動きの考え方を参考にしただけで、Animate.css のコードは使っていない（キーフレームの値は WP-NECO のループ変数に合わせて新たに書いた）。
+
+## Skills から翻案した効果：ページの切り替え・ローディング（2026-11-17）
+
+ページの切り替え（トランジション）と読み込み表示（ローディング）を扱う Claude 向け Skills のうち、MIT ライセンスのものを3件取得し、技法を WP-NECO の「動きの設定」（`plugin/src/Modules/Motion/SiteMotion.php`）として書き直した。Skill の文書やコード（React・Next.js 向けの例など）はそのまま同梱していない。ライセンスは各リポジトリの `LICENSE`（raw.githubusercontent.com から取得）で確認し、著作権表示と許諾表示を `plugin/licenses/` に置いた。該当する CSS の近くにも出所を書いた。
+
+| 取得元 | ライセンス | 取得した版 | 使った Skill | 許諾表示 |
+| --- | --- | --- | --- | --- |
+| [itallstartedwithaidea/agent-skills](https://github.com/itallstartedwithaidea/agent-skills) | MIT（© 2026 itallstartedwithaidea） | commit `7a04ccbde5f96d4bfe99a15a7e6fd96a7a0d4cd6`（2026-04-12） | `web-frontend/view-transitions`（戻る・進むで向きを変える方向付きの切り替え、ページをまたぐ共有要素） | `plugin/licenses/itallstartedwithaidea-agent-skills.txt` |
+| [dylantarre/animation-principles](https://github.com/dylantarre/animation-principles) | MIT（© 2024 Dylan Tarre） | commit `83597134ba8ff59838270f94d7ac7282ffa3b54d`（2025-12-30） | `07-by-ui-element/loaders-spinners`（つぶれと伸び・順にずらす跳ね、円軌道と光の脈動、SVG の stroke-dashoffset） | `plugin/licenses/dylantarre-animation-principles.txt` |
+| [dembrandt/dembrandt-skills](https://github.com/dembrandt/dembrandt-skills) | MIT（© 2026 Dembrandt） | commit `66d033183cba0c25461134102eea088e20bc814e`（2026-11-13） | `loading-states-and-perceived-performance`（光が走るスケルトン画面、バネのような加減速の回転） | `plugin/licenses/dembrandt-skills.txt` |
+
+### 追加した効果
+
+| 効果 | 種類 | 出所 | 実装場所 |
+| --- | --- | --- | --- |
+| 「戻る」で移動するときは逆向きに動かす（`transitionBack`） | ページの切り替え | itallstartedwithaidea `view-transitions`（directional navigation）。Cross-document View Transitions の `pageswap`・`pagereveal` で、履歴をさかのぼる移動に型 `back` を付ける | `SiteMotion::transition_css()`・`back_script()` |
+| ヘッダーは動かさず本文だけ切り替える（`transitionHeader`） | ページの切り替え | 同上（shared element transition：ヘッダーに `view-transition-name` を付けて root から外す） | `SiteMotion::transition_css()` |
+| ローディング「跳ねる3つの点」（`bounce`）・「円を回る光る点」（`orbit`）・「伸び縮みする線の輪」（`stroke`） | 読み込み表示 | dylantarre `loaders-spinners` | `SiteMotion::head()`・`loader()` |
+| ローディング「下書き表示（光が走るスケルトン）」（`skeleton`）・「バネのように回るインジケーター」（`spring`） | 読み込み表示 | dembrandt `loading-states-and-perceived-performance` | 同上 |
+
+同じ検索で見つかった `vercel-labs/agent-skills` の `react-view-transitions` は、MIT の表記が SKILL.md の中だけでリポジトリに LICENSE ファイルが見当たらず、React の `<ViewTransition>` 前提でもあるため使わなかった。どの効果も、動きを減らす設定（`prefers-reduced-motion`）の閲覧者には使わない。
 
 ## 形（マスク）とパターンの出所（2026-11-15）
 
