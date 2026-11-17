@@ -965,6 +965,17 @@ export const HEADER: Section[] = [
 				when: is( 'header.mobile.panel', 'slide-right', 'slide-left' ),
 			},
 			{
+				path: 'header.mobile.cover',
+				label: 'メニューを開いたときに覆う範囲',
+				type: 'select',
+				options: [
+					[ 'content', 'メニューの部分だけ' ],
+					[ 'dim', 'メニューの外側を暗くする' ],
+					[ 'full', '画面全体をメニューの背景で覆う' ],
+				],
+				help: '「画面全体」にすると、メニューの幅や開き方にかかわらず、背景が画面いっぱいに広がります。',
+			},
+			{
 				path: 'header.mobile.panelBg',
 				label: 'メニューの背景色',
 				type: 'color',
@@ -999,6 +1010,14 @@ export const HEADER: Section[] = [
 				unit: 'px',
 			},
 			{
+				path: 'header.mobile.itemGap',
+				label: '項目の上下の間隔',
+				type: 'range',
+				min: 0,
+				max: 48,
+				unit: 'px',
+			},
+			{
 				path: 'header.mobile.align',
 				label: '項目の並び',
 				type: 'buttons',
@@ -1017,6 +1036,12 @@ export const HEADER: Section[] = [
 				label: '項目を上から順番に出す',
 				type: 'toggle',
 				when: not( 'header.mobile.itemAnimation', 'none' ),
+			},
+			{
+				path: 'header.mobile.showSearch',
+				label: 'サイト内検索も表示',
+				type: 'toggle',
+				help: 'メニューのいちばん上に検索欄を出します（PC の「サイト内検索」とは別に選べます）。',
 			},
 			{
 				path: 'header.mobile.showCta',
@@ -1322,11 +1347,59 @@ export const FOOTER: Section[] = [
 			{
 				path: 'footer.backToTop.style',
 				label: 'ボタンの形',
-				type: 'buttons',
+				type: 'select',
 				options: [
 					[ 'circle', '丸' ],
 					[ 'square', '四角' ],
+					[ 'rounded', '角丸' ],
 					[ 'text', '文字付き' ],
+					[ 'outline-circle', '枠線の丸' ],
+					[ 'outline-square', '枠線の四角' ],
+					[ 'plain', '印だけ（背景なし）' ],
+					[ 'vertical', '縦書きの文字' ],
+					[ 'progress', '読み進めた量が輪で見える丸' ],
+				],
+				when: on( 'footer.backToTop.show' ),
+			},
+			{
+				path: 'footer.backToTop.icon',
+				label: '印',
+				type: 'buttons',
+				options: [
+					[ 'chevron', '∧' ],
+					[ 'arrow', '↑' ],
+					[ 'double', '︽' ],
+					[ 'triangle', '▲' ],
+				],
+				when: on( 'footer.backToTop.show' ),
+			},
+			{
+				path: 'footer.backToTop.label',
+				label: 'ボタンの文字',
+				type: 'text',
+				when: ( s ) =>
+					on( 'footer.backToTop.show' )( s ) &&
+					is( 'footer.backToTop.style', 'text', 'vertical' )( s ),
+			},
+			{
+				path: 'footer.backToTop.size',
+				label: '大きさ',
+				type: 'buttons',
+				options: [
+					[ 's', '小' ],
+					[ 'm', '中' ],
+					[ 'l', '大' ],
+				],
+				when: on( 'footer.backToTop.show' ),
+			},
+			{
+				path: 'footer.backToTop.position',
+				label: '位置',
+				type: 'buttons',
+				options: [
+					[ 'right', '右下' ],
+					[ 'center', '中央下' ],
+					[ 'left', '左下' ],
 				],
 				when: on( 'footer.backToTop.show' ),
 			},

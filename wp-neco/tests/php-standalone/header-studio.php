@@ -215,7 +215,7 @@ $foot = R::footer( $on, $page );
 check( 'footer element with classes', str_contains( $foot, '<footer class="neco-hf neco-hf--columns menu-columns' ) && str_contains( $foot, ' has-shape' ) );
 check( 'copyright placeholders', str_contains( $foot, '© 2026 NECO &lt;Site&gt;' ) );
 check( 'footer groups with titles', str_contains( $foot, '<p class="neco-hf__title">メニュー</p>' ) );
-check( 'footer: masked background and back to top', str_contains( $foot, '<div class="neco-hf__bg"></div>' ) && ! str_contains( $foot, 'neco-hf__shape' ) && str_contains( $foot, 'class="neco-hf__top is-circle"' ) );
+check( 'footer: masked background and back to top', str_contains( $foot, '<div class="neco-hf__bg"></div>' ) && ! str_contains( $foot, 'neco-hf__shape' ) && str_contains( $foot, 'class="neco-hf__top is-circle icon-chevron size-m pos-right"' ) );
 $row                            = $on;
 $row['footer']['menuDisplay']   = 'row';
 check( 'row display has no group titles', ! str_contains( R::footer( $row, $page ), 'neco-hf__title' ) );
@@ -322,6 +322,37 @@ foreach ( S::presets() as $preset ) {
 }
 
 // ---------- Sample pages for the browser checks ----------
+// ---------- Phone menu: items per screen, search, spacing, covering; back-to-top variants ----------
+$ex                                    = $on;
+$ex['header']['menu']['items'][]       = array( 'label' => 'PCだけの項目', 'url' => '/pc/', 'lang' => '', 'show' => 'pc', 'children' => array() );
+$ex['header']['menu']['items'][]       = array( 'label' => 'スマホだけの項目', 'url' => '/sp/', 'lang' => '', 'show' => 'sp', 'children' => array() );
+$ex['header']['menu']['items'][]       = array( 'label' => '不正な値', 'url' => '/x/', 'lang' => '', 'show' => 'evil', 'children' => array() );
+$ex['header']['mobile']['showSearch']  = true;
+$ex['header']['mobile']['itemGap']     = 24;
+$ex['header']['mobile']['cover']       = 'full';
+$ex['header']['mobile']['panel']       = 'slide-down';
+$ex['footer']['backToTop']             = array( 'show' => true, 'style' => 'progress', 'icon' => 'double', 'size' => 'l', 'position' => 'left', 'label' => 'TOP', 'bg' => '#0e6e5c', 'color' => '#ffffff' );
+$ex                                    = S::clean( $ex );
+check( 'menu items keep where they show (pc / sp), anything else is "all"', array( 'pc', 'sp', 'all' ) === array_slice( array_column( $ex['header']['menu']['items'], 'show' ), -3 ) );
+$html  = R::header( $ex, $page );
+$desk  = substr( $html, 0, strpos( $html, 'neco-hs__panel' ) );
+$phone = substr( $html, strpos( $html, 'neco-hs__panel' ) );
+check( 'PC menu: PC-only item, no phone-only item', str_contains( $desk, 'PCだけの項目' ) && ! str_contains( $desk, 'スマホだけの項目' ) );
+check( 'phone menu: phone-only item, no PC-only item', str_contains( $phone, 'スマホだけの項目' ) && ! str_contains( $phone, 'PCだけの項目' ) );
+check( 'phone menu: site search when chosen', str_contains( $phone, 'neco-hs__psearch' ) && str_contains( $phone, 'name="s"' ) );
+check( 'phone menu: no search unless chosen', ! str_contains( R::header( $on, $page ), 'neco-hs__psearch' ) );
+check( 'phone menu: covering and spacing', str_contains( $html, 'panel-cover-full' ) && str_contains( R::css( $ex ), '--hs-panel-gap:24px' ) );
+$top = R::back_to_top( $ex['footer']['backToTop'] );
+check( 'back-to-top: shape, mark, size and place as classes', str_contains( $top, 'is-progress icon-double size-l pos-left' ) && str_contains( $top, 'neco-hf__top-ring' ) );
+$ex2                                = $ex;
+$ex2['footer']['backToTop']['style'] = 'vertical';
+check( 'back-to-top: own words on the vertical tab', str_contains( R::back_to_top( S::clean( $ex2 )['footer']['backToTop'] ), '>TOP</span>' ) );
+$bad = $ex;
+$bad['footer']['backToTop']['style'] = 'evil';
+$bad['header']['mobile']['cover']    = 'evil';
+$bad = S::clean( $bad );
+check( 'unknown back-to-top / covering values fall back', 'circle' === $bad['footer']['backToTop']['style'] && 'content' === $bad['header']['mobile']['cover'] );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -381,6 +412,7 @@ if ( '' !== $out ) {
 	$mask['footer']['shapeAccent']           = '#ff3366';
 	$mask['footer']['animation']             = 'none';
 	$write( 'mask', $mask, $page );
+	$write( 'mobile-extras', $ex, $page );
 	echo "pages written to $out\n";
 }
 

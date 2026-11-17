@@ -106,6 +106,9 @@ final class HeaderStudioRender {
 			'search'    => '<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 			'up'        => '<path d="M6 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
 			'chevron'   => '<path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+			'arrow-up'  => '<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+			'double-up' => '<path d="M6 12.5l6-6 6 6M6 18l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+			'tri-up'    => '<path d="M12 6l7 11H5z" fill="currentColor"/>',
 		);
 		return isset( $paths[ $name ] ) ? '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>' : '';
 	}
@@ -168,10 +171,17 @@ final class HeaderStudioRender {
 			if ( '' !== $item['lang'] && '' !== $lang && $item['lang'] !== $lang ) {
 				continue;
 			}
+			// PC-only items stay out of the phone menu, phone-only items out of the PC menu.
+			if ( ( $panel && 'pc' === ( $item['show'] ?? 'all' ) ) || ( ! $panel && 'sp' === ( $item['show'] ?? 'all' ) ) ) {
+				continue;
+			}
 			$current  = self::is_current( $item['url'], (string) ( $context['url'] ?? '' ) );
 			$children = '';
 			foreach ( $item['children'] as $child ) {
 				if ( '' !== $child['lang'] && '' !== $lang && $child['lang'] !== $lang ) {
+					continue;
+				}
+				if ( ( $panel && 'pc' === ( $child['show'] ?? 'all' ) ) || ( ! $panel && 'sp' === ( $child['show'] ?? 'all' ) ) ) {
 					continue;
 				}
 				$children .= sprintf( '<li><a href="%1$s"%2$s>%3$s</a></li>', esc_url( $child['url'] ), self::is_current( $child['url'], (string) ( $context['url'] ?? '' ) ) ? ' aria-current="page"' : '', esc_html( $child['label'] ) );
@@ -299,6 +309,7 @@ final class HeaderStudioRender {
 			'toggle-' . $mobile['toggleStyle'],
 			'toggle-shape-' . $mobile['toggleShape'],
 			'panel-align-' . $mobile['align'],
+			'panel-cover-' . $mobile['cover'],
 			'logo-' . $h['logo']['tone'],
 			'logo-over-' . $h['logo']['toneOverlay'],
 			'width-' . $h['width'],
@@ -366,14 +377,16 @@ final class HeaderStudioRender {
 		}
 
 		// Tools: search, languages, SNS, button.
-		$tools = '';
+		$tools  = '';
+		$search = static fn( string $class ): string => sprintf(
+			'<form class="%4$s" role="search" method="get" action="%1$s"><label><span class="screen-reader-text">%2$s</span><input type="search" name="s" placeholder="%2$s"></label><button type="submit" aria-label="%2$s">%3$s</button></form>',
+			esc_url( (string) ( $context['home'] ?? '/' ) ),
+			esc_attr__( 'サイト内を検索', 'wp-neco' ),
+			self::icon( 'search' ),
+			esc_attr( $class )
+		);
 		if ( $h['search'] ) {
-			$tools .= sprintf(
-				'<form class="neco-hs__search" role="search" method="get" action="%1$s"><label><span class="screen-reader-text">%2$s</span><input type="search" name="s" placeholder="%2$s"></label><button type="submit" aria-label="%2$s">%3$s</button></form>',
-				esc_url( (string) ( $context['home'] ?? '/' ) ),
-				esc_attr__( 'サイト内を検索', 'wp-neco' ),
-				self::icon( 'search' )
-			);
+			$tools .= $search( 'neco-hs__search' );
 		}
 		$languages = '';
 		if ( $h['language'] && ! empty( $context['languages'] ) ) {
@@ -432,12 +445,13 @@ final class HeaderStudioRender {
 
 		// Phone menu.
 		$panel = sprintf(
-			'<div class="neco-hs__panel" id="neco-hs-panel" role="dialog" aria-modal="true" aria-label="%1$s" hidden><div class="neco-hs__panel-inner"><nav aria-label="%1$s">%2$s</nav>%3$s%4$s%5$s</div></div>',
+			'<div class="neco-hs__panel" id="neco-hs-panel" role="dialog" aria-modal="true" aria-label="%1$s" hidden><div class="neco-hs__panel-inner">%6$s<nav aria-label="%1$s">%2$s</nav>%3$s%4$s%5$s</div></div>',
 			esc_attr__( 'メニュー', 'wp-neco' ),
 			self::menu( $menu['items'], $context, 'neco-hs__pmenu', true ),
 			$mobile['showCta'] ? $cta : '',
 			$languages,
-			$mobile['showSns'] ? $sns : ''
+			$mobile['showSns'] ? $sns : '',
+			$mobile['showSearch'] ? $search( 'neco-hs__search neco-hs__psearch' ) : ''
 		);
 
 		$crumbs = '';
@@ -525,7 +539,37 @@ final class HeaderStudioRender {
 			esc_attr__( 'フッターメニュー', 'wp-neco' ),
 			$groups,
 			esc_html( $copy ),
-			$f['backToTop']['show'] ? '<a class="neco-hf__top is-' . esc_attr( $f['backToTop']['style'] ) . '" href="#" aria-label="' . esc_attr__( 'ページの先頭へ', 'wp-neco' ) . '">' . self::icon( 'up' ) . ( 'text' === $f['backToTop']['style'] ? '<span>PAGE TOP</span>' : '' ) . '</a>' : ''
+			$f['backToTop']['show'] ? self::back_to_top( $f['backToTop'] ) : ''
+		);
+	}
+
+	/**
+	 * The "back to the top" button: shape, mark, size and place.
+	 *
+	 * @param array<string,mixed> $b footer.backToTop settings.
+	 */
+	public static function back_to_top( array $b ): string {
+		$icons = array(
+			'chevron'  => 'up',
+			'arrow'    => 'arrow-up',
+			'double'   => 'double-up',
+			'triangle' => 'tri-up',
+		);
+		$style = (string) $b['style'];
+		$label = '' !== (string) $b['label'] ? (string) $b['label'] : 'PAGE TOP';
+		$text  = in_array( $style, array( 'text', 'vertical' ), true ) ? '<span class="neco-hf__top-text">' . esc_html( $label ) . '</span>' : '';
+		// Reading progress: a ring around the button (--hf-read, set by the runtime).
+		$ring = 'progress' === $style ? '<svg class="neco-hf__top-ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="22" pathLength="100"/></svg>' : '';
+		return sprintf(
+			'<a class="neco-hf__top is-%1$s icon-%2$s size-%3$s pos-%4$s" href="#" aria-label="%5$s">%6$s%7$s%8$s</a>',
+			esc_attr( $style ),
+			esc_attr( (string) $b['icon'] ),
+			esc_attr( (string) $b['size'] ),
+			esc_attr( (string) $b['position'] ),
+			esc_attr__( 'ページの先頭へ', 'wp-neco' ),
+			$ring,
+			self::icon( $icons[ (string) $b['icon'] ] ?? 'up' ),
+			$text
 		);
 	}
 
@@ -655,6 +699,7 @@ final class HeaderStudioRender {
 			'--hs-panel-blur'     => $mob['panelBlur'] . 'px',
 			'--hs-panel-text'     => self::fallback( $mob['panelText'], '#ffffff' ),
 			'--hs-panel-size'     => $mob['fontSize'] . 'px',
+			'--hs-panel-gap'      => $mob['itemGap'] . 'px',
 			'--hs-notice-bg'      => self::fallback( $h['notice']['bg'], '#1e1e1e' ),
 			'--hs-notice-text'    => self::fallback( $h['notice']['color'], '#ffffff' ),
 		);

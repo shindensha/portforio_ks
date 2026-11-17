@@ -289,6 +289,13 @@ export function LinkField( {
  * @param root0.languages
  * @param root0.depth
  */
+/** Note in an item's summary line about where it shows. */
+const SHOW_NOTE: Record< string, string > = {
+	all: '',
+	pc: ' ・PCだけ',
+	sp: ' ・スマホだけ',
+};
+
 export function MenuEditor( {
 	items,
 	onChange,
@@ -335,6 +342,7 @@ export function MenuEditor( {
 										? ` · サブ ${ item.children.length }件`
 										: '' }
 									{ item.lang ? ` [${ item.lang }]` : '' }
+									{ SHOW_NOTE[ item.show || 'all' ] }
 								</small>
 							</button>
 							<Button
@@ -414,6 +422,27 @@ export function MenuEditor( {
 										}
 									/>
 								) }
+								<SelectControl
+									__nextHasNoMarginBottom
+									label="表示する画面"
+									value={ item.show || 'all' }
+									options={ [
+										{ value: 'all', label: 'PCとスマホ' },
+										{
+											value: 'pc',
+											label: 'PCのメニューだけ',
+										},
+										{
+											value: 'sp',
+											label: 'スマホのメニューだけ',
+										},
+									] }
+									onChange={ ( v ) =>
+										set( index, {
+											show: v as MenuItem[ 'show' ],
+										} )
+									}
+								/>
 								{ depth === 0 && (
 									<div className="neco-hstudio-menu__children">
 										<span className="neco-hstudio-label">

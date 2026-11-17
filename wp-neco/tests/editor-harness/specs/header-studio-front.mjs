@@ -410,4 +410,48 @@ for ( const name of [ 'blueprint', 'simple', 'center', 'dark', 'natural', 'corpo
 	await p.close();
 }
 
+// ---------- Phone menu extras: items per screen, search, spacing, whole-screen cover; back to top ----------
+{
+	const { p, errors } = await open( 'mobile-extras', 1280, 800 );
+	const navText = await p.evaluate( () => document.querySelector( '.neco-hs__nav' ).textContent );
+	check( 'PC menu: shows the PC-only item, not the phone-only one', navText.includes( 'PCだけの項目' ) && ! navText.includes( 'スマホだけの項目' ), navText );
+	await p.evaluate( () => window.scrollTo( 0, 1500 ) );
+	await p.waitForTimeout( 500 );
+	const top = await p.evaluate( () => {
+		const t = document.querySelector( '.neco-hf__top' );
+		const r = t.getBoundingClientRect();
+		return { visible: t.classList.contains( 'is-visible' ), left: Math.round( r.left ), w: Math.round( r.width ), read: Number( t.style.getPropertyValue( '--hf-read' ) ), ring: !! t.querySelector( '.neco-hf__top-ring' ) };
+	} );
+	check( 'back-to-top: bottom left, large, with the reading ring filling as the page is read', top.visible && top.left === 20 && top.w === 60 && top.ring && top.read > 0.05 && top.read < 1, JSON.stringify( top ) );
+	await p.setViewportSize( { width: 390, height: 760 } );
+	await p.evaluate( () => window.scrollTo( 0, 0 ) );
+	await p.waitForTimeout( 300 );
+	await p.click( '.neco-hs__toggle' );
+	await p.waitForTimeout( 1100 );
+	const m = await p.evaluate( () => {
+		const panel = document.getElementById( 'neco-hs-panel' );
+		const inner = panel.querySelector( '.neco-hs__panel-inner' ).getBoundingClientRect();
+		const items = [ ...panel.querySelectorAll( '.neco-hs__pmenu > li' ) ].map( ( li ) => li.getBoundingClientRect() );
+		const search = panel.querySelector( '.neco-hs__psearch' );
+		return {
+			text: panel.querySelector( '.neco-hs__pmenu' ).textContent,
+			search: !! search && getComputedStyle( search ).display !== 'none' && search.getBoundingClientRect().width > 200,
+			gap: Math.round( items[ 1 ].top - items[ 0 ].bottom ),
+			cover: { left: Math.round( inner.left ), top: Math.round( inner.top ), w: Math.round( inner.width ), h: Math.round( inner.height ) },
+		};
+	} );
+	check( 'phone menu: shows the phone-only item, not the PC-only one', m.text.includes( 'スマホだけの項目' ) && ! m.text.includes( 'PCだけの項目' ), m.text );
+	check( 'phone menu: site search is shown', m.search, JSON.stringify( m ) );
+	check( 'phone menu: items are 24px apart', m.gap === 24, String( m.gap ) );
+	check( 'phone menu: covers the whole screen (opened from the top)', m.cover.left === 0 && m.cover.top === 0 && m.cover.w === 390 && m.cover.h === 760, JSON.stringify( m.cover ) );
+	await p.fill( '.neco-hs__psearch input', 'テスト' );
+	const action = await p.evaluate( () => document.querySelector( '.neco-hs__psearch' ).getAttribute( 'action' ) );
+	check( 'phone menu: the search form sends to the site', !! action, String( action ) );
+	if ( shots ) {
+		await p.screenshot( { path: path.join( shots, 'hs-mobile-extras-phone.png' ) } );
+	}
+	check( 'no errors (mobile extras)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
 await browser.close();

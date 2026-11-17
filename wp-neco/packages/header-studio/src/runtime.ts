@@ -361,11 +361,25 @@ function header( root: HTMLElement ) {
 function footer( root: HTMLElement ) {
 	const top = root.querySelector< HTMLAnchorElement >( '.neco-hf__top' );
 	if ( top ) {
-		const show = () =>
+		const ring = top.classList.contains( 'is-progress' );
+		const show = () => {
 			top.classList.toggle(
 				'is-visible',
 				window.scrollY > Math.min( 400, window.innerHeight * 0.6 )
 			);
+			// 読み進めた量の輪: how far down the page is (0…1).
+			if ( ring ) {
+				const max =
+					document.documentElement.scrollHeight - window.innerHeight;
+				top.style.setProperty(
+					'--hf-read',
+					( max > 0
+						? Math.min( 1, window.scrollY / max )
+						: 0
+					).toFixed( 3 )
+				);
+			}
+		};
 		on( window, 'scroll', show, { passive: true } );
 		show();
 		on( top, 'click', ( e: Event ) => {

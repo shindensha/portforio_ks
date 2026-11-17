@@ -150,16 +150,19 @@
 			"toggleSize": 52,
 			"panel": "slide-right",
 			"panelWidth": 80,
+			"cover": "content",
 			"panelBg": "#0e1a2b",
 			"panelOpacity": 96,
 			"panelBlur": 8,
 			"panelText": "#ffffff",
 			"fontSize": 20,
+			"itemGap": 4,
 			"align": "left",
 			"itemAnimation": "fade-up",
 			"itemStagger": true,
 			"showCta": true,
-			"showSns": true
+			"showSns": true,
+			"showSearch": false
 		},
 		"notice": {
 			"show": false,
@@ -248,6 +251,10 @@
 		"backToTop": {
 			"show": true,
 			"style": "circle",
+			"icon": "chevron",
+			"size": "m",
+			"position": "right",
+			"label": "PAGE TOP",
 			"bg": "#ffffff",
 			"color": "#0e1a2b"
 		},

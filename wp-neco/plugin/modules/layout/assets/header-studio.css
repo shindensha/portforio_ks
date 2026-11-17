@@ -478,7 +478,53 @@
 .neco-hs.is-panel-open .neco-hs__panel-inner { transform: none; opacity: 1; }
 .neco-hs.panel-circle.is-panel-open .neco-hs__panel-inner { clip-path: circle(150% at calc(100% - var(--hs-pad-x) - var(--hs-toggle-size) / 2) calc(var(--hs-top) + var(--hs-bar-h) / 2)); }
 
-.neco-hs__pmenu { display: flex; flex-direction: column; gap: .2em; }
+/* 覆う範囲: dim the rest of the page, or let the menu's background fill the whole screen. */
+.neco-hs.panel-cover-dim .neco-hs__panel { background: rgba(0,0,0,.45); }
+.neco-hs.panel-cover-full .neco-hs__panel-inner { left: 0; right: 0; bottom: 0; width: 100%; max-height: none; }
+.neco-hs.panel-cover-full .neco-hs__panel { background: transparent; }
+
+/* Site search in the phone menu: one framed field with the button inside. */
+.neco-hs__panel .neco-hs__psearch {
+	display: flex;
+	width: 100%;
+	max-width: 420px;
+	border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+	border-radius: 10px;
+	background: color-mix(in srgb, currentColor 8%, transparent);
+	overflow: hidden;
+}
+.neco-hs__panel .neco-hs__psearch:focus-within { border-color: currentColor; }
+.neco-hs__panel .neco-hs__psearch label { flex: 1; display: flex; min-width: 0; }
+.neco-hs__panel .neco-hs__psearch input,
+.neco-hs__panel .neco-hs__psearch input:focus {
+	flex: 1;
+	width: auto;
+	min-width: 0;
+	padding: .7em .9em;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 16px;
+	outline: none;
+}
+.neco-hs__panel .neco-hs__psearch input::placeholder { color: inherit; opacity: .65; }
+.neco-hs__panel .neco-hs__psearch button {
+	position: static;
+	display: grid;
+	place-items: center;
+	width: 48px;
+	padding: 0;
+	border: 0;
+	border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	background: transparent;
+	color: inherit;
+	font-size: 18px;
+	cursor: pointer;
+}
+.neco-hs.panel-align-center .neco-hs__panel .neco-hs__psearch { align-self: center; }
+
+.neco-hs__pmenu { display: flex; flex-direction: column; gap: var(--hs-panel-gap, 4px); }
 .neco-hs__pmenu > li { position: relative; }
 .neco-hs__pmenu > li > a {
 	display: inline-block;
@@ -759,6 +805,8 @@
 
 .neco-hf__top {
 	position: fixed;
+	text-decoration: none !important;
+	white-space: nowrap;
 	right: 20px;
 	bottom: 20px;
 	z-index: 90;
@@ -777,10 +825,84 @@
 	transform: translateY(14px);
 	transition: opacity .3s, transform .3s, visibility 0s .3s;
 }
-.neco-hf__top.is-circle { border-radius: 50%; }
-.neco-hf__top.is-square { border-radius: 6px; }
+/* Size and place */
+.neco-hf__top.size-s { width: 40px; height: 40px; font-size: 17px; }
+.neco-hf__top.size-l { width: 60px; height: 60px; font-size: 25px; }
+.neco-hf__top.pos-left { right: auto; left: 20px; }
+.neco-hf__top.pos-center { right: auto; left: 50%; margin-left: calc(var(--hf-top-w, 48px) / -2); }
+.neco-hf__top.pos-center.size-s { --hf-top-w: 40px; }
+.neco-hf__top.pos-center.size-l { --hf-top-w: 60px; }
+/* Shapes */
+.neco-hf__top.is-circle,
+.neco-hf__top.is-outline-circle,
+.neco-hf__top.is-progress { border-radius: 50%; }
+.neco-hf__top.is-square,
+.neco-hf__top.is-outline-square { border-radius: 4px; }
+.neco-hf__top.is-rounded { border-radius: 14px; }
 .neco-hf__top.is-text { width: auto; padding: 0 16px; border-radius: 999px; font-size: 16px; }
-.neco-hf__top.is-text span { font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.neco-hf__top.is-text.size-s { padding: 0 12px; font-size: 14px; }
+.neco-hf__top.is-text.size-l { padding: 0 22px; font-size: 19px; }
+.neco-hf__top.pos-center.is-text { margin-left: 0; translate: -50% 0; }
+.neco-hf__top.is-text .neco-hf__top-text { font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.neco-hf__top.is-text.size-l .neco-hf__top-text { font-size: 13px; }
+.neco-hf__top:is(.is-outline-circle, .is-outline-square) {
+	border: 2px solid var(--hf-top-bg);
+	background: transparent;
+	color: var(--hf-top-bg) !important;
+	box-shadow: none;
+}
+.neco-hf__top:is(.is-outline-circle, .is-outline-square):hover { background: color-mix(in srgb, var(--hf-top-bg) 12%, transparent); }
+.neco-hf__top.is-plain {
+	background: transparent;
+	box-shadow: none;
+	color: var(--hf-top-bg) !important;
+	font-size: 28px;
+}
+.neco-hf__top.is-plain.size-s { font-size: 22px; }
+.neco-hf__top.is-plain.size-l { font-size: 36px; }
+/* Vertical text: a slim tab with the mark above the words. */
+.neco-hf__top.is-vertical {
+	flex-direction: column;
+	gap: 8px;
+	width: auto;
+	height: auto;
+	padding: 14px 10px;
+	border-radius: 999px;
+	font-size: 16px;
+}
+.neco-hf__top.is-vertical .neco-hf__top-text { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; letter-spacing: .18em; }
+.neco-hf__top.is-vertical.size-s { padding: 10px 8px; }
+.neco-hf__top.is-vertical.size-l { padding: 18px 13px; font-size: 19px; }
+.neco-hf__top.is-vertical.size-l .neco-hf__top-text { font-size: 13px; }
+.neco-hf__top.pos-center.is-vertical { margin-left: 0; translate: -50% 0; }
+/* Reading progress ring (--hf-read 0…1, set while scrolling). */
+.neco-hf__top-ring {
+	position: absolute;
+	inset: 3px;
+	width: calc(100% - 6px);
+	height: calc(100% - 6px);
+	rotate: -90deg;
+	pointer-events: none;
+	overflow: visible;
+}
+.neco-hf__top-ring circle {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 3;
+	stroke-dasharray: 100;
+	stroke-dashoffset: calc(100 - var(--hf-read, 0) * 100);
+	stroke-linecap: round;
+	transition: stroke-dashoffset .1s linear;
+}
+/* The track under the ring. */
+.neco-hf__top.is-progress::before {
+	content: "";
+	position: absolute;
+	inset: 4.5px;
+	border: 3px solid color-mix(in srgb, currentColor 22%, transparent);
+	border-radius: 50%;
+	pointer-events: none;
+}
 .neco-hf__top.is-visible,
 .neco-hf__top:focus-visible { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .neco-hf__top:hover { transform: translateY(-3px); }

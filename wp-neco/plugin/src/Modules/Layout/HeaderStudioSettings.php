@@ -48,12 +48,16 @@ final class HeaderStudioSettings {
 		'header.mobile.toggleShape'     => array( 'square', 'round', 'none' ),
 		'header.mobile.panel'           => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
 		'header.mobile.align'           => array( 'left', 'center' ),
+		'header.mobile.cover'           => array( 'content', 'dim', 'full' ),
 		'footer.layout'                 => array( 'columns', 'center', 'simple' ),
 		'footer.menuDisplay'            => array( 'columns', 'row', 'list' ),
 		'footer.menuAlign'              => array( 'left', 'center', 'right' ),
 		'footer.hover'                  => array( 'none', 'underline', 'slide', 'color', 'fade' ),
 		'footer.snsShape'               => array( 'circle', 'square', 'none' ),
-		'footer.backToTop.style'        => array( 'circle', 'square', 'text' ),
+		'footer.backToTop.style'        => array( 'circle', 'square', 'rounded', 'text', 'outline-circle', 'outline-square', 'plain', 'vertical', 'progress' ),
+		'footer.backToTop.icon'         => array( 'chevron', 'arrow', 'double', 'triangle' ),
+		'footer.backToTop.size'         => array( 's', 'm', 'l' ),
+		'footer.backToTop.position'     => array( 'right', 'left', 'center' ),
 	);
 
 	/** Number ranges, by path. */
@@ -94,6 +98,7 @@ final class HeaderStudioSettings {
 		'header.mobile.panelOpacity'    => array( 0, 100 ),
 		'header.mobile.panelBlur'       => array( 0, 40 ),
 		'header.mobile.fontSize'        => array( 12, 40 ),
+		'header.mobile.itemGap'         => array( 0, 48 ),
 		'footer.paddingY'               => array( 0, 200 ),
 		'footer.overlayOpacity'         => array( 0, 100 ),
 		'footer.shapeHeight'            => array( 0, 240 ),
@@ -341,6 +346,8 @@ final class HeaderStudioSettings {
 				'label'    => $label,
 				'url'      => esc_url_raw( (string) ( $item['url'] ?? '' ) ),
 				'lang'     => sanitize_key( (string) ( $item['lang'] ?? '' ) ),
+				// Where the item shows: everywhere, only in the PC menu, or only in the phone menu.
+				'show'     => in_array( $item['show'] ?? '', array( 'pc', 'sp' ), true ) ? (string) $item['show'] : 'all',
 				'children' => $depth ? array() : self::items( is_array( $item['children'] ?? null ) ? $item['children'] : array(), 1 ),
 			);
 		}

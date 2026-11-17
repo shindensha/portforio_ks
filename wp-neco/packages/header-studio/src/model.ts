@@ -104,6 +104,8 @@ export type MenuItem = {
 	label: string;
 	url: string;
 	lang: string;
+	/** Where the item shows: everywhere, only in the PC menu, only in the phone menu. */
+	show?: 'all' | 'pc' | 'sp';
 	children: MenuItem[];
 };
 
