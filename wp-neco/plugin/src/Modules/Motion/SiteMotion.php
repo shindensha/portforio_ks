@@ -71,7 +71,7 @@ final class SiteMotion {
 		// On / off settings: true / false from this screen, "on" / "off" from the design studio.
 		$flag = static fn( $value, bool $default ): bool => null === $value ? $default : in_array( $value, array( true, 1, '1', 'on', 'true' ), true );
 		return array(
-			'cursor'      => Sanitizer::enum( $raw['cursor'] ?? 'off', array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ) ) ?? 'off',
+			'cursor'      => Sanitizer::enum( $raw['cursor'] ?? 'off', array_merge( array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ), array_keys( self::CURSOR_SHAPES ) ) ) ?? 'off',
 			'cursorColor' => Sanitizer::color( $raw['cursorColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
 			'cursorSize'  => (int) ( Sanitizer::number(
 				$raw['cursorSize'] ?? 32,
@@ -101,6 +101,15 @@ final class SiteMotion {
 			'transitionHeader' => $flag( $raw['transitionHeader'] ?? null, false ),
 		);
 	}
+
+	/**
+	 * Cursor shapes drawn for WP-NECO (100 × 100, the pointer at the center), used as a CSS mask
+	 * filled with the cursor color: a cherry blossom (five notched petals) and one petal.
+	 */
+	public const CURSOR_SHAPES = array(
+		'sakura' => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g id="p"><path d="M50 50C40 44 30 31 37 14Q41 6 47 9L50 15L53 9Q59 6 63 14C70 31 60 44 50 50Z"/></g><use href="#p" transform="rotate(72 50 50)"/><use href="#p" transform="rotate(144 50 50)"/><use href="#p" transform="rotate(216 50 50)"/><use href="#p" transform="rotate(288 50 50)"/></svg>',
+		'petal'  => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 95C25 80 14 47 29 17Q35 5 43 9L50 19L57 9Q65 5 71 17C86 47 75 80 50 95Z" transform="rotate(-24 50 50)"/></svg>',
+	);
 
 	/** Speed of a page transition: name → factor on its durations (larger = slower). */
 	public const SPEEDS = array(
@@ -237,6 +246,8 @@ final class SiteMotion {
 				. ( 'fill' === $s['cursorHover'] ? '.neco-cursor.is-link .neco-cursor__ring{background:color-mix(in srgb,' . $s['cursorColor'] . ' 22%,transparent)}.neco-cursor.is-link .neco-cursor__dot{scale:1.5}' : '' )
 				. '.neco-cursor.is-text{opacity:0}'
 				. '.neco-cursor.is-blend .neco-cursor__ring{border:0;background:#fff;mix-blend-mode:difference}'
+				// Drawn shapes (桜の花・花びら): the shape masks a square of the cursor color.
+				. self::cursor_shape_css( $s['cursor'], $size, $s['cursorColor'], $s['cursorHover'] )
 				// Replacing the system cursor: hidden everywhere (links and buttons too); text fields keep
 				// their caret, where the custom cursor steps aside.
 				. ( $s['hideSystem'] ? 'html.has-neco-cursor,html.has-neco-cursor *{cursor:none!important}html.has-neco-cursor :is(input:not([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=color],[type=file]),textarea,select,[contenteditable]:not([contenteditable=false])){cursor:auto!important}' : '' )
@@ -245,6 +256,33 @@ final class SiteMotion {
 		if ( '' !== $css ) {
 			printf( "<style id=\"neco-site-motion\">%s</style>\n", $css ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- values validated above.
 		}
+	}
+
+	/**
+	 * CSS of a drawn cursor shape (empty for the other cursors).
+	 *
+	 * @param string $cursor Cursor.
+	 * @param int    $size   Size (px).
+	 * @param string $color  Color.
+	 * @param string $hover  Over links: none / grow / fill.
+	 */
+	public static function cursor_shape_css( string $cursor, int $size, string $color, string $hover ): string {
+		if ( ! isset( self::CURSOR_SHAPES[ $cursor ] ) ) {
+			return '';
+		}
+		$mask = 'url("data:image/svg+xml,' . rawurlencode( self::CURSOR_SHAPES[ $cursor ] ) . '") center/contain no-repeat';
+		$css  = '.neco-cursor__shape{position:fixed;width:' . $size . 'px;height:' . $size . 'px;margin:-' . ( $size / 2 ) . 'px 0 0 -' . ( $size / 2 ) . 'px;background:' . $color . ';-webkit-mask:' . $mask . ';mask:' . $mask . ';transition:scale .2s ease,rotate .4s ease}';
+		if ( 'petal' === $cursor ) {
+			// A petal sways a little, as if falling (not with reduced motion).
+			$css .= '@media (prefers-reduced-motion:no-preference){.neco-cursor__shape{animation:neco-petal 2.6s ease-in-out infinite alternate}}@keyframes neco-petal{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}';
+		}
+		if ( 'grow' === $hover ) {
+			$css .= '.neco-cursor.is-link .neco-cursor__shape{scale:1.35}';
+		} elseif ( 'fill' === $hover ) {
+			// "中を塗る" has nothing to fill on a solid shape: the flower turns a fifth instead.
+			$css .= '.neco-cursor.is-link .neco-cursor__shape{rotate:72deg;scale:1.1}';
+		}
+		return $css;
 	}
 
 	/**
@@ -302,7 +340,9 @@ final class SiteMotion {
 					'<div class="neco-cursor%1$s" aria-hidden="true" data-mode="%2$s">%3$s</div>',
 					'blend' === $s['cursor'] ? ' is-blend' : '',
 					esc_attr( $s['cursor'] ),
-					( in_array( $s['cursor'], array( 'dot', 'dot-ring' ), true ) ? '<span class="neco-cursor__dot"></span>' : '' ) . ( 'dot' !== $s['cursor'] ? '<span class="neco-cursor__ring"></span>' : '' )
+					isset( self::CURSOR_SHAPES[ $s['cursor'] ] )
+						? '<span class="neco-cursor__shape"></span>'
+						: ( in_array( $s['cursor'], array( 'dot', 'dot-ring' ), true ) ? '<span class="neco-cursor__dot"></span>' : '' ) . ( 'dot' !== $s['cursor'] ? '<span class="neco-cursor__ring"></span>' : '' )
 				);
 			}
 		);
@@ -407,6 +447,8 @@ final class SiteMotion {
 						'ring'     => __( '輪', 'wp-neco' ),
 						'dot-ring' => __( '点と輪', 'wp-neco' ),
 						'blend'    => __( '反転する円', 'wp-neco' ),
+						'sakura'   => __( '桜の花', 'wp-neco' ),
+						'petal'    => __( '桜の花びら', 'wp-neco' ),
 					)
 				) . ' <label>' . esc_html__( '大きさ', 'wp-neco' ) . ' <input type="number" name="cursorSize" min="8" max="120" value="' . esc_attr( (string) $s['cursorSize'] ) . '"> px</label>'
 					. ' <label>' . esc_html__( '色', 'wp-neco' ) . ' <input type="text" name="cursorColor" class="regular-text" value="' . esc_attr( $s['cursorColor'] ) . '" placeholder="#0f6b5c"></label>'

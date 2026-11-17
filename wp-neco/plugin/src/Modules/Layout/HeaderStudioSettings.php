@@ -87,6 +87,8 @@ final class HeaderStudioSettings {
 		'header.hero.titleSpacing'      => array( 0, 0.5 ),
 		'header.hero.titleDuration'     => array( 200, 4000 ),
 		'header.hero.shapeHeight'       => array( 0, 240 ),
+		'header.hero.shapeScaleMax'     => array( 100, 300 ),
+		'footer.shapeScaleMax'          => array( 100, 300 ),
 		'header.hero.accentWidth'       => array( 0, 60 ),
 		'footer.shapeAccentWidth'       => array( 0, 60 ),
 		'header.scroll.heightScrolled'  => array( 40, 200 ),

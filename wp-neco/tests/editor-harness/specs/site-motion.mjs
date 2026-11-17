@@ -75,6 +75,25 @@ const systemCursor = ( p, sel ) => p.evaluate( ( s ) => getComputedStyle( docume
 	check( 'default: the system cursor stays (not replaced)', ( await systemCursor( p, 'body' ) ) !== 'none' );
 	await p.close();
 }
+// 桜の花・花びら: drawn shapes on the pointer, also over links.
+for ( const shape of [ 'sakura', 'petal' ] ) {
+	const p = await browser.newPage( { viewport: { width: 1000, height: 600 } } );
+	await p.goto( page( shape, { cursor: shape, cursorSize: 40, cursorHover: 'fill', hideSystem: true } ) );
+	await p.waitForTimeout( 300 );
+	const c = await center( p, '#btn' );
+	await p.mouse.move( c.x - 80, c.y );
+	await p.mouse.move( c.x, c.y, { steps: 5 } );
+	await p.waitForTimeout( 600 );
+	const s = await p.evaluate( () => {
+		const e = document.querySelector( '.neco-cursor__shape' );
+		const r = e.getBoundingClientRect();
+		const cs = getComputedStyle( e );
+		return { x: Math.round( r.left + r.width / 2 ), y: Math.round( r.top + r.height / 2 ), mask: cs.maskImage || cs.webkitMaskImage, rotate: cs.rotate, ring: !! document.querySelector( '.neco-cursor__ring' ) };
+	} );
+	check( `${ shape }: the shape sits on the pointer`, Math.abs( s.x - c.x ) <= 2 && Math.abs( s.y - c.y ) <= 2 && ! s.ring, JSON.stringify( { c, s } ) );
+	check( `${ shape }: drawn with its mask, turns over a link`, s.mask.startsWith( 'url("data:image/svg+xml' ) && s.rotate === '72deg', JSON.stringify( s ) );
+	await p.close();
+}
 // Loading screens adapted from Skills: each draws something that moves.
 for ( const loader of [ 'bounce', 'orbit', 'stroke', 'skeleton', 'spring' ] ) {
 	const p = await browser.newPage( { viewport: { width: 1000, height: 600 } } );

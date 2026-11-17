@@ -11,6 +11,8 @@ if ( cursor && query.matches ) {
 	document.documentElement.classList.add( 'has-neco-cursor' );
 	const dot = cursor.querySelector( '.neco-cursor__dot' );
 	const ring = cursor.querySelector( '.neco-cursor__ring' );
+	// Drawn shapes (桜) sit right on the pointer, like the dot.
+	const shape = cursor.querySelector( '.neco-cursor__shape' );
 	const reduce = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 	let x = 0;
 	let y = 0;
@@ -28,6 +30,9 @@ if ( cursor && query.matches ) {
 		}
 		if ( ring ) {
 			ring.style.translate = `${ rx }px ${ ry }px`;
+		}
+		if ( shape ) {
+			shape.style.translate = `${ x }px ${ y }px`;
 		}
 		if ( Math.abs( x - rx ) > 0.3 || Math.abs( y - ry ) > 0.3 ) {
 			frame = window.requestAnimationFrame( tick );

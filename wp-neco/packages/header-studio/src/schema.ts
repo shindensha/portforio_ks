@@ -763,6 +763,29 @@ export const HEADER: Section[] = [
 					getAt( s, 'header.hero.shape' ) !== 'none',
 			},
 			{
+				path: 'header.hero.shapeScale',
+				label: '広い画面では形の高さも合わせる',
+				type: 'toggle',
+				help: '上の高さは幅 1440px の画面での高さです。それより広い画面（1920px など）では、形が横に引き伸ばされないよう、幅に合わせて高さも上げます。狭い画面では上の高さのままです。',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					getAt( s, 'header.hero.shape' ) !== 'none',
+			},
+			{
+				path: 'header.hero.shapeScaleMax',
+				label: '高さの上限',
+				type: 'range',
+				min: 100,
+				max: 300,
+				step: 10,
+				unit: '%',
+				help: '上で決めた高さに対する割合です。これを超える広さの画面では、少し横に伸びます。',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					getAt( s, 'header.hero.shape' ) !== 'none' &&
+					!! getAt( s, 'header.hero.shapeScale' ),
+			},
+			{
 				path: 'header.hero.accent',
 				label: 'アクセントカラー（形にそって出る色）',
 				type: 'color',
@@ -1161,6 +1184,26 @@ export const FOOTER: Section[] = [
 				max: 240,
 				unit: 'px',
 				when: not( 'footer.shape', 'none' ),
+			},
+			{
+				path: 'footer.shapeScale',
+				label: '広い画面では形の高さも合わせる',
+				type: 'toggle',
+				help: '上の高さは幅 1440px の画面での高さです。それより広い画面（1920px など）では、形が横に引き伸ばされないよう、幅に合わせて高さも上げます。狭い画面では上の高さのままです。',
+				when: not( 'footer.shape', 'none' ),
+			},
+			{
+				path: 'footer.shapeScaleMax',
+				label: '高さの上限',
+				type: 'range',
+				min: 100,
+				max: 300,
+				step: 10,
+				unit: '%',
+				help: '上で決めた高さに対する割合です。これを超える広さの画面では、少し横に伸びます。',
+				when: ( s ) =>
+					getAt( s, 'footer.shape' ) !== 'none' &&
+					!! getAt( s, 'footer.shapeScale' ),
 			},
 			{
 				path: 'footer.shapeFlip',

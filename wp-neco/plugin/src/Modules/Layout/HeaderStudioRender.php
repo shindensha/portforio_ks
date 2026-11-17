@@ -54,6 +54,28 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * Height of an edge shape: the set height, or — when it follows the screen width — the set
+	 * height at the 1440px reference width, growing with screens wider than that (up to the
+	 * chosen limit), as the cover blocks do. The drawing then keeps the proportions it has at
+	 * 1440px, so wide monitors do not stretch it; narrower screens keep the set height.
+	 *
+	 * @param string $shape  Shape name ("none": no height).
+	 * @param int    $height Set height (px).
+	 * @param bool   $scale  Follow the screen width.
+	 * @param int    $max    Upper limit in % of the set height.
+	 */
+	public static function shape_height( string $shape, int $height, bool $scale, int $max ): string {
+		if ( 'none' === $shape || $height <= 0 ) {
+			return '0px';
+		}
+		if ( ! $scale ) {
+			return $height . 'px';
+		}
+		$limit = (int) round( $height * max( 100, $max ) / 100 );
+		return 'clamp(' . $height . 'px, calc(100vw * ' . $height . ' / 1440), ' . $limit . 'px)';
+	}
+
+	/**
 	 * How the mask is laid out across the width: a pattern shape (stars, paws … "keep" in
 	 * data/shapes.json) keeps its proportions where the area is narrower than the drawing and
 	 * shows the part around its focus; other shapes stretch to the width.
@@ -685,7 +707,7 @@ final class HeaderStudioRender {
 			'--hs-title-color'    => self::fallback( $hero['titleColor'], '#ffffff' ),
 			'--hs-title-weight'   => (string) $hero['titleWeight'],
 			'--hs-title-ls'       => $hero['titleSpacing'] . 'em',
-			'--hs-shape-h'        => 'none' === $hero['shape'] ? '0px' : $hero['shapeHeight'] . 'px',
+			'--hs-shape-h'        => self::shape_height( $hero['shape'], (int) $hero['shapeHeight'], (bool) $hero['shapeScale'], (int) $hero['shapeScaleMax'] ),
 			'--hs-shape-mask'     => self::shape_mask( $hero['shape'], $hero['shapeFlip'], false ),
 			'--hs-shape-w'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[0],
 			'--hs-shape-x'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[1],
@@ -712,7 +734,7 @@ final class HeaderStudioRender {
 			'--hf-text'       => self::fallback( $f['text'], 'inherit' ),
 			'--hf-link'       => self::fallback( $f['link'], 'inherit' ),
 			'--hf-link-hover' => self::fallback( $f['linkHover'], 'inherit' ),
-			'--hf-shape-h'    => 'none' === $f['shape'] ? '0px' : $f['shapeHeight'] . 'px',
+			'--hf-shape-h'    => self::shape_height( $f['shape'], (int) $f['shapeHeight'], (bool) $f['shapeScale'], (int) $f['shapeScaleMax'] ),
 			'--hf-shape-mask' => self::shape_mask( $f['shape'], $f['shapeFlip'], true ),
 			'--hf-shape-w'    => self::shape_fit( $f['shape'], $f['shapeFlip'], 'var(--hf-shape-h)' )[0],
 			'--hf-shape-x'    => self::shape_fit( $f['shape'], $f['shapeFlip'], 'var(--hf-shape-h)' )[1],

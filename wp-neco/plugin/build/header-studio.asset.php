@@ -6,5 +6,5 @@
 		'wp-dom-ready',
 		'wp-element'
 	),
-	'version' => 'b36ec395ef95e56a8d0d'
+	'version' => 'df3a17147c01c0ccf834'
 );

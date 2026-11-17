@@ -1635,7 +1635,9 @@
 					"dot": "点",
 					"ring": "輪",
 					"dot-ring": "点と輪",
-					"blend": "反転する丸"
+					"blend": "反転する丸",
+					"sakura": "桜の花",
+					"petal": "桜の花びら"
 				}
 			},
 			"since": "0.2.0",
@@ -1653,7 +1655,9 @@
 				"dot",
 				"ring",
 				"dot-ring",
-				"blend"
+				"blend",
+				"sakura",
+				"petal"
 			],
 			"default": "off"
 		},

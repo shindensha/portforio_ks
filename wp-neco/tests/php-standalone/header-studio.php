@@ -322,6 +322,11 @@ foreach ( S::presets() as $preset ) {
 }
 
 // ---------- Sample pages for the browser checks ----------
+// ---------- Edge shapes on wide screens: the height follows the width (proportions kept) ----------
+check( 'shape height follows wide screens, with a limit', 'clamp(80px, calc(100vw * 80 / 1440), 160px)' === R::shape_height( 'wave', 80, true, 200 ) );
+check( 'shape height can stay fixed', '80px' === R::shape_height( 'wave', 80, false, 200 ) && '0px' === R::shape_height( 'none', 80, true, 200 ) );
+check( 'by default header and footer shapes follow the width', true === $clean['header']['hero']['shapeScale'] && true === $clean['footer']['shapeScale'] && str_contains( R::css( $on ), '--hs-shape-h:clamp(' ) && str_contains( R::css( $on ), '--hf-shape-h:clamp(' ) );
+
 // ---------- Phone menu: items per screen, search, spacing, covering; back-to-top variants ----------
 $ex                                    = $on;
 $ex['header']['menu']['items'][]       = array( 'label' => 'PCだけの項目', 'url' => '/pc/', 'lang' => '', 'show' => 'pc', 'children' => array() );

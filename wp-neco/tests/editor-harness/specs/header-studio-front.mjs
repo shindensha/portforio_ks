@@ -454,4 +454,34 @@ for ( const name of [ 'blueprint', 'simple', 'center', 'dark', 'natural', 'corpo
 	await p.close();
 }
 
+// ---------- Wide screens: edge shapes keep their proportions (height follows the width) ----------
+{
+	const { p, errors } = await open( 'mask', 1920, 900 );
+	const h = await p.evaluate( () => {
+		const probe = ( root ) => {
+			const d = document.createElement( 'div' );
+			d.style.height = root === 'hs' ? 'var(--hs-shape-h)' : 'var(--hf-shape-h)';
+			document.querySelector( root === 'hs' ? '.neco-hs' : '.neco-hf' ).appendChild( d );
+			const v = d.getBoundingClientRect().height;
+			d.remove();
+			return Math.round( v );
+		};
+		return { header: probe( 'hs' ), footer: probe( 'hf' ), width: document.documentElement.clientWidth };
+	} );
+	// Header shape 110px, footer 90px at 1440px: on 1920px they grow by 1920 / 1440.
+	check( '1920px: header shape grows with the width (proportions of 1440px kept)', Math.abs( h.header - ( 110 * h.width ) / 1440 ) <= 2, JSON.stringify( h ) );
+	check( '1920px: footer shape grows with the width', Math.abs( h.footer - ( 90 * h.width ) / 1440 ) <= 2, JSON.stringify( h ) );
+	await p.setViewportSize( { width: 1280, height: 900 } );
+	await p.waitForTimeout( 200 );
+	const n = await p.evaluate( () => {
+		const d = document.createElement( 'div' );
+		d.style.height = 'var(--hs-shape-h)';
+		document.querySelector( '.neco-hs' ).appendChild( d );
+		return Math.round( d.getBoundingClientRect().height );
+	} );
+	check( '1280px: the set height (110px) stays', n === 110, String( n ) );
+	check( 'no errors (wide)', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+
 await browser.close();
