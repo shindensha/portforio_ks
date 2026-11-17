@@ -63,6 +63,7 @@ module.exports = {
 		'header-studio': path.resolve( __dirname, 'src/header-studio.tsx' ),
 		patterns: path.resolve( __dirname, 'src/patterns.tsx' ),
 		'front-steps': path.resolve( __dirname, 'src/front-steps.ts' ),
+		'front-mega': path.resolve( __dirname, 'src/front-mega.ts' ),
 	},
 	output: { path: path.resolve( __dirname, 'dist' ), filename: '[name].js' },
 	module: {

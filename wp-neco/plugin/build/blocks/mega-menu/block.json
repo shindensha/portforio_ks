@@ -38,6 +38,37 @@
 			],
 			"default": "full"
 		},
+		"buttonStyle": {
+			"type": "string",
+			"enum": [
+				"text",
+				"outline",
+				"filled",
+				"pill",
+				"underline"
+			],
+			"default": "text"
+		},
+		"buttonIcon": {
+			"type": "string",
+			"enum": [
+				"caret",
+				"chevron",
+				"plus",
+				"menu",
+				"none"
+			],
+			"default": "caret"
+		},
+		"buttonSize": {
+			"type": "string",
+			"enum": [
+				"s",
+				"m",
+				"l"
+			],
+			"default": "m"
+		},
 		"panelId": {
 			"type": "string",
 			"default": ""

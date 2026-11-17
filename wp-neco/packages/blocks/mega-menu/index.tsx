@@ -49,6 +49,26 @@ const TEMPLATE: any[] = [
 	],
 ];
 
+/**
+ * Classes of the button look. Defaults add nothing, so blocks saved before these settings keep
+ * exactly the same markup.
+ *
+ * @param a Block attributes.
+ */
+export function buttonClasses( a: any ): string {
+	return [
+		a.buttonStyle && a.buttonStyle !== 'text'
+			? `is-btn-${ a.buttonStyle }`
+			: '',
+		a.buttonIcon && a.buttonIcon !== 'caret'
+			? `is-icon-${ a.buttonIcon }`
+			: '',
+		a.buttonSize && a.buttonSize !== 'm' ? `is-size-${ a.buttonSize }` : '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+}
+
 function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 	const [ preview, setPreview ] = useState( true );
 	useEffect( () => {
@@ -59,9 +79,14 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 		}
 	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 	const blockProps = useBlockProps( {
-		className: `is-width-${ a.width } is-editing${
-			preview || isSelected ? ' is-open' : ''
-		}`,
+		className: [
+			`is-width-${ a.width }`,
+			buttonClasses( a ),
+			'is-editing',
+			preview || isSelected ? 'is-open' : '',
+		]
+			.filter( Boolean )
+			.join( ' ' ),
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
 		{ className: 'neco-mega__panel' },
@@ -115,6 +140,90 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 							setAttributes( { width } )
 						}
 					/>
+				</PanelBody>
+				<PanelBody title={ __( '開閉ボタン', 'wp-neco' ) }>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'ボタンの形', 'wp-neco' ) }
+						value={ a.buttonStyle }
+						options={ [
+							{
+								value: 'text',
+								label: __( '文字だけ', 'wp-neco' ),
+							},
+							{
+								value: 'underline',
+								label: __( '下線', 'wp-neco' ),
+							},
+							{
+								value: 'outline',
+								label: __( '枠線', 'wp-neco' ),
+							},
+							{
+								value: 'filled',
+								label: __( '塗り（角丸）', 'wp-neco' ),
+							},
+							{
+								value: 'pill',
+								label: __( '塗り（丸いボタン）', 'wp-neco' ),
+							},
+						] }
+						onChange={ ( buttonStyle: string ) =>
+							setAttributes( { buttonStyle } )
+						}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '開閉の印', 'wp-neco' ) }
+						help={ __(
+							'開いている間は、印が向きを変えます（＋は×に、三本線は×になります）。',
+							'wp-neco'
+						) }
+						value={ a.buttonIcon }
+						options={ [
+							{
+								value: 'caret',
+								label: __( '▼（三角）', 'wp-neco' ),
+							},
+							{
+								value: 'chevron',
+								label: __( '∨（矢印）', 'wp-neco' ),
+							},
+							{
+								value: 'plus',
+								label: __( '＋（プラス）', 'wp-neco' ),
+							},
+							{
+								value: 'menu',
+								label: __( '≡（三本線）', 'wp-neco' ),
+							},
+							{ value: 'none', label: __( 'なし', 'wp-neco' ) },
+						] }
+						onChange={ ( buttonIcon: string ) =>
+							setAttributes( { buttonIcon } )
+						}
+					/>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( 'ボタンの大きさ', 'wp-neco' ) }
+						value={ a.buttonSize }
+						options={ [
+							{ value: 's', label: __( '小', 'wp-neco' ) },
+							{ value: 'm', label: __( '中', 'wp-neco' ) },
+							{ value: 'l', label: __( '大', 'wp-neco' ) },
+						] }
+						onChange={ ( buttonSize: string ) =>
+							setAttributes( { buttonSize } )
+						}
+					/>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'エディターでの表示', 'wp-neco' ) }
+					initialOpen={ false }
+				>
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
@@ -150,7 +259,12 @@ function Edit( { attributes: a, setAttributes, isSelected, clientId }: any ) {
 function Save( { attributes: a }: any ) {
 	const id = a.panelId || 'neco-mega';
 	const blockProps = useBlockProps.save( {
-		className: `is-width-${ a.width } is-trigger-${ a.trigger }`,
+		className: [
+			`is-width-${ a.width } is-trigger-${ a.trigger }`,
+			buttonClasses( a ),
+		]
+			.filter( Boolean )
+			.join( ' ' ),
 		'data-wp-interactive': 'neco/mega-menu',
 		'data-wp-context': JSON.stringify( { id, trigger: a.trigger } ),
 		'data-wp-init': 'callbacks.init',

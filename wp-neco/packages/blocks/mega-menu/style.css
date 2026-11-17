@@ -10,6 +10,7 @@
 .neco-mega__toggle {
 	display: inline-flex;
 	align-items: center;
+	white-space: nowrap;
 	gap: 0.3em;
 	padding: 0.4em 0.2em;
 	border: 0;
@@ -48,9 +49,14 @@
 	border-radius: var(--wp--custom--radius--m, 10px);
 }
 
-/* Open: by the store, or (before / without JavaScript) on hover and keyboard focus. */
+/*
+ * Open: by the store, or (before / without JavaScript) on hover and keyboard focus. The "script
+ * is running" mark is on <html>: a class on the block itself is rewritten by the Interactivity
+ * API whenever the open state changes, which brought the hover / focus fallback back and kept
+ * the panel open after the button closed it.
+ */
 .wp-block-neco-mega-menu.is-open .neco-mega__panel,
-.wp-block-neco-mega-menu:not(.is-neco-ready):is(:hover, :focus-within) .neco-mega__panel {
+html:not(.neco-mega-js) .wp-block-neco-mega-menu:is(:hover, :focus-within) .neco-mega__panel {
 	display: block !important;
 	animation: neco-mega-in 0.18s ease both;
 }
@@ -82,6 +88,133 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.wp-block-neco-mega-menu .neco-mega__panel { animation: none; }
+}
+
+/* ---------- Button look (開閉ボタン). Defaults keep the plain text button. ---------- */
+.wp-block-neco-mega-menu {
+	--neco-mega-btn: var(--wp--preset--color--accent-1, currentColor);
+	--neco-mega-btn-text: var(--wp--preset--color--base, #fff);
+}
+
+/* Size */
+.wp-block-neco-mega-menu.is-size-s .neco-mega__toggle {
+	font-size: 0.875em;
+}
+.wp-block-neco-mega-menu.is-size-l .neco-mega__toggle {
+	font-size: 1.15em;
+	gap: 0.45em;
+}
+
+/* Shape */
+.wp-block-neco-mega-menu:is(.is-btn-outline, .is-btn-filled, .is-btn-pill) .neco-mega__toggle {
+	padding: 0.5em 1em;
+	border: 1.5px solid var(--neco-mega-btn);
+	border-radius: var(--wp--custom--radius--s, 6px);
+	line-height: 1.2;
+	transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.wp-block-neco-mega-menu.is-size-s:is(.is-btn-outline, .is-btn-filled, .is-btn-pill) .neco-mega__toggle {
+	padding: 0.35em 0.75em;
+}
+.wp-block-neco-mega-menu.is-size-l:is(.is-btn-outline, .is-btn-filled, .is-btn-pill) .neco-mega__toggle {
+	padding: 0.7em 1.4em;
+}
+.wp-block-neco-mega-menu.is-btn-outline .neco-mega__toggle {
+	color: var(--neco-mega-btn);
+}
+.wp-block-neco-mega-menu.is-btn-outline:is(.is-open, :hover) .neco-mega__toggle {
+	background: color-mix(in srgb, var(--neco-mega-btn) 10%, transparent);
+}
+.wp-block-neco-mega-menu:is(.is-btn-filled, .is-btn-pill) .neco-mega__toggle {
+	background: var(--neco-mega-btn);
+	color: var(--neco-mega-btn-text);
+}
+.wp-block-neco-mega-menu:is(.is-btn-filled, .is-btn-pill):is(.is-open, :hover) .neco-mega__toggle {
+	box-shadow: 0 6px 16px color-mix(in srgb, var(--neco-mega-btn) 30%, transparent);
+}
+.wp-block-neco-mega-menu.is-btn-pill .neco-mega__toggle {
+	border-radius: 999px;
+}
+.wp-block-neco-mega-menu.is-btn-underline .neco-mega__toggle {
+	padding-inline: 0;
+	background:
+		linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+	transition: background-size 0.25s ease;
+}
+.wp-block-neco-mega-menu.is-btn-underline:is(.is-open, :hover) .neco-mega__toggle {
+	background-size: 100% 2px;
+}
+
+/* Icon: drawn with CSS, so the saved "▾" stays for blocks without a choice. */
+.wp-block-neco-mega-menu:is(.is-icon-chevron, .is-icon-plus, .is-icon-menu) .neco-mega__caret {
+	position: relative;
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	/* The saved "▾" moves out of sight (the size in em stays, unlike font-size: 0). */
+	overflow: hidden;
+	text-indent: 200%;
+	white-space: nowrap;
+	color: inherit;
+	transition: rotate 0.25s ease;
+}
+.wp-block-neco-mega-menu.is-icon-chevron .neco-mega__caret::before {
+	content: "";
+	position: absolute;
+	inset: 0.1em 0.28em 0.38em;
+	border-right: 0.14em solid currentColor;
+	border-bottom: 0.14em solid currentColor;
+	rotate: 45deg;
+}
+.wp-block-neco-mega-menu:is(.is-icon-plus, .is-icon-menu) .neco-mega__caret::before,
+.wp-block-neco-mega-menu:is(.is-icon-plus, .is-icon-menu) .neco-mega__caret::after {
+	content: "";
+	position: absolute;
+	left: 0.08em;
+	right: 0.08em;
+	top: 50%;
+	height: 0.14em;
+	margin-top: -0.07em;
+	border-radius: 1px;
+	background: currentColor;
+	transition: rotate 0.25s ease, translate 0.25s ease, box-shadow 0.25s ease;
+}
+.wp-block-neco-mega-menu.is-icon-plus .neco-mega__caret::after {
+	rotate: 90deg;
+}
+.wp-block-neco-mega-menu.is-icon-plus.is-open .neco-mega__caret {
+	rotate: 45deg;
+}
+.wp-block-neco-mega-menu.is-icon-menu .neco-mega__caret::before {
+	translate: 0 -0.3em;
+	box-shadow: 0 0.3em 0 currentColor;
+}
+.wp-block-neco-mega-menu.is-icon-menu .neco-mega__caret::after {
+	translate: 0 0.3em;
+}
+.wp-block-neco-mega-menu.is-icon-menu.is-open .neco-mega__caret {
+	rotate: 0deg;
+}
+.wp-block-neco-mega-menu.is-icon-menu.is-open .neco-mega__caret::before {
+	translate: 0 0;
+	rotate: 45deg;
+	box-shadow: none;
+}
+.wp-block-neco-mega-menu.is-icon-menu.is-open .neco-mega__caret::after {
+	translate: 0 0;
+	rotate: -45deg;
+}
+.wp-block-neco-mega-menu.is-icon-none .neco-mega__caret {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-mega-menu .neco-mega__caret,
+	.wp-block-neco-mega-menu .neco-mega__caret::before,
+	.wp-block-neco-mega-menu .neco-mega__caret::after,
+	.wp-block-neco-mega-menu .neco-mega__toggle {
+		transition: none;
+	}
 }
 
 /* Editor. */

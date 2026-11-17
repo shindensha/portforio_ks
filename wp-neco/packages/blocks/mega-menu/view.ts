@@ -13,6 +13,9 @@ interface Context {
 
 const canHover = window.matchMedia( '(hover: hover) and (pointer: fine)' );
 const timers = new Map< string, number >();
+// When a hover menu was opened by the pointer: a click right after it keeps it open (the
+// visitor meant "open"), a later click closes it.
+const hoverOpened = new Map< string, number >();
 
 const { state } = store( 'neco/mega-menu', {
 	state: {
@@ -30,6 +33,12 @@ const { state } = store( 'neco/mega-menu', {
 		toggle() {
 			const c = getContext< Context >();
 			window.clearTimeout( timers.get( c.id ) );
+			if (
+				state.current === c.id &&
+				Date.now() - ( hoverOpened.get( c.id ) ?? 0 ) < 350
+			) {
+				return;
+			}
 			state.current = state.current === c.id ? '' : c.id;
 		},
 		hoverOn() {
@@ -38,6 +47,9 @@ const { state } = store( 'neco/mega-menu', {
 				return;
 			}
 			window.clearTimeout( timers.get( c.id ) );
+			if ( state.current !== c.id ) {
+				hoverOpened.set( c.id, Date.now() );
+			}
 			state.current = c.id;
 		},
 		hoverOff() {
@@ -78,7 +90,8 @@ const { state } = store( 'neco/mega-menu', {
 	callbacks: {
 		init() {
 			getContext< Context >().ready = true;
-			getElement().ref?.classList.add( 'is-neco-ready' );
+			// The no-script fallback (open on hover / focus) is switched off for the page.
+			document.documentElement.classList.add( 'neco-mega-js' );
 		},
 	},
 } );

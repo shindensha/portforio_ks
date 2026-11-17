@@ -183,6 +183,7 @@ require( '../../../packages/blocks/container/index.tsx' );
 require( '../../../packages/blocks/card/index.tsx' );
 require( '../../../packages/blocks/steps/index.tsx' );
 require( '../../../packages/blocks/step/index.tsx' );
+require( '../../../packages/blocks/mega-menu/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {
