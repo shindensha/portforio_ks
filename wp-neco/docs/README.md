@@ -1,4 +1,5 @@
 # docs
+発表版の追加設計：[ひな形・平文修正・デザイン教材・寸法・AI・翻訳の統合と受入条件](presentation-release-design-2026-11-18.md)。
 
 利用者向けの使い方ガイド：[`user-guide.md`](user-guide.md)。
 
