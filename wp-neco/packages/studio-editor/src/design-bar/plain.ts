@@ -525,14 +525,14 @@ function targetOf(
 				  }
 				: null;
 		}
-		const cards = row
-			? rowCards( tree, row )
-			: [ self, ...ancestors( tree, tree.selected ) ].filter( isCard );
 		const own = [ self, ...ancestors( tree, tree.selected ) ].find(
 			( node ) => node && isCard( node )
 		);
-		const fallback = own ? [ own ] : [];
-		const list = cards.length ? cards : fallback;
+		const entireRow = /すべて|全て|全部|各カード|全カード/.test( clause );
+		let list = own ? [ own ] : [];
+		if ( row && ( entireRow || row.clientId === tree.selected ) ) {
+			list = rowCards( tree, row );
+		}
 		if ( ! list.length ) {
 			return null;
 		}
@@ -1218,6 +1218,12 @@ export function plan(
 			continue;
 		}
 		let target = targetOf( clause, tree, env );
+		if ( ! target && /カード/.test( clause ) ) {
+			out.notes.push(
+				'対象のカードまたはカードの並びを選択してください。'
+			);
+			continue;
+		}
 		let key = propertyOf( clause, target );
 		if ( ! target && last && key ) {
 			// "最大720px" after "本文は親幅いっぱい": the same block.

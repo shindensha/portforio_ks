@@ -123,15 +123,18 @@ test("the same works from the row or the section", () => {
   }
 });
 
-test("カードの中をゆったり → padding of every card in the row", () => {
+test("カードの中をゆったり → padding of the selected card", () => {
   const t = tree("card1");
   const r = plain.plan("カードの中をゆったりさせて", t, env);
   assert.equal(r.changes.length, 1);
   assert.equal(r.changes[0].key, "padding");
-  assert.deepEqual(r.changes[0].clientIds, ["card1", "card2", "card3"]);
+  assert.deepEqual(r.changes[0].clientIds, ["card1"]);
   assert.equal(r.changes[0].after, "var:preset|spacing|m");
   const p = plain.patches(r.changes, t, env);
-  assert.equal(p.card3.style.spacing.padding.left, "var:preset|spacing|m");
+  assert.deepEqual(Object.keys(p), ["card1"]);
+  assert.deepEqual(plain.plan("カードの中をゆったりさせて", tree("t2"), env).changes[0].clientIds, ["card2"]);
+  assert.deepEqual(plain.plan("全カードの中をゆったりさせて", t, env).changes[0].clientIds, ["card1", "card2", "card3"]);
+  assert.equal(p.card1.style.spacing.padding.left, "var:preset|spacing|m");
 });
 
 test("余白を広げて (ambiguous) → candidates, the first chosen", () => {
