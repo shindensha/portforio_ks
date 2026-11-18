@@ -221,12 +221,14 @@ function DeviceStyle( {
 	clientId,
 	attributes,
 	specs,
+	name,
 }: {
 	clientId: string;
 	attributes: Record< string, any >;
 	specs: Spec[];
+	name?: string;
 } ) {
-	const css = deviceCss( clientId, attributes, specs );
+	const css = deviceCss( clientId, attributes, specs, name );
 
 	// React mounts this style in the owning canvas, including a BlockPreview iframe.
 	// A preview unmount must not remove styles belonging to the main canvas.
@@ -292,6 +294,7 @@ const withDragAdjust = createHigherOrderComponent(
 							clientId={ props.clientId }
 							attributes={ props.attributes }
 							specs={ specsOf( props.name, props.attributes ) }
+							name={ props.name }
 						/>
 					</Fragment>
 				);
@@ -333,6 +336,7 @@ const withDragAdjust = createHigherOrderComponent(
 						clientId={ props.clientId }
 						attributes={ props.attributes }
 						specs={ specs }
+						name={ props.name }
 					/>
 				) }
 				<InspectorControls>

@@ -34,7 +34,8 @@ export type SizeKey =
 	| 'radiusBottomRight'
 	| 'radiusBottomLeft'
 	| 'minHeight'
-	| 'blockGap';
+	| 'blockGap'
+	| 'maxWidth';
 
 export interface Spec {
 	key: SizeKey;
@@ -636,7 +637,98 @@ export const CSS_PROPERTY: Record< SizeKey, string > = {
 	radiusBottomLeft: 'border-radius',
 	minHeight: 'min-height',
 	blockGap: 'gap',
+	maxWidth: 'max-width',
 };
+
+/**
+ * Frame sizes kept in necoSize for any block (presentation release §2): PC values of
+ * blocks without a core setting in "base", tablet / phone values per device.
+ */
+export const FRAME_KEYS = [
+	'width',
+	'maxWidth',
+	'height',
+	'minHeight',
+	'blockGap',
+] as const;
+
+/** Blocks whose children are not stacked in normal flow (spaced with gap). */
+const FLEX_BLOCKS = [
+	'core/columns',
+	'core/buttons',
+	'core/social-links',
+	'core/gallery',
+	'neco/container',
+];
+
+/**
+ * Whether the children of a block are stacked in normal flow (spaced with margins).
+ * Mirrors DeviceSizes::is_flow().
+ *
+ * @param name       Block name.
+ * @param attributes Block attributes.
+ */
+export function isFlow( name: string, attributes: Record< string, any > ) {
+	if ( FLEX_BLOCKS.includes( name ) ) {
+		return false;
+	}
+	const type = attributes?.layout?.type || 'default';
+	return [ 'default', 'constrained', 'flow' ].includes( type );
+}
+
+function frameCss(
+	clientId: string,
+	attributes: Record< string, any >,
+	handled: Set< string >,
+	name?: string
+): string {
+	const sizes = attributes.necoSize;
+	if ( ! sizes || typeof sizes !== 'object' ) {
+		return '';
+	}
+	const flow = name ? isFlow( name, attributes ) : false;
+	const out: string[] = [];
+	for ( const device of [ 'base', 'tablet', 'mobile' ] as const ) {
+		const values = sizes[ device ];
+		if ( ! values || typeof values !== 'object' ) {
+			continue;
+		}
+		const rules: string[] = [];
+		for ( const key of FRAME_KEYS ) {
+			const value = values[ key ];
+			if (
+				typeof value !== 'string' ||
+				value === '' ||
+				handled.has( `${ device }:${ key }` ) ||
+				( device === 'base' && key === 'blockGap' )
+			) {
+				continue;
+			}
+			if ( key === 'blockGap' && flow ) {
+				rules.push(
+					`#block-${ clientId } > * + * { margin-block-start: ${ cssValue(
+						value
+					) } !important; }`
+				);
+				continue;
+			}
+			rules.push(
+				`#block-${ clientId } { ${ CSS_PROPERTY[ key ] }: ${ cssValue(
+					value
+				) } !important; }`
+			);
+		}
+		if ( ! rules.length ) {
+			continue;
+		}
+		out.push(
+			device === 'base'
+				? rules.join( ' ' )
+				: `@media ${ BREAKPOINT[ device ] } { ${ rules.join( ' ' ) } }`
+		);
+	}
+	return out.join( '\n' );
+}
 
 /** Blocks whose text size gets a drag handle. */
 export const TEXT_BLOCKS = [
@@ -659,12 +751,24 @@ const BREAKPOINT: Record< 'tablet' | 'mobile', string > = {
  * @param clientId
  * @param attributes
  * @param specs
+ * @param name
  */
 export function deviceCss(
 	clientId: string,
 	attributes: Record< string, any >,
-	specs: Spec[]
+	specs: Spec[],
+	name?: string
 ): string {
+	const handled = new Set< string >();
+	for ( const spec of specs ) {
+		if ( spec.path[ 0 ] === 'necoSize' ) {
+			handled.add( `base:${ spec.key }` );
+		}
+		if ( ! spec.baseOnly ) {
+			handled.add( `tablet:${ spec.key }` );
+			handled.add( `mobile:${ spec.key }` );
+		}
+	}
 	// PC values kept in the block's size rules (necoSize.base: heights of blocks without
 	// core's minimum height) come first, then the tablet / phone rules.
 	const base = specs
@@ -715,5 +819,6 @@ export function deviceCss(
 			return body ? `@media ${ BREAKPOINT[ device ] } { ${ body } }` : '';
 		} )
 		.join( '\n' );
-	return [ base, devices ].filter( Boolean ).join( '\n' );
+	const frame = frameCss( clientId, attributes, handled, name );
+	return [ base, devices, frame ].filter( Boolean ).join( '\n' );
 }

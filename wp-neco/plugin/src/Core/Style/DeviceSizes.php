@@ -121,6 +121,53 @@ final class DeviceSizes {
 				'inline'   => array( '--neco-gap' ),
 			);
 		}
+		// Presentation release §2: the frame of any block (width, maximum width, fixed
+		// height) and the spacing between its children (blockGap of flex / grid layouts).
+		$frame = array(
+			'width'    => 'width',
+			'maxWidth' => 'max-width',
+			'height'   => 'height',
+		);
+		if ( isset( $frame[ $key ] ) ) {
+			return array(
+				'property' => $frame[ $key ],
+				'target'   => '',
+				'inline'   => array( $frame[ $key ] ),
+			);
+		}
+		if ( 'blockGap' === $key ) {
+			return array(
+				'property' => 'gap',
+				'target'   => '',
+				'inline'   => array( 'gap' ),
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Keys that may hold a PC value in necoSize.base: blocks without a core setting for it.
+	 */
+	public const BASE_KEYS = array( 'minHeight', 'marginTop', 'width', 'maxWidth', 'height' );
+
+	/**
+	 * Keywords allowed for frame sizes besides lengths ("auto" keeps the natural size,
+	 * "none" removes a maximum width).
+	 *
+	 * @param string $key   Storage key.
+	 * @param mixed  $value Raw value.
+	 */
+	private static function keyword( string $key, $value ): ?string {
+		if ( ! is_string( $value ) ) {
+			return null;
+		}
+		$value = strtolower( trim( $value ) );
+		if ( 'auto' === $value && in_array( $key, array( 'width', 'height', 'marginTop', 'marginBottom' ), true ) ) {
+			return 'auto';
+		}
+		if ( 'none' === $value && 'maxWidth' === $key ) {
+			return 'none';
+		}
 		return null;
 	}
 
@@ -148,7 +195,19 @@ final class DeviceSizes {
 				}
 				// PC values here only for blocks without a core setting: the height, and the
 				// space above (「前のブロックとの余白」).
-				if ( 'base' === $device && ! in_array( $key, array( 'minHeight', 'marginTop' ), true ) ) {
+				if ( 'base' === $device && ! in_array( $key, self::BASE_KEYS, true ) ) {
+					continue;
+				}
+				if ( 'base' === $device && in_array( $block_name, array( 'core/image', 'core/column' ), true ) && in_array( $key, array( 'width', 'height' ), true ) ) {
+					continue;
+				}
+				$keyword = self::keyword( $key, $value );
+				if ( null !== $keyword ) {
+					$out[ $device ][ $key ] = $keyword;
+					continue;
+				}
+				// Sizes are never negative (only the outer margins may be).
+				if ( is_string( $value ) && 0 === strpos( ltrim( $value ), '-' ) && 0 !== strpos( $key, 'margin' ) ) {
 					continue;
 				}
 				$length = Sanitizer::length( $value, array( 'units' => array( 'px', 'rem', 'em', '%', 'vh', 'vw', 'svh', 'dvh' ) ) );
@@ -236,9 +295,24 @@ final class DeviceSizes {
 		}
 		$html = $processor->get_updated_html();
 
+		$flow = self::is_flow( $name, $attrs );
 		foreach ( $values as $device => $keys ) {
 			$rules = array();
 			foreach ( $keys as $key => $value ) {
+				if ( 'blockGap' === $key && $flow ) {
+					// Stacked children are spaced with a top margin, not with gap.
+					$this->styles->add_block_rules(
+						$id,
+						array( 'margin-block-start' => $value ),
+						array(
+							'settingId' => 'studio.dragSize',
+							'layer'     => 'block',
+						),
+						$device,
+						StableId::selector( $id ) . ' > * + *'
+					);
+					continue;
+				}
 				$target = self::target( $name, $key );
 				$rules[ $target['target'] ][ $target['property'] ] = $value;
 			}
@@ -247,6 +321,20 @@ final class DeviceSizes {
 			}
 		}
 		return $html;
+	}
+
+	/**
+	 * Whether the children of a block are stacked in normal flow (spaced with margins).
+	 *
+	 * @param string              $name  Block name.
+	 * @param array<string,mixed> $attrs Block attributes.
+	 */
+	public static function is_flow( string $name, array $attrs ): bool {
+		if ( in_array( $name, array( 'core/columns', 'core/buttons', 'core/social-links', 'core/gallery', 'neco/container' ), true ) ) {
+			return false;
+		}
+		$type = is_array( $attrs['layout'] ?? null ) ? (string) ( $attrs['layout']['type'] ?? 'default' ) : 'default';
+		return in_array( $type, array( 'default', 'constrained', 'flow' ), true );
 	}
 
 	/**
@@ -264,7 +352,7 @@ final class DeviceSizes {
 			'settingId' => 'studio.dragSize',
 			'layer'     => 'block',
 		);
-		$margins = '' === $suffix ? array_intersect_key( $declarations, array_flip( array( 'margin-top', 'margin-bottom', 'margin' ) ) ) : array();
+		$margins = '' === $suffix ? array_intersect_key( $declarations, array_flip( array( 'margin-top', 'margin-bottom', 'margin', 'gap' ) ) ) : array();
 		$rest    = array_diff_key( $declarations, $margins );
 		if ( $rest ) {
 			$this->styles->add_block_rules( $id, $rest, $source, $device, $suffix );

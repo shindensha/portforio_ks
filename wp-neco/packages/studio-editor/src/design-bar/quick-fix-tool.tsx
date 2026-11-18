@@ -1,30 +1,58 @@
 /**
- * Design bar tool "一言で直す" (design S4 / E6): type what you want ("もう少し大きく、
- * 余白を詰めて") and see the proposed changes before applying them (one undo step). Works
- * with the built-in dictionary (quick-fix.ts) without AI; phrases it does not understand can
- * be handed to the AI assistant (Assist), which proposes changes in its own checked format.
+ * Design bar tool "一言で直す" (design S4 / E6, presentation release §3).
  *
- * Opened from the bar, or with the keyboard shortcut (J) / the command palette.
+ * Type what you want ("スマホだけ、カード同士のすき間を少し詰めて。文字はそのまま") and see
+ * the change proposals before applying them: each names its target block (it may be the
+ * parent or the sibling cards of the selected block), the property, the device, the value
+ * before and where it comes from, the new value and the reason. The checked proposals are
+ * tried on the canvas at once (the targets are outlined); "やめる" or closing restores the
+ * blocks, "適用する" stores them in one dispatch, so one undo puts everything back.
+ *
+ * Sizes, devices and targets are read by plain.ts; the other phrases (colour, shadow,
+ * motion, mood…) by the dictionary of quick-fix.ts on the selected block. Questions such as
+ * "スマホで予約ボタンが見つけやすいか" are answered with a check of the page (no AI needed);
+ * phrases neither understands can be handed to the AI assistant (Assist).
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { Button, CheckboxControl, TextControl } from '@wordpress/components';
 import { useSettings } from '@wordpress/block-editor';
+import { getBlockType } from '@wordpress/blocks';
 import { dispatch, select } from '@wordpress/data';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { combined, interpret, type Proposal } from './quick-fix';
+import {
+	cssOf,
+	DEVICE_LABEL,
+	patches,
+	plan,
+	type PlainChange,
+	type PlainEnv,
+	type PlainPlan,
+	type PlainTree,
+	type PropKey,
+} from './plain';
+import { specsFor } from '../drag/model';
+import { supportsFor } from '../drag/supports';
+import {
+	blockElement,
+	canvas,
+	measureFontTokens,
+	measureTokens,
+} from '../drag/handles';
+import { chooseDevice } from '../../../editor-core/src/editing-context';
 import type { DesignTool, ToolContext } from './tools';
 
 const EXAMPLES = [
-	'もう少し大きく',
-	'余白を詰めて',
-	'角を丸く、影を付けて',
-	'中央揃えにして',
+	'スマホだけ、カード同士のすき間を少し詰めて。文字はそのまま',
+	'カードの中をゆったりさせて',
+	'ヒーローを画面の高さの3分の2くらいに',
+	'本文は親幅いっぱい、最大720px',
+	'スマホで予約ボタンが見つけやすいか',
+	'もう少し大きく、角を丸く',
 	'ふわっと出して',
-	'背景をアクセントの色に',
-	'上品に',
 ];
 
-function list( raw: any ): any[] {
+export function list( raw: any ): any[] {
 	if ( Array.isArray( raw ) ) {
 		return raw;
 	}
@@ -52,6 +80,207 @@ function askAssist( text: string ): void {
 	}
 }
 
+/**
+ * The page as a tree for plain.ts.
+ * @param selected
+ */
+export function readTree( selected: string ): PlainTree {
+	const editor = select( 'core/block-editor' ) as any;
+	const nodes: PlainTree[ 'nodes' ] = {};
+	const walk = ( blocks: any[], parent?: string ) => {
+		for ( const block of blocks ) {
+			nodes[ block.clientId ] = {
+				clientId: block.clientId,
+				name: block.name,
+				attributes: block.attributes || {},
+				parent,
+				children: ( block.innerBlocks || [] ).map(
+					( child: any ) => child.clientId
+				),
+			};
+			walk( block.innerBlocks || [], block.clientId );
+		}
+	};
+	const blocks = editor.getBlocks() || [];
+	walk( blocks );
+	return {
+		selected,
+		nodes,
+		roots: blocks.map( ( block: any ) => block.clientId ),
+	};
+}
+
+const MEASURE: Partial<
+	Record< PropKey, ( style: CSSStyleDeclaration ) => string >
+> = {
+	gap: ( style ) => style.rowGap || style.columnGap,
+	padding: ( style ) => style.paddingTop,
+	margin: ( style ) => style.marginTop,
+	fontSize: ( style ) => style.fontSize,
+};
+
+function measure( clientId: string, key: PropKey ): number | undefined {
+	const element = blockElement( clientId );
+	const read = MEASURE[ key ];
+	if ( ! element || ! read ) {
+		return undefined;
+	}
+	const view = element.ownerDocument.defaultView;
+	if ( ! view ) {
+		return undefined;
+	}
+	let value = parseFloat( read( view.getComputedStyle( element ) ) );
+	if ( key === 'gap' && ! value && element.children.length > 1 ) {
+		// Stacked children: the space is the second child's top margin.
+		value = parseFloat(
+			view.getComputedStyle( element.children[ 1 ] as Element ).marginTop
+		);
+	}
+	return Number.isFinite( value ) ? value : undefined;
+}
+
+/**
+ * Tokens measured on the canvas and block capabilities for plain.ts.
+ *
+ * @param spacing   Spacing sizes from the editor settings.
+ * @param fontSizes Font sizes from the editor settings.
+ */
+export function makeEnv( spacing: any, fontSizes: any ): PlainEnv {
+	const { doc } = canvas();
+	return {
+		spacing: measureTokens( doc, list( spacing ) ),
+		fontSizes: measureFontTokens( doc, list( fontSizes ) ),
+		specs: ( name, attributes ) =>
+			specsFor( name, supportsFor( name, attributes ) ),
+		title: ( name ) => ( getBlockType( name ) as any )?.title || name,
+		measure,
+	};
+}
+
+/**
+ * Outline the blocks being changed while their proposals are shown.
+ * @param ids
+ */
+export function useOutline( ids: string[] ) {
+	const key = ids.join( ',' );
+	useEffect( () => {
+		const { doc } = canvas();
+		if ( ! ids.length || ! doc.head ) {
+			return;
+		}
+		const style = doc.createElement( 'style' );
+		style.setAttribute( 'data-neco-quick-target', '' );
+		style.textContent =
+			ids.map( ( id ) => `#block-${ CSS.escape( id ) }` ).join( ',' ) +
+			'{outline:2px dashed var(--wp-admin-theme-color,#3858e9)!important;outline-offset:2px;}';
+		doc.head.appendChild( style );
+		return () => style.remove();
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the ids.
+	}, [ key ] );
+}
+
+export function withStableIds(
+	byBlock: Record< string, Record< string, unknown > >
+): Record< string, Record< string, unknown > > {
+	const neco = ( window as any ).neco;
+	const editor = select( 'core/block-editor' ) as any;
+	const out: Record< string, Record< string, unknown > > = {};
+	for ( const [ id, patch ] of Object.entries( byBlock ) ) {
+		const attributes = editor.getBlockAttributes( id ) || {};
+		out[ id ] =
+			patch.necoSize &&
+			! neco?.isValidNecoId?.( attributes.necoId ) &&
+			neco?.generateNecoId
+				? { ...patch, necoId: neco.generateNecoId() }
+				: patch;
+	}
+	return out;
+}
+
+/**
+ * Updates several blocks in one action (one undo step).
+ * @param byBlock
+ * @param persistent
+ */
+export function updateAll(
+	byBlock: Record< string, Record< string, unknown > >,
+	persistent: boolean
+): void {
+	const store = dispatch( 'core/block-editor' ) as any;
+	const ids = Object.keys( byBlock );
+	if ( ! ids.length ) {
+		return;
+	}
+	if ( ! persistent ) {
+		store.__unstableMarkNextChangeAsNotPersistent?.();
+	}
+	store.updateBlockAttributes( ids, byBlock, true );
+}
+
+function ChangeRow( {
+	change,
+	checked,
+	onChange,
+	tokens,
+	radio,
+}: {
+	change: PlainChange;
+	checked: boolean;
+	onChange: ( on: boolean ) => void;
+	tokens: PlainEnv[ 'spacing' ];
+	radio: boolean;
+} ) {
+	const [ css, setCss ] = useState( false );
+	return (
+		<div className={ `neco-quick__change${ checked ? ' is-on' : '' }` }>
+			<label className="neco-quick__head">
+				<input
+					type={ radio ? 'radio' : 'checkbox' }
+					checked={ checked }
+					onChange={ ( event ) => onChange( event.target.checked ) }
+				/>
+				<span>
+					<strong>{ change.target }</strong>
+					{ ' › ' }
+					{ change.property }
+					<span
+						className={ `neco-quick__device is-${ change.device }` }
+					>
+						{ DEVICE_LABEL[ change.device ] }
+					</span>
+				</span>
+			</label>
+			<div className="neco-quick__diff">
+				<span className="neco-quick__before">
+					{ change.beforeLabel }
+					<small>（{ change.sourceLabel }）</small>
+				</span>
+				<span aria-hidden="true">→</span>
+				<span className="screen-reader-text">
+					{ __( 'から', 'wp-neco' ) }
+				</span>
+				<span className="neco-quick__after">{ change.afterLabel }</span>
+			</div>
+			<p className="neco-quick__reason">{ change.reason }</p>
+			<button
+				type="button"
+				className="neco-quick__css-toggle"
+				aria-expanded={ css }
+				onClick={ () => setCss( ! css ) }
+			>
+				{ css
+					? __( 'CSSを閉じる', 'wp-neco' )
+					: __( 'CSSで見る', 'wp-neco' ) }
+			</button>
+			{ css && (
+				<pre className="neco-quick__css">
+					{ cssOf( change, change.key === 'fontSize' ? [] : tokens ) }
+				</pre>
+			) }
+		</div>
+	);
+}
+
 function QuickFix( ctx: ToolContext ) {
 	const [ fontSizes, spacing, palette, shadows ] = useSettings(
 		'typography.fontSizes',
@@ -61,99 +290,207 @@ function QuickFix( ctx: ToolContext ) {
 	) as any[];
 	const [ text, setText ] = useState( '' );
 	const [ result, setResult ] = useState< {
+		plan: PlainPlan;
 		proposals: Proposal[];
 		unknown: string[];
 	} | null >( null );
-	const [ chosen, setChosen ] = useState< boolean[] >( [] );
+	const [ chosen, setChosen ] = useState< Record< string, boolean > >( {} );
+	const [ done, setDone ] = useState< string | null >( null );
 	const hasAssist = Boolean( ( window as any ).necoAssist );
 	const box = useRef< HTMLDivElement >( null );
-	// Ready to type as soon as the tool opens (shortcut J).
 	useEffect( () => {
 		box.current?.querySelector< HTMLInputElement >( 'input' )?.focus();
 	}, [] );
 
+	const env = useMemo< PlainEnv >(
+		() => makeEnv( spacing, fontSizes ),
+		[ spacing, fontSizes ]
+	);
+
 	/*
-	 * Trying the proposals on the block (design E6): the checked changes are shown on the
-	 * block in the canvas without an undo step; "やめる" or closing puts the block back,
-	 * "適用する" keeps them as one undo step.
+	 * Trying the proposals: the chosen changes are shown on the canvas without an undo
+	 * step; "やめる" or closing puts the blocks back, "適用する" keeps them as one step.
 	 */
-	const original = useRef< Record< string, any > | null >( null );
+	const original = useRef< Record< string, Record< string, any > > >( {} );
+	const tree = useRef< PlainTree | null >( null );
 	const tried = useRef< Set< string > >( new Set() );
-	const store = () => dispatch( 'core/block-editor' ) as any;
 	const restore = () => {
-		if ( ! original.current || ! tried.current.size ) {
+		if ( ! tried.current.size ) {
 			return;
 		}
-		const back: Record< string, unknown > = {};
-		for ( const key of tried.current ) {
-			back[ key ] = original.current[ key ];
+		const back: Record< string, Record< string, unknown > > = {};
+		for ( const id of tried.current ) {
+			back[ id ] = original.current[ id ] || {};
 		}
-		store().__unstableMarkNextChangeAsNotPersistent?.();
-		store().updateBlockAttributes( ctx.clientId, back );
+		const editor = select( 'core/block-editor' ) as any;
+		// Restore exactly the keys that were changed (others may have been edited since).
+		for ( const id of Object.keys( back ) ) {
+			const now = editor.getBlockAttributes( id ) || {};
+			const before = original.current[ id ] || {};
+			const keys = new Set( [
+				...Object.keys( now ),
+				...Object.keys( before ),
+			] );
+			const patch: Record< string, unknown > = {};
+			for ( const k of keys ) {
+				if (
+					JSON.stringify( now[ k ] ) !== JSON.stringify( before[ k ] )
+				) {
+					patch[ k ] = before[ k ];
+				}
+			}
+			back[ id ] = patch;
+		}
+		updateAll( back, false );
 		tried.current = new Set();
 	};
+
+	const picked = ( current = result, map = chosen ) => {
+		if ( ! current ) {
+			return {
+				changes: [] as PlainChange[],
+				proposals: [] as Proposal[],
+			};
+		}
+		return {
+			changes: current.plan.changes.filter(
+				( change ) => map[ change.id ]
+			),
+			proposals: current.proposals.filter(
+				( _, i ) => map[ `legacy-${ i }` ]
+			),
+		};
+	};
+
+	const compute = ( current = result, map = chosen ) => {
+		const { changes, proposals } = picked( current, map );
+		const byBlock =
+			tree.current && changes.length
+				? patches( changes, tree.current, env )
+				: {};
+		if ( proposals.length ) {
+			const base = original.current[ ctx.clientId ] || {};
+			byBlock[ ctx.clientId ] = {
+				...( byBlock[ ctx.clientId ] || {} ),
+				...combined( proposals, {
+					...base,
+					...( byBlock[ ctx.clientId ] || {} ),
+				} ),
+			};
+		}
+		return withStableIds( byBlock );
+	};
+
 	useEffect( () => {
-		if ( ! result || ! original.current ) {
+		if ( ! result ) {
 			return;
 		}
-		const picked = result.proposals.filter( ( _, i ) => chosen[ i ] );
-		const changes = picked.length
-			? combined( picked, original.current )
-			: {};
-		const update: Record< string, unknown > = {};
-		for ( const key of tried.current ) {
-			if ( ! ( key in changes ) ) {
-				update[ key ] = original.current[ key ];
-			}
+		restore();
+		const byBlock = compute();
+		if ( Object.keys( byBlock ).length ) {
+			tried.current = new Set( Object.keys( byBlock ) );
+			updateAll( byBlock, false );
 		}
-		Object.assign( update, changes );
-		if ( ! Object.keys( update ).length ) {
-			return;
-		}
-		tried.current = new Set( Object.keys( changes ) );
-		store().__unstableMarkNextChangeAsNotPersistent?.();
-		store().updateBlockAttributes( ctx.clientId, update );
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- the block is fixed while the tool is open.
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- re-run on a new choice.
 	}, [ result, chosen ] );
-	// Closing the popover puts the block back.
+	// Closing the popover puts the blocks back.
 	// eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on close.
 	useEffect( () => () => restore(), [] );
 
+	const targets = result
+		? Array.from(
+				new Set(
+					picked().changes.flatMap( ( change ) => change.clientIds )
+				)
+		  )
+		: [];
+	useOutline( targets );
+
 	const run = ( value = text ) => {
 		restore();
-		const attributes =
-			( select( 'core/block-editor' ) as any ).getBlockAttributes(
-				ctx.clientId
-			) || {};
-		original.current = attributes;
-		const next = interpret( value, {
-			name: ctx.blockName,
-			attributes,
-			tokens: {
-				fontSizes: list( fontSizes ),
-				spacing: list( spacing ),
-				palette: list( palette ),
-				shadows: list( shadows ),
-			},
+		setDone( null );
+		tree.current = readTree( ctx.clientId );
+		original.current = Object.fromEntries(
+			Object.values( tree.current.nodes ).map( ( node ) => [
+				node.clientId,
+				node.attributes,
+			] )
+		);
+		const next = plan( value, tree.current, env, {
+			device: ctx.device,
 		} );
-		setResult( next );
-		setChosen( next.proposals.map( () => true ) );
+		const legacy = next.rest.length
+			? interpret( next.rest.join( '、' ), {
+					name: ctx.blockName,
+					attributes: original.current[ ctx.clientId ] || {},
+					tokens: {
+						fontSizes: list( fontSizes ),
+						spacing: list( spacing ),
+						palette: list( palette ),
+						shadows: list( shadows ),
+					},
+			  } )
+			: { proposals: [], unknown: [] };
+		const map: Record< string, boolean > = {};
+		for ( const change of next.changes ) {
+			map[ change.id ] = ! change.optional;
+		}
+		legacy.proposals.forEach( ( _, i ) => {
+			map[ `legacy-${ i }` ] = true;
+		} );
+		setResult( {
+			plan: next,
+			proposals: legacy.proposals,
+			unknown: legacy.unknown,
+		} );
+		setChosen( map );
+	};
+
+	const close = () => {
+		restore();
+		setResult( null );
 	};
 
 	const apply = () => {
 		if ( ! result ) {
 			return;
 		}
-		const picked = result.proposals.filter( ( _, i ) => chosen[ i ] );
-		const base = original.current || {};
+		const byBlock = compute();
 		restore();
-		if ( picked.length ) {
-			ctx.setAttributes( combined( picked, base ) );
-		}
-		original.current = null;
+		updateAll( byBlock, true );
+		const count = Object.keys( byBlock ).length;
 		setResult( null );
 		setText( '' );
+		setDone(
+			sprintf(
+				/* translators: %d: number of blocks */
+				__(
+					'%dブロックに適用しました。取り消し（Ctrl+Z）1回で全部戻せます。',
+					'wp-neco'
+				),
+				count
+			)
+		);
 	};
+
+	const choose = ( change: PlainChange, on: boolean ) => {
+		const next = { ...chosen };
+		if ( change.group && on ) {
+			for ( const other of result?.plan.changes || [] ) {
+				if ( other.group === change.group ) {
+					next[ other.id ] = false;
+				}
+			}
+		}
+		next[ change.id ] = on;
+		setChosen( next );
+	};
+
+	const anyChosen = Object.values( chosen ).some( Boolean );
+	const device = result?.plan.device;
+	const hasProposals =
+		result &&
+		( result.plan.changes.length > 0 || result.proposals.length > 0 );
 
 	return (
 		<div className="neco-bar-tool neco-quick" ref={ box }>
@@ -168,7 +505,7 @@ function QuickFix( ctx: ToolContext ) {
 					__next40pxDefaultSize
 					label={ __( 'どう直したいですか？', 'wp-neco' ) }
 					placeholder={ __(
-						'例：もう少し大きく、余白を詰めて',
+						'例：スマホだけ、カード同士のすき間を少し詰めて',
 						'wp-neco'
 					) }
 					value={ text }
@@ -192,34 +529,80 @@ function QuickFix( ctx: ToolContext ) {
 					) ) }
 				</div>
 			) }
-			{ result && result.proposals.length > 0 && (
-				<div className="neco-bar-field">
+			{ done && (
+				<p className="neco-quick__done" role="status">
+					{ done }{ ' ' }
+					<Button
+						variant="link"
+						onClick={ () => {
+							( dispatch( 'core/editor' ) as any )?.undo?.();
+							setDone( __( '元に戻しました。', 'wp-neco' ) );
+						} }
+					>
+						{ __( '取り消す', 'wp-neco' ) }
+					</Button>
+				</p>
+			) }
+			{ result && result.plan.keeps.length > 0 && (
+				<ul className="neco-quick__keeps">
+					{ result.plan.keeps.map( ( keep ) => (
+						<li key={ keep }>✓ { keep }</li>
+					) ) }
+				</ul>
+			) }
+			{ result && hasProposals && (
+				<div
+					className="neco-bar-field"
+					role="group"
+					aria-label={ __( '変更の提案', 'wp-neco' ) }
+				>
 					<span className="neco-bar-field__label">
 						{ __(
-							'この変更をします（ブロックで試し中）',
+							'この変更をします（ページで試し中・点線が対象）',
 							'wp-neco'
 						) }
 					</span>
+					{ result.plan.changes.map( ( change ) => (
+						<ChangeRow
+							key={ change.id }
+							change={ change }
+							checked={ Boolean( chosen[ change.id ] ) }
+							onChange={ ( on ) => choose( change, on ) }
+							tokens={ env.spacing }
+							radio={ Boolean( change.group ) }
+						/>
+					) ) }
 					{ result.proposals.map( ( proposal, i ) => (
 						<CheckboxControl
 							key={ proposal.label + i }
 							__nextHasNoMarginBottom
 							label={ proposal.label }
-							checked={ Boolean( chosen[ i ] ) }
+							checked={ Boolean( chosen[ `legacy-${ i }` ] ) }
 							onChange={ ( on: boolean ) =>
-								setChosen(
-									chosen.map( ( value, j ) =>
-										j === i ? on : value
-									)
-								)
+								setChosen( {
+									...chosen,
+									[ `legacy-${ i }` ]: on,
+								} )
 							}
 						/>
 					) ) }
+					{ device && device !== 'base' && device !== ctx.device && (
+						<Button
+							variant="link"
+							onClick={ () => chooseDevice( device ) }
+						>
+							{ sprintf(
+								/* translators: %s: device */
+								__( '%sの表示で確かめる', 'wp-neco' ),
+								DEVICE_LABEL[ device ]
+							) }
+						</Button>
+					) }
 					<div className="neco-bar-chips">
 						<Button
 							variant="primary"
 							size="compact"
-							disabled={ ! chosen.some( Boolean ) }
+							disabled={ ! anyChosen }
 							onClick={ apply }
 						>
 							{ __( '適用する', 'wp-neco' ) }
@@ -227,15 +610,25 @@ function QuickFix( ctx: ToolContext ) {
 						<Button
 							variant="tertiary"
 							size="compact"
-							onClick={ () => {
-								restore();
-								original.current = null;
-								setResult( null );
-							} }
+							onClick={ close }
 						>
 							{ __( 'やめる', 'wp-neco' ) }
 						</Button>
 					</div>
+				</div>
+			) }
+			{ result && result.plan.notes.length > 0 && (
+				<ul className="neco-quick__notes">
+					{ result.plan.notes.map( ( note ) => (
+						<li key={ note }>{ note }</li>
+					) ) }
+				</ul>
+			) }
+			{ result && ! hasProposals && result.unknown.length === 0 && (
+				<div className="neco-bar-chips">
+					<Button variant="tertiary" size="compact" onClick={ close }>
+						{ __( '閉じる', 'wp-neco' ) }
+					</Button>
 				</div>
 			) }
 			{ result && result.unknown.length > 0 && (
@@ -260,7 +653,7 @@ function QuickFix( ctx: ToolContext ) {
 			) }
 			<p className="neco-bar-note">
 				{ __(
-					'文字の大きさ・太さ・色・余白・間隔・行間・角の丸み・影・揃え・動きを言葉で直せます。適用前に内容を確認でき、取り消しで戻せます。',
+					'対象（カードの並び・ヒーロー・本文…）、端末（スマホだけ…）、数値（720px・画面の3分の2）、変えない所（文字はそのまま）を言葉で指定できます。色・角・影・動きも直せます。適用前に変更前→変更後を確認でき、取り消し1回で戻せます。',
 					'wp-neco'
 				) }
 			</p>
@@ -273,5 +666,6 @@ export const quickTool: DesignTool = {
 	label: __( '一言で直す', 'wp-neco' ),
 	icon: 'format-chat',
 	order: 2,
+	wide: true,
 	render: ( ctx ) => <QuickFix { ...ctx } />,
 };

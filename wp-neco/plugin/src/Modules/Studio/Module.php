@@ -33,9 +33,11 @@ final class Module extends BaseModule {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor' ) );
 		add_action( 'admin_bar_menu', array( $this, 'admin_bar' ), 90 );
 		add_action( 'init', array( self::class, 'register_guide_meta' ) );
+		add_action( 'init', array( self::class, 'register_lessons_meta' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pick' ) );
 		( new Presets() )->hooks();
 		( new DesignStudio( $this->plugin ) )->hooks();
+		( new SiteBuilder() )->hooks();
 		( new PartsStyle() )->hooks();
 		if ( is_admin() ) {
 			( new SettingsScreen() )->hooks();
@@ -233,6 +235,46 @@ final class Module extends BaseModule {
 								'items' => array( 'type' => 'string' ),
 							),
 						),
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Lesson progress per user (presentation release §4): lesson id → seen / used.
+	 */
+	public static function register_lessons_meta(): void {
+		$ids = array( 'group', 'order', 'action', 'device' );
+		register_meta(
+			'user',
+			'neco_lessons',
+			array(
+				'type'              => 'object',
+				'single'            => true,
+				'default'           => array(),
+				'sanitize_callback' => static function ( $value ) use ( $ids ): array {
+					$out = array();
+					foreach ( $ids as $id ) {
+						$state = is_array( $value ) ? (string) ( $value[ $id ] ?? '' ) : '';
+						if ( in_array( $state, array( 'seen', 'used' ), true ) ) {
+							$out[ $id ] = $state;
+						}
+					}
+					return $out;
+				},
+				'auth_callback'     => static fn( $allowed, $key, $user_id ): bool => get_current_user_id() === (int) $user_id,
+				'show_in_rest'      => array(
+					'schema' => array(
+						'type'                 => 'object',
+						'properties'           => array_fill_keys(
+							$ids,
+							array(
+								'type' => 'string',
+								'enum' => array( 'seen', 'used' ),
+							)
+						),
+						'additionalProperties' => false,
 					),
 				),
 			)

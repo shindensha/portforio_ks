@@ -21,6 +21,7 @@ import { engineFor, keepAwake, plamoLang } from './engine';
 import { translatePost } from './content';
 import { lookup, message, prepare, saveDraft, type Prepared } from './api';
 import { LicenseNotice, licenseAccepted } from './license';
+import { CompareModal } from './compare';
 
 const config = ( window as any ).necoTranslate || {};
 
@@ -50,6 +51,7 @@ export default function Panel() {
 	>( {} );
 	const [ accepted, setAccepted ] = useState( licenseAccepted() );
 	const abort = useRef< AbortController | null >( null );
+	const [ comparing, setComparing ] = useState< string | null >( null );
 
 	const reload = () => {
 		if ( ! postId ) {
@@ -185,6 +187,14 @@ export default function Panel() {
 
 	return (
 		<>
+			{ comparing && (
+				<CompareModal
+					data={ data }
+					lang={ comparing }
+					onClose={ () => setComparing( null ) }
+					onSaved={ reload }
+				/>
+			) }
 			<PanelBody>
 				{ dirty && (
 					<Notice status="warning" isDismissible={ false }>
@@ -248,6 +258,18 @@ export default function Panel() {
 								<ExternalLink href={ existing.editUrl }>
 									{ __( '翻訳を編集', 'wp-neco' ) }
 								</ExternalLink>
+							) }
+							{ existing?.preview && data.post.preview && (
+								<Button
+									variant="link"
+									className="neco-tr-compare-open"
+									onClick={ () => setComparing( lang.slug ) }
+								>
+									{ __(
+										'並べて確認（ボタンのはみ出し）',
+										'wp-neco'
+									) }
+								</Button>
 							) }
 							{ conflict.length > 0 && (
 								<div className="neco-tr-conflict">

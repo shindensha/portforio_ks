@@ -219,6 +219,7 @@ final class RestController extends BaseController {
 				'title'   => get_the_title( $id ),
 				'status'  => get_post_status( $id ),
 				'editUrl' => current_user_can( 'edit_post', $id ) ? (string) get_edit_post_link( $id, 'raw' ) : '',
+				'preview' => current_user_can( 'edit_post', $id ) ? (string) get_preview_post_link( $id ) : '',
 				'content' => current_user_can( 'edit_post', $id ) ? (string) get_post_field( 'post_content', $id ) : '',
 				'updates' => Hashes::updates( $post, $id ),
 			);
@@ -243,6 +244,8 @@ final class RestController extends BaseController {
 				'excerpt' => $post->post_excerpt,
 				'content' => $post->post_content,
 				'lang'    => Languages::of_post( $post->ID ),
+				'preview' => (string) get_preview_post_link( $post->ID ),
+				'type'    => $post->post_type,
 			),
 			'languages'    => $languages,
 			'translations' => (object) $translations,
@@ -341,6 +344,8 @@ final class RestController extends BaseController {
 				'excerpt' => $post->post_excerpt,
 				'content' => $post->post_content,
 				'lang'    => Languages::of_post( $post->ID ),
+				'preview' => (string) get_preview_post_link( $post->ID ),
+				'type'    => $post->post_type,
 			) : null,
 		);
 	}

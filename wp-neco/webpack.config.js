@@ -38,6 +38,7 @@ const scriptEntries = {
 	'scene-studio': path.resolve( __dirname, 'packages/scene-studio/src/index.tsx' ),
 	'header-studio': path.resolve( __dirname, 'packages/header-studio/src/index.tsx' ),
 	'header-studio-preview': path.resolve( __dirname, 'packages/header-studio/src/preview.ts' ),
+	'site-builder': path.resolve( __dirname, 'packages/site-builder/src/index.tsx' ),
 };
 const moduleEntries = {
 	'motion-runtime': path.resolve( __dirname, 'packages/motion/src/runtime.ts' ),

@@ -24,9 +24,11 @@ import { index, SIDEBAR } from './data';
 import { search } from './search';
 import { startQuickInserter } from './quick-inserter';
 import { startDragAdjust } from './drag';
+import { startDimensionPanel } from './dimension-panel';
 import { selectFromUrl } from './select-from-url';
 import { DualPreview, ModeSwitch } from './dual-preview';
 import { QualityPanel } from './quality-panel';
+import { LessonsPanel } from './lessons';
 import { GuideLayer } from './guide';
 import { DesignBarHost, startDesignBar } from './design-bar';
 import { ChangesPanel, startChangeViews } from './changes-panel';
@@ -90,6 +92,16 @@ function StudioPlugin() {
 					<QualityPanel />
 				</div>
 			</PluginSidebar>
+			<PluginSidebarMoreMenuItem target="neco-lessons" icon="welcome-learn-more">
+				{ __( 'デザインの教材（WP-NECO）', 'wp-neco' ) }
+			</PluginSidebarMoreMenuItem>
+			<PluginSidebar
+				name="neco-lessons"
+				title={ __( 'デザインの教材（WP-NECO）', 'wp-neco' ) }
+				icon="welcome-learn-more"
+			>
+				<LessonsPanel />
+			</PluginSidebar>
 			<PluginSidebarMoreMenuItem
 				target="neco-settings-search"
 				icon={ searchIcon }
@@ -145,6 +157,7 @@ const withBlockPanel = createHigherOrderComponent(
 addFilter( 'editor.BlockEdit', 'neco/studio-block-panel', withBlockPanel );
 
 startDragAdjust();
+startDimensionPanel();
 startDesignBar();
 startChangeViews();
 

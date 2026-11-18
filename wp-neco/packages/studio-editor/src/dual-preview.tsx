@@ -223,7 +223,12 @@ function PreviewPanel() {
 					supportsFor( block.name, block.attributes )
 				);
 				rules.push(
-					deviceCss( block.clientId, block.attributes, specs )
+					deviceCss(
+						block.clientId,
+						block.attributes,
+						specs,
+						block.name
+					)
 				);
 				walk( block.innerBlocks || [] );
 			}

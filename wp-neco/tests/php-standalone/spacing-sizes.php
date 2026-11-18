@@ -72,5 +72,44 @@ check( 'other properties keep one class', array( 'base', '300px' ) === $find( '.
 check( 'phone margin also uses the doubled class', array( 'mobile', '12px' ) === $find( '.neco-b-abc12345.neco-b-abc12345', 'margin-top', 'mobile' ) );
 check( 'image rules unchanged', array( 'base', '8px' ) === $find( '.neco-b-abc12345 img', 'border-radius' ) );
 
+// Presentation release §2: frame sizes and child spacing per device.
+$frame = DeviceSizes::sanitize(
+	array(
+		'base'   => array(
+			'width'    => '100%',
+			'maxWidth' => '720px',
+			'height'   => 'auto',
+			'blockGap' => '20px',
+		),
+		'mobile' => array(
+			'blockGap'  => 'var:preset|spacing|s',
+			'minHeight' => '66.7svh',
+			'maxWidth'  => 'none',
+			'width'     => '-20px',
+			'height'    => '0',
+		),
+	),
+	'core/group'
+);
+check( 'PC width / max width / auto height kept in base', '100%' === ( $frame['base']['width'] ?? '' ) && '720px' === ( $frame['base']['maxWidth'] ?? '' ) && 'auto' === ( $frame['base']['height'] ?? '' ), json_encode( $frame ) );
+check( 'PC blockGap stays in core style (not base)', ! isset( $frame['base']['blockGap'] ) );
+check( 'phone gap token, svh height, none and explicit 0 kept', 'var(--wp--preset--spacing--s)' === ( $frame['mobile']['blockGap'] ?? '' ) && '66.7svh' === ( $frame['mobile']['minHeight'] ?? '' ) && 'none' === ( $frame['mobile']['maxWidth'] ?? '' ) && '0' === ( $frame['mobile']['height'] ?? '' ), json_encode( $frame ) );
+check( 'negative width rejected', ! isset( $frame['mobile']['width'] ) );
+$image = DeviceSizes::sanitize( array( 'base' => array( 'width' => '200px' ) ), 'core/image' );
+check( 'image PC width stays in its own attribute', ! isset( $image['base'] ) );
+check( 'columns gap is flex (gap property)', ! DeviceSizes::is_flow( 'core/columns', array() ) && 'gap' === DeviceSizes::target( 'core/columns', 'blockGap' )['property'] );
+check( 'a stacked group spaces with margins', DeviceSizes::is_flow( 'core/group', array( 'layout' => array( 'type' => 'constrained' ) ) ) && ! DeviceSizes::is_flow( 'core/group', array( 'layout' => array( 'type' => 'grid' ) ) ) );
+$add->invoke( $sizes, 'gap00001', array( 'gap' => '16px' ), 'mobile', '' );
+$rules = ( function () {
+	return $this->rules;
+} )->call( $styles );
+$gap   = null;
+foreach ( $rules['mobile'] ?? array() as $rule ) {
+	if ( '.neco-b-gap00001.neco-b-gap00001' === $rule['selector'] && isset( $rule['declarations']['gap'] ) ) {
+		$gap = $rule['declarations']['gap'];
+	}
+}
+check( 'phone gap uses the doubled class (beats layout gap)', '16px' === $gap, json_encode( $rules ) );
+
 echo $failures ? "\n{$failures} failed\n" : "\nall passed\n";
 exit( $failures ? 1 : 0 );

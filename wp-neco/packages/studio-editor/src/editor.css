@@ -1203,3 +1203,277 @@
 	border-radius: 5px;
 	cursor: ns-resize;
 }
+
+/* 一言で直す: change proposals (presentation release §3) */
+.neco-quick__change {
+	border: 1px solid #ddd;
+	border-radius: 6px;
+	padding: 8px 10px;
+	margin: 0 0 8px;
+	background: #fff;
+}
+.neco-quick__change.is-on {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: inset 3px 0 0 var(--wp-admin-theme-color, #3858e9);
+}
+.neco-quick__head {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	cursor: pointer;
+	font-size: 13px;
+}
+.neco-quick__head input {
+	margin-top: 2px;
+}
+.neco-quick__device {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: #f0f0f0;
+	font-size: 11px;
+	line-height: 18px;
+}
+.neco-quick__device.is-mobile {
+	background: #fde8d7;
+	color: #8a3b00;
+}
+.neco-quick__device.is-tablet {
+	background: #e5f1fb;
+	color: #0b4f7c;
+}
+.neco-quick__diff {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: baseline;
+	margin: 6px 0 2px 24px;
+	font-variant-numeric: tabular-nums;
+}
+.neco-quick__before {
+	color: #757575;
+	text-decoration: line-through;
+	text-decoration-color: #bbb;
+}
+.neco-quick__before small {
+	text-decoration: none;
+	display: inline-block;
+	margin-left: 2px;
+}
+.neco-quick__after {
+	font-weight: 600;
+	color: #1e1e1e;
+}
+.neco-quick__reason {
+	margin: 4px 0 0 24px;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 1.6;
+}
+.neco-quick__css-toggle {
+	margin: 4px 0 0 24px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--wp-admin-theme-color, #3858e9);
+	font-size: 12px;
+	cursor: pointer;
+	text-decoration: underline;
+}
+.neco-quick__css {
+	margin: 6px 0 0 24px;
+	padding: 6px 8px;
+	background: #1e1e1e;
+	color: #e0e0e0;
+	border-radius: 4px;
+	font-size: 11px;
+	white-space: pre-wrap;
+}
+.neco-quick__keeps,
+.neco-quick__notes {
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+}
+.neco-quick__keeps li {
+	color: #00703c;
+}
+.neco-quick__notes li {
+	padding: 6px 8px;
+	margin-bottom: 4px;
+	border-left: 3px solid #dba617;
+	background: #fcf9e8;
+}
+.neco-quick__done {
+	margin: 0 0 8px;
+	font-size: 12px;
+	color: #00703c;
+}
+
+/* 寸法パネル (presentation release §2) */
+.neco-dim__device {
+	margin: 0 0 8px;
+	font-size: 12px;
+	color: #50575e;
+}
+.neco-dim__row {
+	padding: 8px 0 10px;
+	border-top: 1px solid #eee;
+}
+.neco-dim__head {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	align-items: baseline;
+	margin-bottom: 4px;
+}
+.neco-dim__label {
+	font-weight: 600;
+	font-size: 12px;
+}
+.neco-dim__source {
+	font-size: 11px;
+	padding: 0 6px;
+	border-radius: 999px;
+	background: #f0f0f0;
+	color: #50575e;
+}
+.neco-dim__source.is-own {
+	background: #fde8d7;
+	color: #8a3b00;
+}
+.neco-dim__field {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin-top: 6px;
+}
+.neco-dim__field input[type="number"] {
+	width: 88px;
+	min-height: 32px;
+}
+.neco-dim__field .components-base-control {
+	width: 76px;
+}
+.neco-dim__measure {
+	margin: 4px 0 0;
+	font-size: 11px;
+	color: #757575;
+	font-variant-numeric: tabular-nums;
+}
+.neco-dim__error {
+	margin: 4px 0 0;
+	color: #cc1818;
+	font-size: 12px;
+}
+.neco-dim__warn {
+	margin: 4px 0 0;
+	padding: 4px 6px;
+	background: #fcf9e8;
+	border-left: 3px solid #dba617;
+	font-size: 12px;
+}
+
+/* デザインの教材 (presentation release §4) */
+.neco-lessons__progress {
+	margin: 12px 16px 4px;
+	font-size: 12px;
+	color: #50575e;
+}
+.neco-lesson__point {
+	font-size: 13px;
+	line-height: 1.7;
+}
+.neco-lesson__compare {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+	margin: 8px 0 12px;
+}
+.neco-lesson__mock {
+	margin: 0;
+}
+.neco-lesson__mock > div {
+	display: flex;
+	gap: var(--gap, 6px);
+	padding: 8px;
+	height: 64px;
+	background: #f6f7f7;
+	border-radius: 6px;
+}
+.neco-lesson__mock i {
+	flex: 1;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: inset 0 var(--pad, 6px) 0 #fff, inset 0 calc(var(--pad, 6px) + 4px) 0 #8c8f94;
+}
+.neco-lesson__mock figcaption {
+	margin-top: 4px;
+	font-size: 11px;
+	line-height: 1.4;
+}
+.neco-lesson__mock.is-group-bad { --gap: 14px; --pad: 2px; }
+.neco-lesson__mock.is-group-good { --gap: 6px; --pad: 12px; }
+.neco-lesson__mock.is-order-bad i:nth-child(2),
+.neco-lesson__mock.is-order-good i:nth-child(2) { flex: 0.6; }
+.neco-lesson__mock.is-order-bad > div { flex-direction: column-reverse; }
+.neco-lesson__mock.is-order-good > div { flex-direction: column; }
+.neco-lesson__mock.is-order-bad i,
+.neco-lesson__mock.is-order-good i { box-shadow: none; }
+.neco-lesson__mock.is-order-good i:first-child { background: #1e1e1e; }
+.neco-lesson__mock.is-order-bad i:last-child { background: #1e1e1e; }
+.neco-lesson__mock.is-action-bad i:last-child { border: 2px solid #c2410c; background: transparent; box-shadow: none; flex: 0.7; }
+.neco-lesson__mock.is-action-good i:last-child { border: 0; background: #c2410c; box-shadow: none; flex: 0.7; }
+.neco-lesson__mock.is-device-bad > div,
+.neco-lesson__mock.is-device-good > div {
+	flex-direction: column;
+	width: 44px;
+	height: 80px;
+	margin: 0 auto;
+	border: 3px solid #1e1e1e;
+	border-radius: 8px;
+}
+.neco-lesson__mock.is-device-bad > div { gap: 12px; }
+.neco-lesson__mock.is-device-bad i { min-height: 22px; box-shadow: none; }
+.neco-lesson__mock.is-device-good > div { gap: 3px; }
+.neco-lesson__mock.is-device-good i { box-shadow: none; }
+.neco-lesson__mock.is-device-good i:last-child { background: #c2410c; border: 0; flex: 0.5; }
+.neco-lesson__changes {
+	margin: 0 0 10px;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+}
+.neco-lesson__changes li {
+	padding: 6px 0;
+	border-bottom: 1px solid #eee;
+}
+.neco-lesson__changes b,
+.neco-lesson__changes span {
+	display: block;
+}
+.neco-lesson__ok {
+	font-size: 12px;
+	color: #00703c;
+}
+.neco-lesson__why {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+}
+.neco-lesson__why li {
+	padding: 8px 0;
+	border-bottom: 1px solid #eee;
+}
+.neco-lesson__why b,
+.neco-lesson__why span {
+	display: block;
+	line-height: 1.6;
+}
+.neco-lesson__links small {
+	color: #757575;
+}

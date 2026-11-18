@@ -57,3 +57,107 @@
 	font-family: monospace;
 	font-size: 12px;
 }
+
+/* 並べて確認 (presentation release §5) */
+.neco-tr-compare-open {
+	display: block;
+	margin-top: 4px;
+}
+.neco-tr-compare__bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+	margin-bottom: 12px;
+}
+.neco-tr-compare__body {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+}
+.neco-tr-compare__frames {
+	position: relative;
+	display: flex;
+	gap: 16px;
+	flex: 1 1 auto;
+	overflow: hidden;
+}
+.neco-tr-compare__pane {
+	position: relative;
+	margin: 0;
+	overflow: hidden;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	flex: 0 0 auto;
+}
+.neco-tr-compare__pane.is-off {
+	position: absolute;
+	left: -10000px;
+	top: 0;
+}
+.neco-tr-compare__pane figcaption {
+	position: absolute;
+	z-index: 1;
+	top: 4px;
+	left: 4px;
+	padding: 0 6px;
+	border-radius: 4px;
+	background: rgb(0 0 0 / 70%);
+	color: #fff;
+	font-size: 11px;
+}
+.neco-tr-compare__pane iframe {
+	border: 0;
+	transform-origin: 0 0;
+}
+.neco-tr-compare__issues {
+	flex: 0 0 320px;
+	max-height: 75vh;
+	overflow: auto;
+}
+.neco-tr-compare__ok {
+	color: #00703c;
+}
+.neco-tr-issue {
+	padding: 10px;
+	margin-bottom: 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+}
+.neco-tr-issue.is-action {
+	border-color: #c2410c;
+	box-shadow: inset 3px 0 0 #c2410c;
+}
+.neco-tr-issue p {
+	margin: 0 0 4px;
+}
+.neco-tr-issue__kind {
+	padding: 0 6px;
+	border-radius: 999px;
+	background: #fcf0e3;
+	color: #8a3b00;
+	font-size: 11px;
+}
+.neco-tr-issue__proposals {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	align-items: center;
+	margin: 6px 0;
+	font-size: 12px;
+}
+.neco-tr-issue__own {
+	display: flex;
+	gap: 6px;
+	align-items: flex-end;
+}
+@media (max-width: 960px) {
+	.neco-tr-compare__body {
+		flex-direction: column;
+	}
+	.neco-tr-compare__issues {
+		flex-basis: auto;
+		width: 100%;
+	}
+}

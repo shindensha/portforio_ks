@@ -14,6 +14,8 @@ export interface Prepared {
 		excerpt: string;
 		content: string;
 		lang: string;
+		preview?: string;
+		type?: string;
 	};
 	languages: Language[];
 	translations: Record<
@@ -23,6 +25,7 @@ export interface Prepared {
 			title: string;
 			status: string;
 			editUrl: string;
+			preview?: string;
 			content: string;
 			updates: { changed: number[]; human: number[]; stale: boolean };
 		}
