@@ -22,7 +22,9 @@ try {
 	pll_save_post_translations( array( 'ja' => $source, 'en' => $target ) );
 	$source_url = get_permalink( $source ); $target_url = get_permalink( $target );
 	$relative = wp_make_link_relative( $source_url );
-	foreach ( array( $source_url, $relative, '..' . $relative, preg_replace( '#^https?:#', '', $source_url ) ) as $url ) {
+	// From home_url('/base/'), one '..' returns to the site's home even on subdirectory installs.
+	$relative_to_home = '../' . substr( $source_url, strlen( trailingslashit( home_url() ) ) );
+	foreach ( array( $source_url, $relative, $relative_to_home, preg_replace( '#^https?:#', '', $source_url ) ) as $url ) {
 		[ $out, $pending ] = LinkResolver::resolve( '<p><a href="' . esc_attr( $url ) . '#detail">Link</a></p>', 'en', home_url( '/base/' ) );
 		$check( 'translated link: ' . $url, str_contains( $out, wp_make_link_relative( $target_url ) . '#detail' ) && ! $pending );
 	}
