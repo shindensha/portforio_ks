@@ -69,11 +69,11 @@ final class SiteMotion {
 		$raw = get_option( self::OPTION, array() );
 		$raw = is_array( $raw ) ? $raw : array();
 		// On / off settings: true / false from this screen, "on" / "off" from the design studio.
-		$flag = static fn( $value, bool $default ): bool => null === $value ? $default : in_array( $value, array( true, 1, '1', 'on', 'true' ), true );
+		$flag = static fn( $value, bool $fallback ): bool => null === $value ? $fallback : in_array( $value, array( true, 1, '1', 'on', 'true' ), true );
 		return array(
-			'cursor'      => Sanitizer::enum( $raw['cursor'] ?? 'off', array_merge( array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ), array_keys( self::CURSOR_SHAPES ) ) ) ?? 'off',
-			'cursorColor' => Sanitizer::color( $raw['cursorColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
-			'cursorSize'  => (int) ( Sanitizer::number(
+			'cursor'           => Sanitizer::enum( $raw['cursor'] ?? 'off', array_merge( array( 'off', 'dot', 'ring', 'dot-ring', 'blend' ), array_keys( self::CURSOR_SHAPES ) ) ) ?? 'off',
+			'cursorColor'      => Sanitizer::color( $raw['cursorColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
+			'cursorSize'       => (int) ( Sanitizer::number(
 				$raw['cursorSize'] ?? 32,
 				array(
 					'min'     => 8,
@@ -81,12 +81,12 @@ final class SiteMotion {
 					'integer' => true,
 				)
 			) ?? 32 ),
-			'cursorHover' => Sanitizer::enum( $raw['cursorHover'] ?? 'none', array( 'none', 'grow', 'fill' ) ) ?? 'none',
-			'hideSystem'  => $flag( $raw['hideSystem'] ?? null, false ),
-			'loader'      => Sanitizer::enum( $raw['loader'] ?? 'off', array_merge( array( 'off', 'logo', 'spinner', 'bar', 'dots', 'ring', 'gradient' ), self::SKILL_LOADERS ) ) ?? 'off',
-			'loaderColor' => Sanitizer::color( $raw['loaderColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
-			'loaderBg'    => Sanitizer::color( $raw['loaderBg'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
-			'loaderMax'   => (int) ( Sanitizer::number(
+			'cursorHover'      => Sanitizer::enum( $raw['cursorHover'] ?? 'none', array( 'none', 'grow', 'fill' ) ) ?? 'none',
+			'hideSystem'       => $flag( $raw['hideSystem'] ?? null, false ),
+			'loader'           => Sanitizer::enum( $raw['loader'] ?? 'off', array_merge( array( 'off', 'logo', 'spinner', 'bar', 'dots', 'ring', 'gradient' ), self::SKILL_LOADERS ) ) ?? 'off',
+			'loaderColor'      => Sanitizer::color( $raw['loaderColor'] ?? '' ) ?? 'var(--wp--preset--color--accent-1, #0f6b5c)',
+			'loaderBg'         => Sanitizer::color( $raw['loaderBg'] ?? '' ) ?? 'var(--wp--preset--color--base, #fff)',
+			'loaderMax'        => (int) ( Sanitizer::number(
 				$raw['loaderMax'] ?? 1500,
 				array(
 					'min'     => 300,
@@ -94,8 +94,8 @@ final class SiteMotion {
 					'integer' => true,
 				)
 			) ?? 1500 ),
-			'loaderOnce'  => ! isset( $raw['loaderOnce'] ) || ! empty( $raw['loaderOnce'] ),
-			'transition'  => Sanitizer::enum( $raw['transition'] ?? 'off', array_merge( array( 'off' ), array_keys( self::TRANSITIONS ) ) ) ?? 'off',
+			'loaderOnce'       => ! isset( $raw['loaderOnce'] ) || ! empty( $raw['loaderOnce'] ),
+			'transition'       => Sanitizer::enum( $raw['transition'] ?? 'off', array_merge( array( 'off' ), array_keys( self::TRANSITIONS ) ) ) ?? 'off',
 			'transitionSpeed'  => Sanitizer::enum( $raw['transitionSpeed'] ?? 'normal', array_keys( self::SPEEDS ) ) ?? 'normal',
 			'transitionBack'   => $flag( $raw['transitionBack'] ?? null, true ),
 			'transitionHeader' => $flag( $raw['transitionHeader'] ?? null, false ),
@@ -136,30 +136,33 @@ final class SiteMotion {
 	 * so these never touch the page's own layout.
 	 */
 	public const TRANSITIONS = array(
-		'fade'        => array( 'フェード', 'to{opacity:0}', 'from{opacity:0}', 280, 360 ),
-		'slide'       => array( '少しスライド（上へ）', 'to{opacity:0;transform:translateY(-24px)}', 'from{opacity:0;transform:translateY(24px)}', 280, 360 ),
-		'zoom'        => array( '少しズーム', 'to{opacity:0;transform:scale(.98)}', 'from{opacity:0;transform:scale(1.02)}', 280, 360 ),
-		'slide-left'  => array( '横に流れる', 'to{opacity:0;transform:translateX(-60px)}', 'from{opacity:0;transform:translateX(60px)}', 300, 420 ),
-		'push'        => array( '押し出す（横）', 'to{transform:translateX(-100%)}', 'from{transform:translateX(100%)}', 520, 520 ),
-		'cover-up'    => array( '下から重なる', 'to{opacity:.6;transform:scale(.96)}', 'from{transform:translateY(100%)}', 560, 560 ),
-		'zoom-out'    => array( '奥へ遠ざかる', 'to{opacity:0;transform:scale(.88)}', 'from{opacity:0;transform:scale(1.08)}', 380, 460 ),
-		'blur'        => array( 'ぼかして切り替え', 'to{opacity:0;filter:blur(12px)}', 'from{opacity:0;filter:blur(12px)}', 340, 420 ),
-		'wipe'        => array( 'ワイプ（左から）', 'to{opacity:1}', 'from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}', 600, 600 ),
-		'circle'      => array( '円が広がる', 'to{opacity:1}', 'from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}', 650, 650 ),
-		'flip'        => array( 'くるっと回る（3D）', 'to{opacity:0;transform:perspective(1400px) rotateY(-70deg)}', 'from{opacity:0;transform:perspective(1400px) rotateY(70deg)}', 360, 440 ),
-		'curtain'     => array( 'カーテン（上から下りる）', 'to{opacity:1}', 'from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}', 620, 620 ),
+		'fade'       => array( 'フェード', 'to{opacity:0}', 'from{opacity:0}', 280, 360 ),
+		'slide'      => array( '少しスライド（上へ）', 'to{opacity:0;transform:translateY(-24px)}', 'from{opacity:0;transform:translateY(24px)}', 280, 360 ),
+		'zoom'       => array( '少しズーム', 'to{opacity:0;transform:scale(.98)}', 'from{opacity:0;transform:scale(1.02)}', 280, 360 ),
+		'slide-left' => array( '横に流れる', 'to{opacity:0;transform:translateX(-60px)}', 'from{opacity:0;transform:translateX(60px)}', 300, 420 ),
+		'push'       => array( '押し出す（横）', 'to{transform:translateX(-100%)}', 'from{transform:translateX(100%)}', 520, 520 ),
+		'cover-up'   => array( '下から重なる', 'to{opacity:.6;transform:scale(.96)}', 'from{transform:translateY(100%)}', 560, 560 ),
+		'zoom-out'   => array( '奥へ遠ざかる', 'to{opacity:0;transform:scale(.88)}', 'from{opacity:0;transform:scale(1.08)}', 380, 460 ),
+		'blur'       => array( 'ぼかして切り替え', 'to{opacity:0;filter:blur(12px)}', 'from{opacity:0;filter:blur(12px)}', 340, 420 ),
+		'wipe'       => array( 'ワイプ（左から）', 'to{opacity:1}', 'from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}', 600, 600 ),
+		'circle'     => array( '円が広がる', 'to{opacity:1}', 'from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}', 650, 650 ),
+		'flip'       => array( 'くるっと回る（3D）', 'to{opacity:0;transform:perspective(1400px) rotateY(-70deg)}', 'from{opacity:0;transform:perspective(1400px) rotateY(70deg)}', 360, 440 ),
+		'curtain'    => array( 'カーテン（上から下りる）', 'to{opacity:1}', 'from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}', 620, 620 ),
 	);
 
 	/**
 	 * CSS of a page transition.
 	 *
 	 * @param string $name Transition.
+	 * @param string $speed Timing preset.
+	 * @param bool   $back Whether navigation is backwards.
+	 * @param bool   $header Whether the header stays visible.
 	 */
 	public static function transition_css( string $name, string $speed = 'normal', bool $back = false, bool $header = false ): string {
 		[ , $out, $in, $out_ms, $in_ms ] = self::TRANSITIONS[ $name ];
-		$k      = self::SPEEDS[ $speed ] ?? 1.0;
-		$out_ms = (int) round( $out_ms * $k );
-		$in_ms  = (int) round( $in_ms * $k );
+		$k                               = self::SPEEDS[ $speed ] ?? 1.0;
+		$out_ms                          = (int) round( $out_ms * $k );
+		$in_ms                           = (int) round( $in_ms * $k );
 		// Effects that reveal the new page over the old one keep the old one still underneath.
 		$over = str_contains( $in, 'clip-path' ) || in_array( $name, array( 'cover-up' ), true );
 		$ease = 'cubic-bezier(.33,1,.68,1)';
@@ -367,17 +370,17 @@ final class SiteMotion {
 		update_option(
 			self::OPTION,
 			array(
-				'cursor'      => $text( 'cursor' ),
-				'cursorColor' => $text( 'cursorColor' ),
-				'cursorSize'  => (int) $text( 'cursorSize' ),
-				'cursorHover' => $text( 'cursorHover' ),
-				'hideSystem'  => '' !== $text( 'hideSystem' ),
-				'loader'      => $text( 'loader' ),
-				'loaderColor' => $text( 'loaderColor' ),
-				'loaderBg'    => $text( 'loaderBg' ),
-				'loaderMax'   => (int) $text( 'loaderMax' ),
-				'loaderOnce'  => '' !== $text( 'loaderOnce' ),
-				'transition'  => $text( 'transition' ),
+				'cursor'           => $text( 'cursor' ),
+				'cursorColor'      => $text( 'cursorColor' ),
+				'cursorSize'       => (int) $text( 'cursorSize' ),
+				'cursorHover'      => $text( 'cursorHover' ),
+				'hideSystem'       => '' !== $text( 'hideSystem' ),
+				'loader'           => $text( 'loader' ),
+				'loaderColor'      => $text( 'loaderColor' ),
+				'loaderBg'         => $text( 'loaderBg' ),
+				'loaderMax'        => (int) $text( 'loaderMax' ),
+				'loaderOnce'       => '' !== $text( 'loaderOnce' ),
+				'transition'       => $text( 'transition' ),
 				'transitionSpeed'  => $text( 'transitionSpeed' ),
 				'transitionBack'   => '' !== $text( 'transitionBack' ),
 				'transitionHeader' => '' !== $text( 'transitionHeader' ),

@@ -141,10 +141,10 @@ final class SettingsScreen {
 				$done ? esc_html__( '（完了）', 'wp-neco' ) : esc_html( '' !== $todo ? $todo : __( '（まだ）', 'wp-neco' ) )
 			);
 		};
-		$step = static function ( string $title, string $body, string $extra = '' ): void {
+		$step       = static function ( string $title, string $body, string $extra = '' ): void {
 			printf( '<li><strong>%1$s</strong><br>%2$s%3$s</li>', esc_html( $title ), $body, $extra ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts below.
 		};
-		$link = static fn( string $url, string $text ): string => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $text ) . '</a>';
+		$link       = static fn( string $url, string $text ): string => '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $text ) . '</a>';
 
 		echo '<style>.neco-ai-guide{max-width:880px;margin:16px 0;padding:16px 20px;border:1px solid #c3c4c7;border-radius:4px;background:#fff}.neco-ai-guide h2{margin-top:0}.neco-ai-guide ol>li{margin-bottom:14px}.neco-ai-guide ul.neco-ai-providers{list-style:disc;margin:6px 0 6px 20px}.neco-ai-status{list-style:none;margin:0 0 12px;padding:0}.neco-ai-status li{margin:4px 0}.neco-ai-status .is-done .dashicons{color:#008a20}.neco-ai-status .is-todo .dashicons{color:#996800}.neco-ai-guide details summary{cursor:pointer;font-weight:600;font-size:14px}.neco-ai-guide code{font-size:12px}</style>';
 		echo '<div class="neco-ai-guide">';

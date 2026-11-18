@@ -351,7 +351,9 @@ function LessonCard( {
 	return (
 		<PanelBody
 			title={ `${ lesson.title }${
-				state === 'used' ? ' ✓' : state === 'seen' ? ' ・' : ''
+				( state === 'used' && ' ✓' ) ||
+				( state === 'seen' && ' ・' ) ||
+				''
 			}` }
 			initialOpen={ false }
 			onToggle={ ( open: boolean ) => open && onSeen() }

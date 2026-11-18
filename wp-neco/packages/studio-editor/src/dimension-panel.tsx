@@ -156,15 +156,26 @@ function useMeasured( clientId: string, key: Row, tick: unknown ) {
 			setSize( {} );
 			return;
 		}
-		const rect = element.getBoundingClientRect();
-		setSize( {
-			px: Math.round(
-				key === 'width' || key === 'maxWidth' ? rect.width : rect.height
-			),
-			overflow:
-				key === 'height' &&
-				element.scrollHeight > element.clientHeight + 1,
-		} );
+		const measure = () => {
+			const rect = element.getBoundingClientRect();
+			setSize( {
+				px: Math.round(
+					key === 'width' || key === 'maxWidth'
+						? rect.width
+						: rect.height
+				),
+				overflow:
+					key === 'height' &&
+					element.scrollHeight > element.clientHeight + 1,
+			} );
+		};
+		measure();
+		const observer = new window.ResizeObserver( measure );
+		observer.observe( element );
+		if ( element.parentElement ) {
+			observer.observe( element.parentElement );
+		}
+		return () => observer.disconnect();
 	}, [ clientId, key, tick ] );
 	return size;
 }
@@ -248,6 +259,19 @@ function DimensionRow( {
 		);
 	};
 
+	const commitInput = () => {
+		const raw = number.trim().normalize( 'NFKC' ).toLowerCase();
+		if ( ! raw ) {
+			return;
+		}
+		let value = raw;
+		if ( /^\d+(?:\.\d+)?$/.test( raw ) ) {
+			value = Number( raw ) === 0 ? '0' : raw + unit;
+		}
+		if ( value !== own ) {
+			store( value );
+		}
+	};
 	const units = allUnits ? [ ...row.units, ...row.more ] : row.units;
 	if ( parsed && ! units.includes( parsed.unit ) ) {
 		units.push( parsed.unit );
@@ -294,10 +318,7 @@ function DimensionRow( {
 			</div>
 			<div className="neco-dim__field">
 				<input
-					type="number"
-					min={ 0 }
-					step="any"
-					inputMode="decimal"
+					type="text"
 					aria-label={ sprintf(
 						/* translators: %s: property */
 						__( '%sの数値', 'wp-neco' ),
@@ -307,22 +328,11 @@ function DimensionRow( {
 					value={ number }
 					onChange={ ( event ) => setNumber( event.target.value ) }
 					onKeyDown={ ( event ) => {
-						if ( event.key === 'Enter' && number !== '' ) {
-							store( `${ Number( number ) }${ unit }` );
+						if ( event.key === 'Enter' ) {
+							commitInput();
 						}
 					} }
-					onBlur={ () => {
-						if (
-							number !== '' &&
-							`${ Number( number ) }${ unit }` !== own
-						) {
-							store(
-								Number( number ) === 0
-									? '0'
-									: `${ Number( number ) }${ unit }`
-							);
-						}
-					} }
+					onBlur={ commitInput }
 				/>
 				<SelectControl
 					__nextHasNoMarginBottom
@@ -335,7 +345,10 @@ function DimensionRow( {
 					} ) ) }
 					onChange={ ( value: string ) => {
 						setUnit( value );
-						if ( number !== '' && Number( number ) !== 0 ) {
+						if (
+							/^\d+(?:\.\d+)?$/.test( number ) &&
+							Number( number ) !== 0
+						) {
 							store( `${ Number( number ) }${ value }` );
 						}
 					} }
@@ -452,12 +465,12 @@ function DimensionPanel( props: any ) {
 					.some( ( spec ) => spec.key === 'minHeight' )
 			)
 	);
-	const parent = (
-		select( 'core/block-editor' ) as any
-	 ).getBlockRootClientId( props.clientId );
 	if ( ! rows.length ) {
 		return null;
 	}
+	const parent = (
+		select( 'core/block-editor' ) as any
+	 ).getBlockRootClientId( props.clientId );
 	return (
 		<PanelBody
 			title={ __( '寸法（幅・高さ）', 'wp-neco' ) }

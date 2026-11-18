@@ -531,7 +531,8 @@ function targetOf(
 		const own = [ self, ...ancestors( tree, tree.selected ) ].find(
 			( node ) => node && isCard( node )
 		);
-		const list = cards.length ? cards : own ? [ own ] : [];
+		const fallback = own ? [ own ] : [];
+		const list = cards.length ? cards : fallback;
 		if ( ! list.length ) {
 			return null;
 		}
@@ -766,19 +767,19 @@ export function effective(
 	key: PropKey,
 	device: Device
 ): { value: string | undefined; source: Source } {
-	const order: Array< [ Device, Source ] > =
-		device === 'mobile'
-			? [
-					[ 'mobile', 'own' ],
-					[ 'tablet', 'tablet' ],
-					[ 'base', 'pc' ],
-			  ]
-			: device === 'tablet'
-			? [
-					[ 'tablet', 'own' ],
-					[ 'base', 'pc' ],
-			  ]
-			: [ [ 'base', 'own' ] ];
+	const orders: Record< Device, Array< [ Device, Source ] > > = {
+		base: [ [ 'base', 'own' ] ],
+		tablet: [
+			[ 'tablet', 'own' ],
+			[ 'base', 'pc' ],
+		],
+		mobile: [
+			[ 'mobile', 'own' ],
+			[ 'tablet', 'tablet' ],
+			[ 'base', 'pc' ],
+		],
+	};
+	const order = orders[ device ];
 	for ( const [ from, source ] of order ) {
 		const value = readOwn( env, node, key, from );
 		if ( value !== undefined ) {
@@ -1011,12 +1012,16 @@ export function writeValue(
 		);
 		return { necoSize: Object.keys( sizes ).length ? sizes : undefined };
 	}
-	const sides: SpecKey[] | null =
-		key === 'padding'
-			? [ 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft' ]
-			: key === 'margin'
-			? [ 'marginTop', 'marginBottom' ]
-			: null;
+	const spacingSides: Partial< Record< PropKey, SpecKey[] > > = {
+		padding: [
+			'paddingTop',
+			'paddingRight',
+			'paddingBottom',
+			'paddingLeft',
+		],
+		margin: [ 'marginTop', 'marginBottom' ],
+	};
+	const sides = spacingSides[ key ];
 	if ( sides ) {
 		const changed: Record< string, unknown > = {};
 		for ( const side of sides ) {
@@ -1084,16 +1089,17 @@ function propose(
 		return null;
 	}
 	const first = nodes[ 0 ];
+	if (
+		amount.kind === 'reset' &&
+		( device === 'base' ||
+			readOwn( env, first, key, device ) === undefined )
+	) {
+		return null;
+	}
 	const tokens = tokensOf( env, key );
 	const now = effective( env, first, key, device );
 	let after: string | undefined;
 	if ( amount.kind === 'reset' ) {
-		if (
-			device === 'base' ||
-			readOwn( env, first, key, device ) === undefined
-		) {
-			return null;
-		}
 		after = undefined;
 	} else if ( amount.kind === 'value' ) {
 		after = amount.value;

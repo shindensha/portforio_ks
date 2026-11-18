@@ -12,7 +12,6 @@ const browser = await launch();
 
 const opacityOf = ( page, selector ) =>
 	page.$eval( selector, ( el ) => Number( getComputedStyle( el ).opacity ) );
-const classesOf = ( page, selector ) => page.$eval( selector, ( el ) => el.className );
 
 try {
 	/* ---------- Normal visitor ---------- */
@@ -31,9 +30,9 @@ try {
 	await page.waitForSelector( 'p[data-neco-split="chars-inline"].is-neco-done', { timeout: 8000 } );
 	t.check( 'typing: last character visible', await page.$eval( 'p[data-neco-split="chars-inline"]', ( p ) => getComputedStyle( [ ...p.querySelectorAll( '.neco-rv-unit' ) ].pop() ).opacity ), '1' );
 
-	// Below the fold: armed (hidden) until scrolled into view, then plays.
-	t.ok( 'flip: armed before scrolling', ( await classesOf( page, '#neco-flip' ).then( () => page.$eval( '#neco-flip', ( p ) => p.parentElement.className ) ) ).includes( 'is-neco-armed' ) );
-	t.check( 'flip: hidden before scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).opacity ), '0' );
+	// The waiting element stays at its resting position until it enters the viewport.
+	t.ok( 'flip: waiting before scrolling', await page.$eval( '#neco-flip', ( p ) => p.parentElement.classList.contains( 'is-neco-pending' ) ) );
+	t.check( 'flip: hidden before scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).visibility ), 'hidden' );
 	await page.$eval( '#neco-flip', ( el ) => el.scrollIntoView( { block: 'center' } ) );
 	await page.waitForFunction( () => document.getElementById( 'neco-flip' ).parentElement.classList.contains( 'is-neco-done' ), null, { timeout: 8000 } );
 	t.check( 'flip: visible after scrolling', await page.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).opacity ), '1' );
@@ -102,6 +101,7 @@ try {
 	await broken.route( '**/motion-runtime.js*', ( route ) => route.abort() );
 	const bpage = await broken.newPage();
 	await bpage.goto( url, { waitUntil: 'load' } );
+	await bpage.waitForFunction( () => ! document.documentElement.classList.contains( 'neco-motion-wait' ), null, { timeout: 5000 } );
 	t.check( 'runtime blocked: heading visible', await opacityOf( bpage, 'h1' ), 1 );
 	t.check( 'runtime blocked: group visible', await bpage.$eval( '#neco-flip', ( p ) => getComputedStyle( p.parentElement ).opacity ), '1' );
 	await broken.close();

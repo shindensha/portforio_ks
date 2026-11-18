@@ -23,6 +23,7 @@ export interface Checked {
 	change: Change;
 	clientId: string | null;
 	blockTitle: string;
+	baseline?: string;
 	label: string;
 	ok: boolean;
 	reason: string;
@@ -103,6 +104,27 @@ function findByNecoId( necoId: string ): string | null {
 	return found;
 }
 
+function fingerprint( clientId: string | null, change: Change ): string {
+	const attrs =
+		clientId &&
+		( select( 'core/block-editor' ) as any ).getBlockAttributes( clientId );
+	if ( ! attrs ) {
+		return 'missing';
+	}
+	const key = change.effect?.add
+		? 'necoFx'
+		: String( change.attr ).split( '.' )[ 0 ];
+	return JSON.stringify( [ attrs.necoId, attrs[ key ] ] );
+}
+
+export function stillCurrent( item: Checked ): boolean {
+	return Boolean(
+		item.ok &&
+			item.clientId &&
+			item.baseline === fingerprint( item.clientId, item.change )
+	);
+}
+
 /**
  * Validate a proposal against the editor's blocks, the allowed settings and the effects.
  *
@@ -169,6 +191,7 @@ export function check( data: {
 					clientId,
 					blockTitle,
 					label,
+					baseline: fingerprint( clientId, change ),
 					ok: true,
 					reason: '',
 				};
@@ -206,6 +229,7 @@ export function check( data: {
 				clientId,
 				blockTitle,
 				label,
+				baseline: fingerprint( clientId, change ),
 				ok: true,
 				reason: '',
 			};
@@ -236,6 +260,9 @@ export function apply(
 ): Record< string, Record< string, unknown > > {
 	const be = select( 'core/block-editor' ) as any;
 	const before: Record< string, Record< string, unknown > > = {};
+	if ( ! items.every( stillCurrent ) ) {
+		return before;
+	}
 	const next: Record< string, Record< string, any > > = {};
 	for ( const item of items ) {
 		if ( ! item.ok || ! item.clientId ) {
@@ -284,14 +311,18 @@ export function apply(
 		next[ id ] = attrs;
 	}
 	const editor = dispatch( 'core/block-editor' ) as any;
-	Object.entries( next ).forEach( ( [ id, attrs ] ) =>
-		editor.updateBlockAttributes( id, {
-			style: attrs.style,
-			necoFx: attrs.necoFx,
-			textAlign: attrs.textAlign,
-			align: attrs.align,
-		} )
+	const patches = Object.fromEntries(
+		Object.entries( next ).map( ( [ id, attrs ] ) => [
+			id,
+			{
+				style: attrs.style,
+				necoFx: attrs.necoFx,
+				textAlign: attrs.textAlign,
+				align: attrs.align,
+			},
+		] )
 	);
+	editor.updateBlockAttributes( Object.keys( patches ), patches, true );
 	return before;
 }
 

@@ -39,7 +39,7 @@ $api = static function ( $method, $path, $body = array() ) {
 };
 try {
 	$fields = $c->fields();
-	$check( 'all 80 studio fields are registered', count( $fields ) === 80 );
+	$check( 'all 95 studio fields are registered', count( $fields ) === 95 );
 	$check(
 		'anonymous visitor cannot read studio API',
 		( function () use ( $api ) {

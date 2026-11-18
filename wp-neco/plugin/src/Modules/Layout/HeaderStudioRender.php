@@ -154,7 +154,7 @@ final class HeaderStudioRender {
 	 * @param array<int,array{service:string,url:string}> $sns   Links.
 	 * @param string                                      $class Class.
 	 */
-	public static function sns( array $sns, string $class ): string {
+	public static function sns( array $sns, string $class ): string { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Preserve the public PHP named argument.
 		$out = '';
 		foreach ( $sns as $item ) {
 			if ( '' === $item['url'] ) {
@@ -185,7 +185,7 @@ final class HeaderStudioRender {
 	 * @param string                         $class   List class.
 	 * @param bool                           $panel   For the phone menu (numbered for the stagger).
 	 */
-	public static function menu( array $items, array $context, string $class, bool $panel = false ): string {
+	public static function menu( array $items, array $context, string $class, bool $panel = false ): string { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Preserve the public PHP named argument.
 		$lang = (string) ( $context['lang'] ?? '' );
 		$out  = '';
 		$i    = 0;
@@ -241,7 +241,7 @@ final class HeaderStudioRender {
 	 * @param array<string,mixed> $context Page context.
 	 * @param string              $class   Class.
 	 */
-	public static function logo( array $logo, array $context, string $class ): string {
+	public static function logo( array $logo, array $context, string $class ): string { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.classFound -- Preserve the public PHP named argument.
 		$url = '';
 		if ( 'custom' === ( $logo['source'] ?? 'site' ) ) {
 			$url = (string) ( $logo['url'] ?? '' );
@@ -311,12 +311,12 @@ final class HeaderStudioRender {
 	 * @param array<string,mixed> $context Page context.
 	 */
 	public static function header( array $s, array $context ): string {
-		$h      = $s['header'];
-		$hero   = $h['hero'];
-		$shown  = self::hero_shown( $hero, $context );
-		$mobile = $h['mobile'];
-		$scroll = $h['scroll'];
-		$menu   = $h['menu'];
+		$h       = $s['header'];
+		$hero    = $h['hero'];
+		$shown   = self::hero_shown( $hero, $context );
+		$mobile  = $h['mobile'];
+		$scroll  = $h['scroll'];
+		$menu    = $h['menu'];
 		$classes = array(
 			'neco-hs',
 			'neco-hs--' . $h['layout'],
@@ -400,12 +400,12 @@ final class HeaderStudioRender {
 
 		// Tools: search, languages, SNS, button.
 		$tools  = '';
-		$search = static fn( string $class ): string => sprintf(
+		$search = static fn( string $css_class ): string => sprintf(
 			'<form class="%4$s" role="search" method="get" action="%1$s"><label><span class="screen-reader-text">%2$s</span><input type="search" name="s" placeholder="%2$s"></label><button type="submit" aria-label="%2$s">%3$s</button></form>',
 			esc_url( (string) ( $context['home'] ?? '/' ) ),
 			esc_attr__( 'サイト内を検索', 'wp-neco' ),
 			self::icon( 'search' ),
-			esc_attr( $class )
+			esc_attr( $css_class )
 		);
 		if ( $h['search'] ) {
 			$tools .= $search( 'neco-hs__search' );
@@ -433,7 +433,7 @@ final class HeaderStudioRender {
 			esc_attr__( 'メニューを閉じる', 'wp-neco' ),
 			$mobile['toggleLabel'] || 'text' === $mobile['toggleStyle'] ? '<span class="neco-hs__toggle-text">MENU</span>' : ''
 		);
-		$bar = sprintf(
+		$bar    = sprintf(
 			'<div class="neco-hs__bar">%7$s<div class="neco-hs__inner">%1$s<nav class="neco-hs__nav" aria-label="%2$s">%3$s</nav><div class="neco-hs__tools">%4$s</div>%5$s</div>%6$s</div>',
 			self::logo( $h['logo'], $context, 'neco-hs__logo' ),
 			esc_attr__( 'メインメニュー', 'wp-neco' ),
@@ -450,8 +450,6 @@ final class HeaderStudioRender {
 			$image = '';
 			if ( 'image' === $hero['bgType'] ) {
 				$image = $hero['useFeatured'] && ! empty( $context['featured'] ) ? (string) $context['featured'] : $hero['image'];
-			} elseif ( $hero['useFeatured'] && ! empty( $context['featured'] ) && 'image' !== $hero['bgType'] ) {
-				$image = '';
 			}
 			$title    = ! empty( $context['isFront'] ) && '' !== $hero['frontTitle'] ? $hero['frontTitle'] : (string) ( $context['title'] ?? '' );
 			$subtitle = ! empty( $context['isFront'] ) ? ( '' !== $hero['frontSubtitle'] ? $hero['frontSubtitle'] : (string) ( $context['tagline'] ?? '' ) ) : (string) ( $context['subtitle'] ?? '' );
@@ -480,7 +478,7 @@ final class HeaderStudioRender {
 		if ( $shown && $hero['breadcrumbs'] && empty( $context['isFront'] ) && ! empty( $context['breadcrumbs'] ) ) {
 			$list = '';
 			foreach ( (array) $context['breadcrumbs'] as $i => $crumb ) {
-				$last  = $i === count( $context['breadcrumbs'] ) - 1;
+				$last  = count( $context['breadcrumbs'] ) - 1 === $i;
 				$list .= $last || '' === (string) ( $crumb['url'] ?? '' )
 					? '<li aria-current="page">' . esc_html( (string) $crumb['label'] ) . '</li>'
 					: '<li><a href="' . esc_url( (string) $crumb['url'] ) . '">' . esc_html( (string) $crumb['label'] ) . '</a></li>';
@@ -516,7 +514,7 @@ final class HeaderStudioRender {
 				self::menu( $group['items'], $context, 'neco-hf__menu' )
 			);
 		}
-		$logo = $f['logo']['show'] ? self::logo(
+		$logo    = $f['logo']['show'] ? self::logo(
 			array(
 				'source' => $s['header']['logo']['source'],
 				'url'    => $s['header']['logo']['url'],
@@ -524,7 +522,7 @@ final class HeaderStudioRender {
 			$context,
 			'neco-hf__logo'
 		) : '';
-		$copy = strtr(
+		$copy    = strtr(
 			$f['copyright'],
 			array(
 				'{year}' => (string) ( $context['year'] ?? gmdate( 'Y' ) ),
@@ -666,66 +664,66 @@ final class HeaderStudioRender {
 			'content' => 'var(--wp--style--global--content-size, 760px)',
 		);
 		$vars   = array(
-			'--hs-bar-h'          => $h['height'] . 'px',
-			'--hs-bar-h-sp'       => $h['heightMobile'] . 'px',
-			'--hs-bar-h-scrolled' => $sc['heightScrolled'] . 'px',
-			'--hs-pad-x'          => $h['paddingX'] . 'px',
-			'--hs-max'            => $width[ $h['width'] ],
-			'--hs-bg'             => self::alpha( $h['bg'], $h['bgOpacity'] ),
-			'--hs-blur'           => $h['blur'] . 'px',
-			'--hs-text'           => self::fallback( $h['text'], 'inherit' ),
-			'--hs-over-text'      => self::fallback( $h['overlayText'], '#ffffff' ),
-			'--hs-border'         => $h['border'] ? '1px solid ' . self::fallback( $h['borderColor'], 'rgba(0,0,0,.12)' ) : '0 solid transparent',
-			'--hs-shadow'         => $shadow[ $h['shadow'] ],
-			'--hs-s-bg'           => '' !== $sc['scrolledBg'] ? self::alpha( $sc['scrolledBg'], $sc['scrolledBgOpacity'] ) : 'var(--hs-bg)',
-			'--hs-s-text'         => self::fallback( $sc['scrolledText'], 'var(--hs-text)' ),
-			'--hs-s-shadow'       => $shadow[ $sc['scrolledShadow'] ],
-			'--hs-progress'       => self::fallback( $sc['progressColor'], 'currentColor' ),
-			'--hs-logo-w'         => $h['logo']['width'] . 'px',
-			'--hs-logo-w-sp'      => $h['logo']['widthMobile'] . 'px',
-			'--hs-logo-text'      => $h['logo']['textSize'] . 'px',
-			'--hs-menu-size'      => $m['fontSize'] . 'px',
-			'--hs-menu-weight'    => (string) $m['weight'],
-			'--hs-menu-ls'        => $m['letterSpacing'] . 'em',
-			'--hs-menu-gap'       => $m['gap'] . 'px',
-			'--hs-menu-bw'        => $m['borderWidth'] . 'px',
-			'--hs-menu-radius'    => $m['radius'] . 'px',
-			'--hs-menu-hover'     => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'currentColor',
+			'--hs-bar-h'            => $h['height'] . 'px',
+			'--hs-bar-h-sp'         => $h['heightMobile'] . 'px',
+			'--hs-bar-h-scrolled'   => $sc['heightScrolled'] . 'px',
+			'--hs-pad-x'            => $h['paddingX'] . 'px',
+			'--hs-max'              => $width[ $h['width'] ],
+			'--hs-bg'               => self::alpha( $h['bg'], $h['bgOpacity'] ),
+			'--hs-blur'             => $h['blur'] . 'px',
+			'--hs-text'             => self::fallback( $h['text'], 'inherit' ),
+			'--hs-over-text'        => self::fallback( $h['overlayText'], '#ffffff' ),
+			'--hs-border'           => $h['border'] ? '1px solid ' . self::fallback( $h['borderColor'], 'rgba(0,0,0,.12)' ) : '0 solid transparent',
+			'--hs-shadow'           => $shadow[ $h['shadow'] ],
+			'--hs-s-bg'             => '' !== $sc['scrolledBg'] ? self::alpha( $sc['scrolledBg'], $sc['scrolledBgOpacity'] ) : 'var(--hs-bg)',
+			'--hs-s-text'           => self::fallback( $sc['scrolledText'], 'var(--hs-text)' ),
+			'--hs-s-shadow'         => $shadow[ $sc['scrolledShadow'] ],
+			'--hs-progress'         => self::fallback( $sc['progressColor'], 'currentColor' ),
+			'--hs-logo-w'           => $h['logo']['width'] . 'px',
+			'--hs-logo-w-sp'        => $h['logo']['widthMobile'] . 'px',
+			'--hs-logo-text'        => $h['logo']['textSize'] . 'px',
+			'--hs-menu-size'        => $m['fontSize'] . 'px',
+			'--hs-menu-weight'      => (string) $m['weight'],
+			'--hs-menu-ls'          => $m['letterSpacing'] . 'em',
+			'--hs-menu-gap'         => $m['gap'] . 'px',
+			'--hs-menu-bw'          => $m['borderWidth'] . 'px',
+			'--hs-menu-radius'      => $m['radius'] . 'px',
+			'--hs-menu-hover'       => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'currentColor',
 			'--hs-menu-hover-color' => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'var(--wp--preset--color--accent-1, #0f6b5c)',
-			'--hs-dd-bg'          => self::fallback( $m['dropdownBg'], '#ffffff' ),
-			'--hs-dd-text'        => self::fallback( $m['dropdownText'], '#1e1e1e' ),
-			'--hs-cta-bg'         => self::fallback( $h['cta']['bg'], 'currentColor' ),
-			'--hs-cta-text'       => self::fallback( $h['cta']['color'], 'fill' === $h['cta']['style'] ? '#ffffff' : 'currentColor' ),
-			'--hs-cta-radius'     => $h['cta']['radius'] . 'px',
-			'--hs-hero-h'         => $hero['height'] . 'vh',
-			'--hs-hero-h-front'   => $hero['heightFront'] . 'vh',
-			'--hs-hero-h-sp'      => $hero['heightMobile'] . 'vh',
-			'--hs-hero-bg'        => self::fallback( 'gradient' === $hero['bgType'] ? $hero['gradient'] : $hero['bgColor'], '#0e4ea3' ),
-			'--hs-hero-overlay'   => self::alpha( $hero['overlayColor'], $hero['overlayOpacity'] ),
-			'--hs-title-size'     => $hero['titleSize'] . 'px',
-			'--hs-title-size-sp'  => $hero['titleSizeMobile'] . 'px',
-			'--hs-title-color'    => self::fallback( $hero['titleColor'], '#ffffff' ),
-			'--hs-title-weight'   => (string) $hero['titleWeight'],
-			'--hs-title-ls'       => $hero['titleSpacing'] . 'em',
-			'--hs-shape-h'        => self::shape_height( $hero['shape'], (int) $hero['shapeHeight'], (bool) $hero['shapeScale'], (int) $hero['shapeScaleMax'] ),
-			'--hs-shape-mask'     => self::shape_mask( $hero['shape'], $hero['shapeFlip'], false ),
-			'--hs-shape-w'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[0],
-			'--hs-shape-x'        => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[1],
-			'--hs-accent'         => self::fallback( $hero['accent'], 'transparent' ),
-			'--hs-accent-w'       => '' !== $hero['accent'] ? $hero['accentWidth'] . 'px' : '0px',
-			'--hs-toggle-bg'      => 'none' === $mob['toggleShape'] ? 'transparent' : self::fallback( $mob['toggleBg'], 'transparent' ),
-			'--hs-toggle-color'   => self::fallback( $mob['toggleColor'], 'currentColor' ),
-			'--hs-toggle-size'    => $mob['toggleSize'] . 'px',
-			'--hs-panel-w'        => $mob['panelWidth'] . 'vw',
-			'--hs-panel-bg'       => self::alpha( $mob['panelBg'], $mob['panelOpacity'] ),
-			'--hs-panel-blur'     => $mob['panelBlur'] . 'px',
-			'--hs-panel-text'     => self::fallback( $mob['panelText'], '#ffffff' ),
-			'--hs-panel-size'     => $mob['fontSize'] . 'px',
-			'--hs-panel-gap'      => $mob['itemGap'] . 'px',
-			'--hs-notice-bg'      => self::fallback( $h['notice']['bg'], '#1e1e1e' ),
-			'--hs-notice-text'    => self::fallback( $h['notice']['color'], '#ffffff' ),
+			'--hs-dd-bg'            => self::fallback( $m['dropdownBg'], '#ffffff' ),
+			'--hs-dd-text'          => self::fallback( $m['dropdownText'], '#1e1e1e' ),
+			'--hs-cta-bg'           => self::fallback( $h['cta']['bg'], 'currentColor' ),
+			'--hs-cta-text'         => self::fallback( $h['cta']['color'], 'fill' === $h['cta']['style'] ? '#ffffff' : 'currentColor' ),
+			'--hs-cta-radius'       => $h['cta']['radius'] . 'px',
+			'--hs-hero-h'           => $hero['height'] . 'vh',
+			'--hs-hero-h-front'     => $hero['heightFront'] . 'vh',
+			'--hs-hero-h-sp'        => $hero['heightMobile'] . 'vh',
+			'--hs-hero-bg'          => self::fallback( 'gradient' === $hero['bgType'] ? $hero['gradient'] : $hero['bgColor'], '#0e4ea3' ),
+			'--hs-hero-overlay'     => self::alpha( $hero['overlayColor'], $hero['overlayOpacity'] ),
+			'--hs-title-size'       => $hero['titleSize'] . 'px',
+			'--hs-title-size-sp'    => $hero['titleSizeMobile'] . 'px',
+			'--hs-title-color'      => self::fallback( $hero['titleColor'], '#ffffff' ),
+			'--hs-title-weight'     => (string) $hero['titleWeight'],
+			'--hs-title-ls'         => $hero['titleSpacing'] . 'em',
+			'--hs-shape-h'          => self::shape_height( $hero['shape'], (int) $hero['shapeHeight'], (bool) $hero['shapeScale'], (int) $hero['shapeScaleMax'] ),
+			'--hs-shape-mask'       => self::shape_mask( $hero['shape'], $hero['shapeFlip'], false ),
+			'--hs-shape-w'          => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[0],
+			'--hs-shape-x'          => self::shape_fit( $hero['shape'], $hero['shapeFlip'], 'var(--hs-shape-h)' )[1],
+			'--hs-accent'           => self::fallback( $hero['accent'], 'transparent' ),
+			'--hs-accent-w'         => '' !== $hero['accent'] ? $hero['accentWidth'] . 'px' : '0px',
+			'--hs-toggle-bg'        => 'none' === $mob['toggleShape'] ? 'transparent' : self::fallback( $mob['toggleBg'], 'transparent' ),
+			'--hs-toggle-color'     => self::fallback( $mob['toggleColor'], 'currentColor' ),
+			'--hs-toggle-size'      => $mob['toggleSize'] . 'px',
+			'--hs-panel-w'          => $mob['panelWidth'] . 'vw',
+			'--hs-panel-bg'         => self::alpha( $mob['panelBg'], $mob['panelOpacity'] ),
+			'--hs-panel-blur'       => $mob['panelBlur'] . 'px',
+			'--hs-panel-text'       => self::fallback( $mob['panelText'], '#ffffff' ),
+			'--hs-panel-size'       => $mob['fontSize'] . 'px',
+			'--hs-panel-gap'        => $mob['itemGap'] . 'px',
+			'--hs-notice-bg'        => self::fallback( $h['notice']['bg'], '#1e1e1e' ),
+			'--hs-notice-text'      => self::fallback( $h['notice']['color'], '#ffffff' ),
 		);
-		$fvars = array(
+		$fvars  = array(
 			'--hf-max'        => $width[ $f['width'] ],
 			'--hf-pad-y'      => $f['paddingY'] . 'px',
 			'--hf-pad-x'      => $h['paddingX'] . 'px',
@@ -747,16 +745,16 @@ final class HeaderStudioRender {
 			'--hf-top-bg'     => self::fallback( $f['backToTop']['bg'], '#1e1e1e' ),
 			'--hf-top-text'   => self::fallback( $f['backToTop']['color'], '#ffffff' ),
 		);
-		$decl = static function ( array $list ): string {
+		$decl   = static function ( array $values ): string {
 			$out = '';
-			foreach ( $list as $name => $value ) {
+			foreach ( $values as $name => $value ) {
 				// Values come from clean settings; strip anything that could end the rule.
 				$out .= $name . ':' . str_replace( array( ';', '{', '}', '<' ), '', (string) $value ) . ';';
 			}
 			return $out;
 		};
-		$bp    = (int) $mob['breakpoint'];
-		$anims = '.neco-hs .neco-hs__hero-body{' . self::entrance_vars( $hero['titleAnimation'] ) . '--in-dur:' . (int) $hero['titleDuration'] . 'ms}'
+		$bp     = (int) $mob['breakpoint'];
+		$anims  = '.neco-hs .neco-hs__hero-body{' . self::entrance_vars( $hero['titleAnimation'] ) . '--in-dur:' . (int) $hero['titleDuration'] . 'ms}'
 			. '.neco-hs .neco-hs__bar{' . self::entrance_vars( $h['barAnimation'] ) . '}'
 			. '.neco-hs .neco-hs__pmenu{' . self::entrance_vars( $mob['itemAnimation'] ) . '}'
 			. '.neco-hf{' . self::entrance_vars( $f['animation'] ) . '}';

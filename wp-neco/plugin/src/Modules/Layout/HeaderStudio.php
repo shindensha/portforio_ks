@@ -23,10 +23,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class HeaderStudio {
 
-	public const PAGE       = 'wp-neco-parts';
-	public const CAP        = 'neco_edit_site_design';
-	public const PREVIEW    = 'neco_hs_preview';
-	private const HANDLE    = 'neco-header-studio';
+	public const PAGE    = 'wp-neco-parts';
+	public const CAP     = 'neco_edit_site_design';
+	public const PREVIEW = 'neco_hs_preview';
+	private const HANDLE = 'neco-header-studio';
 
 	/**
 	 * Settings used on this request (forced on in the studio preview).
@@ -35,7 +35,11 @@ final class HeaderStudio {
 	 */
 	private static ?array $settings = null;
 
-	/** Whether the page's own title block was taken out already. */
+	/**
+	 * Whether the page's own title block was taken out already.
+	 *
+	 * @var bool
+	 */
 	private static bool $title_removed = false;
 
 	/**
@@ -124,7 +128,7 @@ final class HeaderStudio {
 			return (string) $html;
 		}
 		$post_id = (int) ( $instance->context['postId'] ?? 0 );
-		if ( $post_id !== (int) get_queried_object_id() || ! HeaderStudioRender::hero_shown( $settings['header']['hero'], self::context() ) ) {
+		if ( (int) get_queried_object_id() !== $post_id || ! HeaderStudioRender::hero_shown( $settings['header']['hero'], self::context() ) ) {
 			return (string) $html;
 		}
 		self::$title_removed = true;
@@ -210,7 +214,7 @@ final class HeaderStudio {
 			'label' => $title,
 			'url'   => '',
 		);
-		$logo_id = (int) get_theme_mod( 'custom_logo' );
+		$logo_id  = (int) get_theme_mod( 'custom_logo' );
 		if ( ! $logo_id ) {
 			$logo_id = (int) get_option( 'site_logo' );
 		}

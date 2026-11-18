@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$neco_orders = array(
+$neco_orders  = array(
 	'date-desc'     => array( 'date', 'DESC' ),
 	'date-asc'      => array( 'date', 'ASC' ),
 	'title-asc'     => array( 'title', 'ASC' ),
@@ -31,7 +31,7 @@ $neco_limit_mobile = $neco_rows_m ? $neco_mobile * $neco_rows_m : $neco_limit_pc
 if ( $neco_rows || $neco_rows_m ) {
 	$neco_count = max( 1, min( 36, max( $neco_limit_pc, $neco_limit_mobile ) ) );
 }
-$neco_args   = array(
+$neco_args = array(
 	'post_type'           => 'post',
 	'post_status'         => 'publish',
 	'posts_per_page'      => $neco_count,
@@ -46,9 +46,9 @@ if ( ! empty( $attributes['category'] ) ) {
 if ( ! empty( $attributes['excludeCurrent'] ) && is_singular( 'post' ) ) {
 	$neco_args['post__not_in'] = array( (int) get_queried_object_id() );
 }
-$neco_query   = new WP_Query( $neco_args );
-$neco_level   = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
-$neco_length  = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
+$neco_query  = new WP_Query( $neco_args );
+$neco_level  = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
+$neco_length = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
 
 $neco_wrapper = get_block_wrapper_attributes(
 	array(
@@ -64,9 +64,9 @@ if ( ! $neco_query->have_posts() ) {
 echo '<div ' . $neco_wrapper . '><ul class="neco-post-cards__list">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by core.
 while ( $neco_query->have_posts() ) {
 	$neco_query->the_post();
-	$neco_id    = get_the_ID();
-	$neco_link  = get_permalink( $neco_id );
-	$neco_title = get_the_title( $neco_id );
+	$neco_id     = get_the_ID();
+	$neco_link   = get_permalink( $neco_id );
+	$neco_title  = get_the_title( $neco_id );
 	$neco_index  = (int) $neco_query->current_post;
 	$neco_hidden = array();
 	if ( $neco_index >= $neco_limit_pc ) {

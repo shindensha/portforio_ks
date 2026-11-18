@@ -19,95 +19,95 @@ final class HeaderStudioSettings {
 
 	/** Allowed values of choice settings, by path. */
 	public const ENUMS = array(
-		'header.layout'                 => array( 'logo-left', 'logo-center', 'logo-right', 'logo-center-stack' ),
-		'header.width'                  => array( 'full', 'wide', 'content' ),
-		'footer.width'                  => array( 'full', 'wide', 'content' ),
-		'header.shadow'                 => array( 'none', 'soft', 'strong' ),
-		'header.scroll.scrolledShadow'  => array( 'none', 'soft', 'strong' ),
-		'header.logo.source'            => array( 'site', 'custom', 'text' ),
-		'header.logo.tone'              => array( 'original', 'white', 'black' ),
-		'header.logo.toneOverlay'       => array( 'original', 'white', 'black' ),
-		'footer.logo.tone'              => array( 'original', 'white', 'black' ),
-		'header.menu.position'          => array( 'right', 'left', 'center' ),
-		'header.menu.separator'         => array( 'none', 'line', 'slash', 'dot' ),
-		'footer.separator'              => array( 'none', 'line', 'slash', 'dot' ),
-		'header.menu.shape'             => array( 'none', 'underline', 'box', 'pill' ),
-		'header.menu.hover'             => array( 'none', 'underline', 'underline-center', 'overline', 'fade', 'color', 'lift', 'fill', 'box', 'flip' ),
-		'header.menu.dropdown'          => array( 'fade', 'slide', 'scale' ),
-		'header.cta.style'              => array( 'fill', 'outline', 'text' ),
-		'header.hero.show'              => array( 'all', 'pages', 'front', 'none' ),
-		'header.hero.bgType'            => array( 'color', 'gradient', 'image' ),
-		'header.hero.imageEffect'       => array( 'none', 'zoom-out', 'kenburns' ),
-		'header.hero.titleAlign'        => array( 'left', 'center', 'right' ),
-		'header.hero.titleVAlign'       => array( 'top', 'center', 'bottom' ),
-		'header.hero.scrollEffect'      => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
-		'header.hero.breadcrumbsAlign'  => array( 'left', 'center', 'right' ),
-		'header.scroll.mode'            => array( 'static', 'sticky', 'smart', 'hide' ),
-		'header.scroll.hideAnimation'   => array( 'slide', 'fade', 'slide-fade', 'scale' ),
-		'header.mobile.toggleStyle'     => array( 'lines', 'lines-short', 'dots', 'text' ),
-		'header.mobile.toggleShape'     => array( 'square', 'round', 'none' ),
-		'header.mobile.panel'           => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
-		'header.mobile.align'           => array( 'left', 'center' ),
-		'header.mobile.cover'           => array( 'content', 'dim', 'full' ),
-		'footer.layout'                 => array( 'columns', 'center', 'simple' ),
-		'footer.menuDisplay'            => array( 'columns', 'row', 'list' ),
-		'footer.menuAlign'              => array( 'left', 'center', 'right' ),
-		'footer.hover'                  => array( 'none', 'underline', 'slide', 'color', 'fade' ),
-		'footer.snsShape'               => array( 'circle', 'square', 'none' ),
-		'footer.backToTop.style'        => array( 'circle', 'square', 'rounded', 'text', 'outline-circle', 'outline-square', 'plain', 'vertical', 'progress' ),
-		'footer.backToTop.icon'         => array( 'chevron', 'arrow', 'double', 'triangle' ),
-		'footer.backToTop.size'         => array( 's', 'm', 'l' ),
-		'footer.backToTop.position'     => array( 'right', 'left', 'center' ),
+		'header.layout'                => array( 'logo-left', 'logo-center', 'logo-right', 'logo-center-stack' ),
+		'header.width'                 => array( 'full', 'wide', 'content' ),
+		'footer.width'                 => array( 'full', 'wide', 'content' ),
+		'header.shadow'                => array( 'none', 'soft', 'strong' ),
+		'header.scroll.scrolledShadow' => array( 'none', 'soft', 'strong' ),
+		'header.logo.source'           => array( 'site', 'custom', 'text' ),
+		'header.logo.tone'             => array( 'original', 'white', 'black' ),
+		'header.logo.toneOverlay'      => array( 'original', 'white', 'black' ),
+		'footer.logo.tone'             => array( 'original', 'white', 'black' ),
+		'header.menu.position'         => array( 'right', 'left', 'center' ),
+		'header.menu.separator'        => array( 'none', 'line', 'slash', 'dot' ),
+		'footer.separator'             => array( 'none', 'line', 'slash', 'dot' ),
+		'header.menu.shape'            => array( 'none', 'underline', 'box', 'pill' ),
+		'header.menu.hover'            => array( 'none', 'underline', 'underline-center', 'overline', 'fade', 'color', 'lift', 'fill', 'box', 'flip' ),
+		'header.menu.dropdown'         => array( 'fade', 'slide', 'scale' ),
+		'header.cta.style'             => array( 'fill', 'outline', 'text' ),
+		'header.hero.show'             => array( 'all', 'pages', 'front', 'none' ),
+		'header.hero.bgType'           => array( 'color', 'gradient', 'image' ),
+		'header.hero.imageEffect'      => array( 'none', 'zoom-out', 'kenburns' ),
+		'header.hero.titleAlign'       => array( 'left', 'center', 'right' ),
+		'header.hero.titleVAlign'      => array( 'top', 'center', 'bottom' ),
+		'header.hero.scrollEffect'     => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
+		'header.hero.breadcrumbsAlign' => array( 'left', 'center', 'right' ),
+		'header.scroll.mode'           => array( 'static', 'sticky', 'smart', 'hide' ),
+		'header.scroll.hideAnimation'  => array( 'slide', 'fade', 'slide-fade', 'scale' ),
+		'header.mobile.toggleStyle'    => array( 'lines', 'lines-short', 'dots', 'text' ),
+		'header.mobile.toggleShape'    => array( 'square', 'round', 'none' ),
+		'header.mobile.panel'          => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
+		'header.mobile.align'          => array( 'left', 'center' ),
+		'header.mobile.cover'          => array( 'content', 'dim', 'full' ),
+		'footer.layout'                => array( 'columns', 'center', 'simple' ),
+		'footer.menuDisplay'           => array( 'columns', 'row', 'list' ),
+		'footer.menuAlign'             => array( 'left', 'center', 'right' ),
+		'footer.hover'                 => array( 'none', 'underline', 'slide', 'color', 'fade' ),
+		'footer.snsShape'              => array( 'circle', 'square', 'none' ),
+		'footer.backToTop.style'       => array( 'circle', 'square', 'rounded', 'text', 'outline-circle', 'outline-square', 'plain', 'vertical', 'progress' ),
+		'footer.backToTop.icon'        => array( 'chevron', 'arrow', 'double', 'triangle' ),
+		'footer.backToTop.size'        => array( 's', 'm', 'l' ),
+		'footer.backToTop.position'    => array( 'right', 'left', 'center' ),
 	);
 
 	/** Number ranges, by path. */
 	public const RANGES = array(
-		'header.height'                 => array( 40, 240 ),
-		'header.heightMobile'           => array( 40, 160 ),
-		'header.paddingX'               => array( 0, 120 ),
-		'header.bgOpacity'              => array( 0, 100 ),
-		'header.blur'                   => array( 0, 40 ),
-		'header.logo.width'             => array( 20, 600 ),
-		'header.logo.widthMobile'       => array( 20, 400 ),
-		'header.logo.textSize'          => array( 10, 60 ),
-		'header.menu.fontSize'          => array( 10, 32 ),
-		'header.menu.weight'            => array( 100, 900 ),
-		'header.menu.letterSpacing'     => array( 0, 0.5 ),
-		'header.menu.gap'               => array( 0, 80 ),
-		'header.menu.borderWidth'       => array( 0, 6 ),
-		'header.menu.radius'            => array( 0, 999 ),
-		'header.cta.radius'             => array( 0, 999 ),
-		'header.hero.height'            => array( 10, 100 ),
-		'header.hero.heightFront'       => array( 10, 100 ),
-		'header.hero.heightMobile'      => array( 10, 100 ),
-		'header.hero.overlayOpacity'    => array( 0, 100 ),
-		'header.hero.titleSize'         => array( 14, 120 ),
-		'header.hero.titleSizeMobile'   => array( 12, 80 ),
-		'header.hero.titleWeight'       => array( 100, 900 ),
-		'header.hero.titleSpacing'      => array( 0, 0.5 ),
-		'header.hero.titleDuration'     => array( 200, 4000 ),
-		'header.hero.shapeHeight'       => array( 0, 240 ),
-		'header.hero.shapeScaleMax'     => array( 100, 300 ),
-		'footer.shapeScaleMax'          => array( 100, 300 ),
-		'header.hero.accentWidth'       => array( 0, 60 ),
-		'footer.shapeAccentWidth'       => array( 0, 60 ),
-		'header.scroll.heightScrolled'  => array( 40, 200 ),
-		'header.scroll.solidAfter'      => array( 0, 1000 ),
+		'header.height'                   => array( 40, 240 ),
+		'header.heightMobile'             => array( 40, 160 ),
+		'header.paddingX'                 => array( 0, 120 ),
+		'header.bgOpacity'                => array( 0, 100 ),
+		'header.blur'                     => array( 0, 40 ),
+		'header.logo.width'               => array( 20, 600 ),
+		'header.logo.widthMobile'         => array( 20, 400 ),
+		'header.logo.textSize'            => array( 10, 60 ),
+		'header.menu.fontSize'            => array( 10, 32 ),
+		'header.menu.weight'              => array( 100, 900 ),
+		'header.menu.letterSpacing'       => array( 0, 0.5 ),
+		'header.menu.gap'                 => array( 0, 80 ),
+		'header.menu.borderWidth'         => array( 0, 6 ),
+		'header.menu.radius'              => array( 0, 999 ),
+		'header.cta.radius'               => array( 0, 999 ),
+		'header.hero.height'              => array( 10, 100 ),
+		'header.hero.heightFront'         => array( 10, 100 ),
+		'header.hero.heightMobile'        => array( 10, 100 ),
+		'header.hero.overlayOpacity'      => array( 0, 100 ),
+		'header.hero.titleSize'           => array( 14, 120 ),
+		'header.hero.titleSizeMobile'     => array( 12, 80 ),
+		'header.hero.titleWeight'         => array( 100, 900 ),
+		'header.hero.titleSpacing'        => array( 0, 0.5 ),
+		'header.hero.titleDuration'       => array( 200, 4000 ),
+		'header.hero.shapeHeight'         => array( 0, 240 ),
+		'header.hero.shapeScaleMax'       => array( 100, 300 ),
+		'footer.shapeScaleMax'            => array( 100, 300 ),
+		'header.hero.accentWidth'         => array( 0, 60 ),
+		'footer.shapeAccentWidth'         => array( 0, 60 ),
+		'header.scroll.heightScrolled'    => array( 40, 200 ),
+		'header.scroll.solidAfter'        => array( 0, 1000 ),
 		'header.scroll.scrolledBgOpacity' => array( 0, 100 ),
-		'header.mobile.breakpoint'      => array( 480, 1440 ),
-		'header.mobile.toggleSize'      => array( 32, 80 ),
-		'header.mobile.panelWidth'      => array( 50, 100 ),
-		'header.mobile.panelOpacity'    => array( 0, 100 ),
-		'header.mobile.panelBlur'       => array( 0, 40 ),
-		'header.mobile.fontSize'        => array( 12, 40 ),
-		'header.mobile.itemGap'         => array( 0, 48 ),
-		'footer.paddingY'               => array( 0, 200 ),
-		'footer.overlayOpacity'         => array( 0, 100 ),
-		'footer.shapeHeight'            => array( 0, 240 ),
-		'footer.logo.width'             => array( 20, 500 ),
-		'footer.fontSize'               => array( 10, 24 ),
-		'footer.titleSize'              => array( 10, 24 ),
-		'footer.snsSize'                => array( 24, 64 ),
+		'header.mobile.breakpoint'        => array( 480, 1440 ),
+		'header.mobile.toggleSize'        => array( 32, 80 ),
+		'header.mobile.panelWidth'        => array( 50, 100 ),
+		'header.mobile.panelOpacity'      => array( 0, 100 ),
+		'header.mobile.panelBlur'         => array( 0, 40 ),
+		'header.mobile.fontSize'          => array( 12, 40 ),
+		'header.mobile.itemGap'           => array( 0, 48 ),
+		'footer.paddingY'                 => array( 0, 200 ),
+		'footer.overlayOpacity'           => array( 0, 100 ),
+		'footer.shapeHeight'              => array( 0, 240 ),
+		'footer.logo.width'               => array( 20, 500 ),
+		'footer.fontSize'                 => array( 10, 24 ),
+		'footer.titleSize'                => array( 10, 24 ),
+		'footer.snsSize'                  => array( 24, 64 ),
 	);
 
 	/** Settings that take an entrance of data/header-studio-entrances.json (or "none"). */
@@ -128,7 +128,7 @@ final class HeaderStudioSettings {
 	private const URLS = array( 'url', 'image', 'bgImage' );
 
 	/** Keys whose value is free text (one line / several lines). "text" is a color except in the notice. */
-	private const TEXTS = array( 'label', 'title', 'frontTitle', 'frontSubtitle', 'copyright' );
+	private const TEXTS     = array( 'label', 'title', 'frontTitle', 'frontSubtitle', 'copyright' );
 	private const TEXTAREAS = array( 'about' );
 
 	/**
@@ -253,19 +253,19 @@ final class HeaderStudioSettings {
 	/**
 	 * Clean one branch of the settings against its default.
 	 *
-	 * @param mixed  $default Default value (decides the type).
+	 * @param mixed  $fallback Default value (decides the type).
 	 * @param mixed  $raw     Untrusted value.
 	 * @param string $path    Dotted path.
 	 * @return mixed
 	 */
-	private static function node( $default, $raw, string $path ) {
+	private static function node( $fallback, $raw, string $path ) {
 		$key = (string) substr( (string) strrchr( '.' . $path, '.' ), 1 );
 		if ( 'items' === $key ) {
-			return self::items( is_array( $raw ) ? $raw : $default );
+			return self::items( is_array( $raw ) ? $raw : $fallback );
 		}
 		if ( 'groups' === $key ) {
 			$groups = array();
-			foreach ( array_slice( is_array( $raw ) ? $raw : $default, 0, 6 ) as $group ) {
+			foreach ( array_slice( is_array( $raw ) ? $raw : $fallback, 0, 6 ) as $group ) {
 				if ( is_array( $group ) ) {
 					$groups[] = array(
 						'title' => mb_substr( sanitize_text_field( (string) ( $group['title'] ?? '' ) ), 0, 60 ),
@@ -275,41 +275,41 @@ final class HeaderStudioSettings {
 			}
 			return $groups;
 		}
-		if ( is_array( $default ) ) {
+		if ( is_array( $fallback ) ) {
 			$out = array();
-			foreach ( $default as $k => $value ) {
+			foreach ( $fallback as $k => $value ) {
 				$out[ $k ] = self::node( $value, is_array( $raw ) && array_key_exists( $k, $raw ) ? $raw[ $k ] : $value, '' === $path ? (string) $k : $path . '.' . $k );
 			}
 			return $out;
 		}
-		if ( is_bool( $default ) ) {
+		if ( is_bool( $fallback ) ) {
 			if ( null === $raw ) {
-				return $default;
+				return $fallback;
 			}
 			return in_array( $raw, array( true, 1, '1', 'true', 'on' ), true );
 		}
-		if ( is_int( $default ) || is_float( $default ) ) {
+		if ( is_int( $fallback ) || is_float( $fallback ) ) {
 			if ( ! is_numeric( $raw ) ) {
-				return $default;
+				return $fallback;
 			}
 			[ $min, $max ] = self::RANGES[ $path ] ?? array( -100000, 100000 );
 			$value         = max( $min, min( $max, (float) $raw ) );
-			return is_int( $default ) && is_int( $min ) && is_int( $max ) ? (int) round( $value ) : round( $value, 3 );
+			return is_int( $fallback ) && is_int( $max ) ? (int) round( $value ) : round( $value, 3 );
 		}
-		$raw = is_scalar( $raw ) ? (string) $raw : (string) $default;
+		$raw = is_scalar( $raw ) ? (string) $raw : (string) $fallback;
 		if ( in_array( $path, self::SHAPE_PATHS, true ) ) {
-			return 'none' === $raw || isset( self::shapes()[ $raw ] ) ? $raw : (string) $default;
+			return 'none' === $raw || isset( self::shapes()[ $raw ] ) ? $raw : (string) $fallback;
 		}
 		if ( in_array( $path, self::ANIMS, true ) ) {
 			$raw = self::OLD_ANIMS[ $raw ] ?? $raw;
-			return 'none' === $raw || isset( self::entrances()[ $raw ] ) ? $raw : (string) $default;
+			return 'none' === $raw || isset( self::entrances()[ $raw ] ) ? $raw : (string) $fallback;
 		}
 		if ( isset( self::ENUMS[ $path ] ) ) {
-			return in_array( $raw, self::ENUMS[ $path ], true ) ? $raw : (string) $default;
+			return in_array( $raw, self::ENUMS[ $path ], true ) ? $raw : (string) $fallback;
 		}
 		if ( 'gradient' === $key ) {
 			$clean = self::gradient( $raw );
-			return '' !== $clean ? $clean : (string) $default;
+			return '' !== $clean ? $clean : (string) $fallback;
 		}
 		if ( in_array( $key, self::URLS, true ) ) {
 			return esc_url_raw( $raw );

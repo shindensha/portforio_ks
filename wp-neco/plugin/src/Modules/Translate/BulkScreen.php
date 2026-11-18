@@ -239,6 +239,7 @@ final class BulkScreen {
 		echo '</ol></details></div>';
 	}
 
+	/** Render the bulk translation screen. */
 	public function render(): void {
 		if ( ! current_user_can( 'neco_translate_bulk' ) ) {
 			return;

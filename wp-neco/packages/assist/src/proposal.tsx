@@ -6,13 +6,14 @@ import { __, sprintf } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
 import { dispatch } from '@wordpress/data';
 import { Button, CheckboxControl, Notice } from '@wordpress/components';
-import { apply, check, extract, undo } from './change-applier';
+import { apply, check, extract, stillCurrent, undo } from './change-applier';
 
 export function ProposalCard( { text }: { text: string } ) {
 	const proposal = useMemo( () => {
 		const data = extract( text );
 		return data ? check( data ) : null;
 	}, [ text ] );
+	const [ stale, setStale ] = useState( false );
 	const [ chosen, setChosen ] = useState< Record< number, boolean > >( () =>
 		Object.fromEntries(
 			( proposal?.changes || [] ).map( ( c, i ) => [ i, c.ok ] )
@@ -58,6 +59,14 @@ export function ProposalCard( { text }: { text: string } ) {
 					</li>
 				) ) }
 			</ul>
+			{ stale && (
+				<Notice status="warning" isDismissible={ false }>
+					{ __(
+						'対象または設定値が変更されています。変更案を作り直してください。',
+						'wp-neco'
+					) }
+				</Notice>
+			) }
 			{ ! valid && (
 				<Notice status="warning" isDismissible={ false }>
 					{ __( '適用できる変更がありません。', 'wp-neco' ) }
@@ -85,15 +94,16 @@ export function ProposalCard( { text }: { text: string } ) {
 				valid > 0 && (
 					<Button
 						variant="primary"
-						onClick={ () =>
-							setBefore(
-								apply(
-									proposal.changes.filter(
-										( c, i ) => c.ok && chosen[ i ]
-									)
-								)
-							)
-						}
+						onClick={ () => {
+							const selected = proposal.changes.filter(
+								( c, i ) => c.ok && chosen[ i ]
+							);
+							if ( ! selected.every( stillCurrent ) ) {
+								setStale( true );
+								return;
+							}
+							setBefore( apply( selected ) );
+						} }
 						disabled={
 							! proposal.changes.some(
 								( c, i ) => c.ok && chosen[ i ]

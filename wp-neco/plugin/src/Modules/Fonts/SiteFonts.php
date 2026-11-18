@@ -45,7 +45,7 @@ final class SiteFonts {
 			'slug'       => sanitize_key( (string) ( $family['slug'] ?? '' ) ),
 			'fontFamily' => (string) ( $family['fontFamily'] ?? '' ),
 		);
-		$list = array();
+		$list  = array();
 		foreach ( $faces as $face ) {
 			if ( is_array( $face ) && ! empty( $face['src'] ) ) {
 				$list[] = $face;
@@ -131,13 +131,13 @@ final class SiteFonts {
 				)
 			) as $post ) {
 				$data = json_decode( (string) $post->post_content, true );
-				$slug = (string) ( $post->post_name ?: ( $data['slug'] ?? '' ) );
+				$slug = (string) ( $post->post_name ? $post->post_name : ( $data['slug'] ?? '' ) );
 				if ( '' === $slug || isset( $out[ $slug ] ) ) {
 					continue;
 				}
 				$out[ $slug ] = array(
 					'slug'       => $slug,
-					'name'       => (string) ( $post->post_title ?: $slug ),
+					'name'       => (string) ( $post->post_title ? $post->post_title : $slug ),
 					'fontFamily' => (string) ( $data['fontFamily'] ?? '' ),
 					'active'     => false,
 					'post'       => (int) $post->ID,
@@ -204,7 +204,16 @@ final class SiteFonts {
 				) as $face ) {
 					$faces[] = (array) json_decode( (string) $face->post_content, true );
 				}
-				$activate[] = self::entry( array_merge( array( 'slug' => $slug, 'name' => $choices[ $slug ]['name'] ), is_array( $family ) ? $family : array() ), $faces );
+				$activate[] = self::entry(
+					array_merge(
+						array(
+							'slug' => $slug,
+							'name' => $choices[ $slug ]['name'],
+						),
+						is_array( $family ) ? $family : array()
+					),
+					$faces
+				);
 			}
 		}
 		$id = class_exists( '\WP_Theme_JSON_Resolver' ) ? (int) \WP_Theme_JSON_Resolver::get_user_global_styles_post_id() : 0;

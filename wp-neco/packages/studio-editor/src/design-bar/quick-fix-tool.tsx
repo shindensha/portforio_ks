@@ -212,7 +212,13 @@ export function updateAll(
 		return;
 	}
 	if ( ! persistent ) {
-		store.__unstableMarkNextChangeAsNotPersistent?.();
+		store.__unstableMarkNextChangeAsNotPersistent?.( {
+			history: 'ignore',
+		} );
+	}
+	if ( persistent ) {
+		// End the ignored preview before updating the same attribute keys.
+		store.__unstableMarkLastChangeAsPersistent?.();
 	}
 	store.updateBlockAttributes( ids, byBlock, true );
 }
@@ -233,8 +239,9 @@ function ChangeRow( {
 	const [ css, setCss ] = useState( false );
 	return (
 		<div className={ `neco-quick__change${ checked ? ' is-on' : '' }` }>
-			<label className="neco-quick__head">
+			<label className="neco-quick__head" htmlFor={ change.id }>
 				<input
+					id={ change.id }
 					type={ radio ? 'radio' : 'checkbox' }
 					checked={ checked }
 					onChange={ ( event ) => onChange( event.target.checked ) }
@@ -295,6 +302,7 @@ function QuickFix( ctx: ToolContext ) {
 		unknown: string[];
 	} | null >( null );
 	const [ chosen, setChosen ] = useState< Record< string, boolean > >( {} );
+	const [ canUndo, setCanUndo ] = useState( false );
 	const [ done, setDone ] = useState< string | null >( null );
 	const hasAssist = Boolean( ( window as any ).necoAssist );
 	const box = useRef< HTMLDivElement >( null );
@@ -313,36 +321,42 @@ function QuickFix( ctx: ToolContext ) {
 	 */
 	const original = useRef< Record< string, Record< string, any > > >( {} );
 	const tree = useRef< PlainTree | null >( null );
-	const tried = useRef< Set< string > >( new Set() );
+	const tried = useRef< Record< string, Record< string, unknown > > >( {} );
 	const restore = () => {
-		if ( ! tried.current.size ) {
-			return;
-		}
-		const back: Record< string, Record< string, unknown > > = {};
-		for ( const id of tried.current ) {
-			back[ id ] = original.current[ id ] || {};
-		}
 		const editor = select( 'core/block-editor' ) as any;
-		// Restore exactly the keys that were changed (others may have been edited since).
-		for ( const id of Object.keys( back ) ) {
-			const now = editor.getBlockAttributes( id ) || {};
-			const before = original.current[ id ] || {};
-			const keys = new Set( [
-				...Object.keys( now ),
-				...Object.keys( before ),
-			] );
-			const patch: Record< string, unknown > = {};
-			for ( const k of keys ) {
-				if (
-					JSON.stringify( now[ k ] ) !== JSON.stringify( before[ k ] )
-				) {
-					patch[ k ] = before[ k ];
-				}
+		const back: Record< string, Record< string, unknown > > = {};
+		let conflict = false;
+		for ( const [ id, preview ] of Object.entries( tried.current ) ) {
+			const live = editor.getBlockAttributes( id );
+			if ( ! live ) {
+				conflict = true;
+				continue;
 			}
-			back[ id ] = patch;
+			for ( const [ key, value ] of Object.entries( preview ) ) {
+				if (
+					JSON.stringify( live[ key ] ) !== JSON.stringify( value )
+				) {
+					conflict = true;
+					continue;
+				}
+				( back[ id ] ||= {} )[ key ] = original.current[ id ]?.[ key ];
+			}
 		}
-		updateAll( back, false );
-		tried.current = new Set();
+		if ( Object.keys( back ).length ) {
+			updateAll( back, false );
+		}
+		tried.current = {};
+		return ! conflict;
+	};
+	const resetConflict = () => {
+		setCanUndo( false );
+		setResult( null );
+		setDone(
+			__(
+				'対象が更新されました。現在の状態から変更案を作り直してください。',
+				'wp-neco'
+			)
+		);
 	};
 
 	const picked = ( current = result, map = chosen ) => {
@@ -385,17 +399,25 @@ function QuickFix( ctx: ToolContext ) {
 		if ( ! result ) {
 			return;
 		}
-		restore();
+		if ( ! restore() ) {
+			resetConflict();
+			return;
+		}
 		const byBlock = compute();
 		if ( Object.keys( byBlock ).length ) {
-			tried.current = new Set( Object.keys( byBlock ) );
+			tried.current = byBlock;
 			updateAll( byBlock, false );
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- re-run on a new choice.
 	}, [ result, chosen ] );
 	// Closing the popover puts the blocks back.
 	// eslint-disable-next-line react-hooks/exhaustive-deps -- run once, on close.
-	useEffect( () => () => restore(), [] );
+	useEffect(
+		() => () => {
+			restore();
+		},
+		[]
+	);
 
 	const targets = result
 		? Array.from(
@@ -408,6 +430,8 @@ function QuickFix( ctx: ToolContext ) {
 
 	const run = ( value = text ) => {
 		restore();
+		// Finish pending typing/insertion before previewing a separate user action.
+		( dispatch( 'core' ) as any ).__unstableCreateUndoLevel?.();
 		setDone( null );
 		tree.current = readTree( ctx.clientId );
 		original.current = Object.fromEntries(
@@ -455,9 +479,13 @@ function QuickFix( ctx: ToolContext ) {
 		if ( ! result ) {
 			return;
 		}
+		if ( ! restore() ) {
+			resetConflict();
+			return;
+		}
 		const byBlock = compute();
-		restore();
 		updateAll( byBlock, true );
+		setCanUndo( true );
 		const count = Object.keys( byBlock ).length;
 		setResult( null );
 		setText( '' );
@@ -532,15 +560,18 @@ function QuickFix( ctx: ToolContext ) {
 			{ done && (
 				<p className="neco-quick__done" role="status">
 					{ done }{ ' ' }
-					<Button
-						variant="link"
-						onClick={ () => {
-							( dispatch( 'core/editor' ) as any )?.undo?.();
-							setDone( __( '元に戻しました。', 'wp-neco' ) );
-						} }
-					>
-						{ __( '取り消す', 'wp-neco' ) }
-					</Button>
+					{ canUndo && (
+						<Button
+							variant="link"
+							onClick={ () => {
+								( dispatch( 'core/editor' ) as any )?.undo?.();
+								setCanUndo( false );
+								setDone( __( '元に戻しました。', 'wp-neco' ) );
+							} }
+						>
+							{ __( '取り消す', 'wp-neco' ) }
+						</Button>
+					) }
 				</p>
 			) }
 			{ result && result.plan.keeps.length > 0 && (

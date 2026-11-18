@@ -70,7 +70,7 @@ try {
 	await page.locator('.neco-studio').waitFor();
 	await waitPreview();
 	const data = await api('');
-	t.check('all 80 studio controls are exposed', data.fields.length, 80);
+	t.check('all 95 studio controls are exposed', data.fields.length, 95);
 	t.ok(
 		'opening the studio creates an empty private draft',
 		data.draft.id && Object.keys(data.draft.changes).length === 0,

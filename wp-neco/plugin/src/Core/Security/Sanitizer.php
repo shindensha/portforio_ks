@@ -199,7 +199,13 @@ final class Sanitizer {
 		$ranges = isset( $spec['unitRanges'] ) && is_array( $spec['unitRanges'] ) ? $spec['unitRanges'] : array();
 		if ( isset( $ranges[ $unit ] ) && is_array( $ranges[ $unit ] ) && 2 === count( $ranges[ $unit ] ) ) {
 			$range = array_values( $ranges[ $unit ] );
-			return array_merge( $spec, array( 'min' => $range[0], 'max' => $range[1] ) );
+			return array_merge(
+				$spec,
+				array(
+					'min' => $range[0],
+					'max' => $range[1],
+				)
+			);
 		}
 		$base = isset( $spec['units'] ) && is_array( $spec['units'] ) && $spec['units'] ? (string) reset( $spec['units'] ) : 'px';
 		if ( $unit === $base ) {
@@ -207,7 +213,13 @@ final class Sanitizer {
 		}
 		unset( $spec['min'], $spec['max'] );
 		if ( in_array( $unit, array( 'vw', 'vh', 'svh', 'dvh', 'lvh', 'vmin', 'vmax', '%' ), true ) ) {
-			return array_merge( $spec, array( 'min' => 0, 'max' => 100 ) );
+			return array_merge(
+				$spec,
+				array(
+					'min' => 0,
+					'max' => 100,
+				)
+			);
 		}
 		return $spec;
 	}

@@ -48,7 +48,7 @@ final class FontsScreen {
 		wp_safe_redirect(
 			add_query_arg(
 				array(
-					'page'                     => self::PAGE,
+					'page'                         => self::PAGE,
 					$ok ? 'updated' : 'neco_error' => 1,
 				),
 				admin_url( 'admin.php' )
@@ -69,18 +69,18 @@ final class FontsScreen {
 			$inactive = array_filter( $choices, static fn( $c ) => ! $c['active'] );
 			$html     = '<select name="' . esc_attr( $name ) . '" id="neco-site-font-' . esc_attr( $name ) . '" class="neco-site-font">';
 			$html    .= '<option value="">' . esc_html__( 'テーマの標準', 'wp-neco' ) . '</option>';
-			$group    = static function ( string $label, array $list ) use ( $value ): string {
-				if ( ! $list ) {
+			$group    = static function ( string $label, array $choices ) use ( $value ): string {
+				if ( ! $choices ) {
 					return '';
 				}
 				$out = '<optgroup label="' . esc_attr( $label ) . '">';
-				foreach ( $list as $c ) {
+				foreach ( $choices as $c ) {
 					$out .= '<option value="' . esc_attr( $c['slug'] ) . '" data-family="' . esc_attr( $c['fontFamily'] ) . '"' . selected( $value, $c['slug'], false ) . '>' . esc_html( $c['name'] ) . '</option>';
 				}
 				return $out . '</optgroup>';
 			};
-			$html .= $group( __( '使える書体', 'wp-neco' ), $active );
-			$html .= $group( __( 'インストール済み（選ぶと有効にします）', 'wp-neco' ), $inactive );
+			$html    .= $group( __( '使える書体', 'wp-neco' ), $active );
+			$html    .= $group( __( 'インストール済み（選ぶと有効にします）', 'wp-neco' ), $inactive );
 			return $html . '</select>';
 		};
 		echo '<h2 id="site-fonts">' . esc_html__( 'サイトのフォント', 'wp-neco' ) . '</h2>';
