@@ -726,10 +726,28 @@ final class SiteBuilder {
 	private function serialized( string $operation ): callable {
 		return function ( WP_REST_Request $request ) use ( $operation ) {
 			global $wpdb;
-			$key = 'neco_builder_' . md5( home_url() . $wpdb->prefix );
+			$key  = 'neco_builder_' . md5( home_url() . $wpdb->prefix );
+			$busy = new WP_Error( 'neco_builder_busy', __( '作成処理中です。少し待ってから再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- connection-scoped advisory lock.
-			if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) ) ) {
-				return new WP_Error( 'neco_builder_busy', __( '作成処理中です。少し待ってから再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
+			$suppress = $wpdb->suppress_errors( true );
+			$lock     = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) );
+			$wpdb->suppress_errors( $suppress );
+			if ( null === $lock ) {
+				// Databases without GET_LOCK (SQLite): an option row added atomically.
+				if ( ! add_option( $key, time(), '', false ) ) {
+					if ( time() - (int) get_option( $key ) < 120 ) {
+						return $busy;
+					}
+					update_option( $key, time(), false );
+				}
+				try {
+					return $this->$operation( $request );
+				} finally {
+					delete_option( $key );
+				}
+			}
+			if ( '1' !== (string) $lock ) {
+				return $busy;
 			}
 			try {
 				return $this->$operation( $request );

@@ -300,6 +300,25 @@ function App() {
 		cancelled,
 	] );
 
+	// Reopened on the confirmation step (after a reload or a lost connection): the plan is
+	// not stored, so it is asked again; the same request id is kept for the build.
+	useEffect( () => {
+		if ( ! data || step !== 3 || plan ) {
+			return;
+		}
+		apiFetch< any >( {
+			path: '/neco/v1/site-builder/plan',
+			method: 'POST',
+			data: { template: templateId, scope, sections: chosen, materials },
+		} )
+			.then( setPlan )
+			.catch( ( e: any ) => {
+				setError( e?.message || String( e ) );
+				setStep( 2 );
+			} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- only when the step is reopened.
+	}, [ data, step, plan ] );
+
 	if ( error && ! data ) {
 		return (
 			<Notice status="error" isDismissible={ false }>
