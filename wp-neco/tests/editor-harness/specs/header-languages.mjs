@@ -14,10 +14,28 @@ const dir = mkdtempSync( path.join( tmpdir(), 'neco-hl-' ) );
 const php = spawnSync( 'php', [ path.join( root, 'tests/php-standalone/header-studio.php' ), dir ], { encoding: 'utf8' } );
 check( 'pages build', php.status === 0, php.stdout + php.stderr );
 const runtime = readFileSync( path.join( root, 'plugin/build/header-studio-runtime.js' ), 'utf8' );
-for ( const name of [ 'langs', 'langs-code' ] ) {
+for ( const name of [ 'langs', 'langs-code', 'langs-dark' ] ) {
 	const file = path.join( dir, name + '.html' );
-	writeFileSync( file, readFileSync( file, 'utf8' ).replace( '</body>', `<script type="module">${ runtime }</script></body>` ) );
+	// langs-dark: a dark sub menu background left with the default dark text, and a theme rule
+	// that colours links in the header (the reported case: the language names were invisible).
+	const extra = name === 'langs-dark' ? '<style>.neco-hs a, header a { color: #1c1c1c; }</style>' : '';
+	writeFileSync( file, readFileSync( file, 'utf8' ).replace( '</head>', `${ extra }</head>` ).replace( '</body>', `<script type="module">${ runtime }</script></body>` ) );
 }
+const contrast = ( p, sel ) =>
+	p.evaluate( ( sel ) => {
+		const lum = ( c ) => {
+			const [ r, g, b ] = c.match( /\d+(\.\d+)?/g ).slice( 0, 3 ).map( Number ).map( ( v ) => {
+				v /= 255;
+				return v <= 0.03928 ? v / 12.92 : ( ( v + 0.055 ) / 1.055 ) ** 2.4;
+			} );
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		const link = document.querySelector( sel + ' a' );
+		const list = document.querySelector( sel );
+		const a = lum( getComputedStyle( link ).color );
+		const b = lum( getComputedStyle( list ).backgroundColor );
+		return ( Math.max( a, b ) + 0.05 ) / ( Math.min( a, b ) + 0.05 );
+	}, sel );
 const browser = await chromium.launch( { executablePath: '/opt/pw-browsers/chromium' } );
 const open = async ( name, width ) => {
 	const p = await browser.newPage( { viewport: { width, height: 800 } } );
@@ -51,7 +69,19 @@ const open = async ( name, width ) => {
 	await p.waitForTimeout( 100 );
 	check( 'PC: Escape closes it and focus goes back to the button', ! ( await list.isVisible() ) && ( await p.evaluate( () => document.activeElement?.tagName ) ) === 'SUMMARY' );
 	check( 'PC: the phone button is hidden', ! ( await p.locator( '.neco-hs__lang-sp' ).isVisible() ) );
+	check( 'PC: the language names are readable on the list (4.5:1 or more)', ( await contrast( p, '.neco-hs__tools .neco-hs__lang-list' ) ) >= 4.5 );
 	check( 'PC: no errors', errors.length === 0, errors.join( ' | ' ) );
+	await p.close();
+}
+{
+	const { p } = await open( 'langs-dark', 1280 );
+	await p.locator( '.neco-hs__tools .neco-hs__lang summary' ).click();
+	const ratio = await contrast( p, '.neco-hs__tools .neco-hs__lang-list' );
+	const colors = await p.evaluate( () => {
+		const list = document.querySelector( '.neco-hs__tools .neco-hs__lang-list' );
+		return [ getComputedStyle( list ).backgroundColor, getComputedStyle( list.querySelector( 'a' ) ).color ];
+	} );
+	check( 'dark list background + dark default text + a theme link colour: names still readable', ratio >= 4.5, `${ ratio.toFixed( 2 ) } ${ JSON.stringify( colors ) }` );
 	await p.close();
 }
 {

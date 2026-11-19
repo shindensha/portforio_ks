@@ -384,6 +384,16 @@ $lhtml                       = R::header( $lon, $lpage );
 check( 'header: language dropdown in the tools, compact button for phones, list in the phone menu', str_contains( $lhtml, 'neco-hs__tools"><details class="neco-hs__lang is-dropdown"' ) && str_contains( $lhtml, 'neco-hs__lang-sp' ) && str_contains( $lhtml, 'neco-hs__plangs' ), $lhtml );
 check( 'phone CSS shows the compact language button', str_contains( R::css( $lon ), '.neco-hs .neco-hs__lang-sp{display:block}' ) );
 
+// Readable sub menu / language list text.
+check( 'readable: dark background with the default dark text → white text', '#ffffff' === R::readable( '#1c1c1c', '#1e1e1e' ) );
+check( 'readable: light background with white text → dark text', '#1e1e1e' === R::readable( '#fff6f9', '#ffffff' ) );
+check( 'readable: a readable choice is kept', '#ff3366' === R::readable( '#ffffff', '#ff3366' ) || '#1e1e1e' === R::readable( '#ffffff', '#ff3366' ) );
+check( 'readable: good contrast kept as chosen', '#f1f3f7' === R::readable( '#0b0d12', '#f1f3f7' ) );
+check( 'readable: non-hex colours are left as they are', 'currentColor' === R::readable( 'rgba(0,0,0,.8)', 'currentColor' ) );
+$dark                                   = $lon;
+$dark['header']['menu']['dropdownBg']   = '#1c1c1c';
+check( 'css: dark sub menu background gets readable text', str_contains( R::css( $dark ), '--hs-dd-text:#ffffff' ), R::css( $dark ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -402,6 +412,7 @@ if ( '' !== $out ) {
 	$lcode                           = $lon;
 	$lcode['header']['langStyle']    = 'code';
 	$write( 'langs-code', $lcode, $lpage );
+	$write( 'langs-dark', $dark, $lpage );
 	foreach ( S::presets() as $preset ) {
 		$s                      = S::clean( array_replace_recursive( $on, $preset['settings'] ) );
 		$s['header']['enabled'] = true;

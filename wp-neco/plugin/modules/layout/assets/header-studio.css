@@ -385,6 +385,12 @@
 	border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / 16%);
 }
 .neco-hs__lang-list a { display: flex; justify-content: space-between; gap: 1em; padding: .55em .8em; border-radius: 6px; color: inherit; text-decoration: none; }
+/* The list colours win over link colours of the theme or other plugins (they would make the
+   language names invisible on the list's background). */
+.neco-hs .neco-hs__lang .neco-hs__lang-list,
+.neco-hs .neco-hs__lang .neco-hs__lang-list li,
+.neco-hs .neco-hs__lang .neco-hs__lang-list a { color: var(--hs-dd-text, #1e1e1e); }
+.neco-hs .neco-hs__lang .neco-hs__lang-list a { opacity: 1; visibility: visible; font-size: 14px; line-height: 1.4; text-indent: 0; }
 .neco-hs__lang-list a:hover, .neco-hs__lang-list a:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); outline: none; }
 .neco-hs__lang-list .is-current a { font-weight: 700; }
 .neco-hs__lang-list .is-current a::after { content: "✓"; }

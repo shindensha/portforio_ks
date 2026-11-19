@@ -287,6 +287,48 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * Relative luminance of a #rgb / #rrggbb(aa) colour, or null for other values.
+	 *
+	 * @param string $color Colour.
+	 */
+	public static function luminance( string $color ): ?float {
+		if ( ! preg_match( '/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i', trim( $color ), $m ) ) {
+			return null;
+		}
+		$hex = 3 === strlen( $m[1] ) ? preg_replace( '/(.)/', '$1$1', $m[1] ) : substr( $m[1], 0, 6 );
+		$out = 0.0;
+		foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+			$c    = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+			$c    = $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4;
+			$out += $weight * $c;
+		}
+		return $out;
+	}
+
+	/**
+	 * The text colour, or white / near-black when it is hard to read on the background
+	 * (contrast below 4.5:1, WCAG AA) — e.g. a dark sub menu background with the default
+	 * dark text.
+	 *
+	 * @param string $background Background colour.
+	 * @param string $text       Chosen text colour.
+	 */
+	public static function readable( string $background, string $text ): string {
+		$bg = self::luminance( $background );
+		$fg = self::luminance( $text );
+		if ( null === $bg || null === $fg ) {
+			return $text;
+		}
+		$ratio = ( max( $bg, $fg ) + 0.05 ) / ( min( $bg, $fg ) + 0.05 );
+		if ( $ratio >= 4.5 ) {
+			return $text;
+		}
+		$white = 1.05 / ( $bg + 0.05 );
+		$dark  = ( $bg + 0.05 ) / ( (float) self::luminance( '#1e1e1e' ) + 0.05 );
+		return $white >= $dark ? '#ffffff' : '#1e1e1e';
+	}
+
+	/**
 	 * Whether the header area (page title) shows on this page.
 	 *
 	 * @param array<string,mixed> $hero    Header area settings.
@@ -770,7 +812,8 @@ final class HeaderStudioRender {
 			'--hs-menu-hover'       => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'currentColor',
 			'--hs-menu-hover-color' => '' !== $m['hoverColor'] ? $m['hoverColor'] : 'var(--wp--preset--color--accent-1, #0f6b5c)',
 			'--hs-dd-bg'            => self::fallback( $m['dropdownBg'], '#ffffff' ),
-			'--hs-dd-text'          => self::fallback( $m['dropdownText'], '#1e1e1e' ),
+			// Sub menus and the language list: the text stays readable on the chosen background.
+			'--hs-dd-text'          => self::readable( self::fallback( $m['dropdownBg'], '#ffffff' ), self::fallback( $m['dropdownText'], '#1e1e1e' ) ),
 			'--hs-cta-bg'           => self::fallback( $h['cta']['bg'], 'currentColor' ),
 			'--hs-cta-text'         => self::fallback( $h['cta']['color'], 'fill' === $h['cta']['style'] ? '#ffffff' : 'currentColor' ),
 			'--hs-cta-radius'       => $h['cta']['radius'] . 'px',
