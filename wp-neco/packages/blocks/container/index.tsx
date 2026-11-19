@@ -104,6 +104,19 @@ export function box( card = false ): any {
 
 const MAX_BOXES = 24;
 
+/** 「枠を追加」 widens the row up to this many columns before wrapping. */
+const SIDE_BY_SIDE = 4;
+
+/** Quick layouts of the grid (columns and their ratios). */
+const LAYOUTS: Array< { label: string; ratios: number[] } > = [
+	{ label: __( '2列', 'wp-neco' ), ratios: [ 1, 1 ] },
+	{ label: __( '3列', 'wp-neco' ), ratios: [ 1, 1, 1 ] },
+	{ label: __( '4列', 'wp-neco' ), ratios: [ 1, 1, 1, 1 ] },
+	{ label: '1:2', ratios: [ 1, 2 ] },
+	{ label: '2:1', ratios: [ 2, 1 ] },
+	{ label: '1:2:1', ratios: [ 1, 2, 1 ] },
+];
+
 function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 	const attrs = attributes as ContainerAttributes;
 	const deviceType = useSelect(
@@ -160,6 +173,41 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 			removeBlocks( childIds.slice( target ), false );
 		}
 	};
+	const columnsGrid =
+		attrs.mode === 'grid' &&
+		! attrs.bento &&
+		! ( ( attrs.itemWidth ?? 0 ) > 0 );
+	const baseColumns = ratiosFor( attrs.ratios, 'base' );
+	/*
+	 * 「枠を追加」: while every box is in one row (as many boxes as PC columns, up to
+	 * SIDE_BY_SIDE), the new box is put next to them — one more column — so two boxes
+	 * become three side by side. Once boxes wrap to a second row, it is added there.
+	 * Phone columns (stacked by default) do not change.
+	 */
+	const addBox = () => {
+		if (
+			columnsGrid &&
+			count === baseColumns.length &&
+			baseColumns.length < SIDE_BY_SIDE
+		) {
+			setAttributes( {
+				ratios: {
+					...( attrs.ratios || {} ),
+					base: [ ...baseColumns, 1 ],
+				},
+			} );
+		}
+		setCount( count + 1 );
+	};
+	// Number of columns chosen from the presets, for the device being edited.
+	const setLayout = ( ratios: number[] ) => {
+		const next = { ...( attrs.ratios || {} ) };
+		next[ device ] = ratios;
+		setAttributes( { ratios: next } );
+		if ( device === 'base' && count < ratios.length ) {
+			setCount( ratios.length );
+		}
+	};
 	const addLabel = isCard
 		? __( 'カードを追加', 'wp-neco' )
 		: __( '枠を追加', 'wp-neco' );
@@ -174,7 +222,7 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 					className="neco-container__add"
 					variant="secondary"
 					icon="plus"
-					onClick={ () => setCount( count + 1 ) }
+					onClick={ addBox }
 				>
 					{ addLabel }
 				</Button>
@@ -205,7 +253,7 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 					<ToolbarButton
 						icon="plus"
 						label={ addLabel }
-						onClick={ () => setCount( count + 1 ) }
+						onClick={ addBox }
 						disabled={ count >= MAX_BOXES }
 					/>
 					<ToolbarButton
@@ -376,6 +424,44 @@ function Edit( { attributes, setAttributes, isSelected, clientId }: any ) {
 										DEVICE_LABEL[ device ]
 									) }
 								</Notice>
+								<div
+									className="neco-container__layouts"
+									role="group"
+									aria-label={ __(
+										'横に並べる数',
+										'wp-neco'
+									) }
+								>
+									<span className="components-base-control__label">
+										{ __( '横に並べる数', 'wp-neco' ) }
+									</span>
+									<div className="neco-container__layout-buttons">
+										{ LAYOUTS.map( ( layout ) => {
+											const on =
+												formatRatios( current ) ===
+												formatRatios( layout.ratios );
+											return (
+												<Button
+													key={ layout.label }
+													size="compact"
+													variant={
+														on
+															? 'primary'
+															: 'secondary'
+													}
+													aria-pressed={ on }
+													onClick={ () =>
+														setLayout(
+															layout.ratios
+														)
+													}
+												>
+													{ layout.label }
+												</Button>
+											);
+										} ) }
+									</div>
+								</div>
 								<RangeControl
 									__nextHasNoMarginBottom
 									__next40pxDefaultSize
@@ -728,4 +814,53 @@ registerBlockVariation( 'neco/container', {
 	],
 	scope: [ 'inserter', 'transform' ],
 	isActive: ( attributes: any ) => Boolean( attributes.bento ),
+} );
+
+/**
+ * Same layout as the quick buttons: columns side by side on PC, stacked on phones.
+ * @param n
+ */
+const sideBySide = ( n: number ) => ( attributes: any ) =>
+	attributes.mode === 'grid' &&
+	! attributes.bento &&
+	! ( ( attributes.itemWidth ?? 0 ) > 0 ) &&
+	attributes.ratios?.base?.length === n &&
+	attributes.ratios.base.every( ( r: number ) => r === 1 );
+
+registerBlockVariation( 'neco/container', {
+	name: 'three',
+	title: __( 'WP-NECO コンテナ（横に3つ）', 'wp-neco' ),
+	description: __(
+		'枠を3つ横に並べます（スマホでは縦に積みます）。',
+		'wp-neco'
+	),
+	icon: 'columns',
+	keywords: [ '3列', '3カラム', '横並び', 'three columns' ],
+	attributes: {
+		mode: 'grid',
+		bento: '',
+		ratios: { base: [ 1, 1, 1 ], mobile: [ 1 ] },
+	},
+	innerBlocks: [ box(), box(), box() ],
+	scope: [ 'inserter' ],
+	isActive: sideBySide( 3 ),
+} );
+
+registerBlockVariation( 'neco/container', {
+	name: 'four',
+	title: __( 'WP-NECO コンテナ（横に4つ）', 'wp-neco' ),
+	description: __(
+		'枠を4つ横に並べます（タブレットでは2つずつ、スマホでは縦に積みます）。',
+		'wp-neco'
+	),
+	icon: 'columns',
+	keywords: [ '4列', '4カラム', '横並び', 'four columns' ],
+	attributes: {
+		mode: 'grid',
+		bento: '',
+		ratios: { base: [ 1, 1, 1, 1 ], tablet: [ 1, 1 ], mobile: [ 1 ] },
+	},
+	innerBlocks: [ box(), box(), box(), box() ],
+	scope: [ 'inserter' ],
+	isActive: sideBySide( 4 ),
 } );

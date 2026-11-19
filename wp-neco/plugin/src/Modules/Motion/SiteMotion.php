@@ -240,7 +240,9 @@ final class SiteMotion {
 		if ( 'off' !== $s['cursor'] ) {
 			$size = $s['cursorSize'];
 			$css .= '@media (hover:hover) and (pointer:fine){'
-				. '.neco-cursor{position:fixed;top:0;left:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .2s ease}'
+				. '.neco-cursor{position:fixed;top:0;left:0;z-index:2147483647;pointer-events:none;opacity:0;transition:opacity .2s ease}'
+				// In the top layer (popover) the browser's popover look is removed.
+				. '.neco-cursor[popover]{inset:0 auto auto 0;width:0;height:0;margin:0;padding:0;border:0;background:none;overflow:visible;color:inherit}.neco-cursor[popover]::backdrop{display:none}'
 				. '.neco-cursor.is-on{opacity:1}'
 				. '.neco-cursor__dot{position:fixed;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:' . $s['cursorColor'] . '}'
 				. '.neco-cursor__ring{position:fixed;width:' . $size . 'px;height:' . $size . 'px;margin:-' . ( $size / 2 ) . 'px 0 0 -' . ( $size / 2 ) . 'px;box-sizing:border-box;border:2px solid ' . $s['cursorColor'] . ';border-radius:50%;transition:scale .2s ease,background-color .2s ease}'

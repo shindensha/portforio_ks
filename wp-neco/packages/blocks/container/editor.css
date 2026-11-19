@@ -92,3 +92,20 @@
 	transform: translateX(-50%);
 	margin: 0;
 }
+
+/* 横に並べる数 (quick layouts) */
+.neco-container__layouts {
+	margin-bottom: 16px;
+}
+.neco-container__layouts .components-base-control__label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+.neco-container__layout-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
