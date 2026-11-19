@@ -185,19 +185,27 @@ final class Interactive {
 		}
 		$base  = wp_unique_id( 'neco-hotspot-' );
 		$index = 0;
-		// Marker span → keep (shown without JS) and add a button next to it.
+		// Marker span → keep (shown without JS) and add a button next to it. The marker's
+		// attributes vary by version (data-index was added later; attribute order may
+		// differ), so they are read one by one instead of matched as a fixed string.
 		$html = (string) preg_replace_callback(
-			'#<span class="neco-hotspot__marker" data-label="([^"]*)" aria-hidden="true"></span>(\s*)<span class="neco-hotspot__content">(\s*<strong class="neco-hotspot__title">(.*?)</strong>)?#s',
+			'#<span((?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:="[^"]*")?)*)\s*></span>(\s*)<span class="neco-hotspot__content">(\s*<strong class="neco-hotspot__title">(.*?)</strong>)?#s',
 			static function ( array $m ) use ( $base, &$index ): string {
+				$attrs = self::marker_attributes( $m[1] );
+				if ( null === $attrs ) {
+					return $m[0];
+				}
 				$i     = $index++;
 				$id    = $base . '-' . $i;
 				$title = wp_strip_all_tags( html_entity_decode( $m[4] ?? '', ENT_QUOTES ) );
+				$label = $attrs['data-label'] ?? (string) ( $i + 1 );
 				return sprintf(
-					'<span class="neco-hotspot__marker" data-label="%1$s" aria-hidden="true" data-wp-bind--hidden="context.ready"></span><button type="button" class="neco-hotspot__button" aria-controls="%2$s" aria-expanded="false" aria-label="%3$s" hidden data-wp-context="%4$s" data-wp-bind--hidden="!context.ready" data-wp-bind--aria-expanded="state.isOpen" data-wp-on--click="actions.toggle">%1$s</button>%5$s<span class="neco-hotspot__content" id="%2$s" data-wp-context="%4$s" data-wp-bind--hidden="state.isClosed">%6$s',
+					'<span%1$s data-wp-bind--hidden="context.ready"></span><button type="button" class="neco-hotspot__button" aria-controls="%2$s" aria-expanded="false" aria-label="%3$s" hidden data-wp-context="%4$s" data-wp-bind--hidden="!context.ready" data-wp-bind--aria-expanded="state.isOpen" data-wp-on--click="actions.toggle">%5$s</button>%6$s<span class="neco-hotspot__content" id="%2$s" data-wp-context="%4$s" data-wp-bind--hidden="state.isClosed">%7$s',
 					$m[1],
 					esc_attr( $id ),
 					esc_attr( ( $i + 1 ) . '. ' . $title ),
 					esc_attr( self::context( array( 'i' => $i ) ) ),
+					esc_html( html_entity_decode( $label, ENT_QUOTES ) ),
 					$m[2],
 					$m[3] ?? ''
 				);
@@ -216,6 +224,26 @@ final class Interactive {
 				'data-wp-on--keydown' => 'actions.keydown',
 			)
 		);
+	}
+
+	/**
+	 * Attributes of a hotspot marker span, or null when the span is not a marker (or was
+	 * already turned into one with a button).
+	 *
+	 * @param string $raw Attribute string of the span.
+	 * @return array<string,string>|null
+	 */
+	public static function marker_attributes( string $raw ): ?array {
+		preg_match_all( '#([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:="([^"]*)")?#', $raw, $found, PREG_SET_ORDER );
+		$attrs = array();
+		foreach ( $found as $attr ) {
+			$attrs[ strtolower( $attr[1] ) ] = $attr[2] ?? '';
+		}
+		$classes = preg_split( '/\s+/', trim( $attrs['class'] ?? '' ) );
+		if ( ! in_array( 'neco-hotspot__marker', $classes, true ) || isset( $attrs['data-wp-bind--hidden'] ) ) {
+			return null;
+		}
+		return $attrs;
 	}
 
 	/**

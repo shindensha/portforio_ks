@@ -727,35 +727,105 @@ final class SiteBuilder {
 		return function ( WP_REST_Request $request ) use ( $operation ) {
 			global $wpdb;
 			$key  = 'neco_builder_' . md5( home_url() . $wpdb->prefix );
-			$busy = new WP_Error( 'neco_builder_busy', __( '作成処理中です。少し待ってから再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
-			// phpcs:disable WordPress.DB.DirectDatabaseQuery -- connection-scoped advisory lock.
-			$suppress = $wpdb->suppress_errors( true );
-			$lock     = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) );
-			$wpdb->suppress_errors( $suppress );
-			if ( null === $lock ) {
-				// Databases without GET_LOCK (SQLite): an option row added atomically.
-				if ( ! add_option( $key, time(), '', false ) ) {
-					if ( time() - (int) get_option( $key ) < 120 ) {
-						return $busy;
-					}
-					update_option( $key, time(), false );
-				}
-				try {
-					return $this->$operation( $request );
-				} finally {
-					delete_option( $key );
-				}
-			}
-			if ( '1' !== (string) $lock ) {
-				return $busy;
+			$mode = self::acquire( $wpdb, $key );
+			if ( null === $mode ) {
+				return new WP_Error( 'neco_builder_busy', __( '作成処理中です。少し待ってから再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
 			}
 			try {
 				return $this->$operation( $request );
 			} finally {
-				$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $key ) );
+				self::release( $wpdb, $key, $mode );
 			}
-			// phpcs:enable WordPress.DB.DirectDatabaseQuery
 		};
+	}
+
+	/** Seconds after which a lock row left by a crashed request may be taken over. */
+	public const LOCK_STALE = 120;
+
+	/**
+	 * Whether the site runs on SQLite (SQLite Database Integration, WordPress Playground).
+	 */
+	public static function uses_sqlite(): bool {
+		return ( defined( 'DB_ENGINE' ) && 'sqlite' === strtolower( (string) constant( 'DB_ENGINE' ) ) )
+			|| class_exists( 'WP_SQLite_DB', false )
+			|| class_exists( 'WP_SQLite_Translator', false )
+			|| class_exists( 'WP_SQLite_Driver', false );
+	}
+
+	/**
+	 * Meaning of the result of GET_LOCK(): "held" only for MySQL's 1, "busy" for 0, and
+	 * "unsupported" for anything else (NULL on error, or the string "1=1" that the SQLite
+	 * translation returns for the unknown function).
+	 *
+	 * @param mixed $value Result of SELECT GET_LOCK(…).
+	 */
+	public static function lock_result( $value ): string {
+		if ( 1 === $value || '1' === $value ) {
+			return 'held';
+		}
+		if ( 0 === $value || '0' === $value ) {
+			return 'busy';
+		}
+		return 'unsupported';
+	}
+
+	/**
+	 * Take the builder lock: MySQL's advisory lock, or on databases without it a row in
+	 * the options table inserted with INSERT IGNORE (atomic on MySQL and on SQLite, where it
+	 * becomes INSERT OR IGNORE). A row older than LOCK_STALE seconds is taken over with a
+	 * compare-and-swap, so a crashed request cannot block the builder for good.
+	 *
+	 * @param object $db  wpdb.
+	 * @param string $key Lock name.
+	 * @return string|null "mysql" or "option" when held, null when another request holds it.
+	 */
+	public static function acquire( $db, string $key ): ?string {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- lock rows must bypass the option cache.
+		if ( ! self::uses_sqlite() ) {
+			$suppress = $db->suppress_errors( true );
+			$result   = self::lock_result( $db->get_var( $db->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) ) );
+			$db->suppress_errors( $suppress );
+			if ( 'held' === $result ) {
+				return 'mysql';
+			}
+			if ( 'busy' === $result ) {
+				return null;
+			}
+		}
+		$now = time();
+		$db->query( $db->prepare( "INSERT IGNORE INTO {$db->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) $now ) );
+		if ( 1 === (int) $db->rows_affected ) {
+			return 'option';
+		}
+		$since = $db->get_var( $db->prepare( "SELECT option_value FROM {$db->options} WHERE option_name = %s", $key ) );
+		if ( null === $since ) {
+			// Released between the two queries: try once more.
+			$db->query( $db->prepare( "INSERT IGNORE INTO {$db->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) $now ) );
+			return 1 === (int) $db->rows_affected ? 'option' : null;
+		}
+		if ( $now - (int) $since < self::LOCK_STALE ) {
+			return null;
+		}
+		$db->query( $db->prepare( "UPDATE {$db->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $key, (string) $since ) );
+		return 1 === (int) $db->rows_affected ? 'option' : null;
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Release the builder lock.
+	 *
+	 * @param object $db   wpdb.
+	 * @param string $key  Lock name.
+	 * @param string $mode "mysql" or "option".
+	 */
+	public static function release( $db, string $key, string $mode ): void {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		if ( 'mysql' === $mode ) {
+			$db->get_var( $db->prepare( 'SELECT RELEASE_LOCK(%s)', $key ) );
+			return;
+		}
+		$db->query( $db->prepare( "DELETE FROM {$db->options} WHERE option_name = %s", $key ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**

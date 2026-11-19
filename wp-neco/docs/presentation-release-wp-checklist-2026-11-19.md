@@ -75,3 +75,14 @@
 
 - ひな形：確認画面で再読み込みすると画面が空になる不具合を修正（計画を取り直し、依頼IDは保つ）。
 - ひな形：データベースのロック（`GET_LOCK`）が無い環境（SQLite）で、作成・取り消し・適用が常に「作成処理中です」で止まる不具合を修正（オプション行による排他に切り替える）。
+
+## WordPress 実機検査の不合格への対応（2026年11月19日）
+
+| 項目 | 原因 | 対応 | WordPress なしの検証 |
+| --- | --- | --- | --- |
+| M2 ホットスポットの操作ボタンが0件 | 保存HTMLのマーカーに `data-index` が加わり、`Interactive::hotspot()` の固定文字列の正規表現に一致しなくなった | マーカーの属性を1つずつ読む方式に変更（属性の順序・追加に強い）。旧形式もそのまま対応 | `tests/php-standalone/hotspot.php`（修正前は現在の形式で0件になることを確認）、`tests/editor-harness/specs/hotspot-front.mjs`（エディターの保存HTML→PHP の描画→公開側スクリプトで、現在・旧形式とも Tab と Enter で開く、1つずつ開く、Escape で閉じてボタンへ戻る、JS なしで説明が読める） |
+| A1.5 SQLite で下書きを作れない | SQLite Database Integration 3.1.3 は `GET_LOCK()` に文字列 `1=1` を返し、`null` 判定を通らず「処理中」と扱われた | `GET_LOCK()` は結果が `1` のときだけ取得、`0` のときだけ処理中、それ以外（`1=1`・NULL）はオプション表の行による排他へ。SQLite と分かる環境では最初から行の排他を使う。行は `INSERT IGNORE`（SQLite では `INSERT OR IGNORE`）で原子的に作り、120秒以上残った行は比較交換で引き継ぐ | `tests/php-standalone/builder-lock.php`（実際の SQLite データベースで、`1=1` を返す環境の取得・同時要求の待機・解放後の再送・古い行の引き継ぎ、MySQL 相当の動作） |
+| ブロック検査：見出しの待機状態 | 画面外の登場アニメーションは `is-neco-pending`（`visibility: hidden`）で待つ仕様になっていた | 待機中（pending または armed）で隠れていること、スクロール後に見えて待機クラスが外れることを検査するよう `tests/e2e/blocks.mjs` を更新 | `tests/editor-harness/specs/reveal-below-fold.mjs`（実際のモーション実行スクリプトと CSS で同じ判定式を確認） |
+| M3：広告失敗時の本文 | 段落は画面外で登場を待っており、スクロール前に表示を求めていた | 広告を遮断したまま段落までスクロールし、見えて不透明度1になることを検査するよう `tests/e2e/m3.mjs` を更新 | 同上（広告スクリプトを遮断した状態で確認） |
+
+**再検査のお願い（WordPress 実機）**：`node tests/e2e/m2.mjs`、`node tests/e2e/blocks.mjs`、`node tests/e2e/m3.mjs`、SQLite のサイトでの A1 の 1〜2（下書き作成・再送・ページが重複しないこと）。
