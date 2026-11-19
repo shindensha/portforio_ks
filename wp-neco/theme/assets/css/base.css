@@ -148,3 +148,13 @@
 	white-space: nowrap;
 	border: 0;
 }
+
+/*
+ * The palette has a colour named "border": WordPress prints its text-colour class as
+ * ".has-border-color", the same name it gives every block with a border colour. Without this
+ * rule, a block with a border colour (a card with a coloured frame) would also get the border
+ * colour as its text colour. A real "border" text colour also has .has-text-color and is kept.
+ */
+.has-border-color:not(.has-text-color) {
+	color: inherit !important;
+}

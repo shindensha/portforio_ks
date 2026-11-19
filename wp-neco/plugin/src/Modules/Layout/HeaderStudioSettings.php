@@ -35,6 +35,8 @@ final class HeaderStudioSettings {
 		'header.menu.hover'            => array( 'none', 'underline', 'underline-center', 'overline', 'fade', 'color', 'lift', 'fill', 'box', 'flip' ),
 		'header.menu.dropdown'         => array( 'fade', 'slide', 'scale' ),
 		'header.cta.style'             => array( 'fill', 'outline', 'text' ),
+		'header.langStyle'             => array( 'code', 'name', 'dropdown', 'globe' ),
+		'header.langUntranslated'      => array( 'home', 'hide' ),
 		'header.hero.show'             => array( 'all', 'pages', 'front', 'none' ),
 		'header.hero.bgType'           => array( 'color', 'gradient', 'image' ),
 		'header.hero.imageEffect'      => array( 'none', 'zoom-out', 'kenburns' ),

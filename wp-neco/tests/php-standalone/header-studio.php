@@ -358,6 +358,32 @@ $bad['header']['mobile']['cover']    = 'evil';
 $bad = S::clean( $bad );
 check( 'unknown back-to-top / covering values fall back', 'circle' === $bad['footer']['backToTop']['style'] && 'content' === $bad['header']['mobile']['cover'] );
 
+// ---------- 言語の切り替え ----------
+$langs = array(
+	array( 'slug' => 'ja', 'name' => '日本語', 'locale' => 'ja', 'url' => '/ja/page/', 'current' => true, 'translated' => true ),
+	array( 'slug' => 'en', 'name' => 'English', 'locale' => 'en_US', 'url' => '/en/page/', 'current' => false, 'translated' => true ),
+	array( 'slug' => 'zh', 'name' => '中文', 'locale' => 'zh_CN', 'url' => '/zh/', 'current' => false, 'translated' => false ),
+);
+$lh   = S::clean( array( 'header' => array( 'language' => true ) ) )['header'];
+check( 'language switcher: dropdown by default, untranslated → home, phone button on', 'dropdown' === $lh['langStyle'] && 'home' === $lh['langUntranslated'] && true === $lh['langMobileBar'] );
+check( 'language switcher: unknown style falls back', 'dropdown' === S::clean( array( 'header' => array( 'langStyle' => 'flags' ) ) )['header']['langStyle'] );
+[ $bar, $phone ] = R::languages( $lh, $langs );
+check( 'dropdown: details with the current language name and a globe', str_contains( $bar, '<details class="neco-hs__lang is-dropdown">' ) && str_contains( $bar, '<span>日本語</span>' ) && str_contains( $bar, 'viewBox' ), $bar );
+check( 'dropdown: every language listed, current marked, hreflang from the locale', 3 === substr_count( $bar, '<li' ) && str_contains( $bar, 'aria-current="true"' ) && str_contains( $bar, 'hreflang="en-US"' ) && str_contains( $bar, 'is-untranslated' ), $bar );
+check( 'phone menu lists the language names', str_contains( $phone, 'neco-hs__plangs' ) && str_contains( $phone, '>English<' ) && str_contains( $phone, '>中文<' ) );
+[ $code ] = R::languages( array_merge( $lh, array( 'langStyle' => 'code', 'langHideCurrent' => true ) ), $langs );
+check( 'code style without the current language: EN / ZH', str_contains( $code, 'neco-hs__langs is-code' ) && ! str_contains( $code, '>JA<' ) && str_contains( $code, '>EN<' ), $code );
+[ $hidden ] = R::languages( array_merge( $lh, array( 'langStyle' => 'name', 'langUntranslated' => 'hide' ) ), $langs );
+check( 'untranslated language hidden when asked', ! str_contains( $hidden, '中文' ) && str_contains( $hidden, 'English' ), $hidden );
+[ $globe ] = R::languages( array_merge( $lh, array( 'langStyle' => 'globe' ) ), $langs );
+check( 'globe style shows the current code', str_contains( $globe, 'is-globe' ) && str_contains( $globe, 'neco-hs__lang-code">JA<' ) );
+check( 'one language only: nothing shown', array( '', '' ) === R::languages( $lh, array( $langs[0] ) ) );
+$lon                         = S::clean( array( 'header' => array( 'enabled' => true, 'language' => true ) ) );
+$lpage                       = array( 'title' => 'ページ', 'home' => '/', 'siteName' => 'サイト', 'languages' => $langs );
+$lhtml                       = R::header( $lon, $lpage );
+check( 'header: language dropdown in the tools, compact button for phones, list in the phone menu', str_contains( $lhtml, 'neco-hs__tools"><details class="neco-hs__lang is-dropdown"' ) && str_contains( $lhtml, 'neco-hs__lang-sp' ) && str_contains( $lhtml, 'neco-hs__plangs' ), $lhtml );
+check( 'phone CSS shows the compact language button', str_contains( R::css( $lon ), '.neco-hs .neco-hs__lang-sp{display:block}' ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -372,6 +398,10 @@ if ( '' !== $out ) {
 		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	};
 	$write( 'default', $on3, $page );
+	$write( 'langs', $lon, $lpage );
+	$lcode                           = $lon;
+	$lcode['header']['langStyle']    = 'code';
+	$write( 'langs-code', $lcode, $lpage );
 	foreach ( S::presets() as $preset ) {
 		$s                      = S::clean( array_replace_recursive( $on, $preset['settings'] ) );
 		$s['header']['enabled'] = true;

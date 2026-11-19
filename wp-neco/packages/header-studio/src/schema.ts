@@ -515,7 +515,47 @@ export const HEADER: Section[] = [
 				path: 'header.language',
 				label: '言語の切り替えを置く',
 				type: 'toggle',
-				help: '多言語化（Polylang）を使っているときに表示されます。',
+				help: '多言語化（Polylang）で2つ以上の言語があるときに表示されます。スマホのメニューにも言語の一覧が入ります。',
+			},
+			{
+				path: 'header.langStyle',
+				label: '言語の切り替えの見た目',
+				type: 'select',
+				options: [
+					[ 'dropdown', 'ドロップダウン（🌐 日本語 ▾）' ],
+					[ 'globe', '地球アイコンと略称（🌐 JA ▾）' ],
+					[ 'code', '略称を並べる（JA / EN）' ],
+					[ 'name', '言語名を並べる（日本語 / English）' ],
+				],
+				when: on( 'header.language' ),
+			},
+			{
+				path: 'header.langHideCurrent',
+				label: 'いまの言語は並べない',
+				type: 'toggle',
+				help: '略称・言語名を並べるときだけ。切り替え先の言語だけが出ます。',
+				when: ( s: Tree ) =>
+					!! getAt( s, 'header.language' ) &&
+					[ 'code', 'name' ].includes(
+						String( getAt( s, 'header.langStyle' ) )
+					),
+			},
+			{
+				path: 'header.langUntranslated',
+				label: '翻訳がないページでは',
+				type: 'select',
+				options: [
+					[ 'home', 'その言語のトップページへ移動する' ],
+					[ 'hide', 'その言語を出さない' ],
+				],
+				when: on( 'header.language' ),
+			},
+			{
+				path: 'header.langMobileBar',
+				label: 'スマホのヘッダーにも言語ボタンを出す',
+				type: 'toggle',
+				help: 'メニューボタンの横に「🌐 JA」のボタンを出します。',
+				when: on( 'header.language' ),
 			},
 			{
 				path: 'header.sns',

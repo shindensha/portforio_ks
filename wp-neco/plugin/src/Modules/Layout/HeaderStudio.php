@@ -220,11 +220,20 @@ final class HeaderStudio {
 		}
 		$languages = array();
 		if ( function_exists( 'pll_the_languages' ) ) {
-			foreach ( (array) pll_the_languages( array( 'raw' => 1 ) ) as $language ) {
+			foreach ( (array) pll_the_languages(
+				array(
+					'raw'           => 1,
+					'hide_if_empty' => 0,
+				)
+			) as $language ) {
 				$languages[] = array(
-					'slug'    => (string) ( $language['slug'] ?? '' ),
-					'url'     => (string) ( $language['url'] ?? '' ),
-					'current' => ! empty( $language['current_lang'] ),
+					'slug'       => (string) ( $language['slug'] ?? '' ),
+					'name'       => (string) ( $language['name'] ?? $language['slug'] ?? '' ),
+					'locale'     => (string) ( $language['locale'] ?? '' ),
+					'url'        => (string) ( $language['url'] ?? '' ),
+					'current'    => ! empty( $language['current_lang'] ),
+					// Without a translation of this page Polylang links to that language's home.
+					'translated' => empty( $language['no_translation'] ),
 				);
 			}
 		}
@@ -265,9 +274,12 @@ final class HeaderStudio {
 		$languages = array();
 		foreach ( array_slice( (array) ( $raw['languages'] ?? array() ), 0, 20 ) as $language ) {
 			$languages[] = array(
-				'slug'    => sanitize_key( (string) ( $language['slug'] ?? '' ) ),
-				'url'     => esc_url_raw( (string) ( $language['url'] ?? '' ) ),
-				'current' => ! empty( $language['current'] ),
+				'slug'       => sanitize_key( (string) ( $language['slug'] ?? '' ) ),
+				'name'       => mb_substr( sanitize_text_field( (string) ( $language['name'] ?? '' ) ), 0, 40 ),
+				'locale'     => sanitize_text_field( (string) ( $language['locale'] ?? '' ) ),
+				'url'        => esc_url_raw( (string) ( $language['url'] ?? '' ) ),
+				'current'    => ! empty( $language['current'] ),
+				'translated' => ! isset( $language['translated'] ) || ! empty( $language['translated'] ),
 			);
 		}
 		return array(
@@ -320,6 +332,10 @@ final class HeaderStudio {
 				'callback'            => static function ( WP_REST_Request $request ): array {
 					$settings = HeaderStudioSettings::clean( is_array( $request['settings'] ) ? $request['settings'] : array() );
 					$context  = self::clean_context( $request['context'] );
+					if ( ! empty( $settings['header']['language'] ) && count( $context['languages'] ) < 2 ) {
+						// Preview only: sample languages so the look can be chosen before Polylang is set up.
+						$context['languages'] = self::sample_languages();
+					}
 					return array(
 						'header' => HeaderStudioRender::header( $settings, $context ),
 						'footer' => HeaderStudioRender::footer( $settings, $context ),
@@ -328,6 +344,32 @@ final class HeaderStudio {
 				},
 				'permission_callback' => $can,
 			)
+		);
+	}
+
+	/**
+	 * Sample languages shown in the studio preview when the site has fewer than two.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function sample_languages(): array {
+		return array(
+			array(
+				'slug'       => 'ja',
+				'name'       => '日本語',
+				'locale'     => 'ja',
+				'url'        => '#',
+				'current'    => true,
+				'translated' => true,
+			),
+			array(
+				'slug'       => 'en',
+				'name'       => 'English',
+				'locale'     => 'en-US',
+				'url'        => '#',
+				'current'    => false,
+				'translated' => true,
+			),
 		);
 	}
 

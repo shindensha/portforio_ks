@@ -91,6 +91,10 @@
 		},
 		"search": false,
 		"language": false,
+		"langStyle": "dropdown",
+		"langHideCurrent": false,
+		"langUntranslated": "home",
+		"langMobileBar": true,
 		"sns": false,
 		"hero": {
 			"show": "pages",

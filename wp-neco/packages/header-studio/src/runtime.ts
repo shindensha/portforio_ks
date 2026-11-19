@@ -279,6 +279,41 @@ function header( root: HTMLElement ) {
 			toggle.focus( { preventScroll: true } );
 		}
 	};
+	// Language dropdowns (<details>): one open at a time, closed by a click outside or Escape.
+	const langs = Array.from(
+		root.querySelectorAll< HTMLDetailsElement >( '.neco-hs__lang' )
+	);
+	if ( langs.length ) {
+		langs.forEach( ( item ) =>
+			on( item, 'toggle', () => {
+				if ( item.open ) {
+					langs.forEach( ( other ) => {
+						if ( other !== item ) {
+							other.open = false;
+						}
+					} );
+				}
+			} )
+		);
+		on( document, 'click', ( e: Event ) => {
+			langs.forEach( ( item ) => {
+				if ( item.open && ! item.contains( e.target as Node ) ) {
+					item.open = false;
+				}
+			} );
+		} );
+		on( document, 'keydown', ( e: KeyboardEvent ) => {
+			if ( e.key !== 'Escape' ) {
+				return;
+			}
+			langs.forEach( ( item ) => {
+				if ( item.open ) {
+					item.open = false;
+					item.querySelector( 'summary' )?.focus();
+				}
+			} );
+		} );
+	}
 	if ( toggle && panel ) {
 		on( toggle, 'click', () =>
 			root.classList.contains( 'is-panel-open' ) ? close() : open()

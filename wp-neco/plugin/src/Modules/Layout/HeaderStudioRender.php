@@ -116,6 +116,7 @@ final class HeaderStudioRender {
 	 */
 	public static function icon( string $name ): string {
 		$paths = array(
+			'globe'     => '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 			'x'         => '<path d="M3.5 4h5l12 16h-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M19.5 4l-6.2 7M10.7 13l-6.2 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 			'instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
 			'facebook'  => '<path d="M14 21v-7h2.6l.4-3H14V9.2c0-.9.3-1.5 1.6-1.5H17V5.1c-.3 0-1.2-.1-2.3-.1-2.3 0-3.7 1.4-3.7 3.9V11H8.5v3H11v7z" fill="currentColor"/>',
@@ -305,6 +306,80 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * Language switcher of the header bar and of the phone menu.
+	 *
+	 * Styles: "code" (JA / EN), "name" (日本語 / English), "dropdown" (the current language,
+	 * opening the others) and "globe" (a globe icon with the current code, opening the list).
+	 * Dropdowns are <details>: they open with the keyboard and without JavaScript. The phone
+	 * menu always lists the language names. A language without a translation of this page links
+	 * to its home page, or is left out ("hide").
+	 *
+	 * @param array<string,mixed>            $h         Header settings.
+	 * @param array<int,array<string,mixed>> $languages Languages of the page.
+	 * @return array{0:string,1:string} Bar markup, phone menu markup.
+	 */
+	public static function languages( array $h, array $languages ): array {
+		$list = array_values(
+			array_filter(
+				$languages,
+				static fn( $l ): bool => is_array( $l ) && '' !== (string) ( $l['slug'] ?? '' )
+					&& ( 'hide' !== ( $h['langUntranslated'] ?? 'home' ) || ! empty( $l['current'] ) || ! isset( $l['translated'] ) || ! empty( $l['translated'] ) )
+			)
+		);
+		if ( count( $list ) < 2 ) {
+			return array( '', '' );
+		}
+		$style   = (string) ( $h['langStyle'] ?? 'code' );
+		$current = null;
+		foreach ( $list as $l ) {
+			if ( ! empty( $l['current'] ) ) {
+				$current = $l;
+			}
+		}
+		$name = static fn( array $l ): string => '' !== (string) ( $l['name'] ?? '' ) ? (string) $l['name'] : strtoupper( (string) $l['slug'] );
+		$code = static fn( array $l ): string => strtoupper( (string) $l['slug'] );
+		$item = static function ( array $l, string $label ) : string {
+			$lang = str_replace( '_', '-', '' !== (string) ( $l['locale'] ?? '' ) ? (string) $l['locale'] : (string) $l['slug'] );
+			return sprintf(
+				'<li class="%5$s"><a href="%1$s" hreflang="%2$s" lang="%2$s"%3$s>%4$s</a></li>',
+				esc_url( (string) ( $l['url'] ?? '' ) ),
+				esc_attr( $lang ),
+				! empty( $l['current'] ) ? ' aria-current="true"' : '',
+				esc_html( $label ),
+				! empty( $l['current'] ) ? 'is-current' : ( isset( $l['translated'] ) && empty( $l['translated'] ) ? 'is-untranslated' : '' )
+			);
+		};
+		$shown = ! empty( $h['langHideCurrent'] ) && in_array( $style, array( 'code', 'name' ), true )
+			? array_values( array_filter( $list, static fn( $l ): bool => empty( $l['current'] ) ) )
+			: $list;
+		$label = esc_attr__( '言語', 'wp-neco' );
+		$items = '';
+		foreach ( $shown as $l ) {
+			$items .= $item( $l, in_array( $style, array( 'name', 'dropdown' ), true ) ? $name( $l ) : $code( $l ) );
+		}
+		if ( in_array( $style, array( 'dropdown', 'globe' ), true ) ) {
+			$summary = 'globe' === $style
+				? self::icon( 'globe' ) . '<span class="neco-hs__lang-code">' . esc_html( $current ? $code( $current ) : '' ) . '</span>'
+				: self::icon( 'globe' ) . '<span>' . esc_html( $current ? $name( $current ) : __( '言語', 'wp-neco' ) ) . '</span>';
+			$bar = sprintf(
+				'<details class="neco-hs__lang is-%1$s"><summary aria-label="%2$s">%3$s%4$s</summary><ul class="neco-hs__lang-list">%5$s</ul></details>',
+				esc_attr( $style ),
+				esc_attr( sprintf( /* translators: %s: current language */ __( '言語を選ぶ（いまは %s）', 'wp-neco' ), $current ? $name( $current ) : '' ) ),
+				$summary,
+				self::icon( 'chevron' ),
+				$items
+			);
+		} else {
+			$bar = '<ul class="neco-hs__langs is-' . esc_attr( $style ) . '" aria-label="' . $label . '">' . $items . '</ul>';
+		}
+		$phone = '';
+		foreach ( $list as $l ) {
+			$phone .= $item( $l, $name( $l ) );
+		}
+		return array( $bar, '<ul class="neco-hs__plangs" aria-label="' . $label . '">' . $phone . '</ul>' );
+	}
+
+	/**
 	 * The header.
 	 *
 	 * @param array<string,mixed> $s       Clean settings.
@@ -411,12 +486,16 @@ final class HeaderStudioRender {
 			$tools .= $search( 'neco-hs__search' );
 		}
 		$languages = '';
-		if ( $h['language'] && ! empty( $context['languages'] ) ) {
-			foreach ( (array) $context['languages'] as $language ) {
-				$languages .= sprintf( '<li><a href="%1$s" lang="%2$s"%3$s>%4$s</a></li>', esc_url( (string) $language['url'] ), esc_attr( (string) $language['slug'] ), ! empty( $language['current'] ) ? ' aria-current="true"' : '', esc_html( strtoupper( (string) $language['slug'] ) ) );
+		$plangs    = '';
+		$langsp    = '';
+		if ( $h['language'] ) {
+			[ $languages, $plangs ] = self::languages( $h, (array) ( $context['languages'] ?? array() ) );
+			$tools                 .= $languages;
+			if ( ! empty( $h['langMobileBar'] ) && '' !== $languages ) {
+				// Phones: a compact language button beside the menu button (the tools are hidden there).
+				$compact = self::languages( array_merge( $h, array( 'langStyle' => 'globe' ) ), (array) ( $context['languages'] ?? array() ) )[0];
+				$langsp  = '<div class="neco-hs__lang-sp">' . $compact . '</div>';
 			}
-			$languages = '<ul class="neco-hs__langs" aria-label="' . esc_attr__( '言語', 'wp-neco' ) . '">' . $languages . '</ul>';
-			$tools    .= $languages;
 		}
 		$sns = self::sns( $s['sns'], 'neco-hs__sns' );
 		if ( $h['sns'] ) {
@@ -439,7 +518,7 @@ final class HeaderStudioRender {
 			esc_attr__( 'メインメニュー', 'wp-neco' ),
 			self::menu( $menu['items'], $context, 'neco-hs__menu' ),
 			$tools,
-			$toggle,
+			$langsp . $toggle,
 			$scroll['progress'] ? '<span class="neco-hs__progress" aria-hidden="true"></span>' : '',
 			$notice
 		);
@@ -469,7 +548,7 @@ final class HeaderStudioRender {
 			esc_attr__( 'メニュー', 'wp-neco' ),
 			self::menu( $menu['items'], $context, 'neco-hs__pmenu', true ),
 			$mobile['showCta'] ? $cta : '',
-			$languages,
+			$plangs,
 			$mobile['showSns'] ? $sns : '',
 			$mobile['showSearch'] ? $search( 'neco-hs__search neco-hs__psearch' ) : ''
 		);
@@ -759,7 +838,7 @@ final class HeaderStudioRender {
 			. '.neco-hs .neco-hs__pmenu{' . self::entrance_vars( $mob['itemAnimation'] ) . '}'
 			. '.neco-hf{' . self::entrance_vars( $f['animation'] ) . '}';
 		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $anims
-			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}}'
+			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}.neco-hs .neco-hs__lang-sp{display:block}}'
 			. '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}';
 	}
 }
