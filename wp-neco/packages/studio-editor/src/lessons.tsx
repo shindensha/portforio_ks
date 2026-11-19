@@ -614,14 +614,15 @@ function DesignReasons() {
 
 /** Sidebar content: reasons of a template page, then the lessons. */
 export function LessonsPanel() {
-	const [ spacing, fontSizes ] = useSettings(
+	const [ spacing, fontSizes, palette ] = useSettings(
 		'spacing.spacingSizes',
-		'typography.fontSizes'
+		'typography.fontSizes',
+		'color.palette'
 	) as any[];
 	const [ env, setEnv ] = useState< PlainEnv | null >( null );
 	useEffect( () => {
-		setEnv( makeEnv( spacing, fontSizes ) );
-	}, [ spacing, fontSizes ] );
+		setEnv( makeEnv( spacing, fontSizes, palette ) );
+	}, [ spacing, fontSizes, palette ] );
 	const [ progress, mark ] = useProgress();
 	const done = LESSONS.filter(
 		( lesson ) => progress[ lesson.id ] === 'used'

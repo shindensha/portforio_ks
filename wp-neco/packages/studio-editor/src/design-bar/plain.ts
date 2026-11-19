@@ -53,6 +53,22 @@ export interface PlainEnv {
 	title?: ( name: string ) => string;
 	/** Measured value in pixels on the canvas (PC), when available. */
 	measure?: ( clientId: string, property: PropKey ) => number | undefined;
+	/** Theme colors. */
+	palette?: PaletteColor[];
+	/** What a block type offers: core color / align support and its own attributes. */
+	blockInfo?: ( name: string ) => BlockInfo;
+}
+
+export interface PaletteColor {
+	slug: string;
+	name?: string;
+	color: string;
+}
+
+export interface BlockInfo {
+	color?: { text?: boolean; background?: boolean } | false;
+	align?: string[] | boolean;
+	attributes?: Record< string, { type?: string; default?: unknown } >;
 }
 
 export type PropKey =
@@ -64,7 +80,13 @@ export type PropKey =
 	| 'width'
 	| 'maxWidth'
 	| 'fontSize'
-	| 'buttonStyle';
+	| 'buttonStyle'
+	| 'textColor'
+	| 'bgColor'
+	| 'buttonColor'
+	| 'buttonTextColor'
+	| 'accentColor'
+	| 'align';
 
 export type Source = 'own' | 'tablet' | 'pc' | 'site';
 
@@ -113,6 +135,12 @@ export const PROPERTY_LABEL: Record< PropKey, string > = {
 	maxWidth: '最大幅',
 	fontSize: '文字の大きさ',
 	buttonStyle: 'ボタンの見た目',
+	textColor: '文字の色',
+	bgColor: '背景の色',
+	buttonColor: 'ボタンの色',
+	buttonTextColor: 'ボタンの文字の色',
+	accentColor: '線・飾りの色',
+	align: '幅の種類（全幅・幅広・標準）',
 };
 
 export const DEVICE_LABEL: Record< Device, string > = {
@@ -129,6 +157,64 @@ export const SOURCE_LABEL: Record< Source, string > = {
 };
 
 const SYNONYMS: Array< [ RegExp, string ] > = [
+	// Polite endings and fillers.
+	[
+		/てください|て下さい|下さい|ください|してほしい|してほしいです|してね|お願い(します|いたします)?|頂けますか|いただけますか|できますか/g,
+		'',
+	],
+	// Colours (before the font-size words: "フォントの色" is a colour).
+	[
+		/文字色|字の色|文字の色|文字カラー|テキストカラー|テキストの色|フォントカラー|フォントの色|もじいろ|文字いろ/gi,
+		'文字の色',
+	],
+	[
+		/背景色|背景カラー|背景の色|バックの色|バックグラウンド(カラー|の色)?|はいけい(いろ|の色)?/gi,
+		'背景の色',
+	],
+	[ /はいけい/g, '背景' ],
+	// Hiragana / colloquial spellings of the words the rules look for.
+	[ /よはく/g, '余白' ],
+	[ /もじ(?=[をのがはもだ])/g, '文字' ],
+	[ /てきすと/g, 'テキスト' ],
+	[ /すまほ|スマフォ/g, 'スマホ' ],
+	[ /たぶれっと/g, 'タブレット' ],
+	[ /かーど/g, 'カード' ],
+	[ /ひーろー/g, 'ヒーロー' ],
+	[ /ぼたん/g, 'ボタン' ],
+	[ /みだし/g, '見出し' ],
+	[ /ほんぶん/g, '本文' ],
+	[ /がぞう/g, '画像' ],
+	[ /しゃしん/g, '写真' ],
+	[ /ぎょうかん/g, '行間' ],
+	[ /たかさ/g, '高さ' ],
+	[ /よこはば/g, '横幅' ],
+	[ /おおきく|おっきく|でかく|デカく|でっかく|ビッグに/g, '大きく' ],
+	[ /おおきめ|大きめ/g, '大きく' ],
+	[ /ちいさく|ちっちゃく|ちっさく|ちいさめ|小さめ/g, '小さく' ],
+	[ /ひろげ/g, '広げ' ],
+	[ /ひろく/g, '広く' ],
+	[ /せまく|せばめ/g, '狭く' ],
+	[ /つめて/g, '詰めて' ],
+	[ /たかく/g, '高く' ],
+	[ /ひくく/g, '低く' ],
+	[ /まるく|まあるく/g, '丸く' ],
+	[ /ふとく|太字に|ボールドに|\bbold\b/gi, '太く' ],
+	[ /ほそく/g, '細く' ],
+	[
+		/センタリング|中央寄せ|中寄せ|真ん中寄せ|まんなか寄せ|ちゅうおう(揃え|寄せ)?|\bcenter\b/gi,
+		'中央揃え',
+	],
+	[ /左詰め|ひだり(寄せ|揃え)/g, '左寄せ' ],
+	[ /右詰め|みぎ(寄せ|揃え)/g, '右寄せ' ],
+	// Degree.
+	[
+		/ちょっとだけ|少しだけ|ちょっと|ちょい|やや|心持ち|気持ち|すこし/g,
+		'少し',
+	],
+	[
+		/めっちゃ|めちゃくちゃ|すごく|とても|ぐっと|思いっきり|思い切り|大幅に|だいぶ|かなり/g,
+		'かなり',
+	],
 	[ /隙間|すきま|スキマ|すき間/g, 'すき間' ],
 	[ /パディング|padding/gi, '内側の余白' ],
 	[ /マージン|margin/gi, '外側の余白' ],
@@ -137,8 +223,10 @@ const SYNONYMS: Array< [ RegExp, string ] > = [
 	[ /アイパッド|ipad/gi, 'タブレット' ],
 	[ /パソコン|デスクトップ|\bpc\b/gi, 'PC' ],
 	[ /ファーストビュー|メインビジュアル|キービジュアル|hero/gi, 'ヒーロー' ],
-	[ /てください|下さい|ください|してほしい|してね|お願い(します)?/g, '' ],
-	[ /フォント(サイズ)?|文字サイズ|字の大きさ/g, '文字の大きさ' ],
+	[
+		/フォント(サイズ)?(?!の?(色|カラー))|文字サイズ|字の大きさ|文字の大きさ/g,
+		'文字の大きさ',
+	],
 	[ /ピクセル/g, 'px' ],
 	[ /パーセント|％/g, '%' ],
 ];
@@ -192,6 +280,18 @@ const NEGATED = /(ない|ず)で?(ほしい|ね|$)|ないように/;
 
 /** Property groups named by a "keep" clause. */
 const KEEP_WORDS: Array< [ RegExp, PropKey[], string ] > = [
+	[
+		/色|カラー/,
+		[
+			'textColor',
+			'bgColor',
+			'buttonColor',
+			'buttonTextColor',
+			'accentColor',
+		],
+		'色',
+	],
+	[ /全幅|幅の種類|ワイド/, [ 'align' ], '幅の種類' ],
 	[ /文字の大きさ|文字|字|テキスト/, [ 'fontSize' ], '文字の大きさ' ],
 	[ /内側の余白|中の余白/, [ 'padding' ], '内側の余白' ],
 	[ /外側の余白/, [ 'margin' ], '外側の余白' ],
@@ -705,6 +805,12 @@ export function supportsProperty(
 	if ( key === 'buttonStyle' ) {
 		return node.name === 'core/button';
 	}
+	if ( COLOR_PROPS.includes( key ) ) {
+		return colorPlace( env, node, key ) !== null;
+	}
+	if ( key === 'align' ) {
+		return alignOptions( env, node ).length > 0;
+	}
 	return Boolean( mainSpec( env, node, key ) );
 }
 
@@ -923,6 +1029,12 @@ const UNITS: Record< PropKey, string[] > = {
 	maxWidth: [ 'px', 'rem', 'em', '%', 'vw' ],
 	fontSize: [ 'px', 'rem', 'em' ],
 	buttonStyle: [],
+	textColor: [],
+	bgColor: [],
+	buttonColor: [],
+	buttonTextColor: [],
+	accentColor: [],
+	align: [],
 };
 
 /**
@@ -933,6 +1045,16 @@ const UNITS: Record< PropKey, string[] > = {
  * @param value Value.
  */
 export function validValue( key: PropKey, value: string | undefined ): boolean {
+	if ( COLOR_PROPS.includes( key ) ) {
+		return (
+			value === undefined ||
+			/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test( value ) ||
+			/^slug:[a-z0-9-]+$/.test( value )
+		);
+	}
+	if ( key === 'align' ) {
+		return value === undefined || value === 'wide' || value === 'full';
+	}
 	if ( value === undefined || value === '0' ) {
 		return true;
 	}
@@ -976,6 +1098,12 @@ export function writeValue(
 	const apply = ( patch: Record< string, unknown > ) => {
 		attributes = { ...attributes, ...patch };
 	};
+	if ( COLOR_PROPS.includes( key ) ) {
+		return writeColor( env, node, key, value );
+	}
+	if ( key === 'align' ) {
+		return { align: value };
+	}
 	if ( key === 'buttonStyle' ) {
 		const classes = className( node )
 			.split( /\s+/ )
@@ -1059,6 +1187,14 @@ const REASON: Record< PropKey, string > = {
 	fontSize:
 		'文字の大きさはサイトの段階（プリセット）から選ぶと、ほかの文字との釣り合いが保たれます。',
 	buttonStyle: '',
+	textColor:
+		'サイトの配色にある近い色を使うと、ほかのページとそろいます。近い色が無いときは、その色を直接指定します。',
+	bgColor:
+		'背景を濃くするときは、文字との差（コントラスト）が十分か、仕上がりを見て確かめてください。',
+	buttonColor: 'ボタンの塗りの色を変えます。',
+	buttonTextColor: 'ボタンの文字の色を変えます。',
+	accentColor: '見出しの線や飾りに使う色（キーカラー）を変えます。',
+	align: '全幅は画面の端から端まで、幅広は本文より少し広く、標準は本文と同じ幅で表示します。',
 };
 
 function kindOf( key: PropKey ): 'spacing' | 'font-size' | null {
@@ -1217,6 +1353,17 @@ export function plan(
 		if ( ! rest ) {
 			continue;
 		}
+		const styled = styleClause( clause, tree, env, kept, last?.target );
+		if ( styled ) {
+			out.changes.push( ...styled.changes );
+			out.notes.push( ...styled.notes );
+			if ( device !== 'base' && styled.changes.length ) {
+				out.notes.push(
+					'色と幅の種類はすべての端末に効きます（端末ごとには分けられません）。'
+				);
+			}
+			continue;
+		}
 		let target = targetOf( clause, tree, env );
 		if ( ! target && /カード/.test( clause ) ) {
 			out.notes.push(
@@ -1318,6 +1465,670 @@ function candidates(
 		}
 	}
 	return list;
+}
+
+/* -------------------------------------------------- colours and widths */
+
+export const COLOR_PROPS: PropKey[] = [
+	'textColor',
+	'bgColor',
+	'buttonColor',
+	'buttonTextColor',
+	'accentColor',
+];
+
+/** Colour words (hiragana, katakana, English, adjective forms) and a typical value. */
+const COLOR_WORDS: Array< [ RegExp, string, string ] > = [
+	[
+		/水色|みずいろ|空色|そらいろ|スカイブルー|ライトブルー|light ?blue|シアン|cyan/i,
+		'#4fc3f7',
+		'水色',
+	],
+	[ /黄緑|きみどり|ライム|lime/i, '#9ccc65', '黄緑' ],
+	[
+		/赤|紅|朱色|あか(?=[くい色字にっぽ])|アカ(?=[くい色字に])|レッド|\bred\b/i,
+		'#d32f2f',
+		'赤',
+	],
+	[ /オレンジ|橙|だいだい|\borange\b/i, '#ef6c00', 'オレンジ' ],
+	[ /黄色|黄(?=[くい色に])|きいろ|イエロー|\byellow\b/i, '#f9a825', '黄色' ],
+	[ /緑|みどり|ミドリ|グリーン|\bgreen\b/i, '#2e7d32', '緑' ],
+	[
+		/青|紺|あお(?=[くい色字にっぽ])|アオ(?=[くい色字に])|ブルー|ネイビー|\bblue\b|\bnavy\b/i,
+		'#1565c0',
+		'青',
+	],
+	[
+		/紫|むらさき|パープル|バイオレット|\bpurple\b|\bviolet\b/i,
+		'#6a1b9a',
+		'紫',
+	],
+	[ /ピンク|桃色|ももいろ|\bpink\b/i, '#d81b60', 'ピンク' ],
+	[ /茶色|茶(?=[くい色に])|ちゃいろ|ブラウン|\bbrown\b/i, '#6d4c41', '茶色' ],
+	[ /ベージュ|クリーム色|\bbeige\b/i, '#efe6d2', 'ベージュ' ],
+	[ /金色|ゴールド|\bgold\b/i, '#c9a227', '金色' ],
+	[ /銀色|シルバー|\bsilver\b/i, '#9e9e9e', '銀色' ],
+	[
+		/灰色|灰(?=[くい色に])|グレー|グレイ|はいいろ|\bgr[ae]y\b/i,
+		'#9e9e9e',
+		'グレー',
+	],
+	[
+		/黒|くろ(?=[くい色字にっぽ])|クロ(?=[くい色字に])|ブラック|\bblack\b|濃い色/i,
+		'#111111',
+		'黒',
+	],
+	[
+		/(?<![面余空告明])白(?!紙)|しろ(?=[くい色字にっぽ])|シロ(?=[くい色字に])|ホワイト|\bwhite\b/i,
+		'#ffffff',
+		'白',
+	],
+];
+
+const COLOR_RESET =
+	/(色|カラー).*(元に戻|もとに戻|戻して|リセット|なくし|無くし|消し|外し|解除|既定|デフォルト|標準に)|既定の色|デフォルトの色|テーマの色に戻/;
+
+export interface ColorValue {
+	/** "slug:accent-1", "#d32f2f", or undefined (back to the theme / the block's default). */
+	value: string | undefined;
+	label: string;
+}
+
+function rgb( hex: string ): [ number, number, number ] | null {
+	const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec( hex.trim() );
+	if ( ! m ) {
+		return null;
+	}
+	const h =
+		m[ 1 ].length === 3
+			? m[ 1 ]
+					.split( '' )
+					.map( ( c ) => c + c )
+					.join( '' )
+			: m[ 1 ];
+	return [ 0, 2, 4 ].map( ( i ) => parseInt( h.slice( i, i + 2 ), 16 ) ) as [
+		number,
+		number,
+		number,
+	];
+}
+
+function distance( a: string, b: string ): number {
+	const x = rgb( a );
+	const y = rgb( b );
+	if ( ! x || ! y ) {
+		return Infinity;
+	}
+	return (
+		( x[ 0 ] - y[ 0 ] ) ** 2 * 0.3 +
+		( x[ 1 ] - y[ 1 ] ) ** 2 * 0.59 +
+		( x[ 2 ] - y[ 2 ] ) ** 2 * 0.11
+	);
+}
+
+function hsl( hex: string ): [ number, number, number ] | null {
+	const c = rgb( hex );
+	if ( ! c ) {
+		return null;
+	}
+	const [ r, g, b ] = c.map( ( v ) => v / 255 );
+	const max = Math.max( r, g, b );
+	const min = Math.min( r, g, b );
+	const l = ( max + min ) / 2;
+	const d = max - min;
+	if ( ! d ) {
+		return [ 0, 0, l ];
+	}
+	const sat = d / ( 1 - Math.abs( 2 * l - 1 ) );
+	let h: number;
+	if ( max === r ) {
+		h = ( ( g - b ) / d ) % 6;
+	} else if ( max === g ) {
+		h = ( b - r ) / d + 2;
+	} else {
+		h = ( r - g ) / d + 4;
+	}
+	return [ ( h * 60 + 360 ) % 360, sat, l ];
+}
+
+/**
+ * Whether a palette colour can stand for a colour word: same hue family (within 12°) and
+ * similar strength, or both greys of similar lightness. Otherwise the word's own value is used
+ * (a red is not replaced by the theme's orange).
+ *
+ * @param word   Value of the word.
+ * @param colour Palette colour.
+ */
+export function close( word: string, colour: string ): boolean {
+	const a = hsl( word );
+	const b = hsl( colour );
+	if ( ! a || ! b ) {
+		return false;
+	}
+	const grey = ( c: number[] ) =>
+		c[ 1 ] < 0.15 || c[ 2 ] > 0.95 || c[ 2 ] < 0.08;
+	if ( grey( a ) || grey( b ) ) {
+		return grey( a ) && grey( b ) && Math.abs( a[ 2 ] - b[ 2 ] ) < 0.12;
+	}
+	const hue = Math.min(
+		Math.abs( a[ 0 ] - b[ 0 ] ),
+		360 - Math.abs( a[ 0 ] - b[ 0 ] )
+	);
+	return (
+		hue <= 12 &&
+		Math.abs( a[ 2 ] - b[ 2 ] ) < 0.25 &&
+		distance( word, colour ) < 4000
+	);
+}
+
+/**
+ * Colour named in a clause: reset words, a hex code, the theme's accent, a palette colour by
+ * name or slug, or a colour word (snapped to a close palette colour).
+ *
+ * @param clause  Clause.
+ * @param palette Theme colours.
+ */
+export function colorOf(
+	clause: string,
+	palette: PaletteColor[] = []
+): ColorValue | null {
+	if ( COLOR_RESET.test( clause ) ) {
+		return { value: undefined, label: '元の色（テーマ・ブロックの既定）' };
+	}
+	const hex = /#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/i.exec( clause );
+	if ( hex ) {
+		return { value: hex[ 0 ].toLowerCase(), label: hex[ 0 ].toLowerCase() };
+	}
+	const named = ( item: PaletteColor ) => ( {
+		value: `slug:${ item.slug }`,
+		label: `${ item.name || item.slug }（サイトの配色）`,
+	} );
+	if (
+		/アクセント|メインカラー|メインの色|ブランド(カラー|の色)?|テーマカラー|キーカラー|サイトの色/.test(
+			clause
+		)
+	) {
+		const accent =
+			palette.find( ( item ) => item.slug === 'accent-1' ) ||
+			palette.find( ( item ) => /^accent|primary/.test( item.slug ) );
+		if ( accent ) {
+			return named( accent );
+		}
+	}
+	const lower = clause.toLowerCase();
+	for ( const item of palette ) {
+		const name = ( item.name || '' ).toLowerCase();
+		if (
+			( name.length >= 2 && lower.includes( name ) ) ||
+			new RegExp( `(^|[^a-z0-9-])${ item.slug }([^a-z0-9-]|$)` ).test(
+				lower
+			)
+		) {
+			return named( item );
+		}
+	}
+	const word = COLOR_WORDS.find( ( [ pattern ] ) => pattern.test( clause ) );
+	if ( ! word ) {
+		return null;
+	}
+	let best: PaletteColor | undefined;
+	let gap = Infinity;
+	for ( const item of palette ) {
+		const d = distance( item.color, word[ 1 ] );
+		if ( d < gap && close( word[ 1 ], item.color ) ) {
+			gap = d;
+			best = item;
+		}
+	}
+	if ( best ) {
+		return named( best );
+	}
+	return { value: word[ 1 ], label: `${ word[ 2 ] }（${ word[ 1 ] }）` };
+}
+
+/** Own colour attributes of blocks without core's colour setting. */
+const OWN_COLOR: Partial< Record< PropKey, string[] > > = {
+	textColor: [ 'textColor' ],
+	bgColor: [ 'overlayColor', 'mediaBg', 'frameBg' ],
+	buttonColor: [ 'buttonColor' ],
+	buttonTextColor: [ 'buttonTextColor' ],
+	accentColor: [ 'accentColor', 'lineColor', 'markerColor', 'color' ],
+};
+
+function info( env: PlainEnv, name: string ): BlockInfo {
+	return env.blockInfo?.( name ) || {};
+}
+
+/**
+ * Where a colour of a block is stored: core's colour setting (palette slug or custom value),
+ * or the block's own attribute (a CSS colour).
+ *
+ * @param env  Environment.
+ * @param node Block.
+ * @param key  Colour property.
+ */
+export function colorPlace(
+	env: PlainEnv,
+	node: PlainNode,
+	key: PropKey
+):
+	| { mode: 'core'; part: 'text' | 'background' }
+	| { mode: 'attr'; attr: string }
+	| null {
+	const block = info( env, node.name );
+	const color = block.color || {};
+	// A standard button: its colour is the background, its text colour the text.
+	let wanted = key;
+	if ( node.name === 'core/button' ) {
+		wanted =
+			( { buttonColor: 'bgColor', buttonTextColor: 'textColor' }[
+				key as string
+			] as PropKey ) || key;
+	}
+	if ( wanted === 'textColor' && color.text ) {
+		return { mode: 'core', part: 'text' };
+	}
+	if ( wanted === 'bgColor' && color.background ) {
+		return { mode: 'core', part: 'background' };
+	}
+	if ( ! node.name.startsWith( 'core/' ) ) {
+		const attrs = block.attributes || {};
+		const own = ( OWN_COLOR[ wanted ] || [] ).find(
+			( attr ) =>
+				attrs[ attr ] &&
+				( attrs[ attr ].type === 'string' ||
+					attrs[ attr ].type === undefined ) &&
+				( attr !== 'color' || node.name === 'neco/shape' )
+		);
+		if ( own ) {
+			return { mode: 'attr', attr: own };
+		}
+	}
+	return null;
+}
+
+function paletteHex( env: PlainEnv, slug: string ): string {
+	const item = env.palette?.find( ( entry ) => entry.slug === slug );
+	return item && /^#/.test( item.color )
+		? item.color
+		: `var(--wp--preset--color--${ slug })`;
+}
+
+function writeColor(
+	env: PlainEnv,
+	node: PlainNode,
+	key: PropKey,
+	value: string | undefined
+): Record< string, unknown > {
+	const place = colorPlace( env, node, key );
+	if ( ! place ) {
+		return {};
+	}
+	const slug = value?.startsWith( 'slug:' ) ? value.slice( 5 ) : undefined;
+	if ( place.mode === 'attr' ) {
+		// Own attributes hold a CSS colour; removing the value brings back the block's default.
+		return { [ place.attr ]: slug ? paletteHex( env, slug ) : value };
+	}
+	const attr = place.part === 'text' ? 'textColor' : 'backgroundColor';
+	const style = put(
+		node.attributes.style,
+		[ 'color', place.part ],
+		slug ? undefined : value
+	);
+	return {
+		[ attr ]: slug,
+		style: Object.keys( style ).length ? style : undefined,
+	};
+}
+
+function colorNow(
+	env: PlainEnv,
+	node: PlainNode,
+	key: PropKey
+): { value: string | undefined; label: string; source: Source } {
+	const place = colorPlace( env, node, key );
+	const a = node.attributes;
+	if ( place?.mode === 'attr' ) {
+		const own = a[ place.attr ];
+		const fallback = info( env, node.name ).attributes?.[ place.attr ]
+			?.default;
+		const value =
+			typeof own === 'string' && own
+				? own
+				: ( fallback as string | undefined );
+		return {
+			value,
+			label: value || '指定なし',
+			source: own ? 'own' : 'site',
+		};
+	}
+	if ( place?.mode === 'core' ) {
+		const slug = place.part === 'text' ? a.textColor : a.backgroundColor;
+		if ( slug ) {
+			const item = env.palette?.find( ( entry ) => entry.slug === slug );
+			return {
+				value: `slug:${ slug }`,
+				label: item?.name || slug,
+				source: 'own',
+			};
+		}
+		const custom = a.style?.color?.[ place.part ];
+		if ( custom ) {
+			return { value: custom, label: custom, source: 'own' };
+		}
+	}
+	return {
+		value: undefined,
+		label: '指定なし（テーマの色）',
+		source: 'site',
+	};
+}
+
+/**
+ * Which colour a clause is about.
+ * @param clause
+ */
+function colorProperty( clause: string ): PropKey {
+	if ( /ボタン/.test( clause ) ) {
+		return /ボタン(の)?(文字|字|テキスト|ラベル)/.test( clause )
+			? 'buttonTextColor'
+			: 'buttonColor';
+	}
+	if (
+		/背景|地の色|地色|下地|バック|塗りつぶ|面の色|ベース(の)?色|帯の色|オーバーレイ|かぶせる色/.test(
+			clause
+		)
+	) {
+		return 'bgColor';
+	}
+	if ( /(下)?線|ライン|キーカラー(を|に|は)|マーカー|飾り/.test( clause ) ) {
+		return 'accentColor';
+	}
+	return 'textColor';
+}
+
+/**
+ * Colour or width-kind instructions ("文字を赤くして", "背景を白に", "全幅表示にして").
+ *
+ * @param clause Clause.
+ * @param tree   Tree.
+ * @param env    Environment.
+ * @param kept   Properties the instruction asked to keep.
+ * @param last   Target of the previous clause.
+ */
+function styleClause(
+	clause: string,
+	tree: PlainTree,
+	env: PlainEnv,
+	kept: Set< PropKey >,
+	last?: Target
+): { changes: PlainChange[]; notes: string[] } | null {
+	const width = alignOf( clause );
+	if ( width ) {
+		return alignClause( clause, width, tree, env, kept );
+	}
+	if (
+		/影|シャドウ|枠線|ボーダー|グラデーション|透明|不透明/.test( clause )
+	) {
+		return null;
+	}
+	const colour = colorOf( clause, env.palette );
+	if ( ! colour ) {
+		return null;
+	}
+	const self = tree.nodes[ tree.selected ];
+	if ( ! self ) {
+		return null;
+	}
+	const key = colorProperty( clause );
+	if ( kept.has( key ) ) {
+		return {
+			changes: [],
+			notes: [
+				`「${ clause }」は色を変える指示ですが、変えないよう指定されているため提案しません。`,
+			],
+		};
+	}
+	// Target: a named part ("見出しを赤く"), the previous clause's block, or the selection.
+	let target = targetOf( clause, tree, env ) ||
+		last || {
+			nodes: [ self ],
+			label: titleOf( env, self ),
+		};
+	if ( key === 'buttonColor' || key === 'buttonTextColor' ) {
+		const own = target.nodes.filter( ( node ) =>
+			colorPlace( env, node, key )
+		);
+		if ( ! own.length ) {
+			const scope = target.nodes[ 0 ];
+			const buttons = descendants( tree, scope.clientId ).filter(
+				( node ) => node.name === 'core/button'
+			);
+			if ( buttons.length ) {
+				target = {
+					nodes: buttons,
+					label:
+						buttons.length > 1
+							? `ボタン（${ buttons.length }個）`
+							: 'ボタン',
+				};
+			}
+		}
+	}
+	let nodes = target.nodes.filter( ( node ) => colorPlace( env, node, key ) );
+	let label = target.label;
+	let reason = REASON[ key ];
+	if ( ! nodes.length && key === 'textColor' ) {
+		// A block without a text colour of its own: its text blocks get the colour.
+		// The outermost inner blocks that have a text colour (a slide, a group, or the text
+		// blocks themselves); the text inside them inherits it.
+		const inner: PlainNode[] = [];
+		const walk = ( id: string ) => {
+			for ( const childId of tree.nodes[ id ]?.children || [] ) {
+				const child = tree.nodes[ childId ];
+				if ( ! child ) {
+					continue;
+				}
+				if ( colorPlace( env, child, key ) ) {
+					inner.push( child );
+				} else {
+					walk( childId );
+				}
+			}
+		};
+		target.nodes.forEach( ( node ) => walk( node.clientId ) );
+		if ( inner.length ) {
+			nodes = inner;
+			label = `${ target.label }の中（${ inner.length }ブロック）`;
+			reason = `${ target.label }には文字の色の設定が無いため、中のブロックの文字の色を変えます（その中の文字にも引き継がれます）。`;
+		}
+	}
+	if ( ! nodes.length ) {
+		return {
+			changes: [],
+			notes: [
+				`「${ clause }」：${ target.label }では${ PROPERTY_LABEL[ key ] }を変えられません。`,
+			],
+		};
+	}
+	const now = colorNow( env, nodes[ 0 ], key );
+	if ( now.value === colour.value && colour.value !== undefined ) {
+		return {
+			changes: [],
+			notes: [
+				`「${ clause }」：${ label }の${ PROPERTY_LABEL[ key ] }はすでにその色です。`,
+			],
+		};
+	}
+	serial += 1;
+	return {
+		changes: [
+			{
+				id: `c${ serial }`,
+				clientIds: nodes.map( ( node ) => node.clientId ),
+				target: label,
+				key,
+				property: PROPERTY_LABEL[ key ],
+				device: 'base',
+				before: now.value,
+				beforeLabel: now.label,
+				source: now.source,
+				sourceLabel: SOURCE_LABEL[ now.source ],
+				after: colour.value,
+				afterLabel: colour.label,
+				reason,
+			},
+		],
+		notes: [],
+	};
+}
+
+/* ----- width kind (align) ----- */
+
+/**
+ * Width kind named in a clause: "full" (全幅), "wide" (幅広), "none" (標準の幅).
+ *
+ * @param clause Clause.
+ */
+export function alignOf( clause: string ): 'full' | 'wide' | 'none' | null {
+	// "画面幅の半分" is a width, not a width kind.
+	if (
+		/\d|半分|分の|割/.test( clause ) &&
+		! /全幅|フル|端から端/.test( clause )
+	) {
+		return null;
+	}
+	if (
+		/(全幅|フル幅|フルワイド|ワイド|幅広)(表示)?(を|は)?(やめ|解除|外|戻|なし|オフ|にしない)|通常の幅|標準の幅|普通の幅|本文(と同じ|の)幅|コンテンツ(の)?幅|元の幅|もとの幅|中央の幅/.test(
+			clause
+		)
+	) {
+		return 'none';
+	}
+	if (
+		/全幅|フル幅|フルワイド|全画面幅|画面幅|画面の(横)?幅(いっぱい|全体|全部)?|ブラウザ(の)?幅|ウインドウ幅|ウィンドウ幅|横幅いっぱい|横いっぱい|左右いっぱい|端から端|端まで|ぶち抜き|フルブリード|full ?width|full ?bleed|alignfull/i.test(
+			clause
+		)
+	) {
+		return 'full';
+	}
+	if ( /幅広|ワイド|広い幅|広めの幅|\bwide\b|alignwide/i.test( clause ) ) {
+		return 'wide';
+	}
+	return null;
+}
+
+function alignOptions( env: PlainEnv, node: PlainNode ): string[] {
+	const support = info( env, node.name ).align;
+	if ( support === true ) {
+		return [ 'wide', 'full' ];
+	}
+	if ( Array.isArray( support ) ) {
+		return support.filter( ( item ) => item === 'wide' || item === 'full' );
+	}
+	return [];
+}
+
+const ALIGN_LABEL: Record< string, string > = {
+	full: '全幅（画面の端から端まで）',
+	wide: '幅広',
+	none: '標準の幅（本文と同じ）',
+};
+
+function alignClause(
+	clause: string,
+	width: 'full' | 'wide' | 'none',
+	tree: PlainTree,
+	env: PlainEnv,
+	kept: Set< PropKey >
+): { changes: PlainChange[]; notes: string[] } | null {
+	const self = tree.nodes[ tree.selected ];
+	if ( ! self ) {
+		return null;
+	}
+	if ( kept.has( 'align' ) ) {
+		return {
+			changes: [],
+			notes: [
+				`「${ clause }」は幅の種類を変える指示ですが、変えないよう指定されているため提案しません。`,
+			],
+		};
+	}
+	const named = targetOf( clause, tree, env );
+	const start = named?.nodes[ 0 ] || self;
+	const fits = ( node: PlainNode ) =>
+		width === 'none'
+			? Boolean( node.attributes.align ) &&
+			  alignOptions( env, node ).length > 0
+			: alignOptions( env, node ).includes( width );
+	// The block itself, else the nearest outer block that can take this width.
+	const chain = [ start, ...ancestors( tree, start.clientId ) ];
+	const node = chain.find( fits );
+	if ( ! node ) {
+		// "横幅いっぱい" on a block without width kinds: as wide as its parent instead.
+		if ( width === 'full' && supportsProperty( env, start, 'width' ) ) {
+			const change = propose(
+				env,
+				{
+					nodes: [ start ],
+					label: named?.label || titleOf( env, start ),
+				},
+				'width',
+				'base',
+				{ kind: 'value', value: '100%' },
+				'このブロックは全幅（画面の端から端）にはできないため、親の幅いっぱいに広げます。端から端まで広げたいときは、外側のグループやセクションを全幅にします。'
+			);
+			if ( change ) {
+				return { changes: [ change ], notes: [] };
+			}
+		}
+		return {
+			changes: [],
+			notes: [
+				width === 'none'
+					? `「${ clause }」：すでに標準の幅です。`
+					: `「${ clause }」：このブロックとその外側には「${ ALIGN_LABEL[ width ] }」の設定がありません。グループやカバーなど幅を選べるブロックで囲んでください。`,
+			],
+		};
+	}
+	const before = ( node.attributes.align as string ) || 'none';
+	if ( before === width ) {
+		return {
+			changes: [],
+			notes: [ `「${ clause }」：すでに${ ALIGN_LABEL[ width ] }です。` ],
+		};
+	}
+	const outer = node !== start;
+	serial += 1;
+	return {
+		changes: [
+			{
+				id: `c${ serial }`,
+				clientIds: [ node.clientId ],
+				target: outer
+					? `外側の${ titleOf( env, node ) }`
+					: named?.label || titleOf( env, node ),
+				key: 'align',
+				property: PROPERTY_LABEL.align,
+				device: 'base',
+				before: before === 'none' ? undefined : before,
+				beforeLabel: ALIGN_LABEL[ before ] || before,
+				source: node.attributes.align ? 'own' : 'site',
+				sourceLabel:
+					SOURCE_LABEL[ node.attributes.align ? 'own' : 'site' ],
+				after: width === 'none' ? undefined : width,
+				afterLabel: ALIGN_LABEL[ width ],
+				reason: outer
+					? `選んだブロックは${
+							ALIGN_LABEL[ width ]
+					  }にできないため、それを囲む${ titleOf( env, node ) }を${
+							ALIGN_LABEL[ width ]
+					  }にします。`
+					: REASON.align,
+			},
+		],
+		notes: [],
+	};
 }
 
 /* ---------------------------------------------------------- diagnosis */
@@ -1495,8 +2306,29 @@ export function cssOf( change: PlainChange, tokens: SizeToken[] ): string {
 		maxWidth: 'max-width',
 		fontSize: 'font-size',
 		buttonStyle: 'background',
+		textColor: 'color',
+		bgColor: 'background-color',
+		buttonColor: 'background-color',
+		buttonTextColor: 'color',
+		accentColor: '--neco-h-accent',
+		align: 'width',
 	};
 	const value = ( raw: string | undefined ) => {
+		if ( change.key === 'align' ) {
+			return (
+				{
+					full: '100vw /* alignfull：画面の端から端まで */',
+					wide: 'var(--wp--style--global--wide-size) /* alignwide */',
+				}[ raw || '' ] ||
+				'var(--wp--style--global--content-size) /* 標準の幅 */'
+			);
+		}
+		if ( raw?.startsWith( 'slug:' ) ) {
+			return `var(--wp--preset--color--${ raw.slice( 5 ) })`;
+		}
+		if ( COLOR_PROPS.includes( change.key ) ) {
+			return raw ?? 'unset /* テーマの色 */';
+		}
 		const slug = tokenSlug( raw );
 		if ( slug ) {
 			const token = tokens.find( ( item ) => item.slug === slug );

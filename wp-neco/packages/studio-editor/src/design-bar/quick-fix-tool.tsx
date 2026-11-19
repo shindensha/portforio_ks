@@ -48,6 +48,9 @@ const EXAMPLES = [
 	'ヒーローを画面の高さの3分の2くらいに',
 	'本文は親幅いっぱい、最大720px',
 	'スマホで予約ボタンが見つけやすいか',
+	'文字を赤くして',
+	'全幅表示にして',
+	'背景をアクセントカラーに',
 	'もう少し大きく、角を丸く',
 	'ふわっと出して',
 ];
@@ -144,8 +147,13 @@ function measure( clientId: string, key: PropKey ): number | undefined {
  *
  * @param spacing   Spacing sizes from the editor settings.
  * @param fontSizes Font sizes from the editor settings.
+ * @param palette
  */
-export function makeEnv( spacing: any, fontSizes: any ): PlainEnv {
+export function makeEnv(
+	spacing: any,
+	fontSizes: any,
+	palette?: any
+): PlainEnv {
 	const { doc } = canvas();
 	return {
 		spacing: measureTokens( doc, list( spacing ) ),
@@ -154,6 +162,25 @@ export function makeEnv( spacing: any, fontSizes: any ): PlainEnv {
 			specsFor( name, supportsFor( name, attributes ) ),
 		title: ( name ) => ( getBlockType( name ) as any )?.title || name,
 		measure,
+		palette: list( palette ).filter(
+			( item: any ) => item && item.slug && typeof item.color === 'string'
+		),
+		blockInfo: ( name ) => {
+			const type: any = getBlockType( name );
+			const color: any = type?.supports?.color;
+			return {
+				color: color
+					? {
+							// Core's default for "color: true" or an object without "text": text is on.
+							text: color === true || color.text !== false,
+							background:
+								color === true || color.background !== false,
+					  }
+					: false,
+				align: type?.supports?.align,
+				attributes: type?.attributes,
+			};
+		},
 	};
 }
 
@@ -311,8 +338,8 @@ function QuickFix( ctx: ToolContext ) {
 	}, [] );
 
 	const env = useMemo< PlainEnv >(
-		() => makeEnv( spacing, fontSizes ),
-		[ spacing, fontSizes ]
+		() => makeEnv( spacing, fontSizes, palette ),
+		[ spacing, fontSizes, palette ]
 	);
 
 	/*
@@ -684,7 +711,7 @@ function QuickFix( ctx: ToolContext ) {
 			) }
 			<p className="neco-bar-note">
 				{ __(
-					'対象（カードの並び・ヒーロー・本文…）、端末（スマホだけ…）、数値（720px・画面の3分の2）、変えない所（文字はそのまま）を言葉で指定できます。色・角・影・動きも直せます。適用前に変更前→変更後を確認でき、取り消し1回で戻せます。',
+					'対象（カードの並び・ヒーロー・本文・ボタン…）、端末（スマホだけ…）、数値（720px・画面の3分の2）、色（赤く・赤字・#ff0000・アクセントカラー）、幅の種類（全幅・幅広・標準の幅）、変えない所（文字はそのまま・色はそのまま）を言葉で指定できます。ひらがなや言い換え（すきま・よはく・センタリング・フォントの色…）も読み取ります。角・影・動きも直せます。適用前に変更前→変更後を確認でき、取り消し1回で戻せます。',
 					'wp-neco'
 				) }
 			</p>

@@ -7,6 +7,7 @@
  * text / text), alt text and captions. WP-NECO and other blocks: the declared attributes.
  * Undeclared non-core blocks are skipped and counted.
  */
+import { parse as rawParse } from '@wordpress/block-serialization-default-parser';
 import { hasText, restore, toSegment } from './segment';
 import type { Term, TranslationEngine } from './engine';
 
@@ -153,6 +154,241 @@ export function fieldsOf( block: any ): Field[] | null {
 	return out;
 }
 
+/* ------------------------------------------------- keeping the source's settings */
+
+/** Text attributes of core blocks (the server's Validator::CORE_TEXT). */
+const CORE_TEXT = [
+	'content',
+	'text',
+	'caption',
+	'alt',
+	'citation',
+	'value',
+	'title',
+	'label',
+	'placeholder',
+	'body',
+	'head',
+	'foot',
+	'values',
+	'fileName',
+	'downloadButtonText',
+	'mediaAlt',
+	'buttonText',
+];
+
+export interface RawBlock {
+	blockName: string | null;
+	attrs: Record< string, any > | null;
+	innerBlocks: RawBlock[];
+	innerHTML: string;
+	innerContent: Array< string | null >;
+}
+
+function serializeAttributes( attributes: Record< string, any > ): string {
+	return JSON.stringify( attributes )
+		.replace( /\\\\/g, '\\u005c' )
+		.replace( /--/g, '\\u002d\\u002d' )
+		.replace( /</g, '\\u003c' )
+		.replace( />/g, '\\u003e' )
+		.replace( /&/g, '\\u0026' )
+		.replace( /\\"/g, '\\u0022' );
+}
+
+/**
+ * A raw block back to markup, exactly as parsed: the HTML between the inner blocks is kept
+ * byte for byte (same comment delimiters as wp.blocks.serialize).
+ *
+ * @param block Raw block.
+ */
+export function serializeRaw( block: RawBlock ): string {
+	let child = 0;
+	const content = block.innerContent
+		.map( ( part ) =>
+			part === null ? serializeRaw( block.innerBlocks[ child++ ] ) : part
+		)
+		.join( '' );
+	if ( ! block.blockName ) {
+		return content;
+	}
+	const name = block.blockName.startsWith( 'core/' )
+		? block.blockName.slice( 5 )
+		: block.blockName;
+	const attrs =
+		block.attrs && Object.keys( block.attrs ).length
+			? serializeAttributes( block.attrs ) + ' '
+			: '';
+	return content
+		? `<!-- wp:${ name } ${ attrs }-->${ content }<!-- /wp:${ name } -->`
+		: `<!-- wp:${ name } ${ attrs }/-->`;
+}
+
+/**
+ * Comment-attribute paths that hold text of a block (the only ones that may change).
+ * @param name
+ */
+function textPaths( name: string ): string[] {
+	const declared = declarations()[ name ];
+	const paths = Object.keys( declared?.attributes || {} );
+	return name.startsWith( 'core/' ) ? [ ...paths, ...CORE_TEXT ] : paths;
+}
+
+function getPath( root: any, steps: string[] ): Array< [ any, string ] > {
+	const out: Array< [ any, string ] > = [];
+	const walk = ( holder: any, index: number ) => {
+		if ( holder === null || typeof holder !== 'object' ) {
+			return;
+		}
+		const keys =
+			steps[ index ] === '*' ? Object.keys( holder ) : [ steps[ index ] ];
+		for ( const key of keys ) {
+			if ( index === steps.length - 1 ) {
+				out.push( [ holder, key ] );
+			} else {
+				walk( holder[ key ], index + 1 );
+			}
+		}
+	};
+	walk( root, 0 );
+	return out;
+}
+
+/**
+ * Settings of the source with only the text paths taken from the translation.
+ *
+ * @param name        Block name.
+ * @param source      Source comment attributes.
+ * @param translation Comment attributes written for the translation.
+ */
+export function mergeAttributes(
+	name: string,
+	source: Record< string, any > | null,
+	translation: Record< string, any > | null
+): Record< string, any > | null {
+	if ( ! source ) {
+		return source;
+	}
+	const merged = JSON.parse( JSON.stringify( source ) );
+	for ( const path of textPaths( name ) ) {
+		const steps = path
+			.replace( /\[\*\]/g, '.*' )
+			.split( '.' )
+			.filter( Boolean );
+		for ( const [ holder, key ] of getPath( merged, steps ) ) {
+			// The same place in the translation (wildcards resolved by the source's keys).
+			let other: any = translation;
+			const concrete = [ ...getPathKeys( merged, holder ), key ];
+			for ( const step of concrete ) {
+				other =
+					other && typeof other === 'object'
+						? other[ step ]
+						: undefined;
+			}
+			if (
+				typeof other === 'string' &&
+				typeof holder[ key ] === 'string'
+			) {
+				holder[ key ] = other;
+			}
+		}
+	}
+	return merged;
+}
+
+/**
+ * Keys from the root to a nested object (for matching places in two trees).
+ * @param root
+ * @param target
+ */
+function getPathKeys( root: any, target: any ): string[] {
+	const found: string[] = [];
+	const walk = ( holder: any, trail: string[] ): boolean => {
+		if ( holder === target ) {
+			found.push( ...trail );
+			return true;
+		}
+		if ( holder === null || typeof holder !== 'object' ) {
+			return false;
+		}
+		return Object.keys( holder ).some( ( key ) =>
+			walk( holder[ key ], [ ...trail, key ] )
+		);
+	};
+	walk( root, [] );
+	return found;
+}
+
+/**
+ * The translation as markup that keeps everything of the source except text: a block whose
+ * text did not change is written exactly as in the source; a translated block gets the source's
+ * settings with its text attributes from the translation and its regenerated HTML. Blocks
+ * re-serialized by the editor would otherwise lose attributes equal to their default, settings
+ * unknown to the current block version, or be migrated from an older format — all reported by
+ * the server as "翻訳対象でない設定が原文と違います".
+ *
+ * @param source      Raw source blocks.
+ * @param translation Raw blocks of the serialized translation.
+ * @param changed     Per position ("1-2"), whether the block's own text changed.
+ * @param path        Position prefix.
+ */
+export function alignToSource(
+	source: RawBlock[],
+	translation: RawBlock[],
+	changed: ( where: string ) => boolean,
+	path = ''
+): RawBlock[] | null {
+	const a = source.filter( significantRaw );
+	const b = translation.filter( significantRaw );
+	if ( a.length !== b.length ) {
+		return null;
+	}
+	const out: RawBlock[] = [];
+	for ( let i = 0; i < a.length; i++ ) {
+		const where = path ? `${ path }-${ i + 1 }` : String( i + 1 );
+		const src = a[ i ];
+		const tr = b[ i ];
+		if ( src.blockName !== tr.blockName ) {
+			return null;
+		}
+		const children = alignToSource(
+			src.innerBlocks || [],
+			tr.innerBlocks || [],
+			changed,
+			where
+		);
+		if (
+			! children ||
+			children.length !== ( src.innerBlocks || [] ).length
+		) {
+			return null;
+		}
+		const own = changed( where ) && src.blockName;
+		const base = own ? tr : src;
+		if (
+			base.innerContent.filter( ( part ) => part === null ).length !==
+			children.length
+		) {
+			return null;
+		}
+		out.push( {
+			...base,
+			attrs: own
+				? mergeAttributes(
+						src.blockName as string,
+						src.attrs,
+						tr.attrs
+				  )
+				: src.attrs,
+			innerBlocks: children,
+		} );
+	}
+	return out;
+}
+
+function significantRaw( block: RawBlock ): boolean {
+	return Boolean( block.blockName ) || block.innerHTML.trim() !== '';
+}
+
 export interface Progress {
 	( done: number, total: number ): void;
 }
@@ -278,6 +514,60 @@ export async function sha1( text: string ): Promise< string > {
 }
 
 /**
+ * The serialized translation aligned to the source (see alignToSource). Falls back to the
+ * editor's serialization when the two do not have the same block tree.
+ *
+ * @param source        Source content.
+ * @param serialized    Translation serialized by the editor.
+ * @param owned         Fields of each translated block by position.
+ * @param keep          Blocks kept from an existing translation.
+ * @param keep.only
+ * @param keep.keepFrom
+ */
+function keepSource(
+	source: string,
+	serialized: string,
+	owned: Map< string, { fields: Field[]; before: string[] } >,
+	keep: { only: number[]; keepFrom: string } | null
+): string {
+	let raw: RawBlock[];
+	let translated: RawBlock[];
+	try {
+		raw = rawParse( source ) as RawBlock[];
+		translated = rawParse( serialized ) as RawBlock[];
+	} catch {
+		return serialized;
+	}
+	const changed = ( where: string ) => {
+		const entry = owned.get( where );
+		return Boolean(
+			entry?.fields.some(
+				( field, i ) => field.get() !== entry.before[ i ]
+			)
+		);
+	};
+	const aligned = alignToSource( raw, translated, changed );
+	if ( ! aligned ) {
+		return serialized;
+	}
+	if ( keep ) {
+		// Blocks not re-translated come from the existing translation as they are.
+		const old = ( rawParse( keep.keepFrom ) as RawBlock[] ).filter(
+			significantRaw
+		);
+		aligned.forEach( ( block, index ) => {
+			if (
+				! keep.only.includes( index ) &&
+				old[ index ]?.blockName === block.blockName
+			) {
+				aligned[ index ] = old[ index ];
+			}
+		} );
+	}
+	return aligned.map( serializeRaw ).join( '\n\n' );
+}
+
+/**
  * Translate a post.
  *
  * @param post             Source title, excerpt and content.
@@ -318,19 +608,27 @@ export async function translatePost(
 		: null;
 	const fields: Field[] = [];
 	const skipped: string[] = [];
-	const visit = ( block: any ) => {
+	// Fields of each block by position ("1", "1-2"), to know which blocks really change.
+	const owned = new Map< string, { fields: Field[]; before: string[] } >();
+	const visit = ( block: any, where: string ) => {
 		const own = fieldsOf( block );
 		if ( own === null ) {
 			skipped.push( block.name );
 		} else {
 			fields.push( ...own );
+			owned.set( where, {
+				fields: own,
+				before: own.map( ( field ) => field.get() ),
+			} );
 		}
-		( block.innerBlocks || [] ).forEach( visit );
+		( block.innerBlocks || [] ).forEach( ( child: any, i: number ) =>
+			visit( child, `${ where }-${ i + 1 }` )
+		);
 	};
 	const significant = blocks.filter( ( b ) => b.name );
 	significant.forEach( ( block, index ) => {
 		if ( ! options.only || options.only.includes( index ) ) {
-			visit( block );
+			visit( block, String( index + 1 ) );
 		}
 	} );
 	const items = [
@@ -382,7 +680,14 @@ export async function translatePost(
 				pair.source && pair.target && pair.source !== pair.target
 		);
 	return {
-		content: api.serialize( output ),
+		content: keepSource(
+			post.content,
+			api.serialize( output ),
+			owned,
+			kept && options.only
+				? { only: options.only, keepFrom: options.keepFrom as string }
+				: null
+		),
 		title: translated[ 0 ] || post.title,
 		excerpt: post.excerpt ? translated[ 1 ] : '',
 		segments,

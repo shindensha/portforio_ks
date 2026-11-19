@@ -184,6 +184,10 @@ require( '../../../packages/blocks/card/index.tsx' );
 require( '../../../packages/blocks/steps/index.tsx' );
 require( '../../../packages/blocks/step/index.tsx' );
 require( '../../../packages/blocks/mega-menu/index.tsx' );
+require( '../../../packages/blocks/shaped-cover/index.tsx' );
+require( '../../../packages/blocks/heading/index.tsx' );
+require( '../../../packages/blocks/hero/index.tsx' );
+require( '../../../packages/blocks/hero-slide/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {
@@ -326,6 +330,13 @@ function Editor( { initial }: { initial: any[] } ) {
 }
 
 ( window as any ).harness = {
+	plain: require( '../../../packages/studio-editor/src/design-bar/plain' ),
+	translate: require( '../../../packages/translate/src/content' ),
+	getBlockType: require( '@wordpress/blocks' ).getBlockType,
+	makeEnv: ( ...args: any[] ) =>
+		require( '../../../packages/studio-editor/src/design-bar/quick-fix-tool' ).makeEnv(
+			...args
+		),
 	select,
 	dispatch,
 	createBlock,
