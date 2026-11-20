@@ -31,6 +31,13 @@ final class PageMeta {
 		'transparentHeader' => array( 'inherit', 'on', 'off' ),
 	);
 
+	/** "ページ内の画像の効果" (Motion module): choices per kind, '' = none. */
+	public const IMAGES = array(
+		'hover'  => array( '', 'zoom', 'lift', 'tilt', 'glow', 'shine-sweep', 'lens' ),
+		'click'  => array( '', 'lightbox' ),
+		'reveal' => array( '', 'fade', 'fade-up', 'zoom-in', 'blur-up', 'clip-up', 'mask-up' ),
+	);
+
 	/**
 	 * Attach WordPress hooks.
 	 */
@@ -45,6 +52,13 @@ final class PageMeta {
 		$display_properties = array();
 		foreach ( self::DISPLAY as $key => $options ) {
 			$display_properties[ $key ] = array(
+				'type' => 'string',
+				'enum' => $options,
+			);
+		}
+		$images = array();
+		foreach ( self::IMAGES as $key => $options ) {
+			$images[ $key ] = array(
 				'type' => 'string',
 				'enum' => $options,
 			);
@@ -75,6 +89,11 @@ final class PageMeta {
 								'type'                 => 'object',
 								'additionalProperties' => false,
 								'properties'           => $display_properties,
+							),
+							'images'  => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => $images,
 							),
 							'header'  => array(
 								'type'                 => 'object',
@@ -145,6 +164,23 @@ final class PageMeta {
 				$out['header'] = array( 'height' => $height );
 			} else {
 				unset( $out['header'] );
+			}
+		}
+
+		if ( isset( $value['images'] ) ) {
+			$images = array();
+			if ( is_array( $value['images'] ) ) {
+				foreach ( self::IMAGES as $key => $options ) {
+					$clean = Sanitizer::enum( $value['images'][ $key ] ?? '', $options );
+					if ( null !== $clean && '' !== $clean ) {
+						$images[ $key ] = $clean;
+					}
+				}
+			}
+			if ( $images ) {
+				$out['images'] = $images;
+			} else {
+				unset( $out['images'] );
 			}
 		}
 

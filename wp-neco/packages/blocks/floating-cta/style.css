@@ -1,0 +1,205 @@
+/*
+ * 追従ボックス: fixed to a corner / the bottom centre / a bar along the bottom. The script shows it
+ * after the chosen scroll (`is-shown`); without scripts it is simply there. On phones (≤781px)
+ * it becomes a bar (`is-sp-bar`), stays as on computers (`is-sp-same`) or is not shown.
+ */
+.wp-block-neco-floating-cta {
+	--neco-fcta-offset: 20px;
+	--neco-fcta-width: 320px;
+	position: fixed;
+	z-index: 90;
+	box-sizing: border-box;
+	bottom: calc(var(--neco-fcta-offset) + env(safe-area-inset-bottom, 0px));
+	width: min(var(--neco-fcta-width), calc(100vw - 2 * var(--neco-fcta-offset)));
+	margin: 0;
+	transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0s;
+}
+/* Default look, without weight: colours, padding, corners and shadow chosen in the editor win. */
+:where(.wp-block-neco-floating-cta) {
+	padding: 16px 20px;
+	border-radius: 12px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+.wp-block-neco-floating-cta.is-pos-bottom-right {
+	right: var(--neco-fcta-offset);
+}
+.wp-block-neco-floating-cta.is-pos-bottom-left {
+	left: var(--neco-fcta-offset);
+}
+.wp-block-neco-floating-cta.is-pos-bottom-center {
+	left: 50%;
+	translate: -50% 0;
+}
+.wp-block-neco-floating-cta.is-pos-bottom-bar {
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: auto;
+	border-radius: 0;
+	padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.wp-block-neco-floating-cta .neco-fcta__body > * {
+	margin-block: 0;
+}
+.wp-block-neco-floating-cta .neco-fcta__body > * + * {
+	margin-block-start: var(--wp--style--block-gap, 0.6em);
+}
+.wp-block-neco-floating-cta .neco-fcta__body .wp-block-buttons,
+.wp-block-neco-floating-cta .neco-fcta__body .wp-block-button,
+.wp-block-neco-floating-cta .neco-fcta__body .wp-block-button__link {
+	width: 100%;
+}
+.wp-block-neco-floating-cta .neco-fcta__body .wp-block-button__link {
+	box-sizing: border-box;
+	text-align: center;
+}
+/* The bar: its contents side by side, centred. */
+.wp-block-neco-floating-cta.is-pos-bottom-bar .neco-fcta__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px 20px;
+	max-width: 1100px;
+	margin-inline: auto;
+	padding-inline-end: 36px;
+}
+.wp-block-neco-floating-cta.is-pos-bottom-bar .neco-fcta__body > * + * {
+	margin-block-start: 0;
+}
+.wp-block-neco-floating-cta.is-pos-bottom-bar .neco-fcta__body :is(.wp-block-buttons, .wp-block-button, .wp-block-button__link) {
+	width: auto;
+}
+
+.wp-block-neco-floating-cta .neco-fcta__close {
+	position: absolute;
+	top: 6px;
+	right: 6px;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	opacity: 0.7;
+	cursor: pointer;
+}
+.wp-block-neco-floating-cta .neco-fcta__close:hover,
+.wp-block-neco-floating-cta .neco-fcta__close:focus-visible {
+	opacity: 1;
+	background: rgba(127, 127, 127, 0.16);
+}
+.wp-block-neco-floating-cta.is-pos-bottom-bar .neco-fcta__close {
+	top: 50%;
+	right: 10px;
+	translate: 0 -50%;
+}
+.wp-block-neco-floating-cta:not(.is-pos-bottom-bar) .neco-fcta__body {
+	padding-inline-end: 0;
+}
+.wp-block-neco-floating-cta:not(.is-pos-bottom-bar):has(.neco-fcta__close) .neco-fcta__body > :first-child {
+	padding-inline-end: 28px;
+}
+
+/* Waiting for the scroll / after closing: out of sight and out of reach. */
+@media (scripting: enabled) {
+	.wp-block-neco-floating-cta:not(.is-editing):not(.is-neco-ready),
+	.wp-block-neco-floating-cta.is-neco-ready:not(.is-shown) {
+		visibility: hidden;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.3s;
+	}
+	.wp-block-neco-floating-cta.is-appear-slide.is-neco-ready:not(.is-shown) {
+		transform: translateY(24px);
+	}
+	.wp-block-neco-floating-cta.is-appear-none {
+		transition: none;
+	}
+}
+.wp-block-neco-floating-cta.is-closed {
+	display: none;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-floating-cta.is-sp-bar {
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: auto;
+		translate: none;
+		border-radius: 0;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+	}
+	.wp-block-neco-floating-cta.is-sp-bar .neco-fcta__body {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 6px 14px;
+		padding-inline-end: 36px;
+	}
+	.wp-block-neco-floating-cta.is-sp-bar .neco-fcta__body > * + * {
+		margin-block-start: 0;
+	}
+	.wp-block-neco-floating-cta.is-sp-bar:has(.neco-fcta__close) .neco-fcta__body > :first-child {
+		padding-inline-end: 0;
+	}
+	.wp-block-neco-floating-cta.is-sp-bar .neco-fcta__body :is(.wp-block-buttons, .wp-block-button, .wp-block-button__link) {
+		width: auto;
+	}
+	.wp-block-neco-floating-cta.is-sp-bar .neco-fcta__close {
+		top: 50%;
+		right: 8px;
+		translate: 0 -50%;
+	}
+	.wp-block-neco-floating-cta.is-sp-hide:not(.is-editing) {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-neco-floating-cta,
+	.wp-block-neco-floating-cta.is-neco-ready:not(.is-shown) {
+		transform: none !important;
+		transition: none !important;
+	}
+}
+
+/* Editor: shown in place, where it sits in the content. */
+.wp-block-neco-floating-cta.is-editing {
+	position: relative;
+	inset: auto;
+	translate: none;
+	z-index: auto;
+	margin-block: 1.5em;
+	outline: 2px dashed rgba(56, 88, 233, 0.5);
+	outline-offset: 4px;
+}
+.wp-block-neco-floating-cta.is-editing.is-pos-bottom-right {
+	margin-inline: auto 0;
+}
+.wp-block-neco-floating-cta.is-editing.is-pos-bottom-left {
+	margin-inline: 0 auto;
+}
+.wp-block-neco-floating-cta.is-editing.is-pos-bottom-center {
+	margin-inline: auto;
+}
+.wp-block-neco-floating-cta.is-editing .neco-fcta__where {
+	position: absolute;
+	bottom: calc(100% + 8px);
+	left: 0;
+	font-size: 11px;
+	line-height: 1.4;
+	color: #3858e9;
+	white-space: nowrap;
+}

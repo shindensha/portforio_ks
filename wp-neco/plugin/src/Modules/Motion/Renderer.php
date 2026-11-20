@@ -60,10 +60,19 @@ final class Renderer {
 	 * @param array<string,mixed> $block Parsed block.
 	 */
 	public function render( string $html, array $block ): string {
-		if ( '' === $html || empty( $block['attrs'][ self::ATTRIBUTE ] ) ) {
+		if ( '' === $html ) {
 			return $html;
 		}
-		$groups = $this->fx->normalize( $block['attrs'][ self::ATTRIBUTE ], (string) ( $block['blockName'] ?? '' ) );
+		$fx   = $block['attrs'][ self::ATTRIBUTE ] ?? null;
+		$page = PageImages::current();
+		if ( null !== $page ) {
+			// "ページ内の画像の効果": the page's effects added after the block's own.
+			$fx = PageImages::apply( $block, $html, $page ) ?? $fx;
+		}
+		if ( empty( $fx ) ) {
+			return $html;
+		}
+		$groups = $this->fx->normalize( $fx, (string) ( $block['blockName'] ?? '' ) );
 		if ( ! $groups ) {
 			return $html;
 		}

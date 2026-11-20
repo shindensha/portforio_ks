@@ -29,13 +29,49 @@ import metadata from './block.json';
 import './style.css';
 
 function props( a: any ) {
+	const style: Record< string, string > = {
+		'--neco-slider-per-view': String( a.perView ),
+		'--neco-slider-per-view-mobile': String( a.perViewMobile ),
+		'--neco-slider-gap': presetToCss( a.gap ),
+	};
+	// Shapes (隣のスライドが見える): added only when chosen, so sliders saved before keep
+	// exactly the same markup.
+	const classes = [ a.autoplay ? 'has-autoplay' : '' ];
+	if ( a.shape === 'peek' ) {
+		classes.push( 'is-shape-peek' );
+		style[ '--neco-slider-peek' ] = `${ clampNumber(
+			a.peek,
+			5,
+			45,
+			15
+		) }%`;
+		style[ '--neco-slider-peek-mobile' ] = `${ clampNumber(
+			a.peekMobile,
+			5,
+			45,
+			12
+		) }%`;
+	} else if ( a.shape === 'center' ) {
+		classes.push( 'is-shape-center' );
+		if ( a.dimSides ) {
+			classes.push( 'is-dim-sides' );
+		}
+		style[ '--neco-slider-center' ] = `${ clampNumber(
+			a.centerWidth,
+			30,
+			95,
+			70
+		) }%`;
+		style[ '--neco-slider-center-mobile' ] = `${ clampNumber(
+			a.centerWidthMobile,
+			30,
+			95,
+			78
+		) }%`;
+	}
 	return {
-		className: a.autoplay ? 'has-autoplay' : undefined,
-		style: {
-			'--neco-slider-per-view': String( a.perView ),
-			'--neco-slider-per-view-mobile': String( a.perViewMobile ),
-			'--neco-slider-gap': presetToCss( a.gap ),
-		} as Record< string, string >,
+		className: classes.filter( Boolean ).join( ' ' ) || undefined,
+		style,
 		'data-neco-slider': JSON.stringify( {
 			autoplay: Boolean( a.autoplay ),
 			interval: Math.max( 2, Number( a.interval ) || 5 ),
@@ -48,6 +84,42 @@ function props( a: any ) {
 		'aria-label': a.label || 'スライダー',
 	};
 }
+
+function clampNumber(
+	value: unknown,
+	min: number,
+	max: number,
+	fallback: number
+) {
+	const n = Number( value );
+	return Number.isFinite( n )
+		? Math.min( max, Math.max( min, Math.round( n ) ) )
+		: fallback;
+}
+
+const SHAPES: Array< { value: string; label: string; help: string } > = [
+	{
+		value: 'normal',
+		label: __( 'ふつう', 'wp-neco' ),
+		help: __( '決めた枚数をきっちり並べます。', 'wp-neco' ),
+	},
+	{
+		value: 'peek',
+		label: __( '次がちらっと見える', 'wp-neco' ),
+		help: __(
+			'右端に次のスライドが少しだけ見え、横に続くことが伝わります。',
+			'wp-neco'
+		),
+	},
+	{
+		value: 'center',
+		label: __( '中央に大きく・左右が見える', 'wp-neco' ),
+		help: __(
+			'いまのスライドを中央に大きく置き、左右に前後のスライドを見せます。中央の幅を狭くするほど、左右のスライドが大きく見えます。',
+			'wp-neco'
+		),
+	},
+];
 
 const MAX_SLIDES = 30;
 
@@ -192,19 +264,107 @@ function Edit( { attributes: a, setAttributes, clientId }: any ) {
 							value !== undefined && setCount( value )
 						}
 					/>
-					{ range(
-						'perView',
-						__( '一度に見せる枚数（PC）', 'wp-neco' ),
-						1,
-						6,
-						1
-					) }
-					{ range(
-						'perViewMobile',
-						__( '一度に見せる枚数（スマホ）', 'wp-neco' ),
-						1,
-						3,
-						1
+					<div
+						className="neco-slider__shapes"
+						role="group"
+						aria-label={ __( 'スライドの見せ方', 'wp-neco' ) }
+					>
+						<span className="components-base-control__label">
+							{ __( 'スライドの見せ方', 'wp-neco' ) }
+						</span>
+						<div className="neco-slider__shape-buttons">
+							{ SHAPES.map( ( shape ) => (
+								<Button
+									key={ shape.value }
+									size="compact"
+									variant={
+										( a.shape || 'normal' ) === shape.value
+											? 'primary'
+											: 'secondary'
+									}
+									aria-pressed={
+										( a.shape || 'normal' ) === shape.value
+									}
+									onClick={ () =>
+										setAttributes( { shape: shape.value } )
+									}
+								>
+									{ shape.label }
+								</Button>
+							) ) }
+						</div>
+						<p className="components-base-control__help">
+							{
+								SHAPES.find(
+									( shape ) =>
+										shape.value === ( a.shape || 'normal' )
+								)?.help
+							}
+						</p>
+					</div>
+					{ a.shape !== 'center' &&
+						range(
+							'perView',
+							__( '一度に見せる枚数（PC）', 'wp-neco' ),
+							1,
+							6,
+							1
+						) }
+					{ a.shape !== 'center' &&
+						range(
+							'perViewMobile',
+							__( '一度に見せる枚数（スマホ）', 'wp-neco' ),
+							1,
+							3,
+							1
+						) }
+					{ a.shape === 'peek' &&
+						range(
+							'peek',
+							__( '次のスライドの見える幅（PC・%）', 'wp-neco' ),
+							5,
+							45,
+							15
+						) }
+					{ a.shape === 'peek' &&
+						range(
+							'peekMobile',
+							__(
+								'次のスライドの見える幅（スマホ・%）',
+								'wp-neco'
+							),
+							5,
+							45,
+							12
+						) }
+					{ a.shape === 'center' &&
+						range(
+							'centerWidth',
+							__( '中央のスライドの幅（PC・%）', 'wp-neco' ),
+							30,
+							95,
+							70
+						) }
+					{ a.shape === 'center' &&
+						range(
+							'centerWidthMobile',
+							__( '中央のスライドの幅（スマホ・%）', 'wp-neco' ),
+							30,
+							95,
+							78
+						) }
+					{ a.shape === 'center' && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'左右のスライドを少し薄く・小さく',
+								'wp-neco'
+							) }
+							checked={ a.dimSides !== false }
+							onChange={ ( dimSides: boolean ) =>
+								setAttributes( { dimSides } )
+							}
+						/>
 					) }
 					<ToggleControl
 						__nextHasNoMarginBottom

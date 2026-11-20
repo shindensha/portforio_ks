@@ -1,0 +1,18 @@
+/*
+ * 均等割り付け: lines stretched to both edges (the right edge is straight), the last line left.
+ * Japanese: the space goes between the characters. Text inside a justified group or column
+ * follows unless it has its own alignment (centred, right…): those are left out explicitly, as
+ * `.neco-justify x` would otherwise outweigh WordPress's own `.has-text-align-*` rules.
+ */
+.neco-justify,
+.neco-justify :where(p, li, dd, blockquote, figcaption, summary, .wp-block-verse):where(:not([class*="has-text-align-"], [style*="text-align"])) {
+	text-align: justify;
+	text-justify: inter-character;
+	text-align-last: start;
+	line-break: strict;
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
+.neco-justify :where(h1, h2, h3, h4, h5, h6, .wp-block-button, .wp-block-buttons) {
+	text-align-last: auto;
+}

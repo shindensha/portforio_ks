@@ -256,6 +256,15 @@ namespace {
 	$args = $module->writing_mode_attribute( array( 'attributes' => array() ), 'core/group' );
 	check( 'group: "stack on phones" attribute declared', 'boolean' === ( $args['attributes']['necoStackMobile']['type'] ?? '' ) );
 
+	// 均等割り付け: class at render (paragraph, group), CSS loaded, attribute declared.
+	$para = '<p class="has-large-font-size">文章</p>';
+	$out  = $module->render_justify( $para, array( 'blockName' => 'core/paragraph', 'attrs' => array( 'necoJustify' => true ) ) );
+	check( 'justify: paragraph gets the class, CSS loaded', str_contains( $out, 'class="neco-justify has-large-font-size"' ) && in_array( 'blocks:justify', $used, true ), $out );
+	check( 'justify: group gets the class', str_contains( $module->render_justify( $row, array( 'blockName' => 'core/group', 'attrs' => array( 'necoJustify' => true ) ) ), 'neco-justify' ) );
+	check( 'justify: off / other blocks unchanged', $para === $module->render_justify( $para, array( 'blockName' => 'core/paragraph', 'attrs' => array() ) ) && $para === $module->render_justify( $para, array( 'blockName' => 'core/button', 'attrs' => array( 'necoJustify' => true ) ) ) );
+	$args = $module->writing_mode_attribute( array( 'attributes' => array() ), 'core/paragraph' );
+	check( 'justify: attribute declared on paragraphs', 'boolean' === ( $args['attributes']['necoJustify']['type'] ?? '' ) );
+
 	echo $failures ? "\n$failures FAILED\n" : "\nall site extra checks passed\n";
 	exit( $failures ? 1 : 0 );
 }

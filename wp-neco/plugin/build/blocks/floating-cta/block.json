@@ -1,0 +1,103 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/floating-cta",
+	"version": "0.1.0",
+	"title": "WP-NECO 追従ボックス",
+	"category": "neco-site",
+	"icon": "megaphone",
+	"description": "「お申し込みはこちら」などを画面の隅や下に固定して、スクロールしても見え続けるようにします。少しスクロールしてから出す・閉じるボタン・フッターに近づいたら隠す・スマホでは下の帯にする、を選べます。",
+	"keywords": [
+		"cta",
+		"fixed",
+		"floating",
+		"sticky",
+		"追従",
+		"固定",
+		"申し込み",
+		"お問い合わせ",
+		"バナー"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"position": {
+			"type": "string",
+			"enum": [ "bottom-right", "bottom-left", "bottom-center", "bottom-bar" ],
+			"default": "bottom-right"
+		},
+		"mobile": {
+			"type": "string",
+			"enum": [ "bar", "same", "hide" ],
+			"default": "bar"
+		},
+		"showAfter": {
+			"type": "number",
+			"default": 300
+		},
+		"hideNearFooter": {
+			"type": "boolean",
+			"default": true
+		},
+		"closable": {
+			"type": "boolean",
+			"default": true
+		},
+		"remember": {
+			"type": "boolean",
+			"default": true
+		},
+		"width": {
+			"type": "number",
+			"default": 320
+		},
+		"offset": {
+			"type": "number",
+			"default": 20
+		},
+		"appear": {
+			"type": "string",
+			"enum": [ "slide", "fade", "none" ],
+			"default": "slide"
+		},
+		"label": {
+			"type": "string",
+			"default": "お申し込み"
+		},
+		"closeLabel": {
+			"type": "string",
+			"default": "閉じる"
+		},
+		"boxId": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"multiple": true,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true,
+			"gradients": true
+		},
+		"spacing": {
+			"padding": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true
+		},
+		"shadow": true,
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js"
+}

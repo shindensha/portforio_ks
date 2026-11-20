@@ -89,6 +89,10 @@ final class Translatable {
 				'title'      => 'text',
 			),
 			'neco/flip-card'      => array( 'toggleLabel' => 'text' ),
+			'neco/floating-cta'   => array(
+				'label'      => 'text',
+				'closeLabel' => 'text',
+			),
 			'neco/before-after'   => array(
 				'beforeLabel' => 'text',
 				'afterLabel'  => 'text',

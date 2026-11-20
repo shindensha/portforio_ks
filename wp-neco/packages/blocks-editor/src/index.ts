@@ -5,7 +5,9 @@
 import { registerWritingMode } from './writing-mode';
 import { registerBoxMedia } from './box-media';
 import { registerStackMobile } from './stack-mobile';
+import { registerJustify } from './justify';
 
 registerWritingMode();
 registerBoxMedia();
 registerStackMobile();
+registerJustify();

@@ -32,6 +32,9 @@ final class Module extends BaseModule {
 	/** Standard blocks that can frame the images of their boxes ("枠の中の画像をそろえる"). */
 	public const BOX_MEDIA_BLOCKS = array( 'core/group', 'core/columns' );
 
+	/** 均等割り付け: text blocks and the containers whose texts follow. */
+	public const JUSTIFY_BLOCKS = array( 'core/paragraph', 'core/list', 'core/quote', 'core/verse', 'core/details', 'core/group', 'core/column', 'core/columns', 'core/media-text', 'core/cover' );
+
 	/**
 	 * Register the module’s features.
 	 */
@@ -46,6 +49,14 @@ final class Module extends BaseModule {
 		add_filter( 'render_block', array( $this, 'render_writing_mode' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'render_box_media' ), 10, 2 );
 		add_filter( 'render_block', array( $this, 'render_stack_mobile' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'render_justify' ), 10, 2 );
+		$this->plugin->assets()->register_feature(
+			'blocks:justify',
+			array(
+				'style'   => $this->url() . 'assets/justify.css',
+				'version' => NECO_VERSION,
+			)
+		);
 		$this->plugin->assets()->register_feature(
 			'blocks:stack-mobile',
 			array(
@@ -117,6 +128,7 @@ final class Module extends BaseModule {
 			wp_enqueue_style( 'neco-blocks-vertical', $this->url() . 'assets/vertical.css', array(), NECO_VERSION );
 			wp_enqueue_style( 'neco-blocks-box-media', $this->url() . 'assets/box-media.css', array(), NECO_VERSION );
 			wp_enqueue_style( 'neco-blocks-stack-mobile', $this->url() . 'assets/stack-mobile.css', array(), NECO_VERSION );
+			wp_enqueue_style( 'neco-blocks-justify', $this->url() . 'assets/justify.css', array(), NECO_VERSION );
 		}
 	}
 
@@ -128,6 +140,10 @@ final class Module extends BaseModule {
 	 * @return array<string,mixed>
 	 */
 	public static function writing_mode_attribute( array $args, string $name ): array {
+		if ( in_array( $name, self::JUSTIFY_BLOCKS, true ) && ! isset( $args['attributes']['necoJustify'] ) ) {
+			$args['attributes']                = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
+			$args['attributes']['necoJustify'] = array( 'type' => 'boolean' );
+		}
 		if ( 'core/group' === $name && ! isset( $args['attributes']['necoStackMobile'] ) ) {
 			$args['attributes']                    = isset( $args['attributes'] ) && is_array( $args['attributes'] ) ? $args['attributes'] : array();
 			$args['attributes']['necoStackMobile'] = array( 'type' => 'boolean' );
@@ -212,6 +228,26 @@ final class Module extends BaseModule {
 		$style = (string) $processor->get_attribute( 'style' );
 		$processor->set_attribute( 'style', ( '' !== $style ? rtrim( $style, '; ' ) . ';' : '' ) . $frame[1] );
 		$this->plugin->assets()->use( 'blocks:box-media' );
+		return $processor->get_updated_html();
+	}
+
+	/**
+	 * 均等割り付け: class added when rendering (the saved HTML is not changed).
+	 *
+	 * @param string              $html  Rendered block.
+	 * @param array<string,mixed> $block Parsed block.
+	 */
+	public function render_justify( $html, array $block ): string {
+		$html = (string) $html;
+		if ( '' === $html || empty( $block['attrs']['necoJustify'] ) || ! in_array( (string) ( $block['blockName'] ?? '' ), self::JUSTIFY_BLOCKS, true ) ) {
+			return $html;
+		}
+		$processor = new \WP_HTML_Tag_Processor( $html );
+		if ( ! $processor->next_tag() ) {
+			return $html;
+		}
+		$processor->add_class( 'neco-justify' );
+		$this->plugin->assets()->use( 'blocks:justify' );
 		return $processor->get_updated_html();
 	}
 
@@ -329,7 +365,7 @@ final class Module extends BaseModule {
 		),
 		'neco-site'        => array(
 			'title'  => 'WP-NECO：サイト・ナビ・広告',
-			'blocks' => array( 'mega-menu', 'language-switcher', 'breadcrumbs', 'ad-slot' ),
+			'blocks' => array( 'mega-menu', 'language-switcher', 'breadcrumbs', 'floating-cta', 'ad-slot' ),
 		),
 	);
 

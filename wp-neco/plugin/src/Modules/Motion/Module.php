@@ -135,6 +135,7 @@ final class Module extends BaseModule {
 	public function boot(): void {
 		( new Renderer( $this->fx(), $this->plugin->assets() ) )->hooks();
 		( new SiteMotion( $this->url() ) )->hooks();
+		( new PageImages() )->hooks();
 		add_action( 'wp_head', array( self::class, 'print_wait' ), 1 );
 
 		add_action(

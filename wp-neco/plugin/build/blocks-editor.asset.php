@@ -6,7 +6,8 @@
 		'wp-compose',
 		'wp-element',
 		'wp-hooks',
-		'wp-i18n'
+		'wp-i18n',
+		'wp-primitives'
 	),
-	'version' => '5aed73bbb26f6cbf70d0'
+	'version' => 'd4536c5b24b1bc29a7e6'
 );

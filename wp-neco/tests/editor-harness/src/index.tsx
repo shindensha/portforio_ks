@@ -168,6 +168,7 @@ if ( dualPreview ) {
 require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
 require( '../../../plugin/modules/blocks/assets/box-media.css' );
 require( '../../../packages/blocks-editor/src/stack-mobile.tsx' ).registerStackMobile();
+require( '../../../packages/blocks-editor/src/justify.tsx' ).registerJustify();
 require( '../../../plugin/modules/blocks/assets/stack-mobile.css' );
 registerCoreStubs();
 require( '../../../packages/blocks/slider/index.tsx' );
@@ -188,6 +189,7 @@ require( '../../../packages/blocks/shaped-cover/index.tsx' );
 require( '../../../packages/blocks/heading/index.tsx' );
 require( '../../../packages/blocks/hero/index.tsx' );
 require( '../../../packages/blocks/hero-slide/index.tsx' );
+require( '../../../packages/blocks/floating-cta/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {

@@ -66,6 +66,7 @@ module.exports = {
 		'front-mega': path.resolve( __dirname, 'src/front-mega.ts' ),
 		'site-builder': path.resolve( __dirname, 'src/site-builder.tsx' ),
 		'front-hotspot': path.resolve( __dirname, 'src/front-hotspot.ts' ),
+		'front-slider': path.resolve( __dirname, 'src/front-slider.ts' ),
 	},
 	output: { path: path.resolve( __dirname, 'dist' ), filename: '[name].js' },
 	module: {
