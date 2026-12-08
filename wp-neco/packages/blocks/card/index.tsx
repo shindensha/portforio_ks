@@ -15,6 +15,7 @@ import {
 	SelectControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
 import metadata from './block.json';
 import './style.css';
 
@@ -34,11 +35,39 @@ export function cardProps( attributes: any ) {
 			`is-layout-${ attributes.layout }`,
 			attributes.stretchedLink ? 'has-stretched-link' : '',
 			attributes.mediaFit === 'contain' ? 'is-media-contain' : '',
+			attributes.equalHeight ? 'is-equal-height' : '',
 		]
 			.filter( Boolean )
 			.join( ' ' ),
 		style: Object.keys( style ).length ? style : undefined,
 	};
+}
+
+/**
+ * The cards placed in the same row as this one: its sibling cards, or, when each card sits in
+ * its own column (カラム), the cards in the other columns of those columns.
+ * @param select
+ * @param clientId
+ */
+export function rowCards( select: any, clientId: string ): string[] {
+	const store = select( 'core/block-editor' );
+	const parent = store.getBlockRootClientId( clientId );
+	if ( ! parent ) {
+		return [ clientId ];
+	}
+	const cardsIn = ( id: string ) =>
+		store
+			.getBlockOrder( id )
+			.filter( ( c: string ) => store.getBlockName( c ) === 'neco/card' );
+	if ( store.getBlockName( parent ) === 'core/column' ) {
+		const columns = store.getBlockRootClientId( parent );
+		if ( columns ) {
+			return store
+				.getBlockOrder( columns )
+				.flatMap( ( column: string ) => cardsIn( column ) );
+		}
+	}
+	return cardsIn( parent );
 }
 
 const TEMPLATE: any[] = [
@@ -55,8 +84,13 @@ const TEMPLATE: any[] = [
 	],
 ];
 
-function Edit( { attributes, setAttributes }: any ) {
+function Edit( { attributes, setAttributes, clientId }: any ) {
 	const [ palette ] = useSettings( 'color.palette' );
+	const row = useSelect(
+		( select: any ) => rowCards( select, clientId ),
+		[ clientId ]
+	);
+	const { updateBlockAttributes } = useDispatch( 'core/block-editor' ) as any;
 	const blockProps = useBlockProps( cardProps( attributes ) );
 	const innerBlocksProps = useInnerBlocksProps( blockProps, {
 		template: TEMPLATE,
@@ -154,6 +188,28 @@ function Edit( { attributes, setAttributes }: any ) {
 							/>
 						</div>
 					) }
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( '隣のカードと高さをそろえる', 'wp-neco' ) }
+						help={
+							row.length > 1
+								? __(
+										'同じ並びのカードすべてに設定します。短いカードは下に余白ができ、最後のボタンはカードの下端にそろいます。',
+										'wp-neco'
+								  )
+								: __(
+										'横に並べたカードの高さを、いちばん高いカードに合わせます。',
+										'wp-neco'
+								  )
+						}
+						checked={ !! attributes.equalHeight }
+						onChange={ ( equalHeight: boolean ) =>
+							updateBlockAttributes(
+								row.includes( clientId ) ? row : [ clientId ],
+								{ equalHeight }
+							)
+						}
+					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __( 'カード全体をリンクにする', 'wp-neco' ) }
