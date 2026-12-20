@@ -132,6 +132,8 @@ final class HeaderStudioRender {
 			'arrow-up'  => '<path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
 			'double-up' => '<path d="M6 12.5l6-6 6 6M6 18l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
 			'tri-up'    => '<path d="M12 6l7 11H5z" fill="currentColor"/>',
+			'phone'     => '<path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11.5 11.5 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+			'mail'      => '<rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 6.5l8.2 6.3 8.2-6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 		);
 		return isset( $paths[ $name ] ) ? '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>' : '';
 	}
@@ -453,6 +455,12 @@ final class HeaderStudioRender {
 			'logo-over-' . $h['logo']['toneOverlay'],
 			'width-' . $h['width'],
 		);
+		$drawer = $h['drawer'];
+		if ( 'off' !== $drawer['pc'] ) {
+			$classes[] = 'has-pc-drawer';
+			$classes[] = 'drawer-pc-' . $drawer['pc'];
+			$classes[] = 'drawer-side-' . $drawer['side'];
+		}
 		if ( $scroll['shrink'] ) {
 			$classes[] = 'is-shrink';
 		}
@@ -501,6 +509,7 @@ final class HeaderStudioRender {
 			'solidAfter' => $scroll['solidAfter'],
 			'progress'   => $scroll['progress'],
 			'bp'         => $mobile['breakpoint'],
+			'pcDrawer'   => 'off' !== $drawer['pc'],
 		);
 
 		// Notice bar.
@@ -584,15 +593,16 @@ final class HeaderStudioRender {
 			);
 		}
 
-		// Phone menu.
+		// Phone menu (also the PC drawer when that is on).
 		$panel = sprintf(
-			'<div class="neco-hs__panel" id="neco-hs-panel" role="dialog" aria-modal="true" aria-label="%1$s" hidden><div class="neco-hs__panel-inner">%6$s<nav aria-label="%1$s">%2$s</nav>%3$s%4$s%5$s</div></div>',
+			'<div class="neco-hs__panel" id="neco-hs-panel" role="dialog" aria-modal="true" aria-label="%1$s" hidden><div class="neco-hs__panel-inner">%6$s<nav aria-label="%1$s">%2$s</nav>%7$s%3$s%4$s%5$s</div></div>',
 			esc_attr__( 'メニュー', 'wp-neco' ),
 			self::menu( $menu['items'], $context, 'neco-hs__pmenu', true ),
 			$mobile['showCta'] ? $cta : '',
 			$plangs,
 			$mobile['showSns'] ? $sns : '',
-			$mobile['showSearch'] ? $search( 'neco-hs__search neco-hs__psearch' ) : ''
+			$mobile['showSearch'] ? $search( 'neco-hs__search neco-hs__psearch' ) : '',
+			self::panel_extra( $drawer )
 		);
 
 		$crumbs = '';
@@ -617,6 +627,41 @@ final class HeaderStudioRender {
 			$panel,
 			$crumbs
 		);
+	}
+
+	/**
+	 * PC drawer (above the phone breakpoint): the menu button stays, and the menu panel opens as a
+	 * side drawer of its own width, whatever the phone menu's way of opening.
+	 */
+	private const DRAWER_CSS = '.neco-hs.has-pc-drawer .neco-hs__toggle{display:inline-flex}'
+		. '.neco-hs.drawer-pc-replace .neco-hs__nav,.neco-hs.drawer-pc-replace .neco-hs__tools{display:none}'
+		. '.neco-hs.has-pc-drawer .neco-hs__panel{background:rgba(0,0,0,.45)}'
+		. '.neco-hs.has-pc-drawer[data-neco-hs] .neco-hs__panel-inner{top:0;bottom:0;left:auto;right:0;width:min(var(--hs-drawer-w),100vw);max-height:none;clip-path:none;opacity:1;transform:translateX(100%)}'
+		. '.neco-hs.has-pc-drawer.drawer-side-left[data-neco-hs] .neco-hs__panel-inner{left:0;right:auto;transform:translateX(-100%)}'
+		. '.neco-hs.has-pc-drawer.is-panel-open[data-neco-hs] .neco-hs__panel-inner{transform:none}';
+
+	/**
+	 * Phone number, contact button and a short note in the menu panel / drawer ('' when none).
+	 *
+	 * @param array<string,mixed> $drawer Clean drawer settings.
+	 */
+	public static function panel_extra( array $drawer ): string {
+		$out    = '';
+		$number = (string) $drawer['tel']['number'];
+		$digits = (string) preg_replace( '/[^0-9+]/', '', $number );
+		if ( '' !== $digits ) {
+			$label = (string) $drawer['tel']['label'];
+			$out  .= '<a class="neco-hs__tel" href="' . esc_url( 'tel:' . $digits, array( 'tel' ) ) . '">'
+				. ( '' !== $label ? '<span class="neco-hs__tel-label">' . esc_html( $label ) . '</span>' : '' )
+				. '<span class="neco-hs__tel-number">' . self::icon( 'phone' ) . esc_html( $number ) . '</span></a>';
+		}
+		if ( '' !== $drawer['contact']['label'] && '' !== $drawer['contact']['url'] ) {
+			$out .= '<a class="neco-hs__contact" href="' . esc_url( (string) $drawer['contact']['url'] ) . '">' . self::icon( 'mail' ) . '<span>' . esc_html( (string) $drawer['contact']['label'] ) . '</span></a>';
+		}
+		if ( '' !== $drawer['note'] ) {
+			$out .= '<p class="neco-hs__note">' . nl2br( esc_html( (string) $drawer['note'] ) ) . '</p>';
+		}
+		return '' !== $out ? '<div class="neco-hs__extra">' . $out . '</div>' : '';
 	}
 
 	/**
@@ -842,6 +887,7 @@ final class HeaderStudioRender {
 			'--hs-panel-text'       => self::fallback( $mob['panelText'], '#ffffff' ),
 			'--hs-panel-size'       => $mob['fontSize'] . 'px',
 			'--hs-panel-gap'        => $mob['itemGap'] . 'px',
+			'--hs-drawer-w'         => $h['drawer']['width'] . 'px',
 			'--hs-notice-bg'        => self::fallback( $h['notice']['bg'], '#1e1e1e' ),
 			'--hs-notice-text'      => self::fallback( $h['notice']['color'], '#ffffff' ),
 		);
@@ -882,6 +928,8 @@ final class HeaderStudioRender {
 			. '.neco-hf{' . self::entrance_vars( $f['animation'] ) . '}';
 		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $anims
 			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}.neco-hs .neco-hs__lang-sp{display:block}}'
-			. '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}';
+			. ( 'off' === $h['drawer']['pc']
+				? '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}'
+				: '@media (min-width:' . ( $bp + 1 ) . 'px){' . self::DRAWER_CSS . '}' );
 	}
 }

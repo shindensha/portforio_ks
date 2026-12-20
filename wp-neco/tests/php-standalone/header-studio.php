@@ -394,6 +394,34 @@ $dark                                   = $lon;
 $dark['header']['menu']['dropdownBg']   = '#1c1c1c';
 check( 'css: dark sub menu background gets readable text', str_contains( R::css( $dark ), '--hs-dd-text:#ffffff' ), R::css( $dark ) );
 
+// PC drawer (ドロワーメニュー) and the panel extras.
+$dr = S::clean(
+	array(
+		'header' => array(
+			'enabled' => true,
+			'drawer'  => array(
+				'pc'      => 'replace',
+				'side'    => 'evil',
+				'width'   => 9999,
+				'tel'     => array( 'label' => '<b>お電話</b>', 'number' => '03-1234-5678<script>' ),
+				'contact' => array( 'label' => 'お問い合わせ', 'url' => 'javascript:alert(1)' ),
+				'note'    => "平日 9〜18時\n<script>x</script>",
+			),
+		),
+	)
+);
+check( 'drawer: choices / width / text cleaned', 'replace' === $dr['header']['drawer']['pc'] && 'right' === $dr['header']['drawer']['side'] && 640 === $dr['header']['drawer']['width'] && 'お電話' === $dr['header']['drawer']['tel']['label'] && '03-1234-5678' === $dr['header']['drawer']['tel']['number'] && '' === $dr['header']['drawer']['contact']['url'], json_encode( $dr['header']['drawer'], JSON_UNESCAPED_UNICODE ) );
+check( 'drawer: off by default, nothing added', 'off' === $clean['header']['drawer']['pc'] && ! str_contains( R::header( $on3, $page ), 'has-pc-drawer' ) && ! str_contains( R::header( $on3, $page ), 'neco-hs__extra' ) );
+check( 'drawer off: PC hides the panel as before', str_contains( R::css( $on3 ), '{.neco-hs .neco-hs__panel{display:none!important}}' ) );
+$dhtml = R::header( $dr, $page );
+check( 'drawer: classes and runtime flag', str_contains( $dhtml, 'has-pc-drawer drawer-pc-replace drawer-side-right' ) && str_contains( $dhtml, '&quot;pcDrawer&quot;:true' ), $dhtml );
+check( 'drawer: contact without a safe link is left out', ! str_contains( $dhtml, 'neco-hs__contact' ) );
+check( 'drawer: note escaped with line breaks', str_contains( $dhtml, '平日 9〜18時<br />' ) && ! str_contains( $dhtml, '<script>x' ) );
+$dcss = R::css( $dr );
+check( 'drawer: PC CSS shows the button and keeps the panel', str_contains( $dcss, '.neco-hs.has-pc-drawer .neco-hs__toggle{display:inline-flex}' ) && ! str_contains( $dcss, '.neco-hs__panel{display:none!important}' ) && str_contains( $dcss, '--hs-drawer-w:640px' ) );
+$dr['header']['drawer']['contact']['url'] = '/contact/';
+check( 'drawer: contact button in the panel', str_contains( R::header( $dr, $page ), '<a class="neco-hs__contact" href="/contact/">' ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -459,6 +487,18 @@ if ( '' !== $out ) {
 	$mask['footer']['animation']             = 'none';
 	$write( 'mask', $mask, $page );
 	$write( 'mobile-extras', $ex, $page );
+	$drawer                                    = $on;
+	$drawer['header']['drawer']['pc']          = 'replace';
+	$drawer['header']['drawer']['side']        = 'left';
+	$drawer['header']['drawer']['width']       = 420;
+	$drawer['header']['drawer']['tel']         = array( 'label' => 'お電話でのお問い合わせ', 'number' => '03-1234-5678' );
+	$drawer['header']['drawer']['contact']     = array( 'label' => 'お問い合わせ', 'url' => '/contact/' );
+	$drawer['header']['drawer']['note']        = "平日 9〜18時\n土日祝はお休みです";
+	$drawer['header']['mobile']['showSearch']  = true;
+	$write( 'drawer', $drawer, $page );
+	$dbutton                                   = $on;
+	$dbutton['header']['drawer']['pc']         = 'button';
+	$write( 'drawer-button', $dbutton, $page );
 	echo "pages written to $out\n";
 }
 

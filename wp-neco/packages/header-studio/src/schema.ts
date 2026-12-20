@@ -1119,6 +1119,76 @@ export const HEADER: Section[] = [
 		],
 	},
 	{
+		id: 'drawer',
+		title: 'PCのドロワーメニュー',
+		fields: [
+			{
+				path: 'header.drawer.pc',
+				label: 'PCでもメニューボタンを使う',
+				type: 'select',
+				options: [
+					[ 'off', '使わない（スマホだけ）' ],
+					[ 'button', 'メニューの横にボタンを追加する' ],
+					[ 'replace', 'メニューをボタンにまとめる' ],
+				],
+				help: 'ボタンを押すと、画面の横からメニュー（ドロワー）が出ます。色・文字サイズ・検索欄・SNS・ボタンの表示は「スマホのメニュー」の設定を使います。',
+			},
+			{
+				path: 'header.drawer.side',
+				label: 'PCで出てくる向き',
+				type: 'buttons',
+				options: [
+					[ 'right', '右から' ],
+					[ 'left', '左から' ],
+				],
+				when: not( 'header.drawer.pc', 'off' ),
+			},
+			{
+				path: 'header.drawer.width',
+				label: 'PCでのドロワーの幅',
+				type: 'range',
+				min: 260,
+				max: 640,
+				step: 10,
+				unit: 'px',
+				when: not( 'header.drawer.pc', 'off' ),
+			},
+			{
+				path: '',
+				label: 'メニューに加える項目（スマホ・PC共通）',
+				type: 'heading',
+				help: '空にした項目は表示しません。',
+			},
+			{
+				path: 'header.drawer.tel.number',
+				label: '電話番号',
+				type: 'text',
+				help: '押すと電話をかけられるリンクになります（例：03-1234-5678）。',
+			},
+			{
+				path: 'header.drawer.tel.label',
+				label: '電話番号の上の文字',
+				type: 'text',
+				help: '例：お電話でのお問い合わせ（平日 9〜18時）',
+			},
+			{
+				path: 'header.drawer.contact.label',
+				label: 'お問い合わせボタンの文字',
+				type: 'text',
+			},
+			{
+				path: 'header.drawer.contact.url',
+				label: 'お問い合わせボタンのリンク先',
+				type: 'link',
+			},
+			{
+				path: 'header.drawer.note',
+				label: 'ひとこと（メニューのいちばん下）',
+				type: 'textarea',
+			},
+		],
+	},
+	{
 		id: 'notice',
 		title: 'お知らせバー',
 		fields: [

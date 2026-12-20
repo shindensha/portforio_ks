@@ -28,6 +28,7 @@ final class AdminScreen {
 		add_action( 'admin_post_neco_ad_save', array( $this, 'save' ) );
 		add_action( 'admin_post_neco_ad_delete', array( $this, 'delete' ) );
 		add_action( 'admin_post_neco_ads_auto', array( $this, 'save_auto' ) );
+		add_action( 'admin_post_neco_ads_autoads', array( $this, 'save_autoads' ) );
 	}
 
 	/**
@@ -122,6 +123,37 @@ final class AdminScreen {
 	}
 
 	/**
+	 * Save the AdSense auto ads setting.
+	 */
+	public function save_autoads(): void {
+		$this->guard( 'neco_ads_autoads' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
+		$client = isset( $_POST['client'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['client'] ) ) ) : '';
+		$value  = array(
+			'enabled'       => ! empty( $_POST['enabled'] ),
+			'client'        => $client,
+			'excludeAdmins' => ! empty( $_POST['excludeAdmins'] ),
+			'skip'          => isset( $_POST['skip'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['skip'] ) ) : array(),
+			'excludeIds'    => isset( $_POST['excludeIds'] ) ? array_values( array_filter( array_map( 'absint', explode( ',', sanitize_text_field( wp_unslash( $_POST['excludeIds'] ) ) ) ) ) ) : array(),
+		);
+		// phpcs:enable
+		update_option( AutoAds::OPTION, $value, true );
+		$clean = AutoAds::settings();
+		if ( '' !== $client && '' === $clean['client'] ) {
+			set_transient( 'neco_ads_error_' . get_current_user_id(), __( 'パブリッシャー ID は「ca-pub-」に続く数字の形で入力してください（例：ca-pub-1234567890123456）。', 'wp-neco' ), 60 );
+			$this->back( array( 'neco_error' => 1 ) );
+		}
+		\WPNeco\Plugin::instance()->logger()->log(
+			'ads.autoads',
+			array(
+				'enabled' => $clean['enabled'],
+				'client'  => $clean['client'],
+			)
+		);
+		$this->back( array( 'neco_saved' => 1 ) );
+	}
+
+	/**
 	 * Render.
 	 */
 	public function render(): void {
@@ -148,6 +180,7 @@ final class AdminScreen {
 			return;
 		}
 		$this->render_list();
+		$this->render_autoads();
 		$this->render_auto();
 		echo '</div>';
 	}
@@ -290,6 +323,38 @@ final class AdminScreen {
 		echo '</tbody></table>';
 		submit_button( __( '保存', 'wp-neco' ) );
 		echo '</form><p><a href="' . esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ) . '">' . esc_html__( '← 一覧に戻る', 'wp-neco' ) . '</a></p>';
+	}
+
+	/**
+	 * AdSense auto ads.
+	 */
+	private function render_autoads(): void {
+		$s     = AutoAds::settings();
+		$raw   = get_option( AutoAds::OPTION, array() );
+		$typed = is_array( $raw ) ? (string) ( $raw['client'] ?? '' ) : '';
+		echo '<h2>' . esc_html__( 'AdSense 自動広告', 'wp-neco' ) . '</h2>';
+		echo '<p>' . esc_html__( 'パブリッシャー ID を入れるだけで、全ページに AdSense のコードを読み込みます。広告の数や位置は AdSense の管理画面（広告 → サイトごと → 自動広告）で調整します。上で登録した AdSense の広告ユニットと一緒に使っても、コードを二重に読み込みません。', 'wp-neco' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'neco_ads_autoads' );
+		echo '<input type="hidden" name="action" value="neco_ads_autoads"><table class="form-table" role="presentation"><tbody>';
+		echo '<tr><th>' . esc_html__( '自動広告', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( $s['enabled'], true, false ) . '> ' . esc_html__( '有効にする', 'wp-neco' ) . '</label></td></tr>';
+		echo '<tr><th><label for="neco-ads-client">' . esc_html__( 'パブリッシャー ID', 'wp-neco' ) . '</label></th><td><input id="neco-ads-client" name="client" class="regular-text code" value="' . esc_attr( '' !== $s['client'] ? $s['client'] : $typed ) . '" placeholder="ca-pub-0000000000000000"><p class="description">' . esc_html__( 'AdSense の「アカウント → アカウント情報」に表示される ID です（pub-… だけでも構いません）。サイトの確認用コードとしても使えます。', 'wp-neco' ) . '</p></td></tr>';
+		$skip = array(
+			'front'   => __( 'トップページ', 'wp-neco' ),
+			'page'    => __( '固定ページ', 'wp-neco' ),
+			'archive' => __( 'カテゴリーなどの一覧ページ', 'wp-neco' ),
+			'search'  => __( '検索結果ページ', 'wp-neco' ),
+		);
+		echo '<tr><th>' . esc_html__( '読み込まないページ', 'wp-neco' ) . '</th><td>';
+		foreach ( $skip as $key => $label ) {
+			echo '<label style="margin-right:1em"><input type="checkbox" name="skip[]" value="' . esc_attr( $key ) . '"' . checked( in_array( $key, $s['skip'], true ), true, false ) . '> ' . esc_html( $label ) . '</label>';
+		}
+		echo '<p><label>' . esc_html__( '除外する投稿・ページの ID（カンマ区切り）', 'wp-neco' ) . ' <input name="excludeIds" class="regular-text" value="' . esc_attr( implode( ',', $s['excludeIds'] ) ) . '"></label></p>';
+		echo '<p class="description">' . esc_html__( 'お問い合わせやプライバシーポリシーなど、広告を出したくないページの ID を入れてください。404 ページとプレビューには読み込みません。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html__( 'そのほか', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="excludeAdmins" value="1"' . checked( $s['excludeAdmins'], true, false ) . '> ' . esc_html__( 'ログイン中の管理者・編集者には読み込まない（自分の閲覧で表示回数を増やさない）', 'wp-neco' ) . '</label></td></tr>';
+		echo '</tbody></table>';
+		submit_button( __( '自動広告の設定を保存', 'wp-neco' ) );
+		echo '</form>';
 	}
 
 	/**

@@ -1,0 +1,74 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/toc",
+	"version": "0.1.0",
+	"title": "WP-NECO 目次",
+	"category": "neco-text",
+	"icon": "list-view",
+	"description": "ページの見出しから目次を作ります。見出しを変えると目次も自動で変わります。開閉・番号付き・表示する見出しの深さを選べます。",
+	"keywords": [
+		"toc",
+		"目次",
+		"もくじ",
+		"見出し",
+		"table of contents"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "目次"
+		},
+		"maxLevel": {
+			"type": "number",
+			"enum": [
+				2,
+				3,
+				4,
+				5,
+				6
+			],
+			"default": 3
+		},
+		"collapsible": {
+			"type": "boolean",
+			"default": true
+		},
+		"initiallyOpen": {
+			"type": "boolean",
+			"default": true
+		},
+		"numbered": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [
+			"wide"
+		],
+		"color": {
+			"text": true,
+			"link": true,
+			"background": true
+		},
+		"typography": {
+			"fontSize": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"width": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

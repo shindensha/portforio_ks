@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 final class Caps {
 
 	public const OPTION_GRANTED = 'neco_caps_version';
-	public const VERSION        = 3;
+	public const VERSION        = 4;
 
 	/**
 	 * Capability => roles that receive it by default.
@@ -38,6 +38,8 @@ final class Caps {
 			'neco_manage_assist'    => array( 'administrator' ),
 			'neco_send_feedback'    => array( 'administrator' ),
 			'neco_manage_spam'      => array( 'administrator' ),
+			'neco_manage_seo'       => array( 'administrator' ),
+			'neco_insert_code'      => array( 'administrator' ),
 		);
 	}
 
@@ -62,6 +64,8 @@ final class Caps {
 			'neco_manage_assist'    => __( 'AI接続の設定', 'wp-neco' ),
 			'neco_send_feedback'    => __( '不具合報告の送信', 'wp-neco' ),
 			'neco_manage_spam'      => __( 'スパム対策の設定', 'wp-neco' ),
+			'neco_manage_seo'       => __( 'SEO（検索・SNS向けの情報）の設定', 'wp-neco' ),
+			'neco_insert_code'      => __( '計測・確認用コードの挿入', 'wp-neco' ),
 		);
 	}
 
@@ -100,8 +104,8 @@ final class Caps {
 	}
 
 	/**
-	 * Registering ad code ships script to every visitor, so it additionally requires unfiltered_html
-	 * (on multisite that means super admins only).
+	 * Registering ad code or head / body code ships script to every visitor, so it additionally
+	 * requires unfiltered_html (on multisite that means super admins only).
 	 *
 	 * @param string[] $caps Primitive capabilities required.
 	 * @param string   $cap Capability being checked.
@@ -109,7 +113,7 @@ final class Caps {
 	 * @return string[]
 	 */
 	public function map_meta_cap( array $caps, string $cap, int $user_id ): array {
-		if ( 'neco_manage_ads' === $cap ) {
+		if ( 'neco_manage_ads' === $cap || 'neco_insert_code' === $cap ) {
 			$caps[] = 'unfiltered_html';
 			if ( is_multisite() && ! is_super_admin( $user_id ) ) {
 				$caps[] = 'do_not_allow';

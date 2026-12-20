@@ -190,6 +190,7 @@ require( '../../../packages/blocks/heading/index.tsx' );
 require( '../../../packages/blocks/hero/index.tsx' );
 require( '../../../packages/blocks/hero-slide/index.tsx' );
 require( '../../../packages/blocks/floating-cta/index.tsx' );
+require( '../../../packages/blocks/toc/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {

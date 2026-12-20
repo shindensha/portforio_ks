@@ -25,6 +25,22 @@ final class Ads {
 	public const LABELS    = array( 'ad', 'pr', 'none' );
 
 	/**
+	 * Publisher ids whose AdSense library is already on the page.
+	 *
+	 * @var array<string,bool>
+	 */
+	private static array $library = array();
+
+	/**
+	 * The AdSense library for a publisher is already on the page (auto ads loaded it).
+	 *
+	 * @param string $client Publisher id.
+	 */
+	public static function library_loaded( string $client ): void {
+		self::$library[ $client ] = true;
+	}
+
+	/**
 	 * Register the post type and capability mapping.
 	 */
 	public static function register(): void {
@@ -196,11 +212,10 @@ final class Ads {
 			if ( '' === $ad['client'] || '' === $ad['slot'] ) {
 				return '';
 			}
-			static $library = array();
-			$code           = '';
-			if ( empty( $library[ $ad['client'] ] ) ) {
-				$library[ $ad['client'] ] = true;
-				$code                    .= '<script async src="' . esc_url( 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . $ad['client'] ) . '" crossorigin="anonymous"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- AdSense requires this tag in place.
+			$code = '';
+			if ( empty( self::$library[ $ad['client'] ] ) ) {
+				self::$library[ $ad['client'] ] = true;
+				$code                          .= '<script async src="' . esc_url( 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' . $ad['client'] ) . '" crossorigin="anonymous"></script>'; // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- AdSense requires this tag in place.
 			}
 			$code .= sprintf(
 				'<ins class="adsbygoogle" style="display:block" data-ad-client="%1$s" data-ad-slot="%2$s" data-ad-format="%3$s" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script>',

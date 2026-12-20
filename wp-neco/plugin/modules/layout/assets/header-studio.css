@@ -588,6 +588,32 @@
 .neco-hs__panel .neco-hs__cta { align-self: flex-start; font-size: 15px; }
 .neco-hs.panel-align-center .neco-hs__panel .neco-hs__cta { align-self: center; }
 
+/* Phone number, contact button and note (menu panel and PC drawer) */
+.neco-hs__extra { display: flex; flex-direction: column; gap: 14px; }
+.neco-hs__tel { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; color: inherit; text-decoration: none; }
+.neco-hs__tel-label { font-size: 12px; opacity: .8; }
+.neco-hs__tel-number { display: inline-flex; align-items: center; gap: .35em; font-size: 22px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.neco-hs__contact {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5em;
+	align-self: stretch;
+	max-width: 420px;
+	padding: .8em 1.2em;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	color: inherit;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background-color .2s, color .2s;
+}
+.neco-hs__contact:hover,
+.neco-hs__contact:focus-visible { background: var(--hs-panel-text); color: var(--hs-panel-bg); }
+.neco-hs__note { margin: 0; font-size: 13px; line-height: 1.7; opacity: .85; }
+.neco-hs.panel-align-center .neco-hs__tel { align-self: center; align-items: center; }
+.neco-hs.panel-align-center .neco-hs__contact { align-self: center; width: 100%; }
+
 /* Menu items coming in (each time the menu opens) */
 .neco-hs.has-item-anim.is-panel-open .neco-hs__pmenu > li {
 	animation: var(--in-name) .6s var(--in-ease) .2s both;

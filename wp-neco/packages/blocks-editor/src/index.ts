@@ -6,8 +6,10 @@ import { registerWritingMode } from './writing-mode';
 import { registerBoxMedia } from './box-media';
 import { registerStackMobile } from './stack-mobile';
 import { registerJustify } from './justify';
+import { registerTocPage } from './toc-page';
 
 registerWritingMode();
 registerBoxMedia();
 registerStackMobile();
 registerJustify();
+registerTocPage();

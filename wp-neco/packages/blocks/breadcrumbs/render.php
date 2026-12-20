@@ -125,4 +125,6 @@ if ( ! empty( $attributes['structuredData'] ) && ! $neco_is_editor_preview && co
 		),
 		JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG
 	) . '</script>';
+	/** Lets the SEO module know the breadcrumbs are already described on this page. */
+	do_action( 'neco_breadcrumbs_structured_data' );
 }

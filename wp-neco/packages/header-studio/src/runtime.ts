@@ -12,6 +12,8 @@ type Data = {
 	solidAfter?: number;
 	progress?: boolean;
 	bp?: number;
+	/** The menu panel also opens on PC (as a side drawer). */
+	pcDrawer?: boolean;
 };
 
 const reduced = () =>
@@ -170,6 +172,7 @@ function header( root: HTMLElement ) {
 		request();
 		if (
 			panel &&
+			! data.pcDrawer &&
 			window.innerWidth > Number( data.bp || 1024 ) &&
 			root.classList.contains( 'is-panel-open' )
 		) {

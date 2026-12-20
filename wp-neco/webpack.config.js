@@ -31,6 +31,7 @@ const scriptEntries = {
 	'layout-editor': path.resolve( __dirname, 'packages/layout-editor/src/index.tsx' ),
 	'blocks-editor': path.resolve( __dirname, 'packages/blocks-editor/src/index.ts' ),
 	'code-editor': path.resolve( __dirname, 'packages/code-editor/src/index.tsx' ),
+	'seo-editor': path.resolve( __dirname, 'packages/seo-editor/src/index.tsx' ),
 	'translate-editor': path.resolve( __dirname, 'packages/translate/src/editor.tsx' ),
 	'translate-bulk': path.resolve( __dirname, 'packages/translate/src/bulk.tsx' ),
 	'assist-editor': path.resolve( __dirname, 'packages/assist/src/index.tsx' ),

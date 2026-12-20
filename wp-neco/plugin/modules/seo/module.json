@@ -1,0 +1,23 @@
+{
+	"id": "seo",
+	"name": "Seo",
+	"label": "SEO・計測",
+	"description": "検索結果と SNS 向けの情報（説明文・OGP・Twitter カード・canonical・noindex・構造化データ）と、計測・確認用コードの挿入（head・body 直後・フッター）。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M3",
+	"requires": [
+		"core"
+	],
+	"optional": [],
+	"requiresPlugin": [],
+	"defaultEnabled": false,
+	"capabilities": [
+		"neco_manage_seo",
+		"neco_insert_code"
+	],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

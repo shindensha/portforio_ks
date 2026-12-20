@@ -113,6 +113,10 @@ final class Module extends BaseModule {
 				array(
 					'languages' => $languages,
 					'roles'     => $roles,
+					'toc'       => array(
+						'auto'      => Toc::settings()['auto'],
+						'postTypes' => Toc::settings()['postTypes'],
+					),
 				),
 				JSON_HEX_TAG | JSON_UNESCAPED_UNICODE
 			) . ';',
@@ -294,6 +298,7 @@ final class Module extends BaseModule {
 		add_action( 'init', array( ScenePatterns::class, 'register' ), 20 );
 		SceneStudio::hooks();
 		Interactive::hooks();
+		Toc::hooks();
 		add_action(
 			'rest_api_init',
 			function (): void {
@@ -349,7 +354,7 @@ final class Module extends BaseModule {
 		),
 		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
-			'blocks' => array( 'heading', 'steps', 'step', 'timeline', 'timeline-item' ),
+			'blocks' => array( 'heading', 'toc', 'steps', 'step', 'timeline', 'timeline-item' ),
 		),
 		'neco-media'       => array(
 			'title'  => 'WP-NECO：画像・動画',

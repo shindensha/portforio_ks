@@ -95,6 +95,29 @@ final class PageMeta {
 								'additionalProperties' => false,
 								'properties'           => $images,
 							),
+							'seo'     => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'title'       => array(
+										'type'      => 'string',
+										'maxLength' => 200,
+									),
+									'description' => array(
+										'type'      => 'string',
+										'maxLength' => 400,
+									),
+									'noindex'     => array( 'type' => 'boolean' ),
+									'ogImage'     => array( 'type' => 'integer' ),
+								),
+							),
+							'toc'     => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'off' => array( 'type' => 'boolean' ),
+								),
+							),
 							'header'  => array(
 								'type'                 => 'object',
 								'additionalProperties' => false,
@@ -184,9 +207,56 @@ final class PageMeta {
 			}
 		}
 
+		if ( isset( $value['seo'] ) ) {
+			$seo = self::sanitize_seo( $value['seo'] );
+			if ( $seo ) {
+				$out['seo'] = $seo;
+			} else {
+				unset( $out['seo'] );
+			}
+		}
+
+		if ( isset( $value['toc'] ) ) {
+			if ( is_array( $value['toc'] ) && ! empty( $value['toc']['off'] ) ) {
+				$out['toc'] = array( 'off' => true );
+			} else {
+				unset( $out['toc'] );
+			}
+		}
+
 		unset( $out['schema'] );
 		if ( $out ) {
 			$out['schema'] = Store::SCHEMA;
+		}
+		return $out;
+	}
+
+	/**
+	 * 「SEO」 page settings: search title / description, noindex, and SNS image.
+	 * Empty values are dropped so an untouched page stores nothing.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize_seo( $value ): array {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		$out   = array();
+		$title = trim( sanitize_text_field( (string) ( $value['title'] ?? '' ) ) );
+		if ( '' !== $title ) {
+			$out['title'] = mb_substr( $title, 0, 200 );
+		}
+		$description = trim( (string) preg_replace( '/\s+/u', ' ', sanitize_textarea_field( (string) ( $value['description'] ?? '' ) ) ) );
+		if ( '' !== $description ) {
+			$out['description'] = mb_substr( $description, 0, 400 );
+		}
+		if ( ! empty( $value['noindex'] ) ) {
+			$out['noindex'] = true;
+		}
+		$image = absint( $value['ogImage'] ?? 0 );
+		if ( $image ) {
+			$out['ogImage'] = $image;
 		}
 		return $out;
 	}

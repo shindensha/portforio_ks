@@ -170,6 +170,20 @@
 			"showSns": true,
 			"showSearch": false
 		},
+		"drawer": {
+			"pc": "off",
+			"side": "right",
+			"width": 400,
+			"tel": {
+				"label": "",
+				"number": ""
+			},
+			"contact": {
+				"label": "",
+				"url": ""
+			},
+			"note": ""
+		},
 		"notice": {
 			"show": false,
 			"text": "",

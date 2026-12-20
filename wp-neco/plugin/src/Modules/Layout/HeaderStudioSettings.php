@@ -51,6 +51,8 @@ final class HeaderStudioSettings {
 		'header.mobile.panel'          => array( 'slide-right', 'slide-left', 'slide-down', 'fade', 'circle', 'scale' ),
 		'header.mobile.align'          => array( 'left', 'center' ),
 		'header.mobile.cover'          => array( 'content', 'dim', 'full' ),
+		'header.drawer.pc'             => array( 'off', 'button', 'replace' ),
+		'header.drawer.side'           => array( 'right', 'left' ),
 		'footer.layout'                => array( 'columns', 'center', 'simple' ),
 		'footer.menuDisplay'           => array( 'columns', 'row', 'list' ),
 		'footer.menuAlign'             => array( 'left', 'center', 'right' ),
@@ -103,6 +105,7 @@ final class HeaderStudioSettings {
 		'header.mobile.panelBlur'         => array( 0, 40 ),
 		'header.mobile.fontSize'          => array( 12, 40 ),
 		'header.mobile.itemGap'           => array( 0, 48 ),
+		'header.drawer.width'             => array( 260, 640 ),
 		'footer.paddingY'                 => array( 0, 200 ),
 		'footer.overlayOpacity'           => array( 0, 100 ),
 		'footer.shapeHeight'              => array( 0, 240 ),
@@ -131,7 +134,7 @@ final class HeaderStudioSettings {
 
 	/** Keys whose value is free text (one line / several lines). "text" is a color except in the notice. */
 	private const TEXTS     = array( 'label', 'title', 'frontTitle', 'frontSubtitle', 'copyright' );
-	private const TEXTAREAS = array( 'about' );
+	private const TEXTAREAS = array( 'about', 'note' );
 
 	/**
 	 * Defaults.
@@ -315,6 +318,10 @@ final class HeaderStudioSettings {
 		}
 		if ( in_array( $key, self::URLS, true ) ) {
 			return esc_url_raw( $raw );
+		}
+		if ( 'header.drawer.tel.number' === $path ) {
+			// A phone number: digits and the usual separators only (it also becomes a tel: link).
+			return mb_substr( trim( (string) preg_replace( '/[^0-9+\-() ]/', '', $raw ) ), 0, 30 );
 		}
 		if ( in_array( $key, self::TEXTAREAS, true ) ) {
 			return mb_substr( sanitize_textarea_field( $raw ), 0, 600 );
