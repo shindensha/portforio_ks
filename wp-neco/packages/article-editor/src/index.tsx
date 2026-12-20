@@ -1,7 +1,8 @@
 /**
  * 「記事まわり（WP-NECO）」 in the document sidebar: leave the automatic related posts and share
- * buttons out of this page (`_neco_page` → `article.noRelated` / `article.noShare`). Shown only
- * while the automatic output is on for the post type.
+ * buttons out of this page (`_neco_page` → `article.noRelated` / `article.noShare`), and switch
+ * the PR notice for this page (`article.pr` / `article.noPr`). Shown only while the feature is
+ * on for the post type.
  */
 import { __ } from '@wordpress/i18n';
 import { registerPlugin } from '@wordpress/plugins';
@@ -18,9 +19,10 @@ interface Auto {
 interface Config {
 	related?: Auto;
 	share?: Auto;
+	pr?: { mode?: 'off' | 'all' | 'chosen'; postTypes?: string[] };
 }
 
-type Flag = 'noRelated' | 'noShare';
+type Flag = 'noRelated' | 'noShare' | 'pr' | 'noPr';
 
 function ArticlePanel() {
 	const config: Config = ( window as any ).necoArticle || {};
@@ -38,7 +40,17 @@ function ArticlePanel() {
 		!! auto?.auto && ( auto.postTypes || [] ).includes( postType );
 	const related = applies( config.related );
 	const share = applies( config.share );
-	if ( ( ! related && ! share ) || ! meta || ! ( '_neco_page' in meta ) ) {
+	const prMode =
+		config.pr?.mode &&
+		config.pr.mode !== 'off' &&
+		( config.pr.postTypes || [] ).includes( postType )
+			? config.pr.mode
+			: '';
+	if (
+		( ! related && ! share && ! prMode ) ||
+		! meta ||
+		! ( '_neco_page' in meta )
+	) {
 		return null;
 	}
 	const page = ( meta._neco_page || {} ) as {
@@ -64,6 +76,22 @@ function ArticlePanel() {
 			name="neco-article-page"
 			title={ __( '記事まわり（WP-NECO）', 'wp-neco' ) }
 		>
+			{ prMode === 'all' && (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'この記事には PR 表記を出さない', 'wp-neco' ) }
+					checked={ !! page.article?.noPr }
+					onChange={ ( value: boolean ) => set( 'noPr', value ) }
+				/>
+			) }
+			{ prMode === 'chosen' && (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'この記事に PR 表記を出す', 'wp-neco' ) }
+					checked={ !! page.article?.pr }
+					onChange={ ( value: boolean ) => set( 'pr', value ) }
+				/>
+			) }
 			{ related && (
 				<ToggleControl
 					__nextHasNoMarginBottom

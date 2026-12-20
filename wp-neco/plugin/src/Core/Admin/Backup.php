@@ -66,9 +66,12 @@ final class Backup {
 				'options' => array( Toc::OPTION => array( Toc::class, 'clean' ) ),
 			),
 			'article' => array(
-				'label'   => __( '記事まわり（アイキャッチの代わりの画像・関連記事・シェアボタン）', 'wp-neco' ),
+				'label'   => __( '記事まわり（アイキャッチの代わりの画像・関連記事・シェアボタン・閲覧数・PR 表記・ふきだしの話す人）', 'wp-neco' ),
 				'cap'     => 'neco_manage_settings',
-				'options' => array( ArticleSettings::OPTION => array( ArticleSettings::class, 'clean' ) ),
+				'options' => array(
+					ArticleSettings::OPTION                         => array( ArticleSettings::class, 'clean' ),
+					\WPNeco\Modules\Article\Speakers::OPTION => array( \WPNeco\Modules\Article\Speakers::class, 'clean' ),
+				),
 			),
 			'seo'     => array(
 				'label'   => __( 'SEO', 'wp-neco' ),

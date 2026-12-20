@@ -36,12 +36,14 @@ final class Settings {
 	 * Clean settings.
 	 *
 	 * @param array<string,mixed> $raw Raw.
-	 * @return array{noImage:array{mode:string,image:int,firstImage:bool},related:array<string,mixed>,share:array<string,mixed>}
+	 * @return array{noImage:array{mode:string,image:int,firstImage:bool},related:array<string,mixed>,share:array<string,mixed>,views:array<string,mixed>,pr:array<string,mixed>}
 	 */
 	public static function clean( array $raw ): array {
 		$no      = is_array( $raw['noImage'] ?? null ) ? $raw['noImage'] : array();
 		$related = is_array( $raw['related'] ?? null ) ? $raw['related'] : array();
 		$share   = is_array( $raw['share'] ?? null ) ? $raw['share'] : array();
+		$views   = is_array( $raw['views'] ?? null ) ? $raw['views'] : array();
+		$pr      = is_array( $raw['pr'] ?? null ) ? $raw['pr'] : array();
 		$text    = static function ( $value, string $fallback, int $max = 60 ): string {
 			$value = trim( sanitize_text_field( (string) $value ) );
 			return mb_substr( '' !== $value ? $value : $fallback, 0, $max );
@@ -85,6 +87,18 @@ final class Settings {
 				'style'     => $enum( $share['style'] ?? '', array( 'color', 'outline', 'icon' ), 'color' ),
 				'title'     => mb_substr( trim( sanitize_text_field( (string) ( $share['title'] ?? __( 'この記事をシェアする', 'wp-neco' ) ) ) ), 0, 60 ),
 			),
+			'views'   => array(
+				'enabled'   => ! empty( $views['enabled'] ),
+				'postTypes' => isset( $views['postTypes'] ) ? $types( $views['postTypes'] ) : array( 'post' ),
+				'column'    => array_key_exists( 'column', $views ) ? (bool) $views['column'] : true,
+			),
+			'pr'      => array(
+				'mode'      => $enum( $pr['mode'] ?? '', array( 'off', 'all', 'chosen' ), 'off' ),
+				'postTypes' => isset( $pr['postTypes'] ) ? $types( $pr['postTypes'] ) : array( 'post' ),
+				'label'     => mb_substr( trim( sanitize_text_field( (string) ( $pr['label'] ?? __( 'PR', 'wp-neco' ) ) ) ), 0, 20 ),
+				'text'      => $text( $pr['text'] ?? '', __( '当ページのリンクには広告が含まれています。', 'wp-neco' ), 200 ),
+				'style'     => $enum( $pr['style'] ?? '', array( 'box', 'line', 'small' ), 'box' ),
+			),
 		);
 	}
 
@@ -92,7 +106,7 @@ final class Settings {
 	 * Whether a page turned a feature off (`_neco_page` → `article`).
 	 *
 	 * @param int    $post_id Post.
-	 * @param string $key     noRelated | noShare.
+	 * @param string $key     noRelated | noShare | pr | noPr.
 	 */
 	public static function page_off( int $post_id, string $key ): bool {
 		$meta = get_post_meta( $post_id, Store::PAGE_META, true );

@@ -229,10 +229,18 @@ export const HEADER: Section[] = [
 				help: 'オンにすると、ページ上部ではヘッダーの背景が透明になり、ページタイトルエリアの上に重なります。スクロールすると「スクロール時」の色に変わります。',
 			},
 			{
+				path: 'header.overlayBlockHero',
+				label: 'ページの先頭がヒーローブロックなら重ねる',
+				type: 'toggle',
+				help: 'ページタイトルエリアを出さないページで、本文の最初のブロックが「WP-NECO ヒーロー」か「カバー」なら、ヘッダーを透明にしてその上に重ねます。タイトルが本文の上に出るテンプレートでは重ねません。',
+			},
+			{
 				path: 'header.overlayText',
 				label: '重なっているときの文字色',
 				type: 'color',
-				when: on( 'header.overlayHero' ),
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
 			},
 			{
 				path: 'header.barAnimation',
@@ -295,10 +303,12 @@ export const HEADER: Section[] = [
 			},
 			{
 				path: 'header.logo.toneOverlay',
-				label: 'ページタイトルエリアに重なっているときのロゴの色',
+				label: 'ページタイトルエリアやヒーローに重なっているときのロゴの色',
 				type: 'buttons',
 				options: TONE,
-				when: on( 'header.overlayHero' ),
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
 			},
 			{
 				path: 'header.logo.showTagline',

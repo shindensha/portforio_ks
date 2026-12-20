@@ -23,6 +23,7 @@ final class Share {
 	 */
 	public static function hooks(): void {
 		add_filter( 'the_content', array( self::class, 'insert' ), 25 );
+		add_filter( 'neco_hs_block_hero', array( self::class, 'not_over' ), 10, 2 );
 	}
 
 	/**
@@ -159,5 +160,21 @@ final class Share {
 		$top    = in_array( $s['position'], array( 'top', 'both' ), true ) ? self::auto_block( $s, 'top' ) : '';
 		$bottom = in_array( $s['position'], array( 'bottom', 'both' ), true ) ? self::auto_block( $s, 'bottom' ) : '';
 		return $top . $content . $bottom;
+	}
+
+	/**
+	 * Share buttons placed above the content: the page does not start with a hero block.
+	 *
+	 * @param bool     $yes  Starts with a hero.
+	 * @param \WP_Post $post Post shown.
+	 */
+	public static function not_over( $yes, $post ): bool {
+		if ( ! $yes || ! $post instanceof \WP_Post ) {
+			return (bool) $yes;
+		}
+		$s   = Settings::get()['share'];
+		$top = $s['auto'] && $s['services'] && in_array( $s['position'], array( 'top', 'both' ), true ) && in_array( $post->post_type, $s['postTypes'], true )
+			&& ! str_contains( (string) $post->post_content, 'wp:neco/share-buttons' ) && ! Settings::page_off( (int) $post->ID, 'noShare' );
+		return ! $top;
 	}
 }

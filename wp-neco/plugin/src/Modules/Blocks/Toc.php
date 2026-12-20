@@ -41,7 +41,7 @@ final class Toc {
 	/**
 	 * Settings with defaults.
 	 *
-	 * @return array{auto:bool,postTypes:string[],min:int,maxLevel:int,title:string,collapsible:bool,open:bool,numbered:bool,offset:int,exclude:string}
+	 * @return array{auto:bool,postTypes:string[],min:int,maxLevel:int,title:string,collapsible:bool,open:bool,numbered:bool,offset:int,exclude:string,more:int}
 	 */
 	public static function settings(): array {
 		$raw = get_option( self::OPTION, array() );
@@ -52,7 +52,7 @@ final class Toc {
 	 * Clean settings.
 	 *
 	 * @param array<string,mixed> $raw Raw.
-	 * @return array{auto:bool,postTypes:string[],min:int,maxLevel:int,title:string,collapsible:bool,open:bool,numbered:bool,offset:int,exclude:string}
+	 * @return array{auto:bool,postTypes:string[],min:int,maxLevel:int,title:string,collapsible:bool,open:bool,numbered:bool,offset:int,exclude:string,more:int}
 	 */
 	public static function clean( array $raw ): array {
 		$title   = trim( sanitize_text_field( (string) ( $raw['title'] ?? '' ) ) );
@@ -69,6 +69,7 @@ final class Toc {
 			'numbered'    => ! empty( $raw['numbered'] ),
 			'offset'      => max( 0, min( 400, (int) ( $raw['offset'] ?? 80 ) ) ),
 			'exclude'     => $exclude,
+			'more'        => max( 0, min( 30, (int) ( $raw['more'] ?? 0 ) ) ),
 		);
 	}
 
@@ -126,13 +127,16 @@ final class Toc {
 	}
 
 	/**
-	 * Nested list of the headings.
+	 * Nested list of the headings. With $more, only the first $more top-level items show
+	 * at first; a 「すべて表示」 button shows the rest.
 	 *
 	 * @param array<int,array{level:int,id:string,text:string}> $items Headings.
+	 * @param int                                               $more  Top-level items shown at first (0: all).
 	 */
-	public static function list_html( array $items ): string {
+	public static function list_html( array $items, int $more = 0 ): string {
 		$html  = '';
 		$stack = array();
+		$top   = 0;
 		foreach ( $items as $item ) {
 			$level = $item['level'];
 			if ( ! $stack ) {
@@ -148,13 +152,40 @@ final class Toc {
 				}
 				$html .= '</li>';
 			}
-			$html .= '<li class="neco-toc__item is-level-' . $level . '"><a href="#' . esc_attr( rawurlencode( $item['id'] ) ) . '">' . esc_html( $item['text'] ) . '</a>';
+			$over = false;
+			if ( 1 === count( $stack ) ) {
+				++$top;
+				$over = $more > 0 && $top > $more;
+			}
+			$html .= '<li class="neco-toc__item is-level-' . $level . ( $over ? ' is-more' : '' ) . '"><a href="#' . esc_attr( rawurlencode( $item['id'] ) ) . '">' . esc_html( $item['text'] ) . '</a>';
 		}
 		while ( $stack ) {
 			$html .= '</li></ol>';
 			array_pop( $stack );
 		}
+		if ( $more > 0 && $top > $more ) {
+			/* translators: %d: number of items */
+			$html .= '<button type="button" class="neco-toc__more" aria-expanded="false" data-neco-toc-more>' . esc_html( sprintf( __( 'すべて表示（全 %d 項目）', 'wp-neco' ), $top ) ) . '</button>';
+			self::more_script();
+		}
 		return $html;
+	}
+
+	/**
+	 * The script of the 「すべて表示」 button (printed once, in the footer).
+	 */
+	private static function more_script(): void {
+		static $done = false;
+		if ( $done || ! function_exists( 'add_action' ) ) {
+			return;
+		}
+		$done = true;
+		add_action(
+			'wp_footer',
+			static function (): void {
+				wp_print_inline_script_tag( 'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-neco-toc-more]");if(!b){return;}var n=b.closest(".wp-block-neco-toc");if(n){n.classList.add("is-expanded");}b.setAttribute("aria-expanded","true");b.hidden=true;var f=n&&n.querySelector(".neco-toc__list > .is-more a");if(f){f.focus();}});', array( 'id' => 'neco-toc-more' ) );
+			}
+		);
 	}
 
 	/**
@@ -194,7 +225,7 @@ final class Toc {
 		if ( count( $items ) < $settings['min'] ) {
 			return $content;
 		}
-		$box = '<nav class="wp-block-neco-toc is-auto' . ( $settings['numbered'] ? ' is-numbered' : '' ) . '" aria-label="' . esc_attr( $settings['title'] ) . '">' . self::inner( $settings['title'], $settings['collapsible'], $settings['open'], self::list_html( $items ) ) . '</nav>';
+		$box = '<nav class="wp-block-neco-toc is-auto' . ( $settings['numbered'] ? ' is-numbered' : '' ) . '" aria-label="' . esc_attr( $settings['title'] ) . '">' . self::inner( $settings['title'], $settings['collapsible'], $settings['open'], self::list_html( $items, $settings['more'] ) ) . '</nav>';
 		self::use_style( $settings['offset'] );
 		$first = $items[0]['id'];
 		$at    = preg_match( '/<h[2-6][^>]*\sid=(["\'])' . preg_quote( $first, '/' ) . '\1/i', $with_ids, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : 0;
@@ -215,14 +246,15 @@ final class Toc {
 			$max = max( array_map( 'intval', $levels[1] ) );
 		}
 		[ $content, $items ] = self::headings( $content, $max, $exclude );
+		$more                = $settings['more'];
 		return (string) preg_replace_callback(
 			'/(<nav\b[^>]*data-neco-toc-level="([2-6])"[^>]*>)(.*?)' . preg_quote( self::MARKER, '/' ) . '(.*?<\/nav>)/s',
-			static function ( array $m ) use ( $items ): string {
+			static function ( array $m ) use ( $items, $more ): string {
 				$own = array_values( array_filter( $items, static fn( array $item ): bool => $item['level'] <= (int) $m[2] ) );
 				if ( ! $own ) {
 					return '';
 				}
-				return $m[1] . $m[3] . self::list_html( $own ) . $m[4];
+				return $m[1] . $m[3] . self::list_html( $own, $more ) . $m[4];
 			},
 			$content
 		);
@@ -299,6 +331,7 @@ final class Toc {
 			'numbered'    => ! empty( $_POST['numbered'] ),
 			'offset'      => isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 80,
 			'exclude'     => isset( $_POST['exclude'] ) ? sanitize_text_field( wp_unslash( $_POST['exclude'] ) ) : '',
+			'more'        => isset( $_POST['more'] ) ? absint( $_POST['more'] ) : 0,
 		);
 		// phpcs:enable
 		update_option( self::OPTION, self::clean( $raw ), true );
@@ -339,6 +372,7 @@ final class Toc {
 		}
 		echo '</select></td></tr>';
 		echo '<tr><th>' . esc_html__( '見た目', 'wp-neco' ) . '</th><td>' . $check( 'collapsible', $s['collapsible'], __( '開閉できるようにする', 'wp-neco' ) ) . '<br>' . $check( 'open', $s['open'], __( '最初は開いておく', 'wp-neco' ) ) . '<br>' . $check( 'numbered', $s['numbered'], __( '番号を付ける（1. 1-1. …）', 'wp-neco' ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		echo '<tr><th><label for="neco-toc-more">' . esc_html__( '長い目次の省略', 'wp-neco' ) . '</label></th><td><label>' . esc_html__( '大見出し（いちばん上の段）を最初は', 'wp-neco' ) . ' <input id="neco-toc-more" type="number" name="more" min="0" max="30" value="' . esc_attr( (string) $s['more'] ) . '" style="width:5em"> ' . esc_html__( '個まで表示する', 'wp-neco' ) . '</label><p class="description">' . esc_html__( '残りは「すべて表示」のボタンで開きます。0 のときは省略しません。ブロック「WP-NECO 目次」にも使われます。', 'wp-neco' ) . '</p></td></tr>';
 		echo '<tr><th><label for="neco-toc-offset">' . esc_html__( '移動したときの上の余白', 'wp-neco' ) . '</label></th><td><input id="neco-toc-offset" type="number" name="offset" min="0" max="400" value="' . esc_attr( (string) $s['offset'] ) . '"> px<p class="description">' . esc_html__( '目次から見出しへ移動したとき、固定ヘッダーに隠れないよう、この分だけ上をあけます。', 'wp-neco' ) . '</p></td></tr>';
 		echo '<tr><th><label for="neco-toc-exclude">' . esc_html__( '除外するクラス', 'wp-neco' ) . '</label></th><td><input id="neco-toc-exclude" name="exclude" class="regular-text code" value="' . esc_attr( $s['exclude'] ) . '"><p class="description">' . esc_html__( 'このクラスが付いた見出しは目次に載せません（スペース区切りで複数可）。「neco-toc-exclude」はいつでも使えます。見出しブロックの「高度な設定 → 追加 CSS クラス」に入れてください。', 'wp-neco' ) . '</p></td></tr>';
 		echo '</tbody></table>';

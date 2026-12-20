@@ -40,7 +40,21 @@ interface Resolved {
 	html?: string;
 	oembedType?: string;
 	aspectRatio?: string;
+	fileType?: string;
+	reason?: string;
 }
+
+/** Why a link card could not be made (EmbedController::link()). */
+const REASON: Record< string, string > = {
+	blocked:
+		'リンク先のサイトが取得を断りました（アクセス制限など）。下の「カードの内容」にタイトルを入力すると、カードで表示できます。',
+	unreachable:
+		'リンク先に接続できませんでした（https でない、時間切れなど）。下の「カードの内容」にタイトルを入力すると、カードで表示できます。',
+	notHtml:
+		'リンク先がウェブページではありませんでした。下の「カードの内容」にタイトルを入力すると、カードで表示できます。',
+	noTitle:
+		'リンク先のページにタイトルが見つかりませんでした。下の「カードの内容」にタイトルを入力すると、カードで表示できます。',
+};
 
 const KIND_LABEL: Record< string, string > = {
 	youtube: 'YouTube 動画',
@@ -55,6 +69,8 @@ function Edit( { attributes, setAttributes }: any ) {
 	const [ busy, setBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ editing, setEditing ] = useState( ! attributes.url );
+	const [ reason, setReason ] = useState( '' );
+	const [ kept, setKept ] = useState( false );
 	const blockProps = useBlockProps( {
 		className: `neco-embed is-${ attributes.kind || 'empty' }`,
 		style: {
@@ -62,7 +78,7 @@ function Edit( { attributes, setAttributes }: any ) {
 		} as any,
 	} );
 
-	const resolve = async ( value?: string ) => {
+	const resolve = async ( value?: string, refresh = false ) => {
 		const url = ( value ?? input ).trim();
 		if ( ! /^https?:\/\//i.test( url ) ) {
 			setError(
@@ -75,12 +91,25 @@ function Edit( { attributes, setAttributes }: any ) {
 		}
 		setBusy( true );
 		setError( '' );
+		setKept( false );
 		try {
 			const result = ( await apiFetch( {
 				path: '/neco/v1/embed/resolve',
 				method: 'POST',
-				data: { url },
+				data: { url, refresh },
 			} ) ) as Resolved;
+			// Getting it again failed: keep the card as it is (it may have been typed in).
+			if (
+				refresh &&
+				result.kind === 'link' &&
+				attributes.kind === 'card' &&
+				attributes.title
+			) {
+				setReason( result.reason || '' );
+				setKept( true );
+				return;
+			}
+			setReason( result.kind === 'link' ? result.reason || '' : '' );
 			setAttributes( {
 				url: result.url || url,
 				kind: result.kind,
@@ -92,6 +121,7 @@ function Edit( { attributes, setAttributes }: any ) {
 				siteName: result.siteName || '',
 				html: result.html || '',
 				oembedType: result.oembedType || '',
+				fileType: result.fileType || '',
 				...( result.aspectRatio
 					? { aspectRatio: result.aspectRatio }
 					: {} ),
@@ -100,6 +130,7 @@ function Edit( { attributes, setAttributes }: any ) {
 		} catch ( e: any ) {
 			// The lookup failed: keep the URL as a plain link so nothing is lost.
 			setAttributes( { url, kind: 'link', title: '', html: '' } );
+			setReason( 'unreachable' );
 			setEditing( false );
 		} finally {
 			setBusy( false );
@@ -326,6 +357,25 @@ function Edit( { attributes, setAttributes }: any ) {
 							}
 						/>
 					) }
+					{ ( attributes.kind === 'card' ||
+						attributes.kind === 'link' ) && (
+						<Button
+							variant="secondary"
+							disabled={ busy }
+							onClick={ () => resolve( attributes.url, true ) }
+						>
+							{ __( 'リンク先から取得し直す', 'wp-neco' ) }
+						</Button>
+					) }
+					{ busy && <Spinner /> }
+					{ kept && (
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'取得できなかったため、今のカードの内容のままにしました。',
+								'wp-neco'
+							) }
+						</Notice>
+					) }
 					<TextControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -336,6 +386,88 @@ function Edit( { attributes, setAttributes }: any ) {
 						}
 					/>
 				</PanelBody>
+				{ ( attributes.kind === 'card' ||
+					attributes.kind === 'link' ) && (
+					<PanelBody title={ __( 'カードの内容', 'wp-neco' ) }>
+						<p className="neco-embed__kind">
+							{ __(
+								'リンク先から取得した内容を書き換えられます。取得できなかったリンクも、タイトルを入力するとカードで表示します。',
+								'wp-neco'
+							) }
+						</p>
+						<TextControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'タイトル', 'wp-neco' ) }
+							value={ attributes.title }
+							onChange={ ( title: string ) =>
+								setAttributes( {
+									title,
+									kind: title.trim() ? 'card' : 'link',
+								} )
+							}
+						/>
+						<TextControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '説明', 'wp-neco' ) }
+							value={ attributes.description }
+							onChange={ ( description: string ) =>
+								setAttributes( { description } )
+							}
+						/>
+						<TextControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'サイト名', 'wp-neco' ) }
+							value={ attributes.siteName }
+							onChange={ ( siteName: string ) =>
+								setAttributes( { siteName } )
+							}
+						/>
+						<MediaUploadCheck>
+							<MediaUpload
+								allowedTypes={ [ 'image' ] }
+								onSelect={ ( media: any ) =>
+									setAttributes( {
+										image:
+											media.sizes?.medium?.url ||
+											media.url,
+										showImage: true,
+									} )
+								}
+								render={ ( { open }: any ) => (
+									<div className="neco-embed__poster-control">
+										<Button
+											variant="secondary"
+											onClick={ open }
+										>
+											{ attributes.image
+												? __( '画像を変更', 'wp-neco' )
+												: __(
+														'画像を選ぶ（任意）',
+														'wp-neco'
+												  ) }
+										</Button>
+										{ attributes.image && (
+											<Button
+												variant="link"
+												isDestructive
+												onClick={ () =>
+													setAttributes( {
+														image: '',
+													} )
+												}
+											>
+												{ __( '外す', 'wp-neco' ) }
+											</Button>
+										) }
+									</div>
+								) }
+							/>
+						</MediaUploadCheck>
+					</PanelBody>
+				) }
 			</InspectorControls>
 			<figure { ...blockProps }>
 				{ isVideo && ! needsRefresh && (
@@ -377,6 +509,11 @@ function Edit( { attributes, setAttributes }: any ) {
 								</span>
 							) }
 							<span className="neco-embed__site">
+								{ attributes.fileType && (
+									<span className="neco-embed__file">
+										{ attributes.fileType }
+									</span>
+								) }
 								{ attributes.siteName }
 							</span>
 						</span>
@@ -412,10 +549,12 @@ function Edit( { attributes, setAttributes }: any ) {
 							{ attributes.url }
 						</a>
 						<span>
-							{ __(
-								'この URL は埋め込めないため、リンクとして表示します。',
-								'wp-neco'
-							) }
+							{ reason && REASON[ reason ]
+								? REASON[ reason ]
+								: __(
+										'この URL は埋め込めないため、リンクとして表示します。タイトルを入力するとカードで表示できます（右の「カードの内容」）。',
+										'wp-neco'
+								  ) }
 						</span>
 					</div>
 				) }

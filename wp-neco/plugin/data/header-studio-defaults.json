@@ -25,6 +25,7 @@
 		"borderColor": "#e0e0e0",
 		"shadow": "none",
 		"overlayHero": true,
+		"overlayBlockHero": false,
 		"overlayText": "#ffffff",
 		"logo": {
 			"source": "site",

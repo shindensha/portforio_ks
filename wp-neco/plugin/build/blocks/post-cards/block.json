@@ -6,7 +6,7 @@
 	"title": "WP-NECO 投稿カード",
 	"category": "neco-data",
 	"icon": "grid-view",
-	"description": "最新の投稿をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
+	"description": "最新の投稿・人気の投稿・関連記事をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
 	"keywords": [
 		"posts",
 		"latest posts",
@@ -32,6 +32,7 @@
 				"date-asc",
 				"title-asc",
 				"modified-desc",
+				"views-desc",
 				"random"
 			],
 			"default": "date-desc"
@@ -55,6 +56,14 @@
 		"showImage": {
 			"type": "boolean",
 			"default": true
+		},
+		"dateType": {
+			"type": "string",
+			"enum": [
+				"date",
+				"modified"
+			],
+			"default": "date"
 		},
 		"showDate": {
 			"type": "boolean",

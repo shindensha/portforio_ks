@@ -24,6 +24,7 @@ final class SettingsScreen {
 	public function hooks(): void {
 		add_action( 'admin_menu', array( $this, 'menu' ), 47 );
 		add_action( 'admin_post_neco_article', array( $this, 'save' ) );
+		add_action( 'admin_post_neco_article_views_import', array( $this, 'import_views' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'assets' ) );
 	}
 
@@ -77,6 +78,10 @@ final class SettingsScreen {
 		$share['postTypes'] = isset( $share['postTypes'] ) && is_array( $share['postTypes'] ) ? $share['postTypes'] : array();
 		$share['services']  = isset( $share['services'] ) && is_array( $share['services'] ) ? $share['services'] : array();
 		$no['firstImage']   = ! empty( $no['firstImage'] );
+		$views              = $bools( $group( 'views' ), array( 'enabled', 'column' ) );
+		$views['postTypes'] = isset( $views['postTypes'] ) && is_array( $views['postTypes'] ) ? $views['postTypes'] : array();
+		$pr                 = $group( 'pr' );
+		$pr['postTypes']    = isset( $pr['postTypes'] ) && is_array( $pr['postTypes'] ) ? $pr['postTypes'] : array();
 		update_option(
 			Settings::OPTION,
 			Settings::clean(
@@ -84,11 +89,26 @@ final class SettingsScreen {
 					'noImage' => $no,
 					'related' => $rel,
 					'share'   => $share,
+					'views'   => $views,
+					'pr'      => $pr,
 				)
 			),
 			true
 		);
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&neco_saved=1' ) );
+		exit;
+	}
+
+	/**
+	 * Take over the view counts recorded with SWELL.
+	 */
+	public function import_views(): void {
+		if ( ! current_user_can( 'neco_manage_settings' ) ) {
+			wp_die( esc_html__( 'この操作を行う権限がありません。', 'wp-neco' ), 403 );
+		}
+		check_admin_referer( 'neco_article_views_import' );
+		$updated = Views::import_swell();
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&neco_imported=' . $updated ) );
 		exit;
 	}
 
@@ -163,7 +183,11 @@ final class SettingsScreen {
 		if ( isset( $_GET['neco_saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( '保存しました。', 'wp-neco' ) . '</p></div>';
 		}
-		echo '<p>' . esc_html__( '記事の一覧やカードの画像、記事の下の関連記事、SNS シェアボタンを設定します。どれもオンにするまで表示は変わりません。記事ごとに「関連記事・シェアボタンを出さない」も選べます（編集画面の右側「記事まわり（WP-NECO）」）。', 'wp-neco' ) . '</p>';
+		if ( isset( $_GET['neco_imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			/* translators: %d: number of posts */
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( 'SWELL の閲覧数を %d 件の記事に引き継ぎました。', 'wp-neco' ), absint( $_GET['neco_imported'] ) ) ) . '</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+		echo '<p>' . esc_html__( '記事の一覧やカードの画像、記事の下の関連記事、SNS シェアボタン、閲覧数、PR 表記を設定します。どれもオンにするまで表示は変わりません。記事ごとの切り替えは編集画面の右側「記事まわり（WP-NECO）」にあります。', 'wp-neco' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'neco_article' );
 		echo '<input type="hidden" name="action" value="neco_article">';
@@ -229,8 +253,53 @@ final class SettingsScreen {
 		) . '</td></tr>';
 		echo '<tr><th><label for="neco-share-title">' . esc_html__( '見出し', 'wp-neco' ) . '</label></th><td><input id="neco-share-title" name="share[title]" class="regular-text" value="' . esc_attr( $sh['title'] ) . '"><p class="description">' . esc_html__( '空にすると見出しなしになります。', 'wp-neco' ) . '</p></td></tr>';
 		echo '</tbody></table>';
+
+		$v  = $s['views'];
+		$pr = $s['pr'];
+		echo '<h2>' . esc_html__( '閲覧数', 'wp-neco' ) . '</h2><table class="form-table" role="presentation"><tbody>';
+		echo '<tr><th>' . esc_html__( '記録する', 'wp-neco' ) . '</th><td>' . $this->check( 'views[enabled]', $v['enabled'], __( '記事の閲覧数を記録する', 'wp-neco' ) ) . '<p>' . $this->types( 'views[postTypes]', $v['postTypes'] ) . '</p><p class="description">' . esc_html__( 'ページが表示されたあとにブラウザーから数えるので、ページキャッシュを使っていても数えられます。ログイン中の人・検索エンジンなどのロボット・同じタブでの再読み込みは数えません。記録した数は、ブロック「WP-NECO 投稿カード」の並び順「人気順」で使えます。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html__( '管理画面', 'wp-neco' ) . '</th><td>' . $this->check( 'views[column]', $v['column'], __( '投稿一覧に「閲覧数」の列を出す（並べ替えもできます）', 'wp-neco' ) ) . '</td></tr>';
+		echo '</tbody></table>';
+
+		echo '<h2>' . esc_html__( 'PR 表記', 'wp-neco' ) . '</h2><p>' . esc_html__( '広告やアフィリエイトのリンクを含む記事の冒頭に、そのことを書いた表示を出します（2023 年 10 月からのステルスマーケティング規制への対応）。', 'wp-neco' ) . '</p><table class="form-table" role="presentation"><tbody>';
+		echo '<tr><th>' . esc_html__( '表示する記事', 'wp-neco' ) . '</th><td><fieldset>';
+		foreach (
+			array(
+				'off'    => __( '出さない', 'wp-neco' ),
+				'all'    => __( '選んだ投稿タイプのすべての記事（記事ごとに「出さない」も選べます）', 'wp-neco' ),
+				'chosen' => __( '記事ごとに「PR 表記を出す」をオンにした記事だけ', 'wp-neco' ),
+			) as $key => $label
+		) {
+			echo '<label><input type="radio" name="pr[mode]" value="' . esc_attr( $key ) . '"' . checked( $pr['mode'], $key, false ) . '> ' . esc_html( $label ) . '</label><br>';
+		}
+		echo '</fieldset><p>' . $this->types( 'pr[postTypes]', $pr['postTypes'] ) . '</p><p class="description">' . esc_html__( '記事ごとの切り替えは、編集画面の右側「記事まわり（WP-NECO）」にあります。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th><label for="neco-pr-label">' . esc_html__( 'ラベル', 'wp-neco' ) . '</label></th><td><input id="neco-pr-label" name="pr[label]" class="small-text" style="width:8em" value="' . esc_attr( $pr['label'] ) . '"><p class="description">' . esc_html__( '「PR」「広告」など。空にするとラベルなしになります。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th><label for="neco-pr-text">' . esc_html__( '文章', 'wp-neco' ) . '</label></th><td><input id="neco-pr-text" name="pr[text]" class="large-text" value="' . esc_attr( $pr['text'] ) . '"></td></tr>';
+		echo '<tr><th>' . esc_html__( '見た目', 'wp-neco' ) . '</th><td>' . $this->select(
+			'pr[style]',
+			$pr['style'],
+			array(
+				'box'   => __( '枠で囲む', 'wp-neco' ),
+				'line'  => __( '下に線', 'wp-neco' ),
+				'small' => __( '小さな文字だけ', 'wp-neco' ),
+			)
+		) . '</td></tr>';
+		echo '</tbody></table>';
 		submit_button();
-		echo '</form></div>';
+		echo '</form>';
+
+		$swell = Views::swell_posts();
+		if ( $swell ) {
+			echo '<h2>' . esc_html__( 'SWELL の閲覧数の引き継ぎ', 'wp-neco' ) . '</h2>';
+			/* translators: %d: number of posts */
+			echo '<p>' . esc_html( sprintf( __( 'SWELL で記録した閲覧数が %d 件の記事にあります。WP-NECO の閲覧数に引き継ぎます（記事ごとに大きいほうの数を残すので、何度押しても二重には数えません）。', 'wp-neco' ), $swell ) ) . '</p>';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+			wp_nonce_field( 'neco_article_views_import' );
+			echo '<input type="hidden" name="action" value="neco_article_views_import">';
+			submit_button( __( 'SWELL の閲覧数を引き継ぐ', 'wp-neco' ), 'secondary', 'submit', false );
+			echo '</form>';
+		}
+		echo '</div>';
 		// phpcs:enable
 	}
 }

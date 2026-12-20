@@ -175,10 +175,25 @@ function Edit( { attributes: a, setAttributes }: any ) {
 										),
 									},
 									{
+										value: 'views-desc',
+										label: __(
+											'人気順（閲覧数の多い順）',
+											'wp-neco'
+										),
+									},
+									{
 										value: 'random',
 										label: __( 'ランダム', 'wp-neco' ),
 									},
 								] }
+								help={
+									a.order === 'views-desc'
+										? __(
+												'「WP-NECO → 記事まわり → 閲覧数」で記録をオンにした後の閲覧数で並べます。閲覧数が同じ記事は新しい順です。',
+												'wp-neco'
+										  )
+										: undefined
+								}
 								onChange={ ( order: string ) =>
 									setAttributes( { order } )
 								}
@@ -259,6 +274,27 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						__( 'アイキャッチ画像', 'wp-neco' )
 					) }
 					{ toggle( 'showDate', __( '日付', 'wp-neco' ) ) }
+					{ a.showDate && (
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( '表示する日付', 'wp-neco' ) }
+							value={ a.dateType }
+							options={ [
+								{
+									value: 'date',
+									label: __( '公開日', 'wp-neco' ),
+								},
+								{
+									value: 'modified',
+									label: __( '更新日', 'wp-neco' ),
+								},
+							] }
+							onChange={ ( dateType: string ) =>
+								setAttributes( { dateType } )
+							}
+						/>
+					) }
 					{ toggle( 'showCategory', __( 'カテゴリー', 'wp-neco' ) ) }
 					{ toggle( 'showExcerpt', __( '抜粋', 'wp-neco' ) ) }
 					{ a.showExcerpt && (

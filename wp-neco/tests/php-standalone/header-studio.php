@@ -27,6 +27,7 @@ function untrailingslashit( $s ) {
 }
 require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioSettings.php';
 require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioRender.php';
+require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudio.php';
 use WPNeco\Modules\Layout\HeaderStudioSettings as S;
 use WPNeco\Modules\Layout\HeaderStudioRender as R;
 
@@ -184,6 +185,23 @@ check( 'SNS without URL are skipped', str_contains( $html, 'https://x.com/neco' 
 
 $front = R::header( $on, array_merge( $page, array( 'isFront' => true ) ) );
 check( 'no header area on the front page with "pages"', ! str_contains( $front, 'neco-hs__hero' ) && ! str_contains( $front, ' is-overlay' ) && str_contains( $front, ' is-front' ) );
+// Over a hero block at the top of the page.
+$tpl_front = '<!-- wp:template-part {"slug":"header","area":"header"} /-->' . "\n" . '<!-- wp:group {"tagName":"main"} --><main class="wp-block-group"><!-- wp:post-content {"align":"full"} /--></main><!-- /wp:group -->';
+$tpl_page  = '<!-- wp:template-part {"slug":"header"} /--><!-- wp:group {"tagName":"main"} --><main><!-- wp:post-title {"level":1} /--><!-- wp:post-content /--></main><!-- /wp:group -->';
+$hero_post = "\n<!-- wp:neco/hero {\"minHeight\":\"80vh\"} -->\n<div class=\"wp-block-neco-hero\"></div>\n<!-- /wp:neco/hero -->\n<!-- wp:paragraph --><p>本文</p><!-- /wp:paragraph -->";
+check( 'starts with a hero: hero block first, nothing above the content', \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, $tpl_front ) && \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:cover {"url":"/a.jpg"} -->', $tpl_front ) );
+check( 'not a hero: title in the template, other first block, classic content, no block template', ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, $tpl_page ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:paragraph --><p>a</p><!-- /wp:paragraph --><!-- wp:neco/hero /-->', $tpl_front ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<p>classic</p>', $tpl_front ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, '' ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:neco/hero-slide /-->', $tpl_front ) );
+$no_area                           = $on;
+$no_area['header']['hero']['show'] = 'none';
+check( 'block hero: off by default', ! str_contains( R::header( $no_area, array_merge( $page, array( 'blockHero' => true ) ) ), ' is-overlay' ) );
+check( 'block hero setting kept by the cleaner', true === S::clean( array( 'header' => array( 'overlayBlockHero' => 1 ) ) )['header']['overlayBlockHero'] && false === S::clean( array() )['header']['overlayBlockHero'] );
+$no_area['header']['overlayBlockHero'] = true;
+$over                                  = R::header( $no_area, array_merge( $page, array( 'blockHero' => true ) ) );
+check( 'block hero: header lies over it', str_contains( $over, ' is-overlay is-overlay-block' ) && ! str_contains( $over, 'neco-hs__hero' ) );
+check( 'block hero: not on pages without one', ! str_contains( R::header( $no_area, $page ), ' is-overlay' ) );
+check( 'block hero: header area pages keep their own overlay', ! str_contains( R::header( array_merge( $on, array( 'header' => array_merge( $on['header'], array( 'overlayBlockHero' => true ) ) ) ), array_merge( $page, array( 'blockHero' => true ) ) ), 'is-overlay-block' ) );
+$over_css = R::css( $no_area );
+check( 'block hero: the bar height reaches the page', str_contains( $over_css, 'body:has(.neco-hs.is-overlay-block){--neco-hs-over:' . (int) $no_area['header']['height'] . 'px}' ) && ! str_contains( R::css( $on ), '--neco-hs-over' ) );
 $on2                                 = $on;
 $on2['header']['hero']['show']       = 'all';
 $on2['header']['hero']['frontTitle'] = 'ようこそ';
@@ -537,6 +555,15 @@ if ( '' !== $out ) {
 	$mbar['footer']['mobileBar']['show']  = true;
 	$mbar['footer']['mobileBar']['accent'] = '#d63638';
 	$write( 'mobile-bar', $mbar, $page );
+	// Over a hero block at the top of the content.
+	$over_s = $no_area;
+	$over_c = array_merge( $page, array( 'blockHero' => true ) );
+	$hero   = '<div class="wp-block-post-content"><div class="wp-block-neco-hero"><div class="neco-hero__slides"><div class="neco-hero-slide" style="background:#264653;--neco-hero-min-height:70vh"><div class="neco-hero-slide__content"><h2 id="hero-title" style="margin:0;color:#fff">ヒーローの見出し</h2></div></div></div></div><p style="max-width:760px;margin:24px auto">ヒーローの下の本文です。</p></div>';
+	$html   = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>over-hero</title>'
+		. '<link rel="stylesheet" href="file://' . $css_file . '"><link rel="stylesheet" href="file://' . realpath( __DIR__ . '/../../packages/blocks/hero/style.css' ) . '"><style id="neco-header-studio-inline-css">' . R::css( $over_s ) . '</style>'
+		. '<style>body{margin:0;font-family:sans-serif}</style></head><body>'
+		. R::header( $over_s, $over_c ) . '<main id="main">' . $hero . $body . '</main></body></html>';
+	file_put_contents( $out . '/over-hero.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	echo "pages written to $out\n";
 }
 

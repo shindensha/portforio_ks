@@ -1,0 +1,10 @@
+/*
+ * core/columns — 「サイドバーを左に」: the second column (the sidebar in the sidebar templates)
+ * goes to the left on wide screens. On phones the columns stack in their order, so the
+ * content stays first and the sidebar comes after it.
+ */
+@media (min-width: 782px) {
+	.wp-block-columns.is-style-neco-sidebar-left {
+		flex-direction: row-reverse;
+	}
+}

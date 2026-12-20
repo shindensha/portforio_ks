@@ -56,6 +56,10 @@
 			"type": "string",
 			"default": ""
 		},
+		"fileType": {
+			"type": "string",
+			"default": ""
+		},
 		"siteName": {
 			"type": "string",
 			"default": ""

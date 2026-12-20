@@ -270,6 +270,7 @@ final class HeaderStudio {
 			'subtitle'    => $subtitle,
 			'featured'    => $featured,
 			'isFront'     => is_front_page(),
+			'blockHero'   => self::block_hero(),
 			'url'         => isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw.
 			'home'        => home_url( '/' ),
 			'siteName'    => get_bloginfo( 'name' ),
@@ -281,6 +282,51 @@ final class HeaderStudio {
 			'year'        => gmdate( 'Y' ),
 		);
 		return $context;
+	}
+
+	/** Blocks that count as a hero at the top of the page. */
+	public const HERO_BLOCKS = array( 'neco/hero', 'cover' );
+
+	/**
+	 * Whether the page shown starts with a hero block right under the header, so the header
+	 * can lie over it (「ページの先頭がヒーローブロックなら重ねる」).
+	 */
+	public static function block_hero(): bool {
+		if ( ! is_singular() || (int) get_query_var( 'page' ) > 1 ) {
+			return false;
+		}
+		$post = get_queried_object();
+		if ( ! $post instanceof \WP_Post || post_password_required( $post ) ) {
+			return false;
+		}
+		$template = isset( $GLOBALS['_wp_current_template_content'] ) && is_string( $GLOBALS['_wp_current_template_content'] ) ? $GLOBALS['_wp_current_template_content'] : '';
+		/**
+		 * Filters whether the page starts with a hero block under the header. Features that
+		 * put something above the content (PR notice, share buttons) turn it off.
+		 *
+		 * @param bool     $yes  Starts with a hero.
+		 * @param \WP_Post $post Post shown.
+		 */
+		return (bool) apply_filters( 'neco_hs_block_hero', self::starts_with_hero( (string) $post->post_content, $template ), $post );
+	}
+
+	/**
+	 * Whether the content's first block is a hero and the template puts nothing (title,
+	 * featured image …) between the header and the content.
+	 *
+	 * @param string $content  Post content.
+	 * @param string $template Block template markup ('' when not a block theme).
+	 */
+	public static function starts_with_hero( string $content, string $template ): bool {
+		if ( ! preg_match( '~^\s*<!--\s+wp:([a-z0-9-]+/)?([a-z0-9-]+)[\s/]~', $content, $m ) || ! in_array( $m[1] . $m[2], self::HERO_BLOCKS, true ) ) {
+			return false;
+		}
+		$at = strpos( $template, 'wp:post-content' );
+		if ( '' === $template || false === $at ) {
+			return false;
+		}
+		preg_match_all( '~<!--\s+wp:([a-z0-9/-]+)~', substr( $template, 0, $at ), $found );
+		return ! array_diff( $found[1], array( 'template-part', 'group' ) );
 	}
 
 	/**
@@ -315,6 +361,7 @@ final class HeaderStudio {
 			'subtitle'    => $text( $raw['subtitle'] ?? '' ),
 			'featured'    => esc_url_raw( (string) ( $raw['featured'] ?? '' ) ),
 			'isFront'     => ! empty( $raw['isFront'] ),
+			'blockHero'   => ! empty( $raw['blockHero'] ),
 			'url'         => esc_url_raw( (string) ( $raw['url'] ?? '' ) ),
 			'home'        => home_url( '/' ),
 			'siteName'    => get_bloginfo( 'name' ),

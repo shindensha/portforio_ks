@@ -25,6 +25,7 @@ final class Module extends BaseModule {
 		'table'         => 'table',
 		'ad-slot'       => 'ads',
 		'share-buttons' => 'article',
+		'balloon'       => 'article',
 	);
 
 	/** Core blocks that accept a vertical writing direction (F09). */
@@ -355,7 +356,7 @@ final class Module extends BaseModule {
 		),
 		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
-			'blocks' => array( 'heading', 'toc', 'share-buttons', 'steps', 'step', 'timeline', 'timeline-item' ),
+			'blocks' => array( 'heading', 'toc', 'share-buttons', 'balloon', 'steps', 'step', 'timeline', 'timeline-item' ),
 		),
 		'neco-media'       => array(
 			'title'  => 'WP-NECO：画像・動画',
@@ -367,7 +368,7 @@ final class Module extends BaseModule {
 		),
 		'neco-interactive' => array(
 			'title'  => 'WP-NECO：開閉・切り替え',
-			'blocks' => array( 'modal', 'flip-card', 'conditional' ),
+			'blocks' => array( 'modal', 'flip-card', 'conditional', 'tabs', 'tab' ),
 		),
 		'neco-site'        => array(
 			'title'  => 'WP-NECO：サイト・ナビ・広告',

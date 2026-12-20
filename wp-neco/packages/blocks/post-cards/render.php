@@ -40,6 +40,11 @@ $neco_args = array(
 	'ignore_sticky_posts' => true,
 	'no_found_rows'       => true,
 );
+// 「人気順」: the counts kept by 記事まわり → 閲覧数 (most viewed first, then newest).
+if ( 'views-desc' === ( $attributes['order'] ?? '' ) && class_exists( 'WPNeco\\Modules\\Article\\Views' ) ) {
+	$neco_args = array_merge( $neco_args, \WPNeco\Modules\Article\Views::popular_args() );
+	unset( $neco_args['order'] );
+}
 if ( ! empty( $attributes['category'] ) ) {
 	$neco_args['cat'] = (int) $attributes['category'];
 }
@@ -108,7 +113,13 @@ while ( $neco_query->have_posts() ) {
 	echo '<div class="neco-post-card__body">';
 	$neco_meta = array();
 	if ( ! empty( $attributes['showDate'] ) ) {
-		$neco_meta[] = sprintf( '<time datetime="%1$s">%2$s</time>', esc_attr( get_the_date( 'c', $neco_id ) ), esc_html( get_the_date( '', $neco_id ) ) );
+		$neco_modified = 'modified' === ( $attributes['dateType'] ?? 'date' );
+		$neco_meta[]   = sprintf(
+			'<time class="%1$s" datetime="%2$s">%3$s</time>',
+			$neco_modified ? 'is-modified' : 'is-published',
+			esc_attr( $neco_modified ? (string) get_the_modified_date( 'c', $neco_id ) : (string) get_the_date( 'c', $neco_id ) ),
+			esc_html( $neco_modified ? (string) get_the_modified_date( '', $neco_id ) : (string) get_the_date( '', $neco_id ) )
+		);
 	}
 	if ( ! empty( $attributes['showCategory'] ) ) {
 		$neco_terms = get_the_category( $neco_id );

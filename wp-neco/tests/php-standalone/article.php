@@ -120,8 +120,10 @@ namespace {
 	}
 	class WP_Post {
 		public $ID;
-		public $post_type    = 'post';
-		public $post_content = '';
+		public $post_type     = 'post';
+		public $post_content  = '';
+		public $post_status   = 'publish';
+		public $post_password = '';
 		public function __construct( array $a ) {
 			foreach ( $a as $k => $v ) {
 				$this->$k = $v;
@@ -170,7 +172,10 @@ namespace {
 	function get_posts( array $args ) {
 		$out = array();
 		foreach ( $GLOBALS['posts'] as $post ) {
-			if ( $post->post_type !== $args['post_type'] || in_array( $post->ID, $args['post__not_in'] ?? array(), true ) ) {
+			if ( isset( $args['meta_key'] ) && ! isset( $GLOBALS['meta'][ $post->ID ][ $args['meta_key'] ] ) ) {
+				continue;
+			}
+			if ( ( 'any' !== $args['post_type'] && $post->post_type !== $args['post_type'] ) || in_array( $post->ID, $args['post__not_in'] ?? array(), true ) ) {
 				continue;
 			}
 			if ( isset( $args['tax_query'] ) ) {
@@ -187,11 +192,33 @@ namespace {
 			$out[] = $post;
 		}
 		usort( $out, static fn( $a, $b ) => $b->ID <=> $a->ID );
-		$out = array_slice( $out, 0, $args['posts_per_page'] );
+		$out = -1 === $args['posts_per_page'] ? $out : array_slice( $out, 0, $args['posts_per_page'] );
 		return 'ids' === ( $args['fields'] ?? '' ) ? array_map( static fn( $p ) => $p->ID, $out ) : $out;
 	}
 
+	function update_post_meta( $id, $key, $value ) {
+		$GLOBALS['meta'][ $id ][ $key ] = $value;
+		return true;
+	}
+	function is_preview() {
+		return view( 'is_preview' );
+	}
+	function is_user_logged_in() {
+		return view( 'logged_in' );
+	}
+	function rest_url( $p = '' ) {
+		return 'https://example.jp/wp-json/' . $p;
+	}
+	function wp_print_inline_script_tag( $js, $attrs = array() ) {
+		echo '<script id="' . $attrs['id'] . '">' . $js . '</script>';
+	}
+	if ( ! defined( 'NECO_REST_NAMESPACE' ) ) {
+		define( 'NECO_REST_NAMESPACE', 'neco/v1' );
+	}
+
 	use WPNeco\Modules\Article\Settings;
+	use WPNeco\Modules\Article\Views;
+	use WPNeco\Modules\Article\Pr;
 	use WPNeco\Modules\Article\Thumbnail;
 	use WPNeco\Modules\Article\Share;
 	use WPNeco\Modules\Article\Related;
@@ -289,6 +316,58 @@ namespace {
 	$GLOBALS['view'] = array( 'is_singular' => true, 'queried' => 5, 'the_id' => 5 );
 	$GLOBALS['meta'][5]['_neco_page'] = array( 'article' => array( 'noShare' => true ) );
 	check( 'page switch read', Settings::page_off( 5, 'noShare' ) && ! Settings::page_off( 5, 'noRelated' ) );
+	$GLOBALS['view'] = array();
+
+	/* ---------- views ---------- */
+	check( 'views and PR are off by default', ! $d['views']['enabled'] && 'off' === $d['pr']['mode'] && $d['views']['column'] && 'PR' === $d['pr']['label'] && str_contains( $d['pr']['text'], '広告' ) );
+	$GLOBALS['options']['neco_article'] = array( 'views' => array( 'enabled' => true, 'postTypes' => array( 'post' ) ) );
+	$GLOBALS['posts'][8] = new WP_Post( array( 'ID' => 8, 'post_status' => 'draft' ) );
+	$GLOBALS['posts'][9] = new WP_Post( array( 'ID' => 9, 'post_password' => 'x' ) );
+	$GLOBALS['posts'][10] = new WP_Post( array( 'ID' => 10, 'post_type' => 'page' ) );
+	check( 'countable: published posts of the chosen types only', Views::countable( 5 ) && ! Views::countable( 8 ) && ! Views::countable( 9 ) && ! Views::countable( 10 ) && ! Views::countable( 404 ) && ! Views::countable( 0 ) );
+	check( 'count adds one', 1 === Views::count( 5 ) && 2 === Views::count( 5 ) && 2 === Views::get( 5 ) && 0 === Views::get( 6 ) );
+	check( 'crawlers and tools are not counted', Views::is_bot( 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)' ) && Views::is_bot( '' ) && Views::is_bot( 'curl/8.0' ) && Views::is_bot( 'Mozilla/5.0 HeadlessChrome/120' ) && ! Views::is_bot( 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1' ) );
+	check( 'the same crawler pattern in the browser', '/bot|crawl|spider|slurp|fetch|curl|wget|python|java\\/|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|monitor/i' === Views::js_bots(), Views::js_bots() );
+	$GLOBALS['view'] = array( 'is_singular' => true, 'queried' => 5 );
+	ob_start();
+	Views::script();
+	$js = (string) ob_get_clean();
+	check( 'script on the post page: id, address, logged-in and reload checks', str_contains( $js, '"id":5' ) && ( str_contains( $js, 'wp-json\\/neco\\/v1\\/views' ) || str_contains( $js, 'wp-json/neco/v1/views' ) ) && str_contains( $js, 'logged-in' ) && str_contains( $js, 'sessionStorage' ) && str_contains( $js, 'sendBeacon' ) && str_contains( $js, 'prerendering' ), $js );
+	foreach ( array( array( 'logged_in' => true ), array( 'is_preview' => true ), array( 'queried' => 10 ) ) as $extra ) {
+		$GLOBALS['view'] = array_merge( array( 'is_singular' => true, 'queried' => 5 ), $extra );
+		ob_start();
+		Views::script();
+		check( 'no script: ' . json_encode( $extra ), '' === ob_get_clean() );
+	}
+	$GLOBALS['view'] = array();
+	$pa = Views::popular_args();
+	check( '人気順 keeps posts never viewed, newest first among equals', array( 'neco_views' => 'DESC', 'date' => 'DESC' ) === $pa['orderby'] && 'OR' === $pa['meta_query']['relation'] && 'EXISTS' === $pa['meta_query']['neco_views']['compare'] && 'NOT EXISTS' === $pa['meta_query'][0]['compare'] );
+	$GLOBALS['meta'][5][ Views::SWELL_META ] = '120';
+	$GLOBALS['meta'][6][ Views::SWELL_META ] = '1';
+	$GLOBALS['meta'][6][ Views::META ]       = 7;
+	check( 'SWELL counts found', 2 === Views::swell_posts() );
+	check( 'SWELL counts taken over, the larger one kept', 1 === Views::import_swell() && 120 === Views::get( 5 ) && 7 === Views::get( 6 ) );
+	check( 'taking over twice counts nothing twice', 0 === Views::import_swell() && 120 === Views::get( 5 ) );
+
+	/* ---------- PR notice ---------- */
+	$c = Settings::clean( array( 'pr' => array( 'mode' => 'evil', 'style' => 'x', 'label' => '<b>広告</b>', 'text' => '' ) ) );
+	check( 'PR settings cleaned', 'off' === $c['pr']['mode'] && 'box' === $c['pr']['style'] && '広告' === $c['pr']['label'] && str_contains( $c['pr']['text'], '広告が含まれています' ) );
+	$GLOBALS['options']['neco_article'] = array( 'pr' => array( 'mode' => 'all', 'label' => 'PR', 'text' => '"広告"を含みます', 'style' => 'line' ) );
+	$GLOBALS['meta'][6]['_neco_page'] = array( 'article' => array( 'noPr' => true ) );
+	check( 'all: shown, except where switched off and other types', Pr::shows( 5 ) && ! Pr::shows( 6 ) && ! Pr::shows( 10 ) );
+	$GLOBALS['view'] = array( 'is_singular' => true, 'queried' => 5, 'the_id' => 5 );
+	$out = Pr::insert( '<p>本文</p>' );
+	check( 'notice above the content, escaped', '<p class="neco-pr is-style-line"><span class="neco-pr__label">PR</span><span class="neco-pr__text">&quot;広告&quot;を含みます</span></p><p>本文</p>' === $out, $out );
+	check( 'not twice', $out === Pr::insert( $out ) );
+	$GLOBALS['view']['the_id'] = 6;
+	check( 'not in other posts\' content', '<p>x</p>' === Pr::insert( '<p>x</p>' ) );
+	$GLOBALS['options']['neco_article']['pr']['mode'] = 'chosen';
+	$GLOBALS['meta'][7]['_neco_page'] = array( 'article' => array( 'pr' => true ) );
+	$GLOBALS['posts'][7] = new WP_Post( array( 'ID' => 7 ) );
+	check( 'chosen: only posts switched on', Pr::shows( 7 ) && ! Pr::shows( 5 ) );
+	$GLOBALS['options']['neco_article']['pr']['label'] = '';
+	check( 'empty label → text only', ! str_contains( Pr::markup(), 'neco-pr__label' ) );
+	unset( $GLOBALS['options']['neco_article'], $GLOBALS['meta'][6]['_neco_page'], $GLOBALS['meta'][7]['_neco_page'] );
 	$GLOBALS['view'] = array();
 
 	/* ---------- in-feed ads ---------- */

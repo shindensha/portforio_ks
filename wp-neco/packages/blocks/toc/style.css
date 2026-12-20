@@ -123,3 +123,30 @@
 	margin: 0;
 	opacity: 0.7;
 }
+
+/* Long lists: the top-level items after the chosen number wait behind 「すべて表示」. */
+.wp-block-neco-toc:not(.is-expanded) .neco-toc__list > .is-more {
+	display: none;
+}
+
+.wp-block-neco-toc .neco-toc__more {
+	display: block;
+	margin: 0.75em auto 0;
+	padding: 0.4em 1.2em;
+	border: 1px solid var(--neco-toc-line);
+	border-radius: 999px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 0.875em;
+	cursor: pointer;
+}
+
+.wp-block-neco-toc .neco-toc__more:hover {
+	background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.wp-block-neco-toc .neco-toc__more:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}

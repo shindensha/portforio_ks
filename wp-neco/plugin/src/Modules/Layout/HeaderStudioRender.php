@@ -513,6 +513,10 @@ final class HeaderStudioRender {
 			if ( $h['overlayHero'] ) {
 				$classes[] = 'is-overlay';
 			}
+		} elseif ( ! empty( $h['overlayBlockHero'] ) && ! empty( $context['blockHero'] ) ) {
+			// The page starts with a hero block: lie over it like over the title area.
+			$classes[] = 'is-overlay';
+			$classes[] = 'is-overlay-block';
 		}
 		$data = array(
 			'mode'       => $scroll['mode'],
@@ -1000,7 +1004,12 @@ final class HeaderStudioRender {
 		$bar_css = ! empty( $mbar['show'] )
 			? '.neco-mbar{' . $decl( $bvars ) . '}@media (max-width:' . $bp . 'px){.neco-mbar{display:block}body:has(.neco-mbar){padding-bottom:calc(' . (int) $mbar['height'] . 'px + env(safe-area-inset-bottom,0px))}body:has(.neco-mbar) :is(.neco-hf__top,.wp-block-neco-floating-cta){margin-bottom:calc(' . (int) $mbar['height'] . 'px + env(safe-area-inset-bottom,0px))}}'
 			: '';
-		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $bar_css . $anims
+		// Over a hero block the page starts under the bar: the hero's content moves down by
+		// the bar's height (body:has(), so pages without it are not touched).
+		$over_css = ! empty( $h['overlayBlockHero'] )
+			? 'body:has(.neco-hs.is-overlay-block){--neco-hs-over:' . (int) $h['height'] . 'px}@media (max-width:' . $bp . 'px){body:has(.neco-hs.is-overlay-block){--neco-hs-over:' . (int) $h['heightMobile'] . 'px}}'
+			: '';
+		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $bar_css . $over_css . $anims
 			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}.neco-hs .neco-hs__lang-sp{display:block}}'
 			. ( 'off' === $h['drawer']['pc']
 				? '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}'

@@ -1,0 +1,118 @@
+/*
+ * WP-NECO タブ. Styles: underline (default), box, pill. Colors follow the text color and the
+ * theme's accent.
+ */
+
+.wp-block-neco-tabs {
+	--neco-tabs-accent: var(--wp--preset--color--accent-1, #0f6b5c);
+	--neco-tabs-line: color-mix(in srgb, currentColor 18%, transparent);
+	margin-block: 1.5em;
+}
+
+.neco-tabs__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.is-justify-center > .neco-tabs__list {
+	justify-content: center;
+}
+
+.is-justify-stretch > .neco-tabs__list > .neco-tabs__tab {
+	flex: 1 1 0;
+}
+
+.neco-tabs__tab {
+	margin: 0;
+	padding: 0.6em 1.1em;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+.neco-tabs__tab[aria-selected="true"] {
+	opacity: 1;
+}
+
+.neco-tabs__tab:hover {
+	opacity: 1;
+}
+
+.neco-tabs__tab:focus-visible {
+	outline: 2px solid var(--neco-tabs-accent);
+	outline-offset: 2px;
+}
+
+.neco-tabs__panel {
+	padding-top: 1.25em;
+}
+
+.neco-tabs__panel:focus-visible {
+	outline: 2px solid var(--neco-tabs-accent);
+	outline-offset: 4px;
+}
+
+.neco-tabs__panel > :first-child { margin-top: 0; }
+.neco-tabs__panel > :last-child { margin-bottom: 0; }
+
+/* Underline */
+.is-tabs-underline > .neco-tabs__list {
+	gap: 0;
+	border-bottom: 1px solid var(--neco-tabs-line);
+}
+
+.is-tabs-underline > .neco-tabs__list > .neco-tabs__tab {
+	margin-bottom: -1px;
+	border-bottom: 3px solid transparent;
+}
+
+.is-tabs-underline > .neco-tabs__list > .neco-tabs__tab[aria-selected="true"] {
+	border-bottom-color: var(--neco-tabs-accent);
+}
+
+/* Box: the chosen tab joins the panel. */
+.is-tabs-box > .neco-tabs__list {
+	gap: 0;
+	border-bottom: 1px solid var(--neco-tabs-line);
+}
+
+.is-tabs-box > .neco-tabs__list > .neco-tabs__tab {
+	margin-bottom: -1px;
+	border: 1px solid transparent;
+	border-radius: 6px 6px 0 0;
+}
+
+.is-tabs-box > .neco-tabs__list > .neco-tabs__tab[aria-selected="true"] {
+	border-color: var(--neco-tabs-line);
+	border-bottom-color: var(--wp--preset--color--base, #fff);
+	background: var(--wp--preset--color--base, #fff);
+}
+
+.is-tabs-box > .neco-tabs__panel {
+	padding: 1.25em;
+	border: 1px solid var(--neco-tabs-line);
+	border-top: 0;
+}
+
+/* Pill */
+.is-tabs-pill > .neco-tabs__list > .neco-tabs__tab {
+	border-radius: 999px;
+	background: color-mix(in srgb, currentColor 7%, transparent);
+}
+
+.is-tabs-pill > .neco-tabs__list > .neco-tabs__tab[aria-selected="true"] {
+	background: var(--neco-tabs-accent);
+	color: var(--wp--preset--color--base, #fff);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.neco-tabs__tab {
+		transition: opacity 0.15s, background-color 0.15s, border-color 0.15s;
+	}
+}

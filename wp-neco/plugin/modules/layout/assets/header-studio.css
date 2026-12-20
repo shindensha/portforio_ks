@@ -77,6 +77,15 @@
 	backdrop-filter: none;
 }
 
+/* Over a hero block at the top of the page (header.overlayBlockHero): the hero's content
+   moves down by the bar's height so the bar does not cover it. */
+body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-neco-hero:first-child .neco-hero-slide {
+	padding-top: calc(var(--neco-hs-over, 0px) + var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)));
+}
+body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-cover:first-child {
+	padding-top: calc(var(--neco-hs-over, 0px) + 1em);
+}
+
 /* Scrolled */
 .neco-hs.is-scrolled .neco-hs__bar {
 	background: var(--hs-s-bg);

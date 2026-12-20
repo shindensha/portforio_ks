@@ -38,6 +38,9 @@ add_action(
 				'neco-frame'    => __( '枠', 'wp-neco' ),
 				'neco-polaroid' => __( 'ポラロイド', 'wp-neco' ),
 			),
+			'core/columns' => array(
+				'neco-sidebar-left' => __( 'サイドバーを左に', 'wp-neco' ),
+			),
 			'core/table'   => array(
 				'neco-borderless' => __( '罫線なし', 'wp-neco' ),
 				'neco-compact'    => __( 'コンパクト', 'wp-neco' ),

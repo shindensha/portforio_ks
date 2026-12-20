@@ -145,6 +145,16 @@ namespace {
 			array( 'level' => 2, 'id' => 'c', 'text' => 'C' ),
 		)
 	);
+	$many = array();
+	foreach ( range( 1, 6 ) as $n ) {
+		$many[] = array( 'level' => 2, 'id' => 'h' . $n, 'text' => '見出し' . $n );
+		$many[] = array( 'level' => 3, 'id' => 's' . $n, 'text' => '小見出し' . $n );
+	}
+	$short = Toc::list_html( $many, 4 );
+	check( 'more: top-level items after the 4th wait, their sub items with them', 2 === substr_count( $short, 'is-more' ) && str_contains( $short, '<li class="neco-toc__item is-level-2 is-more"><a href="#h5">' ) && ! str_contains( $short, 'is-level-3 is-more' ), $short );
+	check( 'more: button with the total, balanced list', str_contains( $short, '<button type="button" class="neco-toc__more" aria-expanded="false" data-neco-toc-more>すべて表示（全 6 項目）</button>' ) && substr_count( $short, '<li' ) === substr_count( $short, '</li>' ) );
+	check( 'more: short lists and 0 unchanged', Toc::list_html( $many, 6 ) === Toc::list_html( $many ) && ! str_contains( Toc::list_html( $many, 0 ), 'neco-toc__more' ) );
+	check( 'more: setting cleaned', 0 === Toc::clean( array() )['more'] && 30 === Toc::clean( array( 'more' => 99 ) )['more'] && 0 === Toc::clean( array( 'more' => -3 ) )['more'] );
 	check( 'list: starting deeper than H2 stays balanced', substr_count( $deep, '<li' ) === substr_count( $deep, '</li>' ) && substr_count( $deep, '<ol' ) === substr_count( $deep, '</ol>' ), $deep );
 
 	/* ---- block ---- */
