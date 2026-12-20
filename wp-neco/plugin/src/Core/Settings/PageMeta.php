@@ -118,6 +118,14 @@ final class PageMeta {
 									'off' => array( 'type' => 'boolean' ),
 								),
 							),
+							'article' => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'noRelated' => array( 'type' => 'boolean' ),
+									'noShare'   => array( 'type' => 'boolean' ),
+								),
+							),
 							'header'  => array(
 								'type'                 => 'object',
 								'additionalProperties' => false,
@@ -221,6 +229,20 @@ final class PageMeta {
 				$out['toc'] = array( 'off' => true );
 			} else {
 				unset( $out['toc'] );
+			}
+		}
+
+		if ( isset( $value['article'] ) ) {
+			$article = array();
+			foreach ( array( 'noRelated', 'noShare' ) as $key ) {
+				if ( is_array( $value['article'] ) && ! empty( $value['article'][ $key ] ) ) {
+					$article[ $key ] = true;
+				}
+			}
+			if ( $article ) {
+				$out['article'] = $article;
+			} else {
+				unset( $out['article'] );
 			}
 		}
 

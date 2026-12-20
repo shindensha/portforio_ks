@@ -22,8 +22,9 @@ final class Module extends BaseModule {
 
 	/** Block folder => module that registers it (when not this one). */
 	public const OWNERS = array(
-		'table'   => 'table',
-		'ad-slot' => 'ads',
+		'table'         => 'table',
+		'ad-slot'       => 'ads',
+		'share-buttons' => 'article',
 	);
 
 	/** Core blocks that accept a vertical writing direction (F09). */
@@ -354,7 +355,7 @@ final class Module extends BaseModule {
 		),
 		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
-			'blocks' => array( 'heading', 'toc', 'steps', 'step', 'timeline', 'timeline-item' ),
+			'blocks' => array( 'heading', 'toc', 'share-buttons', 'steps', 'step', 'timeline', 'timeline-item' ),
 		),
 		'neco-media'       => array(
 			'title'  => 'WP-NECO：画像・動画',

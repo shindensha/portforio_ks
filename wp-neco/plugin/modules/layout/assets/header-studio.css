@@ -1005,3 +1005,107 @@
 	.neco-hs .neco-hs__hero-body { transform: none !important; opacity: 1 !important; filter: none !important; }
 	.neco-hs.title-split .neco-hs__title { opacity: 1 !important; }
 }
+
+/* スマホ下部の固定バー (shown up to the menu breakpoint by the inline CSS) */
+.neco-mbar {
+	display: none;
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 95;
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+	background: var(--mbar-bg, #fff);
+	color: var(--mbar-color, #1e1e1e);
+	box-shadow: 0 -2px 12px rgba(0, 0, 0, .08);
+}
+.neco-mbar.has-border { border-top: 1px solid color-mix(in srgb, var(--mbar-color, #1e1e1e) 14%, transparent); }
+.neco-mbar__list {
+	display: grid;
+	grid-template-columns: repeat(var(--mbar-n, 5), minmax(0, 1fr));
+	height: var(--mbar-h, 60px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.neco-mbar__item { display: flex; margin: 0; min-width: 0; }
+.neco-mbar__item[hidden] { display: none; }
+.neco-mbar__btn {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	min-width: 0;
+	margin: 0;
+	padding: 4px 2px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit !important;
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	text-decoration: none !important;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.neco-mbar__btn:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.neco-mbar__btn[aria-current="page"],
+.neco-mbar__btn[aria-expanded="true"] { color: var(--mbar-accent) !important; }
+.neco-mbar__btn svg { flex: none; width: 1em; height: 1em; }
+.neco-mbar__label {
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: .02em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.neco-mbar.no-labels .neco-mbar__btn { font-size: 24px; }
+.neco-mbar.no-labels .neco-mbar__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
+.neco-mbar__search {
+	position: absolute;
+	right: 0;
+	bottom: 100%;
+	left: 0;
+	display: flex;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--mbar-bg, #fff);
+	box-shadow: 0 -6px 16px rgba(0, 0, 0, .1);
+}
+.neco-mbar__search[hidden] { display: none; }
+.neco-mbar__search input {
+	flex: 1;
+	min-width: 0;
+	padding: 8px 10px;
+	border: 1px solid color-mix(in srgb, var(--mbar-color, #1e1e1e) 30%, transparent);
+	border-radius: 6px;
+	background: #fff;
+	color: #1e1e1e;
+	font: inherit;
+	font-size: 16px;
+}
+.neco-mbar__search button {
+	padding: 8px 14px;
+	border: 0;
+	border-radius: 6px;
+	background: var(--mbar-accent, #1e1e1e);
+	color: var(--mbar-bg, #fff);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+/* While the menu panel is open, the bar steps aside (the panel has its own close button). */
+html.neco-hs-lock .neco-mbar { visibility: hidden; }
+@media print { .neco-mbar { display: none !important; } }

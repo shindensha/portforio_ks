@@ -46,6 +46,22 @@ if ( ! empty( $attributes['category'] ) ) {
 if ( ! empty( $attributes['excludeCurrent'] ) && is_singular( 'post' ) ) {
 	$neco_args['post__not_in'] = array( (int) get_queried_object_id() );
 }
+// 「関連記事」: posts sharing categories / tags with the post being shown (on other pages, and
+// when nothing is related, the latest posts — or nothing when filling is off).
+if ( 'related' === ( $attributes['source'] ?? 'latest' ) ) {
+	$neco_current = is_singular() ? (int) get_queried_object_id() : 0;
+	if ( ! $neco_current && isset( $block->context['postId'] ) ) {
+		$neco_current = (int) $block->context['postId'];
+	}
+	$neco_related = $neco_current ? \WPNeco\Modules\Article\Related::ids( $neco_current, $neco_count, (string) ( $attributes['relatedBy'] ?? 'both' ), ! empty( $attributes['relatedFill'] ) ) : array();
+	if ( $neco_current ) {
+		unset( $neco_args['cat'] );
+		$neco_args['post_type'] = get_post_type( $neco_current ) ? get_post_type( $neco_current ) : 'post';
+		$neco_args['post__in']  = $neco_related ? $neco_related : array( 0 );
+		$neco_args['orderby']   = 'post__in';
+		unset( $neco_args['order'], $neco_args['post__not_in'] );
+	}
+}
 $neco_query  = new WP_Query( $neco_args );
 $neco_level  = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
 $neco_length = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
@@ -76,15 +92,18 @@ while ( $neco_query->have_posts() ) {
 		$neco_hidden[] = 'is-hidden-mobile';
 	}
 	echo '<li class="' . esc_attr( trim( 'neco-post-cards__item ' . implode( ' ', $neco_hidden ) ) ) . '"><article class="neco-post-card">';
-	if ( ! empty( $attributes['showImage'] ) && has_post_thumbnail( $neco_id ) ) {
-		echo '<div class="neco-post-card__media">' . get_the_post_thumbnail(
-			$neco_id,
-			'medium_large',
-			array(
-				'loading' => 'lazy',
-				'alt'     => '',
-			)
-		) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+	// The image comes through get_the_post_thumbnail() so the 「記事まわり」 fallback (first image
+	// of the post, NO IMAGE) is used for posts without a featured image.
+	$neco_image = ! empty( $attributes['showImage'] ) ? get_the_post_thumbnail(
+		$neco_id,
+		'medium_large',
+		array(
+			'loading' => 'lazy',
+			'alt'     => '',
+		)
+	) : '';
+	if ( '' !== $neco_image ) {
+		echo '<div class="neco-post-card__media">' . $neco_image . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
 	}
 	echo '<div class="neco-post-card__body">';
 	$neco_meta = array();

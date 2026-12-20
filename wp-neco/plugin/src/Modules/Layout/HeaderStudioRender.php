@@ -134,6 +134,16 @@ final class HeaderStudioRender {
 			'tri-up'    => '<path d="M12 6l7 11H5z" fill="currentColor"/>',
 			'phone'     => '<path d="M6.6 3.5h2.6l1.4 4-1.9 1.3a11.5 11.5 0 0 0 6.5 6.5l1.3-1.9 4 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 			'mail'      => '<rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.8 6.5l8.2 6.3 8.2-6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+			'home'      => '<path d="M4 11l8-6.5 8 6.5M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+			'menu'      => '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+			'toc'       => '<path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4.8" cy="6.5" r="1.2" fill="currentColor"/><circle cx="4.8" cy="12" r="1.2" fill="currentColor"/><circle cx="4.8" cy="17.5" r="1.2" fill="currentColor"/>',
+			'chat'      => '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+			'cart'      => '<path d="M3 4.5h2.5l2.2 10.5h10.6l2-7.5H6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19" r="1.4" fill="currentColor"/>',
+			'user'      => '<circle cx="12" cy="8.5" r="3.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+			'calendar'  => '<rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+			'map'       => '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+			'star'      => '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+			'info'      => '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/>',
 		);
 		return isset( $paths[ $name ] ) ? '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>' : '';
 	}
@@ -730,6 +740,58 @@ final class HeaderStudioRender {
 	}
 
 	/**
+	 * スマホ下部の固定バー (narrow screens only; buttons for links, the menu, search, the table of
+	 * contents and the top of the page). The menu button needs the studio header's menu.
+	 *
+	 * @param array<string,mixed> $s       Settings.
+	 * @param array<string,mixed> $context Page facts.
+	 */
+	public static function bottom_bar( array $s, array $context ): string {
+		$bar = $s['footer']['mobileBar'];
+		if ( empty( $bar['show'] ) || ! $bar['tabs'] ) {
+			return '';
+		}
+		$names = array(
+			'menu'   => __( 'メニュー', 'wp-neco' ),
+			'search' => __( '検索', 'wp-neco' ),
+			'toc'    => __( '目次', 'wp-neco' ),
+			'top'    => __( 'ページの先頭へ', 'wp-neco' ),
+		);
+		$items = '';
+		$count = 0;
+		$has_search = false;
+		foreach ( $bar['tabs'] as $tab ) {
+			$kind = (string) $tab['kind'];
+			if ( 'menu' === $kind && empty( $s['header']['enabled'] ) ) {
+				continue;
+			}
+			$label = '' !== (string) $tab['label'] ? (string) $tab['label'] : ( $names[ $kind ] ?? '' );
+			$icon  = self::icon( (string) $tab['icon'] );
+			$text  = '<span class="neco-mbar__label">' . esc_html( $label ) . '</span>';
+			if ( 'link' === $kind ) {
+				$current = self::is_current( (string) $tab['url'], (string) ( $context['url'] ?? '' ) );
+				$items  .= '<li class="neco-mbar__item"><a class="neco-mbar__btn" href="' . esc_url( (string) $tab['url'], array( 'http', 'https', 'tel', 'mailto' ) ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . $icon . $text . '</a></li>';
+			} else {
+				$extra = '';
+				if ( 'menu' === $kind || 'search' === $kind ) {
+					$extra = ' aria-expanded="false"';
+				}
+				if ( 'search' === $kind ) {
+					$has_search = true;
+					$extra     .= ' aria-controls="neco-mbar-search"';
+				}
+				$items .= '<li class="neco-mbar__item is-' . esc_attr( $kind ) . '"><button type="button" class="neco-mbar__btn" data-mbar="' . esc_attr( $kind ) . '"' . $extra . '>' . $icon . $text . '</button></li>';
+			}
+			++$count;
+		}
+		if ( ! $count ) {
+			return '';
+		}
+		$search = $has_search ? '<form id="neco-mbar-search" class="neco-mbar__search" role="search" method="get" action="' . esc_url( (string) ( $context['home'] ?? '/' ) ) . '" hidden><label class="screen-reader-text" for="neco-mbar-s">' . esc_html__( 'サイト内を検索', 'wp-neco' ) . '</label><input id="neco-mbar-s" type="search" name="s" placeholder="' . esc_attr__( 'キーワードを入力', 'wp-neco' ) . '"><button type="submit">' . esc_html__( '検索', 'wp-neco' ) . '</button></form>' : '';
+		return '<nav class="neco-mbar' . ( $bar['labels'] ? ' has-labels' : ' no-labels' ) . ( $bar['border'] ? ' has-border' : '' ) . '" aria-label="' . esc_attr__( 'スマホ用のナビゲーション', 'wp-neco' ) . '" data-neco-mbar>' . $search . '<ul class="neco-mbar__list" style="--mbar-n:' . (int) $count . '">' . $items . '</ul></nav>';
+	}
+
+	/**
 	 * The "back to the top" button: shape, mark, size and place.
 	 *
 	 * @param array<string,mixed> $b footer.backToTop settings.
@@ -926,7 +988,19 @@ final class HeaderStudioRender {
 			. '.neco-hs .neco-hs__bar{' . self::entrance_vars( $h['barAnimation'] ) . '}'
 			. '.neco-hs .neco-hs__pmenu{' . self::entrance_vars( $mob['itemAnimation'] ) . '}'
 			. '.neco-hf{' . self::entrance_vars( $f['animation'] ) . '}';
-		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $anims
+		$mbar   = $f['mobileBar'];
+		$bvars  = array(
+			'--mbar-h'      => $mbar['height'] . 'px',
+			'--mbar-bg'     => self::fallback( $mbar['bg'], '#ffffff' ),
+			'--mbar-color'  => self::fallback( $mbar['color'], '#1e1e1e' ),
+			'--mbar-accent' => self::fallback( $mbar['accent'], 'var(--mbar-color)' ),
+		);
+		// The bar shows up to the menu breakpoint; the page, the page-top button and the
+		// floating CTA leave room for it.
+		$bar_css = ! empty( $mbar['show'] )
+			? '.neco-mbar{' . $decl( $bvars ) . '}@media (max-width:' . $bp . 'px){.neco-mbar{display:block}body:has(.neco-mbar){padding-bottom:calc(' . (int) $mbar['height'] . 'px + env(safe-area-inset-bottom,0px))}body:has(.neco-mbar) :is(.neco-hf__top,.wp-block-neco-floating-cta){margin-bottom:calc(' . (int) $mbar['height'] . 'px + env(safe-area-inset-bottom,0px))}}'
+			: '';
+		return '.neco-hs,.neco-hs__notice{' . $decl( $vars ) . '}.neco-hf{' . $decl( $fvars ) . '}' . $bar_css . $anims
 			. '@media (max-width:' . $bp . 'px){.neco-hs{--hs-bar-h:var(--hs-bar-h-sp);--hs-logo-w:var(--hs-logo-w-sp);--hs-hero-h:var(--hs-hero-h-sp);--hs-hero-h-front:var(--hs-hero-h-sp);--hs-title-size:var(--hs-title-size-sp)}.neco-hs .neco-hs__nav,.neco-hs .neco-hs__tools{display:none}.neco-hs .neco-hs__toggle{display:inline-flex}.neco-hs .neco-hs__lang-sp{display:block}}'
 			. ( 'off' === $h['drawer']['pc']
 				? '@media (min-width:' . ( $bp + 1 ) . 'px){.neco-hs .neco-hs__panel{display:none!important}}'

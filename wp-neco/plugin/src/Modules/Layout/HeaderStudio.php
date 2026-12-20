@@ -52,6 +52,8 @@ final class HeaderStudio {
 		add_action( 'admin_menu', array( self::class, 'menu' ), 22 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_admin' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_preview' ) );
+		add_action( 'wp_enqueue_scripts', array( self::class, 'bar_assets' ) );
+		add_action( 'wp_footer', array( self::class, 'print_bar' ), 5 );
 		if ( self::is_preview() ) {
 			add_filter( 'show_admin_bar', '__return_false' );
 		}
@@ -133,6 +135,32 @@ final class HeaderStudio {
 		}
 		self::$title_removed = true;
 		return '';
+	}
+
+	/**
+	 * スマホ下部の固定バー: its styles in the head (it is shown with or without the studio's
+	 * header and footer).
+	 */
+	public static function bar_assets(): void {
+		$settings = self::settings();
+		if ( ! empty( $settings['footer']['mobileBar']['show'] ) && ! is_admin() ) {
+			self::assets( $settings );
+		}
+	}
+
+	/**
+	 * Print the bottom bar at the end of the page.
+	 */
+	public static function print_bar(): void {
+		if ( is_admin() || is_embed() ) {
+			return;
+		}
+		$html = HeaderStudioRender::bottom_bar( self::settings(), self::context() );
+		if ( self::is_preview() ) {
+			// The studio swaps it with the unsaved settings.
+			$html = '<div data-neco-hs-slot="bar" style="display:contents">' . $html . '</div>';
+		}
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bottom_bar() escapes.
 	}
 
 	/**
@@ -339,6 +367,7 @@ final class HeaderStudio {
 					return array(
 						'header' => HeaderStudioRender::header( $settings, $context ),
 						'footer' => HeaderStudioRender::footer( $settings, $context ),
+						'bar'    => HeaderStudioRender::bottom_bar( $settings, $context ),
 						'css'    => HeaderStudioRender::css( $settings ),
 					);
 				},

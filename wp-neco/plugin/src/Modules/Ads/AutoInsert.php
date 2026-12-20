@@ -36,7 +36,16 @@ final class AutoInsert {
 	 */
 	public static function rules(): array {
 		$raw = get_option( self::OPTION, array() );
-		$raw = is_array( $raw ) ? $raw : array();
+		return self::clean( is_array( $raw ) ? $raw : array() );
+	}
+
+	/**
+	 * Clean rules (also used when settings are restored from a backup).
+	 *
+	 * @param array<string,mixed> $raw Raw rules.
+	 * @return array{enabled:bool,ads:int[],postTypes:string[],categories:int[],excludeCategories:int[],tags:int[],exclude:int[],position:string,nth:int,max:int,gap:int,skipManual:bool,preview:bool}
+	 */
+	public static function clean( array $raw ): array {
 		$ids = static fn( $v ): array => array_values( array_filter( array_map( 'absint', (array) $v ) ) );
 		return array(
 			'enabled'           => ! empty( $raw['enabled'] ),

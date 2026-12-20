@@ -43,21 +43,7 @@ final class PartsScreen {
 		}
 		check_admin_referer( 'neco_part_rules' );
 		$raw = isset( $_POST['rules'] ) && is_array( $_POST['rules'] ) ? wp_unslash( $_POST['rules'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
-		$out = array();
-		foreach ( PartRules::AREAS as $area ) {
-			$out[ $area ] = array();
-			foreach ( (array) ( $raw[ $area ] ?? array() ) as $rule ) {
-				$part = sanitize_title( (string) ( $rule['part'] ?? '' ) );
-				if ( '' === $part || ! empty( $rule['delete'] ) ) {
-					continue;
-				}
-				$out[ $area ][] = array(
-					'part' => $part,
-					'when' => ConditionEngine::sanitize( (array) ( $rule['when'] ?? array() ) ),
-				);
-			}
-		}
-		update_option( PartRules::OPTION, $out, true );
+		update_option( PartRules::OPTION, PartRules::clean( $raw ), true );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE . '&neco_saved=1' ) );
 		exit;
 	}

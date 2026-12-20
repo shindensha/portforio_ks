@@ -71,7 +71,16 @@ final class Settings {
 	 */
 	public static function code(): array {
 		$raw = get_option( self::CODE_OPTION, array() );
-		$raw = is_array( $raw ) ? $raw : array();
+		return self::code_clean( is_array( $raw ) ? $raw : array() );
+	}
+
+	/**
+	 * Clean inserted code settings (the code itself is kept as entered).
+	 *
+	 * @param array<string,mixed> $raw Raw settings.
+	 * @return array{excludeAdmins:bool,places:array<string,array{code:string,device:string}>}
+	 */
+	public static function code_clean( array $raw ): array {
 		$out = array(
 			'excludeAdmins' => array_key_exists( 'excludeAdmins', $raw ) ? (bool) $raw['excludeAdmins'] : true,
 			'places'        => array(),
@@ -79,7 +88,7 @@ final class Settings {
 		foreach ( self::CODE_PLACES as $place ) {
 			$item                    = isset( $raw['places'][ $place ] ) && is_array( $raw['places'][ $place ] ) ? $raw['places'][ $place ] : array();
 			$out['places'][ $place ] = array(
-				'code'   => (string) ( $item['code'] ?? '' ),
+				'code'   => trim( (string) ( $item['code'] ?? '' ) ),
 				'device' => in_array( $item['device'] ?? 'all', self::DEVICES, true ) ? (string) ( $item['device'] ?? 'all' ) : 'all',
 			);
 		}

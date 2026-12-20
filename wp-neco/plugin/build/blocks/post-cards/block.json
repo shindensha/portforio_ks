@@ -83,6 +83,27 @@
 		"emptyText": {
 			"type": "string",
 			"default": "投稿はまだありません。"
+		},
+		"source": {
+			"type": "string",
+			"enum": [
+				"latest",
+				"related"
+			],
+			"default": "latest"
+		},
+		"relatedBy": {
+			"type": "string",
+			"enum": [
+				"both",
+				"category",
+				"tag"
+			],
+			"default": "both"
+		},
+		"relatedFill": {
+			"type": "boolean",
+			"default": true
 		}
 	},
 	"supports": {
@@ -103,5 +124,8 @@
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId"
+	]
 }

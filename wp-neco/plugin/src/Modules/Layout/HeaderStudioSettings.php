@@ -113,7 +113,13 @@ final class HeaderStudioSettings {
 		'footer.fontSize'                 => array( 10, 24 ),
 		'footer.titleSize'                => array( 10, 24 ),
 		'footer.snsSize'                  => array( 24, 64 ),
+		'footer.mobileBar.height'         => array( 48, 88 ),
 	);
+
+	/** スマホ下部の固定バー: what a button does, and its icon. */
+	public const BAR_KINDS = array( 'link', 'menu', 'search', 'toc', 'top' );
+	public const BAR_ICONS = array( 'home', 'menu', 'search', 'toc', 'up', 'phone', 'mail', 'chat', 'cart', 'user', 'calendar', 'map', 'star', 'info' );
+	public const BAR_MAX   = 5;
 
 	/** Settings that take an entrance of data/header-studio-entrances.json (or "none"). */
 	public const ANIMS = array( 'header.barAnimation', 'header.hero.titleAnimation', 'header.mobile.itemAnimation', 'footer.animation' );
@@ -268,6 +274,9 @@ final class HeaderStudioSettings {
 		if ( 'items' === $key ) {
 			return self::items( is_array( $raw ) ? $raw : $fallback );
 		}
+		if ( 'tabs' === $key ) {
+			return self::tabs( is_array( $raw ) ? $raw : $fallback );
+		}
 		if ( 'groups' === $key ) {
 			$groups = array();
 			foreach ( array_slice( is_array( $raw ) ? $raw : $fallback, 0, 6 ) as $group ) {
@@ -360,6 +369,34 @@ final class HeaderStudioSettings {
 				// Where the item shows: everywhere, only in the PC menu, or only in the phone menu.
 				'show'     => in_array( $item['show'] ?? '', array( 'pc', 'sp' ), true ) ? (string) $item['show'] : 'all',
 				'children' => $depth ? array() : self::items( is_array( $item['children'] ?? null ) ? $item['children'] : array(), 1 ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Buttons of the smartphone bottom bar (up to five).
+	 *
+	 * @param array<int,mixed> $raw Untrusted buttons.
+	 * @return array<int,array{kind:string,icon:string,label:string,url:string}>
+	 */
+	public static function tabs( array $raw ): array {
+		$out = array();
+		foreach ( $raw as $tab ) {
+			if ( ! is_array( $tab ) || count( $out ) >= self::BAR_MAX ) {
+				continue;
+			}
+			$kind = in_array( $tab['kind'] ?? '', self::BAR_KINDS, true ) ? (string) $tab['kind'] : 'link';
+			$url  = 'link' === $kind ? esc_url_raw( (string) ( $tab['url'] ?? '' ), array( 'http', 'https', 'tel', 'mailto' ) ) : '';
+			// A link without an address does nothing; it is left out.
+			if ( 'link' === $kind && '' === $url ) {
+				continue;
+			}
+			$out[] = array(
+				'kind'  => $kind,
+				'icon'  => in_array( $tab['icon'] ?? '', self::BAR_ICONS, true ) ? (string) $tab['icon'] : 'home',
+				'label' => mb_substr( sanitize_text_field( (string) ( $tab['label'] ?? '' ) ), 0, 20 ),
+				'url'   => $url,
 			);
 		}
 		return $out;

@@ -34,8 +34,17 @@ final class AutoAds {
 	 * @return array{enabled:bool,client:string,excludeAdmins:bool,skip:string[],excludeIds:int[]}
 	 */
 	public static function settings(): array {
-		$raw    = get_option( self::OPTION, array() );
-		$raw    = is_array( $raw ) ? $raw : array();
+		$raw = get_option( self::OPTION, array() );
+		return self::clean( is_array( $raw ) ? $raw : array() );
+	}
+
+	/**
+	 * Clean settings (also used when settings are restored from a backup).
+	 *
+	 * @param array<string,mixed> $raw Raw settings.
+	 * @return array{enabled:bool,client:string,excludeAdmins:bool,skip:string[],excludeIds:int[]}
+	 */
+	public static function clean( array $raw ): array {
 		$client = trim( (string) ( $raw['client'] ?? '' ) );
 		if ( preg_match( '/^pub-\d{6,20}$/', $client ) ) {
 			$client = 'ca-' . $client;

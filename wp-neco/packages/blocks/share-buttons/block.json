@@ -1,0 +1,65 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/share-buttons",
+	"version": "0.1.0",
+	"title": "WP-NECO シェアボタン",
+	"category": "neco-text",
+	"icon": "share",
+	"description": "X・Facebook・はてなブックマーク・LINE で記事をシェアするボタンと、URL をコピーするボタン。各サービスのスクリプトは読み込みません。",
+	"keywords": [
+		"share",
+		"sns",
+		"シェア",
+		"共有",
+		"X",
+		"LINE"
+	],
+	"textdomain": "wp-neco",
+	"usesContext": [
+		"postId"
+	],
+	"attributes": {
+		"services": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"default": [
+				"x",
+				"facebook",
+				"hatena",
+				"line",
+				"copy"
+			]
+		},
+		"shareStyle": {
+			"type": "string",
+			"enum": [
+				"color",
+				"outline",
+				"icon"
+			],
+			"default": "color"
+		},
+		"title": {
+			"type": "string",
+			"default": "この記事をシェアする"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

@@ -87,3 +87,22 @@
 	margin: 0;
 	font-size: 0.9rem;
 }
+
+/* 関連記事（記事まわり → 関連記事を自動で入れる） */
+.neco-related {
+	margin-block: 3em 1em;
+}
+
+.neco-related__title {
+	margin: 0 0 1em;
+	font-size: 1.25em;
+}
+
+.neco-related .wp-block-neco-post-cards {
+	margin: 0;
+}
+
+/* NO IMAGE (記事まわり) */
+.neco-noimage {
+	object-fit: cover;
+}

@@ -281,6 +281,47 @@
 			"color": "#0e1a2b"
 		},
 		"animation": "fade-up",
-		"stagger": false
+		"stagger": false,
+		"mobileBar": {
+			"show": false,
+			"labels": true,
+			"height": 60,
+			"bg": "#ffffff",
+			"color": "#1e1e1e",
+			"accent": "",
+			"border": true,
+			"tabs": [
+				{
+					"kind": "link",
+					"icon": "home",
+					"label": "ホーム",
+					"url": "/"
+				},
+				{
+					"kind": "search",
+					"icon": "search",
+					"label": "検索",
+					"url": ""
+				},
+				{
+					"kind": "toc",
+					"icon": "toc",
+					"label": "目次",
+					"url": ""
+				},
+				{
+					"kind": "top",
+					"icon": "up",
+					"label": "トップへ",
+					"url": ""
+				},
+				{
+					"kind": "menu",
+					"icon": "menu",
+					"label": "メニュー",
+					"url": ""
+				}
+			]
+		}
 	}
 }

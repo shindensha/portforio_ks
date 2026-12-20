@@ -22,6 +22,7 @@ export type Field = {
 		| 'menu'
 		| 'groups'
 		| 'sns'
+		| 'tabs'
 		| 'buttons'
 		| 'entrance'
 		| 'shape'
@@ -1571,6 +1572,91 @@ export const FOOTER: Section[] = [
 		],
 	},
 ];
+
+FOOTER.push( {
+	id: 'footer-mbar',
+	title: 'スマホ下部の固定バー',
+	fields: [
+		{
+			path: 'footer.mobileBar.show',
+			label: 'スマホの画面下にボタンのバーを固定する',
+			type: 'toggle',
+			help: 'メニューが切り替わる幅（「スマホのメニュー」の切り替え幅）以下で表示します。フッターを使わない設定でも表示します。',
+		},
+		{
+			path: 'footer.mobileBar.tabs',
+			label: 'ボタン（最大5つ）',
+			type: 'tabs',
+			help: '「メニュー」はこのスタジオのヘッダーを使っているときだけ、「目次」は目次のあるページだけ表示します。',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.labels',
+			label: 'アイコンの下に文字を出す',
+			type: 'toggle',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.height',
+			label: 'バーの高さ',
+			type: 'range',
+			min: 48,
+			max: 88,
+			unit: 'px',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.bg',
+			label: '背景色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.color',
+			label: 'アイコンと文字の色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.accent',
+			label: '表示中のページ・開いているボタンの色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.border',
+			label: '上に区切り線を付ける',
+			type: 'toggle',
+			when: on( 'footer.mobileBar.show' ),
+		},
+	],
+} );
+
+/** スマホ下部の固定バー: what a button does, and the icons to choose from. */
+export const BAR_KINDS: Option[] = [
+	[ 'link', 'リンク' ],
+	[ 'menu', 'メニューを開く' ],
+	[ 'search', '検索' ],
+	[ 'toc', '目次へ移動' ],
+	[ 'top', 'ページの先頭へ' ],
+];
+export const BAR_ICONS: Option[] = [
+	[ 'home', 'ホーム' ],
+	[ 'menu', 'メニュー' ],
+	[ 'search', '検索' ],
+	[ 'toc', '目次' ],
+	[ 'up', '上向き' ],
+	[ 'phone', '電話' ],
+	[ 'mail', 'メール' ],
+	[ 'chat', '吹き出し' ],
+	[ 'cart', 'カート' ],
+	[ 'user', '人' ],
+	[ 'calendar', 'カレンダー' ],
+	[ 'map', '地図' ],
+	[ 'star', '星' ],
+	[ 'info', 'お知らせ' ],
+];
+export const BAR_MAX = 5;
 
 export const COMMON: Section[] = [
 	{

@@ -29,6 +29,7 @@ final class AdminScreen {
 		add_action( 'admin_post_neco_ad_delete', array( $this, 'delete' ) );
 		add_action( 'admin_post_neco_ads_auto', array( $this, 'save_auto' ) );
 		add_action( 'admin_post_neco_ads_autoads', array( $this, 'save_autoads' ) );
+		add_action( 'admin_post_neco_ads_infeed', array( $this, 'save_infeed' ) );
 	}
 
 	/**
@@ -154,6 +155,28 @@ final class AdminScreen {
 	}
 
 	/**
+	 * Save the ads between the posts of list pages.
+	 */
+	public function save_infeed(): void {
+		$this->guard( 'neco_ads_infeed' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
+		$value = InFeed::clean(
+			array(
+				'enabled'  => ! empty( $_POST['enabled'] ),
+				'adPc'     => isset( $_POST['adPc'] ) ? absint( $_POST['adPc'] ) : 0,
+				'adMobile' => isset( $_POST['adMobile'] ) ? absint( $_POST['adMobile'] ) : 0,
+				'every'    => isset( $_POST['every'] ) ? absint( $_POST['every'] ) : 4,
+				'max'      => isset( $_POST['max'] ) ? absint( $_POST['max'] ) : 2,
+				'views'    => isset( $_POST['views'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['views'] ) ) : array(),
+				'fullRow'  => ! empty( $_POST['fullRow'] ),
+			)
+		);
+		// phpcs:enable
+		update_option( InFeed::OPTION, $value, true );
+		$this->back( array( 'neco_saved' => 1 ) );
+	}
+
+	/**
 	 * Render.
 	 */
 	public function render(): void {
@@ -182,6 +205,7 @@ final class AdminScreen {
 		$this->render_list();
 		$this->render_autoads();
 		$this->render_auto();
+		$this->render_infeed();
 		echo '</div>';
 	}
 
@@ -412,6 +436,43 @@ final class AdminScreen {
 		echo '<tr><th>' . esc_html__( 'そのほか', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="skipManual" value="1"' . checked( $rules['skipManual'], true, false ) . '> ' . esc_html__( '広告枠を手動で置いた記事には自動で入れない', 'wp-neco' ) . '</label><br><label><input type="checkbox" name="preview" value="1"' . checked( $rules['preview'], true, false ) . '> ' . esc_html__( 'プレビューでも入れる', 'wp-neco' ) . '</label></td></tr>';
 		echo '</tbody></table>';
 		submit_button( __( '自動挿入の設定を保存', 'wp-neco' ) );
+		echo '</form>';
+	}
+
+	/**
+	 * Ads between the posts of list pages.
+	 */
+	private function render_infeed(): void {
+		$s   = InFeed::settings();
+		$ads = Ads::all();
+		$pick = static function ( string $name, int $value ) use ( $ads ): string {
+			$out = '<select name="' . esc_attr( $name ) . '"><option value="0">' . esc_html__( '（出さない）', 'wp-neco' ) . '</option>';
+			foreach ( $ads as $ad ) {
+				$out .= '<option value="' . esc_attr( (string) $ad['id'] ) . '"' . selected( $value, $ad['id'], false ) . '>' . esc_html( $ad['name'] . ( $ad['enabled'] ? '' : __( '（無効）', 'wp-neco' ) ) ) . '</option>';
+			}
+			return $out . '</select>';
+		};
+		echo '<h2>' . esc_html__( '一覧の中の広告', 'wp-neco' ) . '</h2>';
+		echo '<p>' . esc_html__( 'ブログのトップ・カテゴリーやタグの一覧・検索結果で、記事の並びの間に広告を入れます（ページの記事を表示する「クエリーループ」が対象）。PC 用とスマホ用で別の広告を選べます。', 'wp-neco' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'neco_ads_infeed' );
+		echo '<input type="hidden" name="action" value="neco_ads_infeed"><table class="form-table" role="presentation"><tbody>';
+		echo '<tr><th>' . esc_html__( '一覧の中の広告', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( $s['enabled'], true, false ) . '> ' . esc_html__( '有効にする', 'wp-neco' ) . '</label></td></tr>';
+		echo '<tr><th>' . esc_html__( '広告', 'wp-neco' ) . '</th><td><p><label>' . esc_html__( 'PC（幅 782px 以上）', 'wp-neco' ) . ' ' . $pick( 'adPc', $s['adPc'] ) . '</label></p><p><label>' . esc_html__( 'スマホ（幅 781px 以下）', 'wp-neco' ) . ' ' . $pick( 'adMobile', $s['adMobile'] ) . '</label></p><p class="description">' . esc_html__( '同じ広告を両方に選ぶと、どの幅でも表示します。片方だけ選ぶと、もう片方の幅では出しません。', 'wp-neco' ) . '</p></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $pick escapes.
+		echo '<tr><th>' . esc_html__( '間隔と上限', 'wp-neco' ) . '</th><td><label>' . esc_html__( '記事', 'wp-neco' ) . ' <input type="number" name="every" min="1" max="20" value="' . esc_attr( (string) $s['every'] ) . '" style="width:5em"> ' . esc_html__( '件ごとに', 'wp-neco' ) . '</label>　<label>' . esc_html__( '1ページに最大', 'wp-neco' ) . ' <input type="number" name="max" min="1" max="10" value="' . esc_attr( (string) $s['max'] ) . '" style="width:5em"> ' . esc_html__( '個', 'wp-neco' ) . '</label><p class="description">' . esc_html__( '記事と記事の間にだけ入れます（一覧の最後には入れません）。', 'wp-neco' ) . '</p></td></tr>';
+		$views = array(
+			'home'    => __( 'ブログのトップ（投稿一覧）', 'wp-neco' ),
+			'archive' => __( 'カテゴリー・タグ・日付などの一覧', 'wp-neco' ),
+			'search'  => __( '検索結果', 'wp-neco' ),
+		);
+		echo '<tr><th>' . esc_html__( '入れるページ', 'wp-neco' ) . '</th><td>';
+		foreach ( $views as $key => $label ) {
+			echo '<label style="margin-right:1em"><input type="checkbox" name="views[]" value="' . esc_attr( $key ) . '"' . checked( in_array( $key, $s['views'], true ), true, false ) . '> ' . esc_html( $label ) . '</label>';
+		}
+		echo '</td></tr>';
+		echo '<tr><th>' . esc_html__( '並べ方', 'wp-neco' ) . '</th><td><label><input type="checkbox" name="fullRow" value="1"' . checked( $s['fullRow'], true, false ) . '> ' . esc_html__( 'カードを複数列で並べているときは、広告を横いっぱい（1行分）にする', 'wp-neco' ) . '</label><p class="description">' . esc_html__( 'オフにすると、広告がカード1枚分の場所に入ります。', 'wp-neco' ) . '</p></td></tr>';
+		echo '</tbody></table>';
+		submit_button( __( '一覧の中の広告の設定を保存', 'wp-neco' ) );
 		echo '</form>';
 	}
 }

@@ -66,14 +66,28 @@ final class PartRules {
 	 */
 	public static function rules(): array {
 		$raw = get_option( self::OPTION, array() );
+		return self::clean( is_array( $raw ) ? $raw : array() );
+	}
+
+	/**
+	 * Clean rules (the settings screen, backups). Rules marked for deletion are dropped.
+	 *
+	 * @param array<string,mixed> $raw Raw rules.
+	 * @return array<string,array<int,array{when:array<string,mixed>,part:string}>>
+	 */
+	public static function clean( array $raw ): array {
 		$out = array();
 		foreach ( self::AREAS as $area ) {
 			$out[ $area ] = array();
 			foreach ( array_slice( (array) ( $raw[ $area ] ?? array() ), 0, 30 ) as $rule ) {
-				if ( is_array( $rule ) && ! empty( $rule['part'] ) ) {
+				if ( ! is_array( $rule ) || ! empty( $rule['delete'] ) ) {
+					continue;
+				}
+				$part = sanitize_title( (string) ( $rule['part'] ?? '' ) );
+				if ( '' !== $part ) {
 					$out[ $area ][] = array(
 						'when' => ConditionEngine::sanitize( (array) ( $rule['when'] ?? array() ) ),
-						'part' => sanitize_title( (string) $rule['part'] ),
+						'part' => $part,
 					);
 				}
 			}

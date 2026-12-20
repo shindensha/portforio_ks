@@ -38,6 +38,74 @@ function Edit( { attributes: a, setAttributes }: any ) {
 		<>
 			<InspectorControls>
 				<PanelBody title={ __( '表示する投稿', 'wp-neco' ) }>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '何を表示するか', 'wp-neco' ) }
+						value={ a.source || 'latest' }
+						options={ [
+							{
+								value: 'latest',
+								label: __( '投稿（条件で選ぶ）', 'wp-neco' ),
+							},
+							{
+								value: 'related',
+								label: __(
+									'関連記事（表示中の記事と同じカテゴリー・タグ）',
+									'wp-neco'
+								),
+							},
+						] }
+						onChange={ ( source: string ) =>
+							setAttributes( { source } )
+						}
+					/>
+					{ a.source === 'related' && (
+						<>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '関連の決め方', 'wp-neco' ) }
+								value={ a.relatedBy || 'both' }
+								options={ [
+									{
+										value: 'both',
+										label: __(
+											'カテゴリーとタグ',
+											'wp-neco'
+										),
+									},
+									{
+										value: 'category',
+										label: __(
+											'カテゴリーだけ',
+											'wp-neco'
+										),
+									},
+									{
+										value: 'tag',
+										label: __( 'タグだけ', 'wp-neco' ),
+									},
+								] }
+								onChange={ ( relatedBy: string ) =>
+									setAttributes( { relatedBy } )
+								}
+							/>
+							{ toggle(
+								'relatedFill',
+								__(
+									'足りないときは新しい記事で埋める',
+									'wp-neco'
+								)
+							) }
+							<p className="components-base-control__help">
+								{ __(
+									'記事のページ（またはテンプレートの記事部分）に置くと、その記事の関連記事を表示します。編集画面のプレビューは新着順です。',
+									'wp-neco'
+								) }
+							</p>
+						</>
+					) }
 					{ a.rows > 0 || a.rowsMobile > 0 ? (
 						<p className="components-base-control__help">
 							{ __(
@@ -58,53 +126,65 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							}
 						/>
 					) }
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( 'カテゴリー', 'wp-neco' ) }
-						value={ String( a.category ) }
-						options={ [
-							{ value: '0', label: __( 'すべて', 'wp-neco' ) },
-							...categories.map( ( term: any ) => ( {
-								value: String( term.id ),
-								label: term.name,
-							} ) ),
-						] }
-						onChange={ ( value: string ) =>
-							setAttributes( { category: Number( value ) } )
-						}
-					/>
-					<SelectControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( '並び順', 'wp-neco' ) }
-						value={ a.order }
-						options={ [
-							{
-								value: 'date-desc',
-								label: __( '新しい順', 'wp-neco' ),
-							},
-							{
-								value: 'date-asc',
-								label: __( '古い順', 'wp-neco' ),
-							},
-							{
-								value: 'title-asc',
-								label: __( 'タイトル順', 'wp-neco' ),
-							},
-							{
-								value: 'modified-desc',
-								label: __( '更新日の新しい順', 'wp-neco' ),
-							},
-							{
-								value: 'random',
-								label: __( 'ランダム', 'wp-neco' ),
-							},
-						] }
-						onChange={ ( order: string ) =>
-							setAttributes( { order } )
-						}
-					/>
+					{ a.source !== 'related' && (
+						<>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( 'カテゴリー', 'wp-neco' ) }
+								value={ String( a.category ) }
+								options={ [
+									{
+										value: '0',
+										label: __( 'すべて', 'wp-neco' ),
+									},
+									...categories.map( ( term: any ) => ( {
+										value: String( term.id ),
+										label: term.name,
+									} ) ),
+								] }
+								onChange={ ( value: string ) =>
+									setAttributes( {
+										category: Number( value ),
+									} )
+								}
+							/>
+							<SelectControl
+								__nextHasNoMarginBottom
+								__next40pxDefaultSize
+								label={ __( '並び順', 'wp-neco' ) }
+								value={ a.order }
+								options={ [
+									{
+										value: 'date-desc',
+										label: __( '新しい順', 'wp-neco' ),
+									},
+									{
+										value: 'date-asc',
+										label: __( '古い順', 'wp-neco' ),
+									},
+									{
+										value: 'title-asc',
+										label: __( 'タイトル順', 'wp-neco' ),
+									},
+									{
+										value: 'modified-desc',
+										label: __(
+											'更新日の新しい順',
+											'wp-neco'
+										),
+									},
+									{
+										value: 'random',
+										label: __( 'ランダム', 'wp-neco' ),
+									},
+								] }
+								onChange={ ( order: string ) =>
+									setAttributes( { order } )
+								}
+							/>
+						</>
+					) }
 					{ toggle(
 						'excludeCurrent',
 						__( '表示中の投稿を除く', 'wp-neco' )

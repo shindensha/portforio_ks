@@ -422,6 +422,40 @@ check( 'drawer: PC CSS shows the button and keeps the panel', str_contains( $dcs
 $dr['header']['drawer']['contact']['url'] = '/contact/';
 check( 'drawer: contact button in the panel', str_contains( R::header( $dr, $page ), '<a class="neco-hs__contact" href="/contact/">' ) );
 
+// ---------- スマホ下部の固定バー ----------
+check( 'bar: off by default, no markup or CSS', false === $clean['footer']['mobileBar']['show'] && '' === R::bottom_bar( $on3, $page ) && ! str_contains( R::css( $on3 ), '.neco-mbar{' ) );
+check( 'bar: default buttons', array( 'link', 'search', 'toc', 'top', 'menu' ) === array_column( $clean['footer']['mobileBar']['tabs'], 'kind' ) );
+$bar = S::clean(
+	array(
+		'header' => array( 'enabled' => true ),
+		'footer' => array(
+			'mobileBar' => array(
+				'show'   => '1',
+				'height' => 999,
+				'tabs'   => array(
+					array( 'kind' => 'link', 'icon' => 'phone', 'label' => '<b>電話</b>', 'url' => 'tel:0312345678' ),
+					array( 'kind' => 'link', 'icon' => 'home', 'label' => '悪い', 'url' => 'javascript:alert(1)' ),
+					array( 'kind' => 'evil', 'icon' => 'evil', 'label' => 'x' ),
+					array( 'kind' => 'search', 'icon' => 'search', 'label' => '検索' ),
+					array( 'kind' => 'toc', 'icon' => 'toc', 'label' => '目次' ),
+					array( 'kind' => 'menu', 'icon' => 'menu', 'label' => 'メニュー' ),
+					array( 'kind' => 'top', 'icon' => 'up', 'label' => '6つ目' ),
+				),
+			),
+		),
+	)
+);
+$tabs = $bar['footer']['mobileBar']['tabs'];
+check( 'bar: unsafe link dropped, unknown kind becomes a link without address (dropped), max 5', 5 === count( $tabs ) && 'tel:0312345678' === $tabs[0]['url'] && '電話' === $tabs[0]['label'] && ! in_array( 'javascript:alert(1)', array_column( $tabs, 'url' ), true ), json_encode( $tabs, JSON_UNESCAPED_UNICODE ) );
+check( 'bar: height clamped', 88 === $bar['footer']['mobileBar']['height'] );
+$bhtml = R::bottom_bar( $bar, $page );
+check( 'bar: markup with buttons and search form', str_contains( $bhtml, '<nav class="neco-mbar has-labels has-border"' ) && str_contains( $bhtml, 'href="tel:0312345678"' ) && str_contains( $bhtml, 'data-mbar="search" aria-expanded="false" aria-controls="neco-mbar-search"' ) && str_contains( $bhtml, '<form id="neco-mbar-search"' ) && str_contains( $bhtml, '--mbar-n:5' ), $bhtml );
+$bar_nohead                              = $bar;
+$bar_nohead['header']['enabled']         = false;
+check( 'bar: menu button left out without the studio header', ! str_contains( R::bottom_bar( $bar_nohead, $page ), 'data-mbar="menu"' ) && str_contains( R::bottom_bar( $bar_nohead, $page ), '--mbar-n:4' ) );
+$bcss = R::css( $bar );
+check( 'bar: shown up to the breakpoint, room kept for it', str_contains( $bcss, '@media (max-width:' . $bar['header']['mobile']['breakpoint'] . 'px){.neco-mbar{display:block}' ) && str_contains( $bcss, 'padding-bottom:calc(88px' ) && str_contains( $bcss, ':is(.neco-hf__top,.wp-block-neco-floating-cta){margin-bottom:calc(88px' ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -431,7 +465,7 @@ if ( '' !== $out ) {
 		$html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $name . '</title>'
 			. '<link rel="stylesheet" href="file://' . $css_file . '"><style id="neco-header-studio-inline-css">' . R::css( $settings ) . '</style>'
 			. '<style>body{margin:0;font-family:sans-serif;background:repeating-linear-gradient(45deg,#fff 0 14px,#f2f4f8 14px 28px)}</style></head><body>'
-			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . $body . '</main>' . R::footer( $settings, $context )
+			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . ( str_contains( $name, 'bar' ) ? '<nav class="wp-block-neco-toc" style="margin:600px 0 0"><details open><summary>目次</summary><ol><li><a href="#a">見出し</a></li></ol></details></nav>' : '' ) . $body . '</main>' . R::footer( $settings, $context ) . R::bottom_bar( $settings, $context )
 			. '</body></html>';
 		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	};
@@ -499,6 +533,10 @@ if ( '' !== $out ) {
 	$dbutton                                   = $on;
 	$dbutton['header']['drawer']['pc']         = 'button';
 	$write( 'drawer-button', $dbutton, $page );
+	$mbar                                 = $on;
+	$mbar['footer']['mobileBar']['show']  = true;
+	$mbar['footer']['mobileBar']['accent'] = '#d63638';
+	$write( 'mobile-bar', $mbar, $page );
 	echo "pages written to $out\n";
 }
 

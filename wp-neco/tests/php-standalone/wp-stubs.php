@@ -15,12 +15,18 @@ function sanitize_text_field( $s ) {
 function sanitize_textarea_field( $s ) {
 	return trim( strip_tags( (string) $s ) );
 }
-function esc_url_raw( $s ) {
+function esc_url_raw( $s, $protocols = null ) {
 	$s = trim( (string) $s );
-	return preg_match( '#^(https?:)?//|^/|^data:image/#i', $s ) ? $s : '';
+	if ( preg_match( '#^(https?:)?//|^/|^\#|^data:image/#i', $s ) ) {
+		return $s;
+	}
+	if ( is_array( $protocols ) && preg_match( '#^([a-z]+):#i', $s, $m ) && in_array( strtolower( $m[1] ), $protocols, true ) ) {
+		return $s;
+	}
+	return '';
 }
-function esc_url( $s ) {
-	return htmlspecialchars( esc_url_raw( $s ), ENT_QUOTES );
+function esc_url( $s, $protocols = null ) {
+	return htmlspecialchars( esc_url_raw( $s, $protocols ), ENT_QUOTES );
 }
 function esc_attr( $s ) {
 	return htmlspecialchars( (string) $s, ENT_QUOTES );
