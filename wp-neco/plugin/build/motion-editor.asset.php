@@ -5,6 +5,7 @@
 		'wp-commands',
 		'wp-components',
 		'wp-compose',
+		'wp-core-data',
 		'wp-data',
 		'wp-editor',
 		'wp-element',
@@ -12,5 +13,5 @@
 		'wp-i18n',
 		'wp-plugins'
 	),
-	'version' => '7af9b31c27ae2153755d'
+	'version' => '55a3f8164139ca6142dd'
 );

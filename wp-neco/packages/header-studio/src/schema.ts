@@ -22,6 +22,7 @@ export type Field = {
 		| 'menu'
 		| 'groups'
 		| 'sns'
+		| 'tabs'
 		| 'buttons'
 		| 'entrance'
 		| 'shape'
@@ -32,6 +33,8 @@ export type Field = {
 	step?: number;
 	unit?: string;
 	help?: string;
+	/** A gradient that may be empty (off). */
+	optional?: boolean;
 	when?: ( s: Tree ) => boolean;
 };
 export type Section = {
@@ -51,6 +54,9 @@ const not =
 	( s: Tree ) =>
 		! values.includes( getAt( s, path ) );
 const on = ( path: string ) => ( s: Tree ) => !! getAt( s, path );
+const hasPattern = ( s: Tree ) =>
+	getAt( s, 'header.hero.show' ) !== 'none' &&
+	getAt( s, 'header.hero.pattern' ) !== 'none';
 
 const WIDTH: Option[] = [
 	[ 'full', '画面いっぱい' ],
@@ -228,10 +234,18 @@ export const HEADER: Section[] = [
 				help: 'オンにすると、ページ上部ではヘッダーの背景が透明になり、ページタイトルエリアの上に重なります。スクロールすると「スクロール時」の色に変わります。',
 			},
 			{
+				path: 'header.overlayBlockHero',
+				label: 'ページの先頭がヒーローブロックなら重ねる',
+				type: 'toggle',
+				help: 'ページタイトルエリアを出さないページで、本文の最初のブロックが「WP-NECO ヒーロー」か「カバー」なら、ヘッダーを透明にしてその上に重ねます。タイトルが本文の上に出るテンプレートでは重ねません。',
+			},
+			{
 				path: 'header.overlayText',
 				label: '重なっているときの文字色',
 				type: 'color',
-				when: on( 'header.overlayHero' ),
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
 			},
 			{
 				path: 'header.barAnimation',
@@ -294,10 +308,21 @@ export const HEADER: Section[] = [
 			},
 			{
 				path: 'header.logo.toneOverlay',
-				label: 'ページタイトルエリアに重なっているときのロゴの色',
+				label: 'ページタイトルエリアやヒーローに重なっているときのロゴの色',
 				type: 'buttons',
 				options: TONE,
-				when: on( 'header.overlayHero' ),
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
+			},
+			{
+				path: 'header.logo.overlayUrl',
+				label: '重なっているときに使う別のロゴ画像',
+				type: 'media',
+				help: '白抜きのロゴなど。選ぶと、重なっている間（スクロールする前）だけこの画像をそのまま表示します。',
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
 			},
 			{
 				path: 'header.logo.showTagline',
@@ -512,10 +537,60 @@ export const HEADER: Section[] = [
 				type: 'toggle',
 			},
 			{
+				path: 'header.searchStyle',
+				label: '検索の形',
+				type: 'buttons',
+				options: [
+					[ 'field', '入力欄' ],
+					[ 'icon', 'アイコン（押すと全画面で検索）' ],
+				],
+				when: on( 'header.search' ),
+			},
+			{
 				path: 'header.language',
 				label: '言語の切り替えを置く',
 				type: 'toggle',
-				help: '多言語化（Polylang）を使っているときに表示されます。',
+				help: '多言語化（Polylang）で2つ以上の言語があるときに表示されます。スマホのメニューにも言語の一覧が入ります。',
+			},
+			{
+				path: 'header.langStyle',
+				label: '言語の切り替えの見た目',
+				type: 'select',
+				options: [
+					[ 'dropdown', 'ドロップダウン（🌐 日本語 ▾）' ],
+					[ 'globe', '地球アイコンと略称（🌐 JA ▾）' ],
+					[ 'code', '略称を並べる（JA / EN）' ],
+					[ 'name', '言語名を並べる（日本語 / English）' ],
+				],
+				when: on( 'header.language' ),
+			},
+			{
+				path: 'header.langHideCurrent',
+				label: 'いまの言語は並べない',
+				type: 'toggle',
+				help: '略称・言語名を並べるときだけ。切り替え先の言語だけが出ます。',
+				when: ( s: Tree ) =>
+					!! getAt( s, 'header.language' ) &&
+					[ 'code', 'name' ].includes(
+						String( getAt( s, 'header.langStyle' ) )
+					),
+			},
+			{
+				path: 'header.langUntranslated',
+				label: '翻訳がないページでは',
+				type: 'select',
+				options: [
+					[ 'home', 'その言語のトップページへ移動する' ],
+					[ 'hide', 'その言語を出さない' ],
+				],
+				when: on( 'header.language' ),
+			},
+			{
+				path: 'header.langMobileBar',
+				label: 'スマホのヘッダーにも言語ボタンを出す',
+				type: 'toggle',
+				help: 'メニューボタンの横に「🌐 JA」のボタンを出します。',
+				when: on( 'header.language' ),
 			},
 			{
 				path: 'header.sns',
@@ -637,6 +712,96 @@ export const HEADER: Section[] = [
 					[ 'kenburns', 'ゆっくり動き続ける（ケン・バーンズ）' ],
 				],
 				when: is( 'header.hero.bgType', 'image' ),
+			},
+			{
+				path: 'header.hero.imageFilter',
+				label: '画像のフィルター',
+				type: 'select',
+				options: [
+					[ 'none', 'なし' ],
+					[ 'mono', '白黒' ],
+					[ 'sepia', 'セピア' ],
+					[ 'soft', 'ぼかす' ],
+					[ 'vivid', '鮮やかに' ],
+					[ 'light', '明るく淡く' ],
+				],
+				when: is( 'header.hero.bgType', 'image' ),
+			},
+			{
+				path: '',
+				label: '重ねる層と模様',
+				type: 'heading',
+				help: '背景の上に、グラデーションと模様を重ねられます（下から 背景 → 重ねる色 → グラデーション → 模様 の順）。',
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.layerGradient',
+				label: '重ねるグラデーション',
+				type: 'gradient',
+				optional: true,
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.layerOpacity',
+				label: 'グラデーションの濃さ',
+				type: 'range',
+				min: 0,
+				max: 100,
+				unit: '%',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					!! getAt( s, 'header.hero.layerGradient' ),
+			},
+			{
+				path: 'header.hero.pattern',
+				label: '模様',
+				type: 'select',
+				options: [
+					[ 'none', 'なし' ],
+					[ 'dots', 'ドット' ],
+					[ 'stripes', '斜線' ],
+					[ 'cross', '斜めの格子' ],
+					[ 'grid', '方眼' ],
+					[ 'lines-h', '横線' ],
+					[ 'lines-v', '縦線' ],
+					[ 'check', 'チェック' ],
+				],
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.patternColor',
+				label: '模様の色',
+				type: 'color',
+				when: hasPattern,
+			},
+			{
+				path: 'header.hero.patternOpacity',
+				label: '模様の濃さ',
+				type: 'range',
+				min: 0,
+				max: 100,
+				unit: '%',
+				when: hasPattern,
+			},
+			{
+				path: 'header.hero.patternWeight',
+				label: '線の太さ・点の大きさ',
+				type: 'range',
+				min: 1,
+				max: 20,
+				unit: 'px',
+				when: ( s ) =>
+					hasPattern( s ) &&
+					getAt( s, 'header.hero.pattern' ) !== 'check',
+			},
+			{
+				path: 'header.hero.patternSize',
+				label: '模様の間隔',
+				type: 'range',
+				min: 4,
+				max: 80,
+				unit: 'px',
+				when: hasPattern,
 			},
 			{
 				path: 'header.hero.frontTitle',
@@ -1079,6 +1244,76 @@ export const HEADER: Section[] = [
 		],
 	},
 	{
+		id: 'drawer',
+		title: 'PCのドロワーメニュー',
+		fields: [
+			{
+				path: 'header.drawer.pc',
+				label: 'PCでもメニューボタンを使う',
+				type: 'select',
+				options: [
+					[ 'off', '使わない（スマホだけ）' ],
+					[ 'button', 'メニューの横にボタンを追加する' ],
+					[ 'replace', 'メニューをボタンにまとめる' ],
+				],
+				help: 'ボタンを押すと、画面の横からメニュー（ドロワー）が出ます。色・文字サイズ・検索欄・SNS・ボタンの表示は「スマホのメニュー」の設定を使います。',
+			},
+			{
+				path: 'header.drawer.side',
+				label: 'PCで出てくる向き',
+				type: 'buttons',
+				options: [
+					[ 'right', '右から' ],
+					[ 'left', '左から' ],
+				],
+				when: not( 'header.drawer.pc', 'off' ),
+			},
+			{
+				path: 'header.drawer.width',
+				label: 'PCでのドロワーの幅',
+				type: 'range',
+				min: 260,
+				max: 640,
+				step: 10,
+				unit: 'px',
+				when: not( 'header.drawer.pc', 'off' ),
+			},
+			{
+				path: '',
+				label: 'メニューに加える項目（スマホ・PC共通）',
+				type: 'heading',
+				help: '空にした項目は表示しません。',
+			},
+			{
+				path: 'header.drawer.tel.number',
+				label: '電話番号',
+				type: 'text',
+				help: '押すと電話をかけられるリンクになります（例：03-1234-5678）。',
+			},
+			{
+				path: 'header.drawer.tel.label',
+				label: '電話番号の上の文字',
+				type: 'text',
+				help: '例：お電話でのお問い合わせ（平日 9〜18時）',
+			},
+			{
+				path: 'header.drawer.contact.label',
+				label: 'お問い合わせボタンの文字',
+				type: 'text',
+			},
+			{
+				path: 'header.drawer.contact.url',
+				label: 'お問い合わせボタンのリンク先',
+				type: 'link',
+			},
+			{
+				path: 'header.drawer.note',
+				label: 'ひとこと（メニューのいちばん下）',
+				type: 'textarea',
+			},
+		],
+	},
+	{
 		id: 'notice',
 		title: 'お知らせバー',
 		fields: [
@@ -1462,6 +1697,91 @@ export const FOOTER: Section[] = [
 	},
 ];
 
+FOOTER.push( {
+	id: 'footer-mbar',
+	title: 'スマホ下部の固定バー',
+	fields: [
+		{
+			path: 'footer.mobileBar.show',
+			label: 'スマホの画面下にボタンのバーを固定する',
+			type: 'toggle',
+			help: 'メニューが切り替わる幅（「スマホのメニュー」の切り替え幅）以下で表示します。フッターを使わない設定でも表示します。',
+		},
+		{
+			path: 'footer.mobileBar.tabs',
+			label: 'ボタン（最大5つ）',
+			type: 'tabs',
+			help: '「メニュー」はこのスタジオのヘッダーを使っているときだけ、「目次」は目次のあるページだけ表示します。',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.labels',
+			label: 'アイコンの下に文字を出す',
+			type: 'toggle',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.height',
+			label: 'バーの高さ',
+			type: 'range',
+			min: 48,
+			max: 88,
+			unit: 'px',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.bg',
+			label: '背景色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.color',
+			label: 'アイコンと文字の色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.accent',
+			label: '表示中のページ・開いているボタンの色',
+			type: 'color',
+			when: on( 'footer.mobileBar.show' ),
+		},
+		{
+			path: 'footer.mobileBar.border',
+			label: '上に区切り線を付ける',
+			type: 'toggle',
+			when: on( 'footer.mobileBar.show' ),
+		},
+	],
+} );
+
+/** スマホ下部の固定バー: what a button does, and the icons to choose from. */
+export const BAR_KINDS: Option[] = [
+	[ 'link', 'リンク' ],
+	[ 'menu', 'メニューを開く' ],
+	[ 'search', '検索' ],
+	[ 'toc', '目次へ移動' ],
+	[ 'top', 'ページの先頭へ' ],
+];
+export const BAR_ICONS: Option[] = [
+	[ 'home', 'ホーム' ],
+	[ 'menu', 'メニュー' ],
+	[ 'search', '検索' ],
+	[ 'toc', '目次' ],
+	[ 'up', '上向き' ],
+	[ 'phone', '電話' ],
+	[ 'mail', 'メール' ],
+	[ 'chat', '吹き出し' ],
+	[ 'cart', 'カート' ],
+	[ 'user', '人' ],
+	[ 'calendar', 'カレンダー' ],
+	[ 'map', '地図' ],
+	[ 'star', '星' ],
+	[ 'info', 'お知らせ' ],
+];
+export const BAR_MAX = 5;
+
 export const COMMON: Section[] = [
 	{
 		id: 'sns',
@@ -1488,6 +1808,7 @@ export const SNS_SERVICES: Option[] = [
 	[ 'note', 'note' ],
 	[ 'github', 'GitHub' ],
 	[ 'linkedin', 'LinkedIn' ],
+	[ 'rss', 'RSS' ],
 ];
 
 export const GRADIENTS: Option[] = [

@@ -135,7 +135,7 @@ final class DeviceSizes {
 				'inline'   => array( $frame[ $key ] ),
 			);
 		}
-		if ( 'blockGap' === $key ) {
+		if ( 'blockGap' === $key && in_array( $block_name, array( 'core/group', 'core/columns', 'core/buttons', 'core/social-links', 'core/column' ), true ) ) {
 			return array(
 				'property' => 'gap',
 				'target'   => '',

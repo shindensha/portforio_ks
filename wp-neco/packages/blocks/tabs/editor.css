@@ -1,0 +1,36 @@
+/*
+ * WP-NECO タブ in the editor: only the chosen tab's content is shown (up to 20 tabs).
+ */
+.wp-block-neco-tabs .neco-tabs__list {
+	align-items: center;
+}
+
+.wp-block-neco-tabs .neco-tabs__list > div.neco-tabs__tab {
+	min-width: 4em;
+	cursor: text;
+}
+
+.wp-block-neco-tabs .neco-tabs__add {
+	margin-left: 4px;
+}
+
+.neco-tabs__panels[data-active="1"] > .wp-block-neco-tab:not(:nth-child(1)) { display: none; }
+.neco-tabs__panels[data-active="2"] > .wp-block-neco-tab:not(:nth-child(2)) { display: none; }
+.neco-tabs__panels[data-active="3"] > .wp-block-neco-tab:not(:nth-child(3)) { display: none; }
+.neco-tabs__panels[data-active="4"] > .wp-block-neco-tab:not(:nth-child(4)) { display: none; }
+.neco-tabs__panels[data-active="5"] > .wp-block-neco-tab:not(:nth-child(5)) { display: none; }
+.neco-tabs__panels[data-active="6"] > .wp-block-neco-tab:not(:nth-child(6)) { display: none; }
+.neco-tabs__panels[data-active="7"] > .wp-block-neco-tab:not(:nth-child(7)) { display: none; }
+.neco-tabs__panels[data-active="8"] > .wp-block-neco-tab:not(:nth-child(8)) { display: none; }
+.neco-tabs__panels[data-active="9"] > .wp-block-neco-tab:not(:nth-child(9)) { display: none; }
+.neco-tabs__panels[data-active="10"] > .wp-block-neco-tab:not(:nth-child(10)) { display: none; }
+.neco-tabs__panels[data-active="11"] > .wp-block-neco-tab:not(:nth-child(11)) { display: none; }
+.neco-tabs__panels[data-active="12"] > .wp-block-neco-tab:not(:nth-child(12)) { display: none; }
+.neco-tabs__panels[data-active="13"] > .wp-block-neco-tab:not(:nth-child(13)) { display: none; }
+.neco-tabs__panels[data-active="14"] > .wp-block-neco-tab:not(:nth-child(14)) { display: none; }
+.neco-tabs__panels[data-active="15"] > .wp-block-neco-tab:not(:nth-child(15)) { display: none; }
+.neco-tabs__panels[data-active="16"] > .wp-block-neco-tab:not(:nth-child(16)) { display: none; }
+.neco-tabs__panels[data-active="17"] > .wp-block-neco-tab:not(:nth-child(17)) { display: none; }
+.neco-tabs__panels[data-active="18"] > .wp-block-neco-tab:not(:nth-child(18)) { display: none; }
+.neco-tabs__panels[data-active="19"] > .wp-block-neco-tab:not(:nth-child(19)) { display: none; }
+.neco-tabs__panels[data-active="20"] > .wp-block-neco-tab:not(:nth-child(20)) { display: none; }

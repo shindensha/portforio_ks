@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/tab",
+	"version": "0.1.0",
+	"title": "WP-NECO タブの中身",
+	"category": "neco-interactive",
+	"icon": "index-card",
+	"description": "タブ1つ分の見出しと中身です。",
+	"textdomain": "wp-neco",
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "",
+			"role": "content"
+		}
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
+	"parent": [
+		"neco/tabs"
+	]
+}

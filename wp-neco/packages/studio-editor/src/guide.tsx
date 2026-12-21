@@ -6,7 +6,7 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { createPortal, useEffect, useMemo, useState } from '@wordpress/element';
-import { select, useSelect } from '@wordpress/data';
+import { dispatch, select, useSelect } from '@wordpress/data';
 import { PluginMoreMenuItem } from '@wordpress/editor';
 import { Button } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
@@ -296,6 +296,21 @@ function Tour( { onClose }: { onClose: () => void } ) {
 								: __( 'とばす', 'wp-neco' ) }
 						</Button>
 					) }
+					<Button
+						variant="secondary"
+						size="small"
+						onClick={ () => {
+							finish();
+							(
+								dispatch( 'core/interface' ) as any
+							 ).enableComplementaryArea(
+								'core',
+								'neco-studio/neco-lessons'
+							);
+						} }
+					>
+						{ __( 'デザインの教材を開く', 'wp-neco' ) }
+					</Button>
 					<Button variant="link" size="small" onClick={ finish }>
 						{ __( '閉じる', 'wp-neco' ) }
 					</Button>

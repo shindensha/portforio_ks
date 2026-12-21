@@ -43,3 +43,27 @@
 	border: 1px solid var(--wp--preset--color--border);
 	background: transparent;
 }
+
+/* スクロールに追従（サイドバー用）: put the blocks that should stay in view (the last part of a
+   sidebar) in a group with this style. Below a fixed header it stops under the header. PC only;
+   on phones the sidebar comes after the content and scrolls normally. */
+@media (min-width: 782px) {
+	.wp-block-group.is-style-neco-sticky {
+		position: sticky;
+		top: calc(var(--neco-header-offset, var(--wp-admin--admin-bar--height, 0px)) + 1.5rem);
+		z-index: 1;
+	}
+	/* A sticky box only moves inside its parent. In the sidebar it sits in the template part and
+	   the sidebar's own group, which are only as tall as their content; stretch every wrapper
+	   between the column and the sticky group to the column's full height. */
+	.wp-block-column:has(.is-style-neco-sticky) {
+		display: flex;
+		flex-direction: column;
+		align-self: stretch;
+	}
+	.wp-block-column :not(.is-style-neco-sticky):has(.is-style-neco-sticky) {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+	}
+}

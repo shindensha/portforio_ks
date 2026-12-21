@@ -16,9 +16,10 @@ $neco_languages = Languages::for_current_page( ! empty( $attributes['hideUntrans
 if ( ! empty( $attributes['hideCurrent'] ) ) {
 	$neco_languages = array_values( array_filter( $neco_languages, static fn( $l ) => ! $l['current'] ) );
 }
-if ( ! $neco_languages ) {
+// One language only (or Polylang not set up): nothing to switch to.
+if ( count( $neco_languages ) < ( ! empty( $attributes['hideCurrent'] ) ? 1 : 2 ) ) {
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-		echo '<p class="neco-language-switcher__notice">' . esc_html__( '言語切替には Polylang が必要です。言語を追加すると、ここに表示されます。', 'wp-neco' ) . '</p>';
+		echo '<p class="neco-language-switcher__notice">' . esc_html__( '言語切替には Polylang で2つ以上の言語が必要です。言語を追加すると、ここに表示されます（公開ページでは、それまで何も表示しません）。', 'wp-neco' ) . '</p>';
 	}
 	return;
 }

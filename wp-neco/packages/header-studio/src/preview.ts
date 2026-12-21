@@ -32,7 +32,11 @@ function styleTag(): HTMLStyleElement {
 	return tag;
 }
 
-function swap( area: 'header' | 'footer', html: string, enabled: boolean ) {
+function swap(
+	area: 'header' | 'footer' | 'bar',
+	html: string,
+	enabled: boolean
+) {
 	const slot = document.querySelector< HTMLElement >(
 		`[data-neco-hs-slot="${ area }"]`
 	);
@@ -58,6 +62,7 @@ async function render( settings: Settings ) {
 		const result = await apiFetch< {
 			header: string;
 			footer: string;
+			bar?: string;
 			css: string;
 		} >( {
 			path: '/wp-neco/v1/header-studio/render',
@@ -71,6 +76,7 @@ async function render( settings: Settings ) {
 		styleTag().textContent = result.css;
 		swap( 'header', result.header, settings.header?.enabled !== false );
 		swap( 'footer', result.footer, settings.footer?.enabled !== false );
+		swap( 'bar', result.bar || '', true );
 		( window as any ).necoHsRuntime?.init();
 		window.scrollTo( 0, y );
 		post( { type: 'rendered' } );

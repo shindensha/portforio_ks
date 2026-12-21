@@ -12,6 +12,8 @@ type Data = {
 	solidAfter?: number;
 	progress?: boolean;
 	bp?: number;
+	/** The menu panel also opens on PC (as a side drawer). */
+	pcDrawer?: boolean;
 };
 
 const reduced = () =>
@@ -170,6 +172,7 @@ function header( root: HTMLElement ) {
 		request();
 		if (
 			panel &&
+			! data.pcDrawer &&
 			window.innerWidth > Number( data.bp || 1024 ) &&
 			root.classList.contains( 'is-panel-open' )
 		) {
@@ -279,6 +282,41 @@ function header( root: HTMLElement ) {
 			toggle.focus( { preventScroll: true } );
 		}
 	};
+	// Language dropdowns (<details>): one open at a time, closed by a click outside or Escape.
+	const langs = Array.from(
+		root.querySelectorAll< HTMLDetailsElement >( '.neco-hs__lang' )
+	);
+	if ( langs.length ) {
+		langs.forEach( ( item ) =>
+			on( item, 'toggle', () => {
+				if ( item.open ) {
+					langs.forEach( ( other ) => {
+						if ( other !== item ) {
+							other.open = false;
+						}
+					} );
+				}
+			} )
+		);
+		on( document, 'click', ( e: Event ) => {
+			langs.forEach( ( item ) => {
+				if ( item.open && ! item.contains( e.target as Node ) ) {
+					item.open = false;
+				}
+			} );
+		} );
+		on( document, 'keydown', ( e: KeyboardEvent ) => {
+			if ( e.key !== 'Escape' ) {
+				return;
+			}
+			langs.forEach( ( item ) => {
+				if ( item.open ) {
+					item.open = false;
+					item.querySelector( 'summary' )?.focus();
+				}
+			} );
+		} );
+	}
 	if ( toggle && panel ) {
 		on( toggle, 'click', () =>
 			root.classList.contains( 'is-panel-open' ) ? close() : open()
@@ -325,6 +363,40 @@ function header( root: HTMLElement ) {
 			document.documentElement.classList.remove( 'neco-hs-lock' );
 			document.documentElement.style.overflow = '';
 			window.clearTimeout( closeTimer );
+		} );
+	}
+
+	// Search as an icon: a modal <dialog> over the whole screen (Escape and the focus return
+	// come with the dialog itself).
+	const searchButton = root.querySelector< HTMLButtonElement >(
+		'.neco-hs__search-btn'
+	);
+	const searchDialog = root.querySelector< HTMLDialogElement >(
+		'.neco-hs__search-full'
+	);
+	if ( searchButton && searchDialog ) {
+		on( searchButton, 'click', () => {
+			if ( typeof searchDialog.showModal !== 'function' ) {
+				return;
+			}
+			searchDialog.showModal();
+			searchDialog
+				.querySelector< HTMLInputElement >( 'input[type="search"]' )
+				?.focus();
+		} );
+		on( searchDialog, 'click', ( e: Event ) => {
+			const target = e.target as HTMLElement;
+			if (
+				target === searchDialog ||
+				target.closest( '.neco-hs__search-close' )
+			) {
+				searchDialog.close();
+			}
+		} );
+		cleanup.push( () => {
+			if ( searchDialog.open ) {
+				searchDialog.close();
+			}
 		} );
 	}
 
@@ -415,11 +487,119 @@ function footer( root: HTMLElement ) {
 	}
 }
 
+/**
+ * スマホ下部の固定バー: the menu button opens the studio header's menu, 検索 shows a search
+ * field above the bar, 目次 jumps to the page's table of contents (hidden when there is none)
+ * and トップへ scrolls to the top.
+ * @param bar
+ */
+function bottomBar( bar: HTMLElement ) {
+	const button = ( kind: string ) =>
+		bar.querySelector< HTMLButtonElement >( `[data-mbar="${ kind }"]` );
+	const hide = ( kind: string ) => {
+		const item = button( kind )?.closest( 'li' );
+		if ( item ) {
+			item.hidden = true;
+		}
+	};
+	const toc = () =>
+		document.querySelector< HTMLElement >( '.wp-block-neco-toc' );
+	if ( button( 'toc' ) && ! toc() ) {
+		hide( 'toc' );
+	}
+	const toggle = () =>
+		document.querySelector< HTMLButtonElement >( '.neco-hs__toggle' );
+	const menu = button( 'menu' );
+	if ( menu ) {
+		const target = toggle();
+		if ( ! target ) {
+			hide( 'menu' );
+		} else {
+			const sync = () =>
+				menu.setAttribute(
+					'aria-expanded',
+					target.getAttribute( 'aria-expanded' ) === 'true'
+						? 'true'
+						: 'false'
+				);
+			const mo = new MutationObserver( sync );
+			mo.observe( target, {
+				attributes: true,
+				attributeFilter: [ 'aria-expanded' ],
+			} );
+			cleanup.push( () => mo.disconnect() );
+			sync();
+		}
+	}
+	const visible = Array.from(
+		bar.querySelectorAll< HTMLElement >( '.neco-mbar__item' )
+	).filter( ( item ) => ! item.hidden ).length;
+	bar
+		.querySelector< HTMLElement >( '.neco-mbar__list' )
+		?.style.setProperty( '--mbar-n', String( Math.max( 1, visible ) ) );
+	const form = bar.querySelector< HTMLFormElement >( '.neco-mbar__search' );
+	const search = button( 'search' );
+	const closeSearch = ( focus = false ) => {
+		if ( form && ! form.hidden ) {
+			form.hidden = true;
+			search?.setAttribute( 'aria-expanded', 'false' );
+			if ( focus ) {
+				search?.focus();
+			}
+		}
+	};
+	on( bar, 'click', ( event: Event ) => {
+		const target = ( event.target as Element | null )?.closest?.(
+			'[data-mbar]'
+		) as HTMLButtonElement | null;
+		if ( ! target ) {
+			return;
+		}
+		const kind = target.dataset.mbar;
+		const smooth: ScrollBehavior = reduced() ? 'auto' : 'smooth';
+		if ( kind !== 'search' ) {
+			closeSearch();
+		}
+		if ( kind === 'top' ) {
+			window.scrollTo( { top: 0, behavior: smooth } );
+		} else if ( kind === 'toc' ) {
+			const box = toc();
+			if ( box ) {
+				const details = box.querySelector( 'details' );
+				if ( details ) {
+					details.open = true;
+				}
+				box.scrollIntoView( { behavior: smooth, block: 'start' } );
+				box.querySelector< HTMLElement >( 'a, summary' )?.focus( {
+					preventScroll: true,
+				} );
+			}
+		} else if ( kind === 'menu' ) {
+			toggle()?.click();
+		} else if ( kind === 'search' && form ) {
+			const open = form.hidden;
+			form.hidden = ! open;
+			target.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			if ( open ) {
+				form.querySelector< HTMLInputElement >( 'input' )?.focus();
+			}
+		}
+	} );
+	on( document, 'keydown', ( event: Event ) => {
+		if ( ( event as KeyboardEvent ).key === 'Escape' ) {
+			closeSearch( true );
+		}
+	} );
+}
+
 export function init() {
 	cleanup.forEach( ( fn ) => fn() );
 	cleanup = [];
 	document.querySelectorAll< HTMLElement >( '.neco-hs' ).forEach( header );
 	document.querySelectorAll< HTMLElement >( '.neco-hf' ).forEach( footer );
+	document
+		.querySelectorAll< HTMLElement >( '[data-neco-mbar]' )
+		.forEach( bottomBar );
 }
 
 ( window as any ).necoHsRuntime = { init };

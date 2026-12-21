@@ -6,7 +6,7 @@
 	"title": "WP-NECO 投稿カード",
 	"category": "neco-data",
 	"icon": "grid-view",
-	"description": "最新の投稿をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
+	"description": "最新の投稿・人気の投稿・関連記事をカードで並べます（件数・カテゴリー・並び順・表示項目・端末別の列数）。記事一覧ページを作る場合は「WP-NECO → 記事一覧」も使えます。",
 	"keywords": [
 		"posts",
 		"latest posts",
@@ -17,6 +17,15 @@
 	],
 	"textdomain": "wp-neco",
 	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [
+				"card",
+				"list",
+				"text"
+			],
+			"default": "card"
+		},
 		"count": {
 			"type": "number",
 			"default": 6
@@ -32,6 +41,7 @@
 				"date-asc",
 				"title-asc",
 				"modified-desc",
+				"views-desc",
 				"random"
 			],
 			"default": "date-desc"
@@ -56,6 +66,14 @@
 			"type": "boolean",
 			"default": true
 		},
+		"dateType": {
+			"type": "string",
+			"enum": [
+				"date",
+				"modified"
+			],
+			"default": "date"
+		},
 		"showDate": {
 			"type": "boolean",
 			"default": true
@@ -64,6 +82,14 @@
 			"type": "boolean",
 			"default": true
 		},
+		"categoryPlace": {
+			"type": "string",
+			"enum": [
+				"meta",
+				"image"
+			],
+			"default": "meta"
+		},
 		"showExcerpt": {
 			"type": "boolean",
 			"default": true
@@ -71,6 +97,10 @@
 		"excerptLength": {
 			"type": "number",
 			"default": 60
+		},
+		"moreText": {
+			"type": "string",
+			"default": ""
 		},
 		"excludeCurrent": {
 			"type": "boolean",
@@ -83,6 +113,27 @@
 		"emptyText": {
 			"type": "string",
 			"default": "投稿はまだありません。"
+		},
+		"source": {
+			"type": "string",
+			"enum": [
+				"latest",
+				"related"
+			],
+			"default": "latest"
+		},
+		"relatedBy": {
+			"type": "string",
+			"enum": [
+				"both",
+				"category",
+				"tag"
+			],
+			"default": "both"
+		},
+		"relatedFill": {
+			"type": "boolean",
+			"default": true
 		}
 	},
 	"supports": {
@@ -103,5 +154,8 @@
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"usesContext": [
+		"postId"
+	]
 }

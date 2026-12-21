@@ -216,6 +216,7 @@ function DevicePanel( {
  * @param props.clientId
  * @param props.attributes
  * @param props.specs
+ * @param props.name
  */
 function DeviceStyle( {
 	clientId,

@@ -55,15 +55,39 @@ function slidesOf( track: HTMLElement | null ): HTMLElement[] {
 	return track ? ( Array.from( track.children ) as HTMLElement[] ) : [];
 }
 
+const centered = ( track: HTMLElement ) =>
+	Boolean( sliderOf( track )?.classList.contains( 'is-shape-center' ) );
+
+/**
+ * Whole slides shown at once: 1 in the centred shape; otherwise as many as fit (a slide that
+ * only peeks in does not count).
+ *
+ * @param track Track.
+ */
 function perView( track: HTMLElement ): number {
+	if ( centered( track ) ) {
+		return 1;
+	}
 	const slides = slidesOf( track );
 	const width = track.clientWidth || 1;
+	const slide = slides[ 0 ]?.getBoundingClientRect().width || width;
+	const gap = parseFloat( getComputedStyle( track ).columnGap ) || 0;
 	return Math.max(
 		1,
-		Math.round(
-			width / ( slides[ 0 ]?.getBoundingClientRect().width || width )
-		)
+		Math.floor( ( width + gap ) / ( slide + gap ) + 0.02 )
 	);
+}
+
+/**
+ * Scroll position that shows a slide (start-aligned, or centred).
+ * @param track
+ * @param slide
+ */
+function leftOf( track: HTMLElement, slide: HTMLElement ): number {
+	const start = slide.offsetLeft - track.offsetLeft;
+	return centered( track )
+		? start - ( track.clientWidth - slide.offsetWidth ) / 2
+		: start;
 }
 
 function measure( track: HTMLElement ): { page: number; count: number } {
@@ -73,11 +97,17 @@ function measure( track: HTMLElement ): { page: number; count: number } {
 	let index = 0;
 	slides.forEach( ( slide, i ) => {
 		if (
-			Math.abs( slide.offsetLeft - track.offsetLeft - left ) <
-			Math.abs( slides[ index ].offsetLeft - track.offsetLeft - left )
+			Math.abs( leftOf( track, slide ) - left ) <
+			Math.abs( leftOf( track, slides[ index ] ) - left )
 		) {
 			index = i;
 		}
+	} );
+	// The centred shape marks the slide in the middle (the others are dimmed by CSS).
+	slides.forEach( ( slide, i ) => {
+		slide.classList.toggle( 'is-current', i === index );
+		slide.classList.toggle( 'is-before', i < index );
+		slide.classList.toggle( 'is-after', i > index );
 	} );
 	return {
 		page: Math.floor( index / per ),
@@ -91,7 +121,7 @@ function scrollToPage( track: HTMLElement, page: number ): void {
 		slides[ Math.min( slides.length - 1, page * perView( track ) ) ];
 	if ( slide ) {
 		track.scrollTo( {
-			left: slide.offsetLeft - track.offsetLeft,
+			left: leftOf( track, slide ),
 			behavior: reduce ? 'auto' : 'smooth',
 		} );
 	}

@@ -127,3 +127,25 @@
 	outline: 2px solid var(--wp--preset--color--accent-2, currentColor);
 	outline-offset: 2px;
 }
+
+/*
+ * "隣のカードと高さをそろえる": the card fills the height of its row even when the row centres or
+ * top-aligns its items (横並び groups centre them by default, containers can align them).
+ */
+.wp-block-neco-card.is-equal-height {
+	align-self: stretch;
+	/* A percentage height is not "auto", so a flex row would not stretch the card. */
+	height: auto;
+}
+
+/* Each card in its own column (カラム): the column fills the row and the card fills the column. */
+.wp-block-column:has(> .wp-block-neco-card.is-equal-height) {
+	display: flex;
+	flex-direction: column;
+	align-self: stretch;
+}
+
+.wp-block-column > .wp-block-neco-card.is-equal-height {
+	flex: 1 1 auto;
+	height: auto;
+}

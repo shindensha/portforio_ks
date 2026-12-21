@@ -6,6 +6,7 @@ import { registerBlockType } from '@wordpress/blocks';
 import {
 	InspectorControls,
 	MediaUpload,
+	useSettings,
 	MediaUploadCheck,
 	useBlockProps,
 	useInnerBlocksProps,
@@ -14,6 +15,7 @@ import {
 	Button,
 	ColorPalette,
 	FocalPointPicker,
+	GradientPicker,
 	PanelBody,
 	RangeControl,
 	SelectControl,
@@ -60,7 +62,56 @@ function slideStyle( attributes: any ): Record< string, string > {
 	if ( attributes.mobileFocalPoint && attributes.mobileMediaUrl ) {
 		style[ '--neco-focal-mobile' ] = focal( attributes.mobileFocalPoint );
 	}
+	// Decoration (also only when set).
+	if ( attributes.layerGradient ) {
+		style[ '--neco-layer' ] = attributes.layerGradient;
+		style[ '--neco-layer-o' ] = String( attributes.layerOpacity ?? 0.6 );
+	}
+	if ( attributes.pattern ) {
+		style[ '--neco-pat-c' ] = attributes.patternColor || '#ffffff';
+		style[ '--neco-pat-o' ] = String( attributes.patternOpacity ?? 0.25 );
+		style[ '--neco-pat-s' ] = `${ attributes.patternSize ?? 8 }px`;
+		style[ '--neco-pat-w' ] = `${ attributes.patternWeight ?? 2 }px`;
+	}
 	return style;
+}
+
+const FILTERS: Array< [ string, string ] > = [
+	[ '', 'なし' ],
+	[ 'mono', '白黒' ],
+	[ 'sepia', 'セピア' ],
+	[ 'soft', 'ぼかす' ],
+	[ 'vivid', '鮮やかに' ],
+	[ 'light', '明るく淡く' ],
+];
+
+const PATTERNS: Array< [ string, string ] > = [
+	[ '', 'なし' ],
+	[ 'dots', 'ドット' ],
+	[ 'stripes', '斜線' ],
+	[ 'cross', '斜めの格子' ],
+	[ 'grid', '方眼' ],
+	[ 'lines-h', '横線' ],
+	[ 'lines-v', '縦線' ],
+	[ 'check', 'チェック' ],
+];
+
+/**
+ * Classes of the decoration (filter, gradient layer, pattern); "" when none is set.
+ * @param attributes
+ */
+function decoClass( attributes: any ): string {
+	let out = '';
+	if ( attributes.imageFilter ) {
+		out += ` is-filter-${ attributes.imageFilter }`;
+	}
+	if ( attributes.layerGradient ) {
+		out += ' has-layer';
+	}
+	if ( attributes.pattern ) {
+		out += ` has-pat-${ attributes.pattern }`;
+	}
+	return out;
 }
 
 function positionClass( attributes: any ): string {
@@ -201,7 +252,9 @@ function EditorMedia( { attributes }: { attributes: any } ) {
 
 function Edit( { attributes, setAttributes }: any ) {
 	const blockProps = useBlockProps( {
-		className: `neco-hero-slide ${ positionClass( attributes ) }`,
+		className: `neco-hero-slide ${ positionClass(
+			attributes
+		) }${ decoClass( attributes ) }`,
 		style: slideStyle( attributes ),
 	} );
 	const innerBlocksProps = useInnerBlocksProps(
@@ -468,6 +521,15 @@ function Edit( { attributes, setAttributes }: any ) {
 					/>
 				</PanelBody>
 				<PanelBody
+					title={ __( '模様・重ねる層', 'wp-neco' ) }
+					initialOpen={ false }
+				>
+					<Decoration
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				</PanelBody>
+				<PanelBody
 					title={ __( '文字の位置', 'wp-neco' ) }
 					initialOpen={ Boolean( attributes.mobileContentPosition ) }
 				>
@@ -519,9 +581,133 @@ function Edit( { attributes, setAttributes }: any ) {
 	);
 }
 
+/**
+ * The decoration panel: image filter, a gradient layer and a pattern.
+ * @param root0
+ * @param root0.attributes
+ * @param root0.setAttributes
+ */
+function Decoration( { attributes, setAttributes }: any ) {
+	const [ gradients ] = useSettings( 'color.gradients' );
+	return (
+		<>
+			{ attributes.mediaType && (
+				<SelectControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( '画像・動画のフィルター', 'wp-neco' ) }
+					value={ attributes.imageFilter || '' }
+					options={ FILTERS.map( ( [ value, label ] ) => ( {
+						value,
+						label,
+					} ) ) }
+					onChange={ ( imageFilter: string ) =>
+						setAttributes( { imageFilter } )
+					}
+				/>
+			) }
+			<p className="components-base-control__help">
+				{ __(
+					'下から 画像 → 重ねる色 → グラデーション → 模様 の順に重なります。',
+					'wp-neco'
+				) }
+			</p>
+			<GradientPicker
+				value={ attributes.layerGradient || null }
+				gradients={ ( gradients as any ) ?? [] }
+				onChange={ ( layerGradient?: string ) =>
+					setAttributes( { layerGradient: layerGradient || '' } )
+				}
+			/>
+			{ attributes.layerGradient && (
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( 'グラデーションの濃さ', 'wp-neco' ) }
+					value={ attributes.layerOpacity ?? 0.6 }
+					min={ 0 }
+					max={ 1 }
+					step={ 0.05 }
+					onChange={ ( layerOpacity?: number ) =>
+						setAttributes( { layerOpacity: layerOpacity ?? 0.6 } )
+					}
+				/>
+			) }
+			<SelectControl
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+				label={ __( '模様', 'wp-neco' ) }
+				value={ attributes.pattern || '' }
+				options={ PATTERNS.map( ( [ value, label ] ) => ( {
+					value,
+					label,
+				} ) ) }
+				onChange={ ( pattern: string ) => setAttributes( { pattern } ) }
+			/>
+			{ attributes.pattern && (
+				<>
+					<ColorPalette
+						value={ attributes.patternColor }
+						onChange={ ( patternColor?: string ) =>
+							setAttributes( {
+								patternColor: patternColor || '#ffffff',
+							} )
+						}
+					/>
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '模様の濃さ', 'wp-neco' ) }
+						value={ attributes.patternOpacity ?? 0.25 }
+						min={ 0 }
+						max={ 1 }
+						step={ 0.05 }
+						onChange={ ( patternOpacity?: number ) =>
+							setAttributes( {
+								patternOpacity: patternOpacity ?? 0.25,
+							} )
+						}
+					/>
+					{ attributes.pattern !== 'check' && (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __(
+								'線の太さ・点の大きさ（px）',
+								'wp-neco'
+							) }
+							value={ attributes.patternWeight ?? 2 }
+							min={ 1 }
+							max={ 20 }
+							onChange={ ( patternWeight?: number ) =>
+								setAttributes( {
+									patternWeight: patternWeight ?? 2,
+								} )
+							}
+						/>
+					) }
+					<RangeControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '模様の間隔（px）', 'wp-neco' ) }
+						value={ attributes.patternSize ?? 8 }
+						min={ 4 }
+						max={ 80 }
+						onChange={ ( patternSize?: number ) =>
+							setAttributes( { patternSize: patternSize ?? 8 } )
+						}
+					/>
+				</>
+			) }
+		</>
+	);
+}
+
 function Save( { attributes }: any ) {
 	const blockProps = useBlockProps.save( {
-		className: `neco-hero-slide ${ positionClass( attributes ) }`,
+		className: `neco-hero-slide ${ positionClass(
+			attributes
+		) }${ decoClass( attributes ) }`,
 		style: slideStyle( attributes ),
 	} );
 	const innerBlocksProps = useInnerBlocksProps.save( {

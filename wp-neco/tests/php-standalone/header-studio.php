@@ -27,6 +27,7 @@ function untrailingslashit( $s ) {
 }
 require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioSettings.php';
 require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudioRender.php';
+require __DIR__ . '/../../plugin/src/Modules/Layout/HeaderStudio.php';
 use WPNeco\Modules\Layout\HeaderStudioSettings as S;
 use WPNeco\Modules\Layout\HeaderStudioRender as R;
 
@@ -184,6 +185,23 @@ check( 'SNS without URL are skipped', str_contains( $html, 'https://x.com/neco' 
 
 $front = R::header( $on, array_merge( $page, array( 'isFront' => true ) ) );
 check( 'no header area on the front page with "pages"', ! str_contains( $front, 'neco-hs__hero' ) && ! str_contains( $front, ' is-overlay' ) && str_contains( $front, ' is-front' ) );
+// Over a hero block at the top of the page.
+$tpl_front = '<!-- wp:template-part {"slug":"header","area":"header"} /-->' . "\n" . '<!-- wp:group {"tagName":"main"} --><main class="wp-block-group"><!-- wp:post-content {"align":"full"} /--></main><!-- /wp:group -->';
+$tpl_page  = '<!-- wp:template-part {"slug":"header"} /--><!-- wp:group {"tagName":"main"} --><main><!-- wp:post-title {"level":1} /--><!-- wp:post-content /--></main><!-- /wp:group -->';
+$hero_post = "\n<!-- wp:neco/hero {\"minHeight\":\"80vh\"} -->\n<div class=\"wp-block-neco-hero\"></div>\n<!-- /wp:neco/hero -->\n<!-- wp:paragraph --><p>本文</p><!-- /wp:paragraph -->";
+check( 'starts with a hero: hero block first, nothing above the content', \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, $tpl_front ) && \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:cover {"url":"/a.jpg"} -->', $tpl_front ) );
+check( 'not a hero: title in the template, other first block, classic content, no block template', ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, $tpl_page ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:paragraph --><p>a</p><!-- /wp:paragraph --><!-- wp:neco/hero /-->', $tpl_front ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<p>classic</p>', $tpl_front ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( $hero_post, '' ) && ! \WPNeco\Modules\Layout\HeaderStudio::starts_with_hero( '<!-- wp:neco/hero-slide /-->', $tpl_front ) );
+$no_area                           = $on;
+$no_area['header']['hero']['show'] = 'none';
+check( 'block hero: off by default', ! str_contains( R::header( $no_area, array_merge( $page, array( 'blockHero' => true ) ) ), ' is-overlay' ) );
+check( 'block hero setting kept by the cleaner', true === S::clean( array( 'header' => array( 'overlayBlockHero' => 1 ) ) )['header']['overlayBlockHero'] && false === S::clean( array() )['header']['overlayBlockHero'] );
+$no_area['header']['overlayBlockHero'] = true;
+$over                                  = R::header( $no_area, array_merge( $page, array( 'blockHero' => true ) ) );
+check( 'block hero: header lies over it', str_contains( $over, ' is-overlay is-overlay-block' ) && ! str_contains( $over, 'neco-hs__hero' ) );
+check( 'block hero: not on pages without one', ! str_contains( R::header( $no_area, $page ), ' is-overlay' ) );
+check( 'block hero: header area pages keep their own overlay', ! str_contains( R::header( array_merge( $on, array( 'header' => array_merge( $on['header'], array( 'overlayBlockHero' => true ) ) ) ), array_merge( $page, array( 'blockHero' => true ) ) ), 'is-overlay-block' ) );
+$over_css = R::css( $no_area );
+check( 'block hero: the bar height reaches the page', str_contains( $over_css, 'body:has(.neco-hs.is-overlay-block){--neco-hs-over:' . (int) $no_area['header']['height'] . 'px}' ) && ! str_contains( R::css( $on ), '--neco-hs-over' ) );
 $on2                                 = $on;
 $on2['header']['hero']['show']       = 'all';
 $on2['header']['hero']['frontTitle'] = 'ようこそ';
@@ -358,6 +376,154 @@ $bad['header']['mobile']['cover']    = 'evil';
 $bad = S::clean( $bad );
 check( 'unknown back-to-top / covering values fall back', 'circle' === $bad['footer']['backToTop']['style'] && 'content' === $bad['header']['mobile']['cover'] );
 
+// ---------- 言語の切り替え ----------
+$langs = array(
+	array( 'slug' => 'ja', 'name' => '日本語', 'locale' => 'ja', 'url' => '/ja/page/', 'current' => true, 'translated' => true ),
+	array( 'slug' => 'en', 'name' => 'English', 'locale' => 'en_US', 'url' => '/en/page/', 'current' => false, 'translated' => true ),
+	array( 'slug' => 'zh', 'name' => '中文', 'locale' => 'zh_CN', 'url' => '/zh/', 'current' => false, 'translated' => false ),
+);
+$lh   = S::clean( array( 'header' => array( 'language' => true ) ) )['header'];
+check( 'language switcher: dropdown by default, untranslated → home, phone button on', 'dropdown' === $lh['langStyle'] && 'home' === $lh['langUntranslated'] && true === $lh['langMobileBar'] );
+check( 'language switcher: unknown style falls back', 'dropdown' === S::clean( array( 'header' => array( 'langStyle' => 'flags' ) ) )['header']['langStyle'] );
+[ $bar, $phone ] = R::languages( $lh, $langs );
+check( 'dropdown: details with the current language name and a globe', str_contains( $bar, '<details class="neco-hs__lang is-dropdown">' ) && str_contains( $bar, '<span>日本語</span>' ) && str_contains( $bar, 'viewBox' ), $bar );
+check( 'dropdown: every language listed, current marked, hreflang from the locale', 3 === substr_count( $bar, '<li' ) && str_contains( $bar, 'aria-current="true"' ) && str_contains( $bar, 'hreflang="en-US"' ) && str_contains( $bar, 'is-untranslated' ), $bar );
+check( 'phone menu lists the language names', str_contains( $phone, 'neco-hs__plangs' ) && str_contains( $phone, '>English<' ) && str_contains( $phone, '>中文<' ) );
+[ $code ] = R::languages( array_merge( $lh, array( 'langStyle' => 'code', 'langHideCurrent' => true ) ), $langs );
+check( 'code style without the current language: EN / ZH', str_contains( $code, 'neco-hs__langs is-code' ) && ! str_contains( $code, '>JA<' ) && str_contains( $code, '>EN<' ), $code );
+[ $hidden ] = R::languages( array_merge( $lh, array( 'langStyle' => 'name', 'langUntranslated' => 'hide' ) ), $langs );
+check( 'untranslated language hidden when asked', ! str_contains( $hidden, '中文' ) && str_contains( $hidden, 'English' ), $hidden );
+[ $globe ] = R::languages( array_merge( $lh, array( 'langStyle' => 'globe' ) ), $langs );
+check( 'globe style shows the current code', str_contains( $globe, 'is-globe' ) && str_contains( $globe, 'neco-hs__lang-code">JA<' ) );
+check( 'one language only: nothing shown', array( '', '' ) === R::languages( $lh, array( $langs[0] ) ) );
+$lon                         = S::clean( array( 'header' => array( 'enabled' => true, 'language' => true ) ) );
+$lpage                       = array( 'title' => 'ページ', 'home' => '/', 'siteName' => 'サイト', 'languages' => $langs );
+$lhtml                       = R::header( $lon, $lpage );
+check( 'header: language dropdown in the tools, compact button for phones, list in the phone menu', str_contains( $lhtml, 'neco-hs__tools"><details class="neco-hs__lang is-dropdown"' ) && str_contains( $lhtml, 'neco-hs__lang-sp' ) && str_contains( $lhtml, 'neco-hs__plangs' ), $lhtml );
+check( 'phone CSS shows the compact language button', str_contains( R::css( $lon ), '.neco-hs .neco-hs__lang-sp{display:block}' ) );
+
+// Readable sub menu / language list text.
+check( 'readable: dark background with the default dark text → white text', '#ffffff' === R::readable( '#1c1c1c', '#1e1e1e' ) );
+check( 'readable: light background with white text → dark text', '#1e1e1e' === R::readable( '#fff6f9', '#ffffff' ) );
+check( 'readable: a readable choice is kept', '#ff3366' === R::readable( '#ffffff', '#ff3366' ) || '#1e1e1e' === R::readable( '#ffffff', '#ff3366' ) );
+check( 'readable: good contrast kept as chosen', '#f1f3f7' === R::readable( '#0b0d12', '#f1f3f7' ) );
+check( 'readable: non-hex colours are left as they are', 'currentColor' === R::readable( 'rgba(0,0,0,.8)', 'currentColor' ) );
+$dark                                   = $lon;
+$dark['header']['menu']['dropdownBg']   = '#1c1c1c';
+check( 'css: dark sub menu background gets readable text', str_contains( R::css( $dark ), '--hs-dd-text:#ffffff' ), R::css( $dark ) );
+
+// PC drawer (ドロワーメニュー) and the panel extras.
+$dr = S::clean(
+	array(
+		'header' => array(
+			'enabled' => true,
+			'drawer'  => array(
+				'pc'      => 'replace',
+				'side'    => 'evil',
+				'width'   => 9999,
+				'tel'     => array( 'label' => '<b>お電話</b>', 'number' => '03-1234-5678<script>' ),
+				'contact' => array( 'label' => 'お問い合わせ', 'url' => 'javascript:alert(1)' ),
+				'note'    => "平日 9〜18時\n<script>x</script>",
+			),
+		),
+	)
+);
+check( 'drawer: choices / width / text cleaned', 'replace' === $dr['header']['drawer']['pc'] && 'right' === $dr['header']['drawer']['side'] && 640 === $dr['header']['drawer']['width'] && 'お電話' === $dr['header']['drawer']['tel']['label'] && '03-1234-5678' === $dr['header']['drawer']['tel']['number'] && '' === $dr['header']['drawer']['contact']['url'], json_encode( $dr['header']['drawer'], JSON_UNESCAPED_UNICODE ) );
+check( 'drawer: off by default, nothing added', 'off' === $clean['header']['drawer']['pc'] && ! str_contains( R::header( $on3, $page ), 'has-pc-drawer' ) && ! str_contains( R::header( $on3, $page ), 'neco-hs__extra' ) );
+check( 'drawer off: PC hides the panel as before', str_contains( R::css( $on3 ), '{.neco-hs .neco-hs__panel{display:none!important}}' ) );
+$dhtml = R::header( $dr, $page );
+check( 'drawer: classes and runtime flag', str_contains( $dhtml, 'has-pc-drawer drawer-pc-replace drawer-side-right' ) && str_contains( $dhtml, '&quot;pcDrawer&quot;:true' ), $dhtml );
+check( 'drawer: contact without a safe link is left out', ! str_contains( $dhtml, 'neco-hs__contact' ) );
+check( 'drawer: note escaped with line breaks', str_contains( $dhtml, '平日 9〜18時<br />' ) && ! str_contains( $dhtml, '<script>x' ) );
+$dcss = R::css( $dr );
+check( 'drawer: PC CSS shows the button and keeps the panel', str_contains( $dcss, '.neco-hs.has-pc-drawer .neco-hs__toggle{display:inline-flex}' ) && ! str_contains( $dcss, '.neco-hs__panel{display:none!important}' ) && str_contains( $dcss, '--hs-drawer-w:640px' ) );
+$dr['header']['drawer']['contact']['url'] = '/contact/';
+check( 'drawer: contact button in the panel', str_contains( R::header( $dr, $page ), '<a class="neco-hs__contact" href="/contact/">' ) );
+
+// ---------- スマホ下部の固定バー ----------
+check( 'bar: off by default, no markup or CSS', false === $clean['footer']['mobileBar']['show'] && '' === R::bottom_bar( $on3, $page ) && ! str_contains( R::css( $on3 ), '.neco-mbar{' ) );
+check( 'bar: default buttons', array( 'link', 'search', 'toc', 'top', 'menu' ) === array_column( $clean['footer']['mobileBar']['tabs'], 'kind' ) );
+$bar = S::clean(
+	array(
+		'header' => array( 'enabled' => true ),
+		'footer' => array(
+			'mobileBar' => array(
+				'show'   => '1',
+				'height' => 999,
+				'tabs'   => array(
+					array( 'kind' => 'link', 'icon' => 'phone', 'label' => '<b>電話</b>', 'url' => 'tel:0312345678' ),
+					array( 'kind' => 'link', 'icon' => 'home', 'label' => '悪い', 'url' => 'javascript:alert(1)' ),
+					array( 'kind' => 'evil', 'icon' => 'evil', 'label' => 'x' ),
+					array( 'kind' => 'search', 'icon' => 'search', 'label' => '検索' ),
+					array( 'kind' => 'toc', 'icon' => 'toc', 'label' => '目次' ),
+					array( 'kind' => 'menu', 'icon' => 'menu', 'label' => 'メニュー' ),
+					array( 'kind' => 'top', 'icon' => 'up', 'label' => '6つ目' ),
+				),
+			),
+		),
+	)
+);
+$tabs = $bar['footer']['mobileBar']['tabs'];
+check( 'bar: unsafe link dropped, unknown kind becomes a link without address (dropped), max 5', 5 === count( $tabs ) && 'tel:0312345678' === $tabs[0]['url'] && '電話' === $tabs[0]['label'] && ! in_array( 'javascript:alert(1)', array_column( $tabs, 'url' ), true ), json_encode( $tabs, JSON_UNESCAPED_UNICODE ) );
+check( 'bar: height clamped', 88 === $bar['footer']['mobileBar']['height'] );
+$bhtml = R::bottom_bar( $bar, $page );
+check( 'bar: markup with buttons and search form', str_contains( $bhtml, '<nav class="neco-mbar has-labels has-border"' ) && str_contains( $bhtml, 'href="tel:0312345678"' ) && str_contains( $bhtml, 'data-mbar="search" aria-expanded="false" aria-controls="neco-mbar-search"' ) && str_contains( $bhtml, '<form id="neco-mbar-search"' ) && str_contains( $bhtml, '--mbar-n:5' ), $bhtml );
+$bar_nohead                              = $bar;
+$bar_nohead['header']['enabled']         = false;
+check( 'bar: menu button left out without the studio header', ! str_contains( R::bottom_bar( $bar_nohead, $page ), 'data-mbar="menu"' ) && str_contains( R::bottom_bar( $bar_nohead, $page ), '--mbar-n:4' ) );
+$bcss = R::css( $bar );
+check( 'bar: shown up to the breakpoint, room kept for it', str_contains( $bcss, '@media (max-width:' . $bar['header']['mobile']['breakpoint'] . 'px){.neco-mbar{display:block}' ) && str_contains( $bcss, 'padding-bottom:calc(88px' ) && str_contains( $bcss, ':is(.neco-hf__top,.wp-block-neco-floating-cta){margin-bottom:calc(88px' ) );
+
+
+// ---------- ページタイトルエリアの飾り・検索の形・重なるときのロゴ・RSS ----------
+$plain = R::header( $on, $page );
+check( 'deco: nothing extra by default', ! str_contains( $plain, 'neco-hs__hero-layer' ) && ! str_contains( $plain, 'neco-hs__hero-pattern' ) && ! str_contains( $plain, 'hero-pat-' ) && ! str_contains( $plain, 'hero-filter-' ) );
+$deco = S::clean(
+	array_replace_recursive(
+		$on,
+		array(
+			'header' => array(
+				'hero' => array(
+					'bgType'         => 'image',
+					'imageFilter'    => 'mono',
+					'layerGradient'  => 'linear-gradient(180deg, #000000, #0e4ea3)',
+					'layerOpacity'   => 150,
+					'pattern'        => 'dots',
+					'patternColor'   => '#ffcc00',
+					'patternOpacity' => 40,
+					'patternSize'    => 2,
+					'patternWeight'  => 3,
+				),
+			),
+		)
+	)
+);
+$dhtml = R::header( $deco, $page );
+$dcss  = R::css( $deco );
+check( 'deco: classes and layers', str_contains( $dhtml, ' hero-filter-mono' ) && str_contains( $dhtml, ' hero-pat-dots' ) && str_contains( $dhtml, '<span class="neco-hs__hero-layer" aria-hidden="true"></span><span class="neco-hs__hero-pattern" aria-hidden="true"></span>' ), $dhtml );
+check( 'deco: values clamped and printed as vars', 100 === $deco['header']['hero']['layerOpacity'] && 4 === $deco['header']['hero']['patternSize'] && str_contains( $dcss, '--hs-layer:linear-gradient(180deg, #000000, #0e4ea3)' ) && str_contains( $dcss, '--hs-layer-o:1' ) && str_contains( $dcss, '--hs-pat-c:#ffcc00' ) && str_contains( $dcss, '--hs-pat-o:0.4' ) && str_contains( $dcss, '--hs-pat-s:4px' ) && str_contains( $dcss, '--hs-pat-w:3px' ), $dcss );
+$dcolor                                  = $deco;
+$dcolor['header']['hero']['bgType']      = 'color';
+check( 'deco: the filter only applies to an image background', ! str_contains( R::header( $dcolor, $page ), 'hero-filter-' ) && str_contains( R::header( $dcolor, $page ), ' hero-pat-dots' ) );
+$bad = S::clean( array( 'header' => array( 'hero' => array( 'layerGradient' => 'url(https://evil.example/x.png)', 'pattern' => 'evil', 'imageFilter' => 'evil' ) ) ) );
+check( 'deco: url() layer and unknown choices are dropped', '' === $bad['header']['hero']['layerGradient'] && 'none' === $bad['header']['hero']['pattern'] && 'none' === $bad['header']['hero']['imageFilter'] );
+check( 'search: a field by default', 'field' === $clean['header']['searchStyle'] );
+$sfield                       = $on;
+$sfield['header']['search']   = true;
+$sicon                        = $sfield;
+$sicon['header']['searchStyle'] = 'icon';
+check( 'search: field style keeps the inline form', str_contains( R::header( $sfield, $page ), '<form class="neco-hs__search"' ) && ! str_contains( R::header( $sfield, $page ), 'neco-hs-search' ) );
+$shtml = R::header( $sicon, $page );
+check( 'search: icon style opens a dialog', str_contains( $shtml, '<button type="button" class="neco-hs__search-btn" aria-haspopup="dialog" aria-controls="neco-hs-search"' ) && str_contains( $shtml, '<dialog class="neco-hs__search-full" id="neco-hs-search"' ) && str_contains( $shtml, 'neco-hs__search-close' ) && str_contains( $shtml, '<form class="neco-hs__search-big"' ) && ! str_contains( $shtml, '<form class="neco-hs__search"' ), $shtml );
+$lover                               = $on;
+$lover['header']['logo']['overlayUrl'] = 'https://example.com/white.png';
+$lhtml                               = R::header( $lover, $page );
+check( 'logo: another logo while overlaid', str_contains( $lhtml, ' has-logo-over' ) && str_contains( $lhtml, '<img class="neco-hs__logo-img neco-hs__logo-over" src="https://example.com/white.png" alt="" aria-hidden="true">' ) && ! str_contains( $plain, 'has-logo-over' ) );
+check( 'logo: javascript: overlay logo dropped', '' === S::clean( array( 'header' => array( 'logo' => array( 'overlayUrl' => 'javascript:alert(1)' ) ) ) )['header']['logo']['overlayUrl'] );
+$rss = S::clean( array( 'sns' => array( array( 'service' => 'rss', 'url' => 'https://example.com/feed/' ) ) ) );
+check( 'sns: RSS kept', 1 === count( $rss['sns'] ) && 'rss' === $rss['sns'][0]['service'] );
+check( 'sns: RSS link with a label', str_contains( R::sns( $rss['sns'], 'neco-hs__sns' ), 'aria-label="RSS"' ) && str_contains( R::sns( $rss['sns'], 'neco-hs__sns' ), 'https://example.com/feed/' ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -367,11 +533,16 @@ if ( '' !== $out ) {
 		$html = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . $name . '</title>'
 			. '<link rel="stylesheet" href="file://' . $css_file . '"><style id="neco-header-studio-inline-css">' . R::css( $settings ) . '</style>'
 			. '<style>body{margin:0;font-family:sans-serif;background:repeating-linear-gradient(45deg,#fff 0 14px,#f2f4f8 14px 28px)}</style></head><body>'
-			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . $body . '</main>' . R::footer( $settings, $context )
+			. R::header( $settings, $context ) . '<main id="main" style="padding:0 24px">' . ( str_contains( $name, 'bar' ) ? '<nav class="wp-block-neco-toc" style="margin:600px 0 0"><details open><summary>目次</summary><ol><li><a href="#a">見出し</a></li></ol></details></nav>' : '' ) . $body . '</main>' . R::footer( $settings, $context ) . R::bottom_bar( $settings, $context )
 			. '</body></html>';
 		file_put_contents( $out . '/' . $name . '.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	};
 	$write( 'default', $on3, $page );
+	$write( 'langs', $lon, $lpage );
+	$lcode                           = $lon;
+	$lcode['header']['langStyle']    = 'code';
+	$write( 'langs-code', $lcode, $lpage );
+	$write( 'langs-dark', $dark, $lpage );
 	foreach ( S::presets() as $preset ) {
 		$s                      = S::clean( array_replace_recursive( $on, $preset['settings'] ) );
 		$s['header']['enabled'] = true;
@@ -417,7 +588,50 @@ if ( '' !== $out ) {
 	$mask['footer']['shapeAccent']           = '#ff3366';
 	$mask['footer']['animation']             = 'none';
 	$write( 'mask', $mask, $page );
+	$dpage                                = $deco;
+	$dpage['header']['hero']['bgType']    = 'gradient';
+	$dpage['header']['hero']['layerOpacity'] = 50;
+	$dpage['header']['hero']['patternSize'] = 18;
+	$write( 'deco', $dpage, $page );
+	foreach ( array( 'stripes', 'cross', 'grid', 'lines-h', 'lines-v', 'check' ) as $pat ) {
+		$dp                                  = $dpage;
+		$dp['header']['hero']['pattern']     = $pat;
+		$dp['header']['hero']['layerGradient'] = '';
+		$write( 'deco-' . $pat, $dp, $page );
+	}
+	$swrite                                    = $sicon;
+	$swrite['header']['logo']['overlayUrl']    = 'data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><rect width="160" height="40" fill="#ffffff"/></svg>' );
+	$swrite['header']['logo']['source']        = 'custom';
+	$swrite['header']['logo']['url']           = 'data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><rect width="160" height="40" fill="#d63638"/></svg>' );
+	$swrite['sns'][]                           = array( 'service' => 'rss', 'url' => 'https://example.com/feed/' );
+	$swrite['header']['sns']                   = true;
+	$write( 'search-icon', $swrite, $page );
 	$write( 'mobile-extras', $ex, $page );
+	$drawer                                    = $on;
+	$drawer['header']['drawer']['pc']          = 'replace';
+	$drawer['header']['drawer']['side']        = 'left';
+	$drawer['header']['drawer']['width']       = 420;
+	$drawer['header']['drawer']['tel']         = array( 'label' => 'お電話でのお問い合わせ', 'number' => '03-1234-5678' );
+	$drawer['header']['drawer']['contact']     = array( 'label' => 'お問い合わせ', 'url' => '/contact/' );
+	$drawer['header']['drawer']['note']        = "平日 9〜18時\n土日祝はお休みです";
+	$drawer['header']['mobile']['showSearch']  = true;
+	$write( 'drawer', $drawer, $page );
+	$dbutton                                   = $on;
+	$dbutton['header']['drawer']['pc']         = 'button';
+	$write( 'drawer-button', $dbutton, $page );
+	$mbar                                 = $on;
+	$mbar['footer']['mobileBar']['show']  = true;
+	$mbar['footer']['mobileBar']['accent'] = '#d63638';
+	$write( 'mobile-bar', $mbar, $page );
+	// Over a hero block at the top of the content.
+	$over_s = $no_area;
+	$over_c = array_merge( $page, array( 'blockHero' => true ) );
+	$hero   = '<div class="wp-block-post-content"><div class="wp-block-neco-hero"><div class="neco-hero__slides"><div class="neco-hero-slide" style="background:#264653;--neco-hero-min-height:70vh"><div class="neco-hero-slide__content"><h2 id="hero-title" style="margin:0;color:#fff">ヒーローの見出し</h2></div></div></div></div><p style="max-width:760px;margin:24px auto">ヒーローの下の本文です。</p></div>';
+	$html   = '<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>over-hero</title>'
+		. '<link rel="stylesheet" href="file://' . $css_file . '"><link rel="stylesheet" href="file://' . realpath( __DIR__ . '/../../packages/blocks/hero/style.css' ) . '"><style id="neco-header-studio-inline-css">' . R::css( $over_s ) . '</style>'
+		. '<style>body{margin:0;font-family:sans-serif}</style></head><body>'
+		. R::header( $over_s, $over_c ) . '<main id="main">' . $hero . $body . '</main></body></html>';
+	file_put_contents( $out . '/over-hero.html', $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	echo "pages written to $out\n";
 }
 

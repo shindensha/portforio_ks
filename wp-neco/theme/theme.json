@@ -635,6 +635,14 @@
 			]
 		},
 		{
+			"name": "page-sidebar-left",
+			"title": "サイドバー付き（左）",
+			"postTypes": [
+				"page",
+				"post"
+			]
+		},
+		{
 			"name": "page-landing",
 			"title": "ランディングページ（最小ヘッダー）",
 			"postTypes": [

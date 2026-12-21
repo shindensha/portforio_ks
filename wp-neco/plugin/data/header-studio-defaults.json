@@ -25,6 +25,7 @@
 		"borderColor": "#e0e0e0",
 		"shadow": "none",
 		"overlayHero": true,
+		"overlayBlockHero": false,
 		"overlayText": "#ffffff",
 		"logo": {
 			"source": "site",
@@ -33,6 +34,7 @@
 			"widthMobile": 120,
 			"tone": "original",
 			"toneOverlay": "white",
+				"overlayUrl": "",
 			"showTagline": false,
 			"textSize": 22
 		},
@@ -90,7 +92,12 @@
 			"radius": 999
 		},
 		"search": false,
+		"searchStyle": "field",
 		"language": false,
+		"langStyle": "dropdown",
+		"langHideCurrent": false,
+		"langUntranslated": "home",
+		"langMobileBar": true,
 		"sns": false,
 		"hero": {
 			"show": "pages",
@@ -105,6 +112,14 @@
 			"overlayColor": "#000000",
 			"overlayOpacity": 20,
 			"imageEffect": "none",
+			"imageFilter": "none",
+			"layerGradient": "",
+			"layerOpacity": 60,
+			"pattern": "none",
+			"patternColor": "#ffffff",
+			"patternOpacity": 25,
+			"patternSize": 8,
+			"patternWeight": 2,
 			"frontTitle": "",
 			"frontSubtitle": "",
 			"showSubtitle": true,
@@ -165,6 +180,20 @@
 			"showCta": true,
 			"showSns": true,
 			"showSearch": false
+		},
+		"drawer": {
+			"pc": "off",
+			"side": "right",
+			"width": 400,
+			"tel": {
+				"label": "",
+				"number": ""
+			},
+			"contact": {
+				"label": "",
+				"url": ""
+			},
+			"note": ""
 		},
 		"notice": {
 			"show": false,
@@ -263,6 +292,47 @@
 			"color": "#0e1a2b"
 		},
 		"animation": "fade-up",
-		"stagger": false
+		"stagger": false,
+		"mobileBar": {
+			"show": false,
+			"labels": true,
+			"height": 60,
+			"bg": "#ffffff",
+			"color": "#1e1e1e",
+			"accent": "",
+			"border": true,
+			"tabs": [
+				{
+					"kind": "link",
+					"icon": "home",
+					"label": "ホーム",
+					"url": "/"
+				},
+				{
+					"kind": "search",
+					"icon": "search",
+					"label": "検索",
+					"url": ""
+				},
+				{
+					"kind": "toc",
+					"icon": "toc",
+					"label": "目次",
+					"url": ""
+				},
+				{
+					"kind": "top",
+					"icon": "up",
+					"label": "トップへ",
+					"url": ""
+				},
+				{
+					"kind": "menu",
+					"icon": "menu",
+					"label": "メニュー",
+					"url": ""
+				}
+			]
+		}
 	}
 }

@@ -48,6 +48,7 @@
 
 .wp-block-neco-language-switcher .neco-language-switcher__dropdown .neco-language-switcher__list {
 	position: absolute;
+	right: 0;
 	z-index: 20;
 	flex-direction: column;
 	min-width: 10em;

@@ -315,3 +315,70 @@ video.neco-hero-slide__media {
 		animation: none;
 	}
 }
+
+/* Decoration of a slide: a filter on the media, a gradient layer and a pattern (between the
+   overlay and the content). */
+.neco-hero-slide.has-layer::before,
+.neco-hero-slide[class*="has-pat-"]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+}
+
+.neco-hero-slide.has-layer::before {
+	background: var(--neco-layer);
+	opacity: var(--neco-layer-o, 0.6);
+}
+
+.neco-hero-slide[class*="has-pat-"]::after {
+	--pc: var(--neco-pat-c, #fff);
+	--pw: var(--neco-pat-w, 2px);
+	--ps: var(--neco-pat-s, 8px);
+	opacity: var(--neco-pat-o, 0.25);
+}
+
+.neco-hero-slide.has-pat-dots::after {
+	background-image: radial-gradient(circle, var(--pc) calc(var(--pw) * 0.5), transparent calc(var(--pw) * 0.5 + 0.6px));
+	background-size: var(--ps) var(--ps);
+}
+
+.neco-hero-slide.has-pat-stripes::after {
+	background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps));
+}
+
+.neco-hero-slide.has-pat-cross::after {
+	background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)), repeating-linear-gradient(-45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps));
+}
+
+.neco-hero-slide.has-pat-grid::after {
+	background-image: linear-gradient(var(--pc) 0 var(--pw), transparent var(--pw)), linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw));
+	background-size: var(--ps) var(--ps);
+}
+
+.neco-hero-slide.has-pat-lines-h::after {
+	background-image: repeating-linear-gradient(180deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps));
+}
+
+.neco-hero-slide.has-pat-lines-v::after {
+	background-image: repeating-linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps));
+}
+
+.neco-hero-slide.has-pat-check::after {
+	background-image: conic-gradient(var(--pc) 25%, transparent 0 50%, var(--pc) 0 75%, transparent 0);
+	background-size: calc(var(--ps) * 2) calc(var(--ps) * 2);
+}
+
+.neco-hero-slide.is-filter-mono .neco-hero-slide__media { filter: grayscale(1); }
+.neco-hero-slide.is-filter-sepia .neco-hero-slide__media { filter: sepia(0.75); }
+.neco-hero-slide.is-filter-vivid .neco-hero-slide__media { filter: saturate(1.5) contrast(1.05); }
+.neco-hero-slide.is-filter-light .neco-hero-slide__media { filter: brightness(1.15) saturate(0.6); }
+
+/* Blurred edges would fade: the media is a little larger than the slide. */
+.neco-hero-slide.is-filter-soft .neco-hero-slide__media {
+	filter: blur(3px);
+	inset: -8px;
+	width: calc(100% + 16px);
+	height: calc(100% + 16px);
+}

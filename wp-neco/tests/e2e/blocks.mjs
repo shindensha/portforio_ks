@@ -387,13 +387,26 @@ try {
 
 	// Entrance animations (Motion): armed below the fold, played when scrolled into view.
 	const draw = gpage.locator( 'main .wp-block-neco-heading' ).nth( 7 );
-	t.check( 'heading anim: waits below the fold', await draw.evaluate( ( el ) => [ el.classList.contains( 'is-neco-armed' ), getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity ] ), [ true, '0' ] );
+	// Below the fold the entrance waits either "pending" (kept at its place and hidden with
+	// visibility, used when the observer runs) or "armed" (its starting state, opacity 0).
+	const waiting = ( el ) => {
+		const text = el.querySelector( '.neco-heading__text' );
+		const own = getComputedStyle( el );
+		const inner = getComputedStyle( text );
+		return {
+			state: [ 'is-neco-pending', 'is-neco-armed' ].filter( ( c ) => el.classList.contains( c ) ),
+			hidden: own.visibility === 'hidden' || inner.visibility === 'hidden' || inner.opacity === '0',
+			done: el.classList.contains( 'is-neco-done' ),
+		};
+	};
+	const before = await draw.evaluate( waiting );
+	t.check( 'heading anim: waits below the fold, hidden (pending or armed)', { waiting: before.state.length === 1, hidden: before.hidden, done: before.done }, { waiting: true, hidden: true, done: false } );
 	await draw.scrollIntoViewIfNeeded();
 	await gpage.waitForFunction( () => document.querySelectorAll( 'main .wp-block-neco-heading.is-neco-done' ).length >= 2, null, { timeout: 8000 } );
 	t.check(
 		'heading anim: finished with text and line fully visible',
-		await draw.evaluate( ( el ) => [ getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity, getComputedStyle( el, '::after' ).opacity, getComputedStyle( el, '::after' ).scale ] ),
-		[ '1', '1', 'none' ]
+		await draw.evaluate( ( el ) => [ getComputedStyle( el.querySelector( '.neco-heading__text' ) ).opacity, getComputedStyle( el, '::after' ).opacity, getComputedStyle( el, '::after' ).scale, getComputedStyle( el ).visibility, el.classList.contains( 'is-neco-pending' ) ] ),
+		[ '1', '1', 'none', 'visible', false ]
 	);
 	const chars = gpage.locator( 'main .wp-block-neco-heading' ).nth( 8 );
 	t.check(

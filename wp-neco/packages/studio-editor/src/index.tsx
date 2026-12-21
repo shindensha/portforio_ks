@@ -92,7 +92,10 @@ function StudioPlugin() {
 					<QualityPanel />
 				</div>
 			</PluginSidebar>
-			<PluginSidebarMoreMenuItem target="neco-lessons" icon="welcome-learn-more">
+			<PluginSidebarMoreMenuItem
+				target="neco-lessons"
+				icon="welcome-learn-more"
+			>
 				{ __( 'デザインの教材（WP-NECO）', 'wp-neco' ) }
 			</PluginSidebarMoreMenuItem>
 			<PluginSidebar

@@ -50,7 +50,23 @@ apiFetch.setFetchHandler( async ( options: any ) => {
 	}
 	const attributes =
 		body?.attributes || ( getQueryArgs( path ) as any ).attributes || {};
-	requests.push( { path, data: { attributes } } );
+	requests.push( { path, data: { attributes, ...( body || {} ) } } );
+	// 「WP-NECO 埋め込み」 lookups: a site that refuses, and a PDF.
+	if ( /\/neco\/v1\/embed\/resolve/.test( path ) ) {
+		const url = String( body?.url || '' );
+		if ( url.endsWith( '.pdf' ) ) {
+			return {
+				kind: 'card',
+				url,
+				title: decodeURIComponent( url.split( '/' ).pop() || '' ),
+				description: 'PDF ファイル',
+				image: '',
+				siteName: new URL( url ).host,
+				fileType: 'PDF',
+			};
+		}
+		return { kind: 'link', url, title: '', reason: 'blocked' };
+	}
 	if ( /\/wp-neco\/v1\/scenes\/?(\?|$)/.test( path ) ) {
 		return [
 			{ id: 1, title: 'テストのシーン', kind: 'scroll', modified: '' },
@@ -168,6 +184,7 @@ if ( dualPreview ) {
 require( '../../../packages/blocks-editor/src/box-media.tsx' ).registerBoxMedia();
 require( '../../../plugin/modules/blocks/assets/box-media.css' );
 require( '../../../packages/blocks-editor/src/stack-mobile.tsx' ).registerStackMobile();
+require( '../../../packages/blocks-editor/src/justify.tsx' ).registerJustify();
 require( '../../../plugin/modules/blocks/assets/stack-mobile.css' );
 registerCoreStubs();
 require( '../../../packages/blocks/slider/index.tsx' );
@@ -184,6 +201,19 @@ require( '../../../packages/blocks/card/index.tsx' );
 require( '../../../packages/blocks/steps/index.tsx' );
 require( '../../../packages/blocks/step/index.tsx' );
 require( '../../../packages/blocks/mega-menu/index.tsx' );
+require( '../../../packages/blocks/shaped-cover/index.tsx' );
+require( '../../../packages/blocks/heading/index.tsx' );
+require( '../../../packages/blocks/hero/index.tsx' );
+require( '../../../packages/blocks/hero-slide/index.tsx' );
+require( '../../../packages/blocks/floating-cta/index.tsx' );
+require( '../../../packages/blocks/toc/index.tsx' );
+require( '../../../packages/blocks/share-buttons/index.tsx' );
+require( '../../../packages/blocks/balloon/index.tsx' );
+require( '../../../packages/blocks/tabs/index.tsx' );
+require( '../../../packages/blocks/tab/index.tsx' );
+require( '../../../packages/blocks/smart-embed/index.tsx' );
+require( '../../../packages/blocks/caption-box/index.tsx' );
+require( '../../../packages/blocks/author-box/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {
@@ -326,6 +356,13 @@ function Editor( { initial }: { initial: any[] } ) {
 }
 
 ( window as any ).harness = {
+	plain: require( '../../../packages/studio-editor/src/design-bar/plain' ),
+	translate: require( '../../../packages/translate/src/content' ),
+	getBlockType: require( '@wordpress/blocks' ).getBlockType,
+	makeEnv: ( ...args: any[] ) =>
+		require( '../../../packages/studio-editor/src/design-bar/quick-fix-tool' ).makeEnv(
+			...args
+		),
 	select,
 	dispatch,
 	createBlock,

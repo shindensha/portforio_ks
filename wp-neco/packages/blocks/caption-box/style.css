@@ -1,0 +1,123 @@
+/*
+ * WP-NECO 見出し付きの囲み枠. One tone color (--neco-caption-tone) draws the line, the label
+ * and a light tint; the tint mixes with the theme's background, so dark palettes work too.
+ */
+
+.wp-block-neco-caption-box {
+	--neco-caption-tone: var(--wp--preset--color--accent-1, #0f6b5c);
+	--neco-caption-on: #fff;
+	--neco-caption-tint: color-mix(in srgb, var(--neco-caption-tone) 7%, var(--wp--preset--color--base, #fff));
+	--neco-caption-bw: 2px;
+	position: relative;
+	margin-block: 2em;
+	border: var(--neco-caption-bw) solid var(--neco-caption-tone);
+	border-radius: var(--wp--custom--radius--md, 8px);
+	background: var(--wp--preset--color--base, #fff);
+}
+
+.wp-block-neco-caption-box.is-tone-blue { --neco-caption-tone: #2f6fd6; }
+.wp-block-neco-caption-box.is-tone-green { --neco-caption-tone: #23824c; }
+.wp-block-neco-caption-box.is-tone-red { --neco-caption-tone: #c53b3b; }
+.wp-block-neco-caption-box.is-tone-orange { --neco-caption-tone: #b85f0a; }
+.wp-block-neco-caption-box.is-tone-gray { --neco-caption-tone: #5f6672; }
+
+.wp-block-neco-caption-box.is-line-dashed { border-style: dashed; }
+.wp-block-neco-caption-box.is-line-dotted { border-style: dotted; }
+.wp-block-neco-caption-box.is-line-double { border-style: double; --neco-caption-bw: 5px; }
+
+.neco-caption__label {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	margin: 0;
+	padding: 0.45em 1.1em;
+	font-weight: 700;
+	line-height: 1.5;
+	color: var(--neco-caption-tone);
+}
+
+.neco-caption.has-icon .neco-caption__label::before {
+	content: "";
+	flex: none;
+	width: 1.2em;
+	height: 1.2em;
+	background: currentColor;
+	-webkit-mask: var(--neco-caption-icon) center / contain no-repeat;
+	mask: var(--neco-caption-icon) center / contain no-repeat;
+}
+
+.neco-caption__body {
+	padding: 1em 1.25em;
+}
+
+.neco-caption__body > :first-child { margin-top: 0; }
+.neco-caption__body > :last-child { margin-bottom: 0; }
+
+/* 見出しが帯 */
+.neco-caption.is-design-band { overflow: hidden; }
+.neco-caption.is-design-band .neco-caption__label {
+	background: var(--neco-caption-tone);
+	color: var(--neco-caption-on);
+}
+
+/* 見出しがタブ（左上） */
+.neco-caption.is-design-tab {
+	margin-top: 3.2em;
+	border-top-left-radius: 0;
+}
+.neco-caption.is-design-tab .neco-caption__label {
+	position: absolute;
+	bottom: 100%;
+	left: calc(var(--neco-caption-bw) * -1);
+	max-width: calc(100% + var(--neco-caption-bw) * 2);
+	padding: 0.35em 1.1em;
+	border-radius: var(--wp--custom--radius--sm, 6px) var(--wp--custom--radius--sm, 6px) 0 0;
+	background: var(--neco-caption-tone);
+	color: var(--neco-caption-on);
+}
+
+/* 見出しが枠線の上 */
+.neco-caption.is-design-legend { margin-top: 2.6em; }
+.neco-caption.is-design-legend .neco-caption__label {
+	position: absolute;
+	top: 0;
+	left: 0.9em;
+	max-width: calc(100% - 1.8em);
+	padding: 0 0.5em;
+	transform: translateY(-50%);
+	background: var(--wp--preset--color--base, #fff);
+}
+.neco-caption.is-design-legend .neco-caption__body { padding-top: 1.4em; }
+
+/* 左に太い線 */
+.neco-caption.is-design-side {
+	border-width: 0 0 0 calc(var(--neco-caption-bw) + 3px);
+	border-radius: 0 var(--wp--custom--radius--md, 8px) var(--wp--custom--radius--md, 8px) 0;
+	background: var(--neco-caption-tint);
+}
+.neco-caption.is-design-side .neco-caption__label { padding-bottom: 0; }
+.neco-caption.is-design-side .neco-caption__body { padding-top: 0.6em; }
+.neco-caption.is-design-side.has-no-label .neco-caption__body { padding-top: 1em; }
+
+/* 背景だけ（枠なし） */
+.neco-caption.is-design-simple {
+	border: 0;
+	background: var(--neco-caption-tint);
+}
+.neco-caption.is-design-simple .neco-caption__label {
+	margin-inline: 1.25em;
+	padding-inline: 0;
+	padding-top: 0.8em;
+	border-bottom: 1px solid color-mix(in srgb, var(--neco-caption-tone) 35%, transparent);
+}
+
+.neco-caption.is-design-tab.has-no-label,
+.neco-caption.is-design-legend.has-no-label { margin-top: 2em; }
+
+.neco-caption.is-icon-check { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8.5 12 2.5 2.5 4.5-5'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-info { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4M12 8h.01'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-alert { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-question { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-memo { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.17 6.81a2.8 2.8 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-idea { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/%3E%3Cpath d='M9 18h6M10 22h4'/%3E%3C/svg%3E"); }
+.neco-caption.is-icon-star { --neco-caption-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 2.3a.5.5 0 0 1 1 0l2.3 4.7 5.2.8a.5.5 0 0 1 .3.9l-3.8 3.6.9 5.2a.5.5 0 0 1-.8.5L12 15.6l-4.6 2.4a.5.5 0 0 1-.8-.5l.9-5.2-3.8-3.6a.5.5 0 0 1 .3-.9l5.2-.8z'/%3E%3C/svg%3E"); }

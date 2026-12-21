@@ -1,0 +1,22 @@
+{
+	"id": "article",
+	"name": "Article",
+	"label": "記事まわり",
+	"description": "アイキャッチがない記事の代わりの画像（NO IMAGE・本文の最初の画像）、関連記事、SNS シェアボタン。どれも設定でオンにするまで表示は変わりません。",
+	"version": "0.1.0",
+	"schema": 1,
+	"stage": "M3",
+	"requires": [
+		"core"
+	],
+	"optional": [
+		"blocks"
+	],
+	"requiresPlugin": [],
+	"defaultEnabled": true,
+	"capabilities": [],
+	"rest": [],
+	"cron": [],
+	"externalHosts": [],
+	"settings": ""
+}

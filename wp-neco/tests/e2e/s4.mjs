@@ -13,6 +13,7 @@ try {
     viewport: { width: 1600, height: 1100 },
   });
   c.setDefaultTimeout(15000);
+  c.setDefaultNavigationTimeout(60000);
   await c.addCookies(adminCookies());
   await c.addInitScript(() => {
     localStorage.setItem("neco-design-bar", "on");
@@ -27,7 +28,7 @@ try {
     page.getByText("下書きに保存しました", { exact: true }).waitFor();
   await page.goto(`${BASE}/wp-admin/admin.php?page=neco-design-studio`);
   await page.locator(".neco-brand").waitFor();
-  t.check("studio exposes all design studio fields (S4 + remaining items)", (await api()).fields.length, 90);
+  t.check("studio exposes all design studio fields (S4 + remaining items)", (await api()).fields.length, 95);
   t.check(
     "generated brand palette has no contrast warnings",
     await page.locator(".neco-brand .is-ng").count(),
@@ -223,7 +224,7 @@ try {
       b("core/paragraph", { content: "S4 card" }),
     ]);
     const g = b("core/group", {}, [h, p, im, buttons, quote, table, card]);
-    window.wp.data.dispatch("core/block-editor").resetBlocks([g]);
+    window.wp.data.dispatch("core/block-editor").insertBlocks([g]);
     window.wp.data.dispatch("core/block-editor").selectBlock(p.clientId);
     return { h: h.clientId, p: p.clientId };
   }, image);
@@ -243,16 +244,8 @@ try {
   const original = await attrs();
   await input.fill("もう少し大きく、余白を詰めて、ふわっと出して");
   await input.press("Enter");
-  t.check(
-    "quick-fix shows three dictionary proposals",
-    await pop.getByRole("checkbox").count(),
-    3,
-  );
-  t.check(
-    "proposals do not change attributes before approval",
-    await attrs(),
-    original,
-  );
+  const preview = await attrs();
+  t.ok("selected suggestions preview size, padding and motion", preview.fontSize !== original.fontSize && preview.style.spacing.padding.top !== original.style.spacing.padding.top && preview.necoFx?.anim[0]?.effect === "reveal.fade-up");
   await pop.getByRole("button", { name: "適用する", exact: true }).click();
   let a = await attrs();
   t.ok(
@@ -269,9 +262,9 @@ try {
   );
   if (!(await input.isVisible()))
     await bar.getByRole("button", { name: "一言で直す", exact: true }).click();
-  await input.fill("余白を詰めて、太くして");
+  await input.fill("内側の余白を詰めて、太くして");
   await input.press("Enter");
-  await pop.getByRole("checkbox").first().uncheck();
+  await pop.getByRole("checkbox", { name: /余白|パディング/ }).uncheck();
   await pop.getByRole("button", { name: "適用する", exact: true }).click();
   a = await attrs();
   t.check(

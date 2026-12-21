@@ -42,10 +42,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class SiteBuilder {
 
-	public const PAGE     = 'neco-site-builder';
-	public const HANDLE   = 'neco-site-builder';
-	public const OPTION   = 'neco_site_builder_requests';
-	public const META     = '_neco_builder_request';
+	public const PAGE      = 'neco-site-builder';
+	public const HANDLE    = 'neco-site-builder';
+	public const OPTION    = 'neco_site_builder_requests';
+	public const META      = '_neco_builder_request';
 	public const META_ROLE = '_neco_builder_role';
 	public const META_HASH = '_neco_builder_hash';
 	public const META_WHY  = '_neco_builder_sections';
@@ -136,9 +136,9 @@ final class SiteBuilder {
 						'example' => '03-0000-0000',
 					),
 					array(
-						'key'     => 'email',
-						'label'   => __( 'メールアドレス', 'wp-neco' ),
-						'type'    => 'email',
+						'key'   => 'email',
+						'label' => __( 'メールアドレス', 'wp-neco' ),
+						'type'  => 'email',
 					),
 					array(
 						'key'     => 'address',
@@ -146,9 +146,9 @@ final class SiteBuilder {
 						'example' => __( '東京都○○区○○ 1-2-3', 'wp-neco' ),
 					),
 					array(
-						'key'       => 'hours',
-						'label'     => __( '営業時間・定休日', 'wp-neco' ),
-						'example'   => __( '11:00〜19:00（火曜定休）', 'wp-neco' ),
+						'key'     => 'hours',
+						'label'   => __( '営業時間・定休日', 'wp-neco' ),
+						'example' => __( '11:00〜19:00（火曜定休）', 'wp-neco' ),
 					),
 					array(
 						'key'     => 'feature1',
@@ -259,9 +259,10 @@ final class SiteBuilder {
 	 *
 	 * @param array<string,mixed> $materials Clean materials.
 	 * @param array<string,mixed> $template  Template.
+	 * @param string[]            $sections Selected sections.
 	 * @return array<int,array{key:string,label:string}>
 	 */
-	public static function missing( array $materials, array $template ): array {
+	public static function missing( array $materials, array $template, array $sections = array() ): array {
 		$out = array();
 		foreach ( $template['materials'] as $field ) {
 			if ( ! empty( $field['required'] ) && empty( $materials[ $field['key'] ] ) ) {
@@ -269,6 +270,22 @@ final class SiteBuilder {
 					'key'   => $field['key'],
 					'label' => $field['label'],
 				);
+			}
+		}
+		if ( empty( $materials['reserveUrl'] ) && empty( $materials['email'] ) && empty( $materials['phone'] ) ) {
+			$out[] = array(
+				'key'   => 'reserveUrl',
+				'label' => __( '予約URL、電話番号、メールアドレスのいずれか', 'wp-neco' ),
+			);
+		}
+		if ( in_array( 'features', $sections, true ) ) {
+			foreach ( array( 'feature1', 'feature2', 'feature3' ) as $key ) {
+				if ( empty( $materials[ $key ] ) ) {
+					$out[] = array(
+						'key'   => $key,
+						'label' => $template['materials'][ array_search( $key, array_column( $template['materials'], 'key' ), true ) ]['label'],
+					);
+				}
 			}
 		}
 		return $out;
@@ -359,9 +376,6 @@ final class SiteBuilder {
 	 */
 	public static function links( array $materials, array $ids ): array {
 		$reserve = (string) ( $materials['reserveUrl'] ?? '' );
-		if ( '' === $reserve && ! empty( $ids['contact'] ) ) {
-			$reserve = home_url( '/?page_id=' . (int) $ids['contact'] );
-		}
 		if ( '' === $reserve && ! empty( $materials['phone'] ) ) {
 			$reserve = 'tel:' . preg_replace( '/[^0-9+]/', '', (string) $materials['phone'] );
 		}
@@ -377,20 +391,21 @@ final class SiteBuilder {
 	/**
 	 * Store information table rows that have a value.
 	 *
+	 * @param string              $markup Pattern content.
 	 * @param array<string,mixed> $m Materials.
 	 */
 	private static function info_table( string $markup, array $m ): string {
 		$rows = array(
-			'会社名'   => array( __( '店名', 'wp-neco' ), $m['shopName'] ?? '' ),
-			'所在地'   => array( __( '住所', 'wp-neco' ), $m['address'] ?? '' ),
-			'設立'    => array( __( '営業時間', 'wp-neco' ), $m['hours'] ?? '' ),
-			'代表者'   => array( __( '電話', 'wp-neco' ), $m['phone'] ?? '' ),
-			'事業内容'  => array( __( 'メール', 'wp-neco' ), $m['email'] ?? '' ),
+			'会社名'  => array( __( '店名', 'wp-neco' ), $m['shopName'] ?? '' ),
+			'所在地'  => array( __( '住所', 'wp-neco' ), $m['address'] ?? '' ),
+			'設立'   => array( __( '営業時間', 'wp-neco' ), $m['hours'] ?? '' ),
+			'代表者'  => array( __( '電話', 'wp-neco' ), $m['phone'] ?? '' ),
+			'事業内容' => array( __( 'メール', 'wp-neco' ), $m['email'] ?? '' ),
 		);
 		return (string) preg_replace_callback(
 			'#<tr><th>([^<]*)</th><td>[^<]*</td></tr>#u',
-			static function ( array $match ) use ( $rows ): string {
-				$row = $rows[ $match[1] ] ?? null;
+			static function ( array $row_match ) use ( $rows ): string {
+				$row = $rows[ $row_match[1] ] ?? null;
 				if ( ! $row || '' === (string) $row[1] ) {
 					return '';
 				}
@@ -429,8 +444,8 @@ final class SiteBuilder {
 					return self::fill(
 						$markup,
 						array(
-							'>NEW SERVICE<' => '>' . $e( $name ) . '<',
-							'>見出しは短く、強く<' => '>' . $e( $m['tagline'] ?? '' ) . '<',
+							'>NEW SERVICE<'   => '>' . $e( $name ) . '<',
+							'>見出しは短く、強く<'     => '>' . $e( $m['tagline'] ?? '' ) . '<',
 							'>サービスの魅力を、読み手の目線で具体的に書きます。数字や実績があると伝わりやすくなります。<' => '>' . $e( $m['intro'] ?? '' ) . '<',
 							'href="#">詳しく見る<' => 'href="' . esc_url( $links['reserve'] ) . '">' . $e( __( '予約する', 'wp-neco' ) ) . '<',
 						)
@@ -439,11 +454,11 @@ final class SiteBuilder {
 				return self::fill(
 					self::pattern( 'hero-center' ),
 					array(
-						'>WELCOME<'         => '>' . $e( $name ) . '<',
-						'>ここにサイトのキャッチコピー<' => '>' . $e( $m['tagline'] ?? '' ) . '<',
+						'>WELCOME<'                 => '>' . $e( $name ) . '<',
+						'>ここにサイトのキャッチコピー<'          => '>' . $e( $m['tagline'] ?? '' ) . '<',
 						'>どんなサイトなのか、誰のためのサービスなのかを1〜2文で書きます。<' => '>' . $e( $m['intro'] ?? '' ) . '<',
 						'href="#services">サービスを見る<' => 'href="#features">' . $e( __( 'お店のこだわり', 'wp-neco' ) ) . '<',
-						'href="/contact/">お問い合わせ<' => 'href="' . esc_url( $links['reserve'] ) . '">' . $e( __( '予約する', 'wp-neco' ) ) . '<',
+						'href="/contact/">お問い合わせ<'  => 'href="' . esc_url( $links['reserve'] ) . '">' . $e( __( '予約する', 'wp-neco' ) ) . '<',
 					)
 				);
 			case 'features':
@@ -454,13 +469,13 @@ final class SiteBuilder {
 					self::fill(
 						self::pattern( 'features-three' ),
 						array(
-							'>選ばれる3つの理由<' => '>' . $e( sprintf( /* translators: %s: shop name */ __( '%sの3つのこだわり', 'wp-neco' ), $name ) ) . '<',
-							'>お客様に選ばれている理由をご紹介します。<' => '>' . $e( __( 'はじめての方にも、いつもの方にも。', 'wp-neco' ) ) . '<',
-							'>ていねいな対応<'  => '>' . $e( $f1[0] ) . '<',
+							'>選ばれる3つの理由<'                 => '>' . $e( sprintf( /* translators: %s: shop name */ __( '%sの3つのこだわり', 'wp-neco' ), $name ) ) . '<',
+							'>お客様に選ばれている理由をご紹介します。<'      => '>' . $e( __( 'はじめての方にも、いつもの方にも。', 'wp-neco' ) ) . '<',
+							'>ていねいな対応<'                   => '>' . $e( $f1[0] ) . '<',
 							'>ご相談からアフターサポートまで、同じ担当者が責任を持って対応します。<' => '>' . $e( $f1[1] ) . '<',
-							'>わかりやすい料金<' => '>' . $e( $f2[0] ) . '<',
+							'>わかりやすい料金<'                  => '>' . $e( $f2[0] ) . '<',
 							'>追加費用がかからない明朗な料金体系で、安心してご依頼いただけます。<' => '>' . $e( $f2[1] ) . '<',
-							'>豊富な実績<'    => '>' . $e( $f3[0] ) . '<',
+							'>豊富な実績<'                     => '>' . $e( $f3[0] ) . '<',
 							'>これまでに多くの業種のお客様をご支援してきました。<' => '>' . $e( $f3[1] ) . '<',
 						)
 					),
@@ -485,7 +500,7 @@ final class SiteBuilder {
 					self::fill(
 						self::pattern( 'cta-band' ),
 						array(
-							'>まずはお気軽にご相談ください<' => '>' . $e( __( 'ご予約・お問い合わせ', 'wp-neco' ) ) . '<',
+							'>まずはお気軽にご相談ください<'             => '>' . $e( __( 'ご予約・お問い合わせ', 'wp-neco' ) ) . '<',
 							'>ご相談・お見積もりは無料です。2営業日以内にご返信します。<' => '>' . $e( $lead ? implode( ' ／ ', $lead ) : __( 'お気軽にお問い合わせください。', 'wp-neco' ) ) . '<',
 							'href="/contact/">お問い合わせはこちら<' => 'href="' . esc_url( $links['reserve'] ) . '">' . $e( __( '予約する', 'wp-neco' ) ) . '<',
 						)
@@ -515,7 +530,7 @@ final class SiteBuilder {
 			$intro = self::fill(
 				self::pattern( 'hero-message' ),
 				array(
-					'>毎日を、少しだけ心地よく。<' => '>' . esc_html( __( '店舗案内', 'wp-neco' ) ) . '<',
+					'>毎日を、少しだけ心地よく。<'          => '>' . esc_html( __( '店舗案内', 'wp-neco' ) ) . '<',
 					'>ブランドやお店の想いを、短い言葉で伝えます。<' => '>' . esc_html( (string) ( $m['intro'] ?? '' ) ) . '<',
 				)
 			);
@@ -524,7 +539,7 @@ final class SiteBuilder {
 			$intro = self::fill(
 				self::pattern( 'hero-message' ),
 				array(
-					'>毎日を、少しだけ心地よく。<' => '>' . esc_html( __( 'ご予約・お問い合わせ', 'wp-neco' ) ) . '<',
+					'>毎日を、少しだけ心地よく。<'          => '>' . esc_html( __( 'ご予約・お問い合わせ', 'wp-neco' ) ) . '<',
 					'>ブランドやお店の想いを、短い言葉で伝えます。<' => '>' . esc_html( __( 'ご予約は下のボタンから。お電話・メールでも承ります。', 'wp-neco' ) ) . '<',
 				)
 			);
@@ -533,6 +548,11 @@ final class SiteBuilder {
 		$why   = array();
 		foreach ( $list as $section ) {
 			$markup = self::section( $section, $m, $links );
+			if ( 'hero' === $section && ! in_array( 'features', $list, true ) ) {
+				$target = isset( $ids['about'] ) || in_array( 'info', $list, true ) ? $links['about'] : '#reserve';
+				$label  = '#reserve' === $target ? __( 'お問い合わせ', 'wp-neco' ) : __( '店舗案内', 'wp-neco' );
+				$markup = str_replace( 'href="#features">お店のこだわり<', 'href="' . esc_url( $target ) . '">' . esc_html( $label ) . '<', $markup );
+			}
 			if ( '' === $markup ) {
 				continue;
 			}
@@ -652,7 +672,7 @@ final class SiteBuilder {
 			'/site-builder/build',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'build' ),
+				'callback'            => $this->serialized( 'build' ),
 				'permission_callback' => $can,
 				'args'                => array_merge( $args, array( 'request' => $req ) ),
 			)
@@ -662,7 +682,7 @@ final class SiteBuilder {
 			'/site-builder/cancel',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'cancel' ),
+				'callback'            => $this->serialized( 'cancel' ),
 				'permission_callback' => $can,
 				'args'                => array( 'request' => $req ),
 			)
@@ -672,7 +692,7 @@ final class SiteBuilder {
 			'/site-builder/apply',
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'apply' ),
+				'callback'            => $this->serialized( 'apply' ),
 				'permission_callback' => $can,
 				'args'                => array(
 					'request'     => $req,
@@ -695,6 +715,117 @@ final class SiteBuilder {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Serialize mutations of the shared request registry, including retries.
+	 *
+	 * @param string $operation Registered operation.
+	 * @return callable
+	 */
+	private function serialized( string $operation ): callable {
+		return function ( WP_REST_Request $request ) use ( $operation ) {
+			global $wpdb;
+			$key  = 'neco_builder_' . md5( home_url() . $wpdb->prefix );
+			$mode = self::acquire( $wpdb, $key );
+			if ( null === $mode ) {
+				return new WP_Error( 'neco_builder_busy', __( '作成処理中です。少し待ってから再試行してください。', 'wp-neco' ), array( 'status' => 409 ) );
+			}
+			try {
+				return $this->$operation( $request );
+			} finally {
+				self::release( $wpdb, $key, $mode );
+			}
+		};
+	}
+
+	/** Seconds after which a lock row left by a crashed request may be taken over. */
+	public const LOCK_STALE = 120;
+
+	/**
+	 * Whether the site runs on SQLite (SQLite Database Integration, WordPress Playground).
+	 */
+	public static function uses_sqlite(): bool {
+		return ( defined( 'DB_ENGINE' ) && 'sqlite' === strtolower( (string) constant( 'DB_ENGINE' ) ) )
+			|| class_exists( 'WP_SQLite_DB', false )
+			|| class_exists( 'WP_SQLite_Translator', false )
+			|| class_exists( 'WP_SQLite_Driver', false );
+	}
+
+	/**
+	 * Meaning of the result of GET_LOCK(): "held" only for MySQL's 1, "busy" for 0, and
+	 * "unsupported" for anything else (NULL on error, or the string "1=1" that the SQLite
+	 * translation returns for the unknown function).
+	 *
+	 * @param mixed $value Result of SELECT GET_LOCK(…).
+	 */
+	public static function lock_result( $value ): string {
+		if ( 1 === $value || '1' === $value ) {
+			return 'held';
+		}
+		if ( 0 === $value || '0' === $value ) {
+			return 'busy';
+		}
+		return 'unsupported';
+	}
+
+	/**
+	 * Take the builder lock: MySQL's advisory lock, or on databases without it a row in
+	 * the options table inserted with INSERT IGNORE (atomic on MySQL and on SQLite, where it
+	 * becomes INSERT OR IGNORE). A row older than LOCK_STALE seconds is taken over with a
+	 * compare-and-swap, so a crashed request cannot block the builder for good.
+	 *
+	 * @param object $db  wpdb.
+	 * @param string $key Lock name.
+	 * @return string|null "mysql" or "option" when held, null when another request holds it.
+	 */
+	public static function acquire( $db, string $key ): ?string {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery -- lock rows must bypass the option cache.
+		if ( ! self::uses_sqlite() ) {
+			$suppress = $db->suppress_errors( true );
+			$result   = self::lock_result( $db->get_var( $db->prepare( 'SELECT GET_LOCK(%s, 0)', $key ) ) );
+			$db->suppress_errors( $suppress );
+			if ( 'held' === $result ) {
+				return 'mysql';
+			}
+			if ( 'busy' === $result ) {
+				return null;
+			}
+		}
+		$now = time();
+		$db->query( $db->prepare( "INSERT IGNORE INTO {$db->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) $now ) );
+		if ( 1 === (int) $db->rows_affected ) {
+			return 'option';
+		}
+		$since = $db->get_var( $db->prepare( "SELECT option_value FROM {$db->options} WHERE option_name = %s", $key ) );
+		if ( null === $since ) {
+			// Released between the two queries: try once more.
+			$db->query( $db->prepare( "INSERT IGNORE INTO {$db->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')", $key, (string) $now ) );
+			return 1 === (int) $db->rows_affected ? 'option' : null;
+		}
+		if ( $now - (int) $since < self::LOCK_STALE ) {
+			return null;
+		}
+		$db->query( $db->prepare( "UPDATE {$db->options} SET option_value = %s WHERE option_name = %s AND option_value = %s", (string) $now, $key, (string) $since ) );
+		return 1 === (int) $db->rows_affected ? 'option' : null;
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Release the builder lock.
+	 *
+	 * @param object $db   wpdb.
+	 * @param string $key  Lock name.
+	 * @param string $mode "mysql" or "option".
+	 */
+	public static function release( $db, string $key, string $mode ): void {
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		if ( 'mysql' === $mode ) {
+			$db->get_var( $db->prepare( 'SELECT RELEASE_LOCK(%s)', $key ) );
+			return;
+		}
+		$db->query( $db->prepare( "DELETE FROM {$db->options} WHERE option_name = %s", $key ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	}
 
 	/**
@@ -756,13 +887,13 @@ final class SiteBuilder {
 		foreach ( $pages as $role => $page ) {
 			$out_pages[] = array(
 				'role'   => $role,
-				'title'  => 'home' === $role ? (string) ( $materials['shopName'] ?: $page['title'] ) : $page['title'],
+				'title'  => 'home' === $role && ! empty( $materials['shopName'] ) ? $materials['shopName'] : $page['title'],
 				'status' => 'draft',
 			);
 		}
 		$links = self::links( $materials, array_fill_keys( array_keys( $pages ), 1 ) );
 		return array(
-			'missing'  => self::missing( $materials, $template ),
+			'missing'  => self::missing( $materials, $template, $sections ),
 			'sections' => $sections,
 			'pages'    => $out_pages,
 			'nav'      => array_map(
@@ -822,7 +953,7 @@ final class SiteBuilder {
 				'fields'         => 'ids',
 			)
 		);
-		$out = array();
+		$out   = array();
 		foreach ( $posts as $post_id ) {
 			$role = (string) get_post_meta( (int) $post_id, self::META_ROLE, true );
 			if ( '' !== $role ) {
@@ -875,7 +1006,7 @@ final class SiteBuilder {
 		}
 		$id        = (string) $request->get_param( 'request' );
 		$materials = self::materials( $request->get_param( 'materials' ), $template );
-		$missing   = self::missing( $materials, $template );
+		$missing   = self::missing( $materials, $template, self::sections( $request->get_param( 'sections' ), $template ) );
 		if ( $missing ) {
 			return new WP_Error(
 				'neco_builder_missing',
@@ -894,12 +1025,6 @@ final class SiteBuilder {
 		if ( 'cancelled' === ( $record['status'] ?? '' ) ) {
 			return new WP_Error( 'neco_builder_cancelled', __( 'この作成は取り消し済みです。もう一度作るときは最初からやり直してください。', 'wp-neco' ), array( 'status' => 409 ) );
 		}
-		$lock = 'neco_sb_lock_' . md5( $id );
-		if ( get_transient( $lock ) ) {
-			return new WP_Error( 'neco_builder_busy', __( '同じ作成を処理中です。少し待ってから結果を確かめてください。', 'wp-neco' ), array( 'status' => 409 ) );
-		}
-		set_transient( $lock, 1, 60 );
-
 		$scope    = (string) $request->get_param( 'scope' );
 		$sections = self::sections( $request->get_param( 'sections' ), $template );
 		$pages    = self::pages( $scope, $template );
@@ -939,7 +1064,6 @@ final class SiteBuilder {
 				true
 			);
 			if ( is_wp_error( $post ) ) {
-				delete_transient( $lock );
 				return new WP_Error(
 					'neco_builder_insert',
 					__( 'ページを作れませんでした。もう一度「作成」を押すと、続きから作ります。', 'wp-neco' ),
@@ -960,7 +1084,6 @@ final class SiteBuilder {
 		$record['status'] = 'built';
 		$record['pages']  = $ids;
 		$this->save_request( $id, $record );
-		delete_transient( $lock );
 		$out = array();
 		foreach ( array_keys( $pages ) as $role ) {
 			if ( isset( $ids[ $role ] ) ) {
@@ -1015,6 +1138,21 @@ final class SiteBuilder {
 		if ( ! $ids ) {
 			return new WP_Error( 'neco_builder_none', __( '適用するページがありません。', 'wp-neco' ), array( 'status' => 404 ) );
 		}
+		if ( $request->get_param( 'home' ) && isset( $ids['home'] ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return new WP_Error( 'neco_builder_cap', __( 'トップページを変える権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
+			}
+			$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+			if ( $front && $front !== $ids['home'] && ! $request->get_param( 'replaceHome' ) ) {
+				return new WP_Error( 'neco_builder_home', __( 'すでにトップページが決まっています。置き換えるときは「今のトップページを置き換える」を選んでください。', 'wp-neco' ), array( 'status' => 409 ) );
+			}
+			if ( ! $request->get_param( 'publish' ) && 'publish' !== get_post_status( $ids['home'] ) ) {
+				return new WP_Error( 'neco_builder_home_draft', __( 'トップページにするには、先にページを公開してください。', 'wp-neco' ), array( 'status' => 409 ) );
+			}
+		}
+		if ( $request->get_param( 'nav' ) && ! current_user_can( 'edit_theme_options' ) ) {
+				return new WP_Error( 'neco_builder_cap', __( 'メニューを作る権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
+		}
 		$done = array();
 		if ( $request->get_param( 'publish' ) ) {
 			if ( ! current_user_can( 'publish_pages' ) ) {
@@ -1052,49 +1190,51 @@ final class SiteBuilder {
 			$done[] = 'publish';
 		}
 		if ( $request->get_param( 'home' ) && isset( $ids['home'] ) ) {
-			if ( ! current_user_can( 'manage_options' ) ) {
-				return new WP_Error( 'neco_builder_cap', __( 'トップページを変える権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
-			}
-			$front = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
-			if ( $front && $front !== $ids['home'] && ! $request->get_param( 'replaceHome' ) ) {
-				return new WP_Error( 'neco_builder_home', __( 'すでにトップページが決まっています。置き換えるときは「今のトップページを置き換える」を選んでください。', 'wp-neco' ), array( 'status' => 409 ) );
-			}
-			if ( 'publish' !== get_post_status( $ids['home'] ) ) {
-				return new WP_Error( 'neco_builder_home_draft', __( 'トップページにするには、先にページを公開してください。', 'wp-neco' ), array( 'status' => 409 ) );
-			}
 			update_option( 'show_on_front', 'page' );
 			update_option( 'page_on_front', $ids['home'] );
 			$done[] = 'home';
 		}
 		$nav = 0;
 		if ( $request->get_param( 'nav' ) ) {
-			if ( ! current_user_can( 'edit_theme_options' ) ) {
-				return new WP_Error( 'neco_builder_cap', __( 'メニューを作る権限がありません。', 'wp-neco' ), array( 'status' => 403 ) );
-			}
-			$links = '';
-			foreach ( $ids as $role => $post_id ) {
-				$links .= '<!-- wp:navigation-link ' . wp_json_encode(
-					array(
-						'label' => 'home' === $role ? __( 'トップ', 'wp-neco' ) : get_the_title( $post_id ),
-						'type'  => 'page',
-						'id'    => $post_id,
-						'url'   => get_permalink( $post_id ),
-						'kind'  => 'post-type',
-					),
-					JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-				) . ' /-->';
-			}
-			$nav = wp_insert_post(
-				wp_slash(
-					array(
-						'post_type'    => 'wp_navigation',
-						'post_status'  => 'publish',
-						'post_title'   => sprintf( /* translators: %s: shop */ __( '%s のメニュー', 'wp-neco' ), get_the_title( $ids['home'] ?? reset( $ids ) ) ),
-						'post_content' => $links,
-					)
+
+			$existing = get_posts(
+				array(
+					'post_type'      => 'wp_navigation',
+					'post_status'    => 'publish',
+					'fields'         => 'ids',
+					'posts_per_page' => 1,
+					'meta_key'       => self::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_value'     => $id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				)
 			);
-			$nav    = is_wp_error( $nav ) ? 0 : (int) $nav;
+			$nav      = (int) ( $existing[0] ?? 0 );
+			if ( ! $nav ) {
+				$links = '';
+				foreach ( $ids as $role => $post_id ) {
+					$links .= '<!-- wp:navigation-link ' . wp_json_encode(
+						array(
+							'label' => 'home' === $role ? __( 'トップ', 'wp-neco' ) : get_the_title( $post_id ),
+							'type'  => 'page',
+							'id'    => $post_id,
+							'url'   => get_permalink( $post_id ),
+							'kind'  => 'post-type',
+						),
+						JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+					) . ' /-->';
+				}
+				$nav = wp_insert_post(
+					wp_slash(
+						array(
+							'post_type'    => 'wp_navigation',
+							'meta_input'   => array( self::META => $id ),
+							'post_status'  => 'publish',
+							'post_title'   => sprintf( /* translators: %s: shop */ __( '%s のメニュー', 'wp-neco' ), get_the_title( $ids['home'] ?? reset( $ids ) ) ),
+							'post_content' => $links,
+						)
+					)
+				);
+				$nav = is_wp_error( $nav ) ? 0 : (int) $nav;
+			}
 			$done[] = $nav ? 'nav' : 'nav-failed';
 		}
 		$record            = $this->requests()[ $id ] ?? array( 'id' => $id );

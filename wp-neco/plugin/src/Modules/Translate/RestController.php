@@ -102,8 +102,8 @@ final class RestController extends BaseController {
 			array( $this, 'lease' ),
 			$this->require_cap( 'neco_translate_bulk' ),
 			array(
-				'id'  => $id,
-				'key' => array(
+				'id'    => $id,
+				'key'   => array(
 					'type'    => 'string',
 					'default' => '',
 				),

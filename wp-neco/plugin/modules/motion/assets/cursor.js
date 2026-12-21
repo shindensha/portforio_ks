@@ -3,6 +3,11 @@
  * cursor follows the pointer, marks links and buttons (as chosen: nothing, a little larger or
  * filled), and hides over text fields where the system caret matters. With "replace" the
  * system cursor is hidden. Touch and keyboard use are not affected.
+ *
+ * Lightboxes and other modal dialogs open in the browser's top layer (showModal), above any
+ * z-index, so a cursor in the page would be hidden under them while the system cursor is also
+ * hidden: the cursor is put in the top layer too (a manual popover) and raised again whenever a
+ * dialog or popover opens. Browsers without popovers move it into the open dialog instead.
  */
 const query = window.matchMedia( '(hover: hover) and (pointer: fine)' );
 const cursor = document.querySelector( '.neco-cursor' );
@@ -68,4 +73,62 @@ if ( cursor && query.matches ) {
 	);
 	document.addEventListener( 'pointerleave', () => cursor.classList.remove( 'is-on' ) );
 	window.addEventListener( 'blur', () => cursor.classList.remove( 'is-on' ) );
+
+	// Keep the cursor above lightboxes and other modal dialogs (top layer).
+	const home = cursor.parentNode;
+	const popover = typeof cursor.showPopover === 'function';
+	if ( popover ) {
+		cursor.setAttribute( 'popover', 'manual' );
+	}
+	const isOpen = ( el ) => {
+		try {
+			return el.matches( ':modal' ) || el.matches( ':popover-open' );
+		} catch {
+			return el.hasAttribute( 'open' );
+		}
+	};
+	let queued = 0;
+	const raise = () => {
+		queued = 0;
+		if ( popover ) {
+			try {
+				// Showing again puts it last in the top layer, above what opened just before.
+				if ( cursor.matches( ':popover-open' ) ) {
+					cursor.hidePopover();
+				}
+				cursor.showPopover();
+			} catch {
+				// Not connected yet: nothing to raise.
+			}
+			return;
+		}
+		const open = Array.from( document.querySelectorAll( 'dialog[open]' ) ).filter( isOpen );
+		const top = open[ open.length - 1 ];
+		const target = top || home;
+		if ( target && cursor.parentNode !== target ) {
+			target.appendChild( cursor );
+		}
+	};
+	const later = () => {
+		if ( ! queued ) {
+			queued = window.requestAnimationFrame( raise );
+		}
+	};
+	raise();
+	// A dialog opening or closing changes its "open" attribute; popovers fire "toggle".
+	new window.MutationObserver( ( records ) => {
+		if ( records.some( ( r ) => r.target !== cursor && r.target.nodeName === 'DIALOG' ) ) {
+			later();
+		}
+	} ).observe( document.documentElement, { attributes: true, attributeFilter: [ 'open' ], subtree: true } );
+	document.addEventListener(
+		'toggle',
+		( event ) => {
+			if ( event.target !== cursor ) {
+				later();
+			}
+		},
+		true
+	);
+	document.addEventListener( 'fullscreenchange', later );
 }

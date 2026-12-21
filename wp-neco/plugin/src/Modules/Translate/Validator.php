@@ -83,8 +83,8 @@ final class Validator {
 					$paths = array_merge( $paths, array( 'head[*].cells[*].content', 'body[*].cells[*].content', 'foot[*].cells[*].content' ) );
 				}
 			}
-			$left  = self::canonical( ContentStructure::attributes( (array) ( $block['attrs'] ?? array() ), $paths ) );
-			$right = self::canonical( ContentStructure::attributes( (array) ( $b[ $i ]['attrs'] ?? array() ), $paths ) );
+			$left  = self::canonical( self::without_defaults( $name, ContentStructure::attributes( (array) ( $block['attrs'] ?? array() ), $paths ) ) );
+			$right = self::canonical( self::without_defaults( $name, ContentStructure::attributes( (array) ( $b[ $i ]['attrs'] ?? array() ), $paths ) ) );
 			if ( $left !== $right ) {
 				/* translators: %s: block position */
 				return sprintf( __( '翻訳対象でない設定が原文と違います（%s 番目のブロック）。', 'wp-neco' ), $where );
@@ -98,6 +98,30 @@ final class Validator {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Attributes without those equal to the block type's default: written or left out, they
+	 * mean the same (the editor leaves defaults out when it saves).
+	 *
+	 * @param string              $name  Block name.
+	 * @param array<string,mixed> $attrs Attributes.
+	 * @return array<string,mixed>
+	 */
+	public static function without_defaults( string $name, array $attrs ): array {
+		if ( ! class_exists( '\WP_Block_Type_Registry' ) ) {
+			return $attrs;
+		}
+		$type = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
+		if ( ! $type || ! is_array( $type->attributes ) ) {
+			return $attrs;
+		}
+		foreach ( $type->attributes as $key => $definition ) {
+			if ( array_key_exists( $key, $attrs ) && is_array( $definition ) && array_key_exists( 'default', $definition ) && self::canonical( $attrs[ $key ] ) === self::canonical( $definition['default'] ) ) {
+				unset( $attrs[ $key ] );
+			}
+		}
+		return $attrs;
 	}
 
 	/**

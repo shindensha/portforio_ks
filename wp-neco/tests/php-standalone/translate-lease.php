@@ -87,6 +87,9 @@ namespace {
 	function wp_generate_password( $length = 12, $special = true, $extra = false ) {
 		return substr( bin2hex( random_bytes( 32 ) ), 0, $length );
 	}
+	function get_preview_post_link( $post ) {
+		return "https://example.test/?preview=true";
+	}
 	function get_edit_post_link( $id, $context = 'display' ) {
 		return 'https://example.test/wp-admin/post.php?post=' . $id . '&action=edit';
 	}

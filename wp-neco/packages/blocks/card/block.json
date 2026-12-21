@@ -49,6 +49,10 @@
 		"stretchedLink": {
 			"type": "boolean",
 			"default": false
+		},
+		"equalHeight": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {

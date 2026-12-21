@@ -31,8 +31,8 @@ final class EmbedController extends BaseController {
 
 	public const CACHE_TTL = DAY_IN_SECONDS;
 
-	/** Cache key prefix. Bumped when the stored result format changes (v2: oEmbed markup). */
-	public const CACHE_PREFIX = 'neco_embed2_';
+	/** Cache key prefix. Bumped when the stored result format changes (v2: oEmbed markup, v3: file cards and failure reasons). */
+	public const CACHE_PREFIX = 'neco_embed3_';
 
 	/**
 	 * Http.
@@ -40,6 +40,26 @@ final class EmbedController extends BaseController {
 	 * @var SafeHttp
 	 */
 	private SafeHttp $http;
+
+	/**
+	 * Why the last link card lookup failed (blocked | unreachable | notHtml | noTitle).
+	 *
+	 * @var string
+	 */
+	private string $reason = '';
+
+	/** File types shown as a file card without fetching them. */
+	public const FILES = array(
+		'pdf'  => 'PDF',
+		'doc'  => 'Word',
+		'docx' => 'Word',
+		'xls'  => 'Excel',
+		'xlsx' => 'Excel',
+		'ppt'  => 'PowerPoint',
+		'pptx' => 'PowerPoint',
+		'zip'  => 'ZIP',
+		'csv'  => 'CSV',
+	);
 
 	/**
 	 * Initialize the dependencies and stored context.
@@ -60,11 +80,15 @@ final class EmbedController extends BaseController {
 			array( $this, 'resolve' ),
 			$this->require_cap( 'edit_posts' ),
 			array(
-				'url' => array(
+				'url'     => array(
 					'type'      => 'string',
 					'format'    => 'uri',
 					'required'  => true,
 					'maxLength' => 2000,
+				),
+				'refresh' => array(
+					'type'    => 'boolean',
+					'default' => false,
 				),
 			)
 		);
@@ -81,12 +105,14 @@ final class EmbedController extends BaseController {
 		if ( '' === $url ) {
 			return self::link( (string) $request['url'] );
 		}
-		$cached = get_transient( self::CACHE_PREFIX . md5( $url ) );
+		$cached = empty( $request['refresh'] ) ? get_transient( self::CACHE_PREFIX . md5( $url ) ) : false;
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
-		$result = self::video( $url ) ?? $this->oembed( $url ) ?? $this->card( $url ) ?? self::link( $url );
-		set_transient( self::CACHE_PREFIX . md5( $url ), $result, self::CACHE_TTL );
+		$this->reason = '';
+		$result       = self::video( $url ) ?? self::file_card( $url ) ?? $this->oembed( $url ) ?? $this->card( $url ) ?? self::link( $url, $this->reason );
+		// A failed lookup is kept for an hour only, so a site that was down can be tried again.
+		set_transient( self::CACHE_PREFIX . md5( $url ), $result, 'link' === $result['kind'] ? HOUR_IN_SECONDS : self::CACHE_TTL );
 		return $result;
 	}
 
@@ -149,13 +175,15 @@ final class EmbedController extends BaseController {
 
 	/**
 	 * Link card from Open Graph / title tags. The request goes through SafeHttp (HTTPS,
-	 * public addresses only, size and redirect limits).
+	 * public addresses only, size and redirect limits). Pages in Shift_JIS / EUC-JP are
+	 * converted to UTF-8 first; a PDF or other file found on the way gets a file card.
 	 *
 	 * @param string $url URL to process.
 	 * @return array<string,mixed>|null
 	 */
 	private function card( string $url ): ?array {
 		if ( 0 !== strpos( $url, 'https://' ) ) {
+			$this->reason = 'unreachable';
 			return null;
 		}
 		$response = $this->http->request(
@@ -168,11 +196,25 @@ final class EmbedController extends BaseController {
 				'redirects' => 3,
 			)
 		);
-		if ( is_wp_error( $response ) || $response['status'] >= 400 || false === stripos( $response['headers']['content-type'] ?? '', 'html' ) ) {
+		if ( is_wp_error( $response ) ) {
+			$this->reason = 'unreachable';
 			return null;
 		}
-		$meta = self::parse_meta( $response['body'] );
+		if ( $response['status'] >= 400 ) {
+			$this->reason = 'blocked';
+			return null;
+		}
+		$type = strtolower( (string) ( $response['headers']['content-type'] ?? '' ) );
+		if ( false === strpos( $type, 'html' ) ) {
+			$file = self::file_card( $url, $type );
+			if ( null === $file ) {
+				$this->reason = 'notHtml';
+			}
+			return $file;
+		}
+		$meta = self::parse_meta( self::to_utf8( (string) $response['body'], $type ) );
 		if ( '' === $meta['title'] ) {
+			$this->reason = 'noTitle';
 			return null;
 		}
 		return array(
@@ -186,33 +228,128 @@ final class EmbedController extends BaseController {
 	}
 
 	/**
-	 * Extract link card metadata from an HTML document.
+	 * A card for a file (PDF, Word, Excel …): its name and type, without opening it. From
+	 * the URL's extension, or from the Content-Type of a response.
+	 *
+	 * @param string $url  URL.
+	 * @param string $type Content-Type ('' to go by the extension only).
+	 * @return array<string,mixed>|null
+	 */
+	public static function file_card( string $url, string $type = '' ): ?array {
+		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$ext  = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		$kind = self::FILES[ $ext ] ?? '';
+		if ( '' === $kind && '' !== $type ) {
+			$by_type = array(
+				'application/pdf' => 'PDF',
+				'msword'          => 'Word',
+				'wordprocessing'  => 'Word',
+				'ms-excel'        => 'Excel',
+				'spreadsheet'     => 'Excel',
+				'ms-powerpoint'   => 'PowerPoint',
+				'presentation'    => 'PowerPoint',
+				'application/zip' => 'ZIP',
+				'text/csv'        => 'CSV',
+			);
+			foreach ( $by_type as $needle => $label ) {
+				if ( false !== strpos( $type, $needle ) ) {
+					$kind = $label;
+					break;
+				}
+			}
+		}
+		if ( '' === $kind ) {
+			return null;
+		}
+		$name = rawurldecode( basename( $path ) );
+		$name = '' !== $name ? $name : (string) wp_parse_url( $url, PHP_URL_HOST );
+		return array(
+			'kind'        => 'card',
+			'url'         => $url,
+			'title'       => mb_substr( sanitize_text_field( $name ), 0, 200 ),
+			/* translators: %s: file type such as PDF */
+			'description' => sprintf( __( '%s ファイル', 'wp-neco' ), $kind ),
+			'image'       => '',
+			'siteName'    => (string) wp_parse_url( $url, PHP_URL_HOST ),
+			'fileType'    => $kind,
+		);
+	}
+
+	/**
+	 * The page as UTF-8: the charset from the Content-Type header or the page's own
+	 * <meta charset> / http-equiv tag; without one, a guess among UTF-8, Shift_JIS and EUC-JP.
+	 *
+	 * @param string $body         Response body.
+	 * @param string $content_type Content-Type header.
+	 */
+	public static function to_utf8( string $body, string $content_type = '' ): string {
+		$charset = '';
+		if ( preg_match( '~charset\s*=\s*["\']?([a-z0-9_.:-]+)~i', $content_type, $m ) ) {
+			$charset = $m[1];
+		} elseif ( preg_match( '~<meta[^>]+charset\s*=\s*["\']?([a-z0-9_.:-]+)~i', substr( $body, 0, 4096 ), $m ) ) {
+			$charset = $m[1];
+		}
+		$charset = strtolower( $charset );
+		$names   = array(
+			'shift_jis'   => 'SJIS-win',
+			'shift-jis'   => 'SJIS-win',
+			'sjis'        => 'SJIS-win',
+			'x-sjis'      => 'SJIS-win',
+			'windows-31j' => 'SJIS-win',
+			'cp932'       => 'SJIS-win',
+			'ms932'       => 'SJIS-win',
+			'euc-jp'      => 'eucJP-win',
+			'x-euc-jp'    => 'eucJP-win',
+			'eucjp'       => 'eucJP-win',
+			'iso-2022-jp' => 'ISO-2022-JP-MS',
+		);
+		if ( isset( $names[ $charset ] ) ) {
+			return (string) mb_convert_encoding( $body, 'UTF-8', $names[ $charset ] );
+		}
+		if ( ( '' === $charset || 'utf-8' === $charset || 'utf8' === $charset ) && mb_check_encoding( $body, 'UTF-8' ) ) {
+			return $body;
+		}
+		if ( '' === $charset ) {
+			$guess = mb_detect_encoding( $body, array( 'UTF-8', 'SJIS-win', 'eucJP-win' ), true );
+			if ( is_string( $guess ) && 'UTF-8' !== $guess ) {
+				return (string) mb_convert_encoding( $body, 'UTF-8', $guess );
+			}
+		}
+		// Unknown or mislabelled: drop the bytes that are not UTF-8.
+		return (string) mb_convert_encoding( $body, 'UTF-8', 'UTF-8' );
+	}
+
+	/**
+	 * Extract link card metadata from an HTML document. Open Graph first, then Twitter cards,
+	 * then the plain description and <title>.
 	 *
 	 * @param string $html Rendered HTML.
 	 * @return array{title:string,description:string,image:string,siteName:string}
 	 */
 	public static function parse_meta( string $html ): array {
-		$out       = array(
-			'title'       => '',
-			'description' => '',
-			'image'       => '',
-			'siteName'    => '',
-		);
+		$found     = array();
 		$processor = new \WP_HTML_Tag_Processor( $html );
-		$map       = array(
-			'og:title'       => 'title',
-			'og:description' => 'description',
-			'description'    => 'description',
-			'og:image'       => 'image',
-			'og:site_name'   => 'siteName',
-		);
 		while ( $processor->next_tag( array( 'tag_name' => 'META' ) ) ) {
 			$key     = strtolower( (string) ( $processor->get_attribute( 'property' ) ?? $processor->get_attribute( 'name' ) ?? '' ) );
 			$content = $processor->get_attribute( 'content' );
-			if ( isset( $map[ $key ] ) && is_string( $content ) && '' === $out[ $map[ $key ] ] ) {
-				$out[ $map[ $key ] ] = $content;
+			if ( '' !== $key && is_string( $content ) && '' !== trim( $content ) && ! isset( $found[ $key ] ) ) {
+				$found[ $key ] = $content;
 			}
 		}
+		$pick = static function ( array $keys ) use ( $found ): string {
+			foreach ( $keys as $key ) {
+				if ( isset( $found[ $key ] ) ) {
+					return (string) $found[ $key ];
+				}
+			}
+			return '';
+		};
+		$out = array(
+			'title'       => $pick( array( 'og:title', 'twitter:title' ) ),
+			'description' => $pick( array( 'og:description', 'twitter:description', 'description' ) ),
+			'image'       => $pick( array( 'og:image', 'og:image:secure_url', 'twitter:image', 'twitter:image:src' ) ),
+			'siteName'    => $pick( array( 'og:site_name', 'application-name' ) ),
+		);
 		if ( '' === $out['title'] && preg_match( '~<title[^>]*>(.*?)</title>~is', $html, $m ) ) {
 			$out['title'] = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
 		}
@@ -226,14 +363,16 @@ final class EmbedController extends BaseController {
 	/**
 	 * Build a link card fallback response.
 	 *
-	 * @param string $url URL to process.
+	 * @param string $url    URL to process.
+	 * @param string $reason Why no card could be made (shown in the editor).
 	 * @return array<string,mixed>
 	 */
-	private static function link( string $url ): array {
+	private static function link( string $url, string $reason = '' ): array {
 		return array(
-			'kind'  => 'link',
-			'url'   => esc_url_raw( $url ),
-			'title' => '',
+			'kind'   => 'link',
+			'url'    => esc_url_raw( $url ),
+			'title'  => '',
+			'reason' => $reason,
 		);
 	}
 }

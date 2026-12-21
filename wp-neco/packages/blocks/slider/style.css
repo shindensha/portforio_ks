@@ -37,9 +37,57 @@
 	outline-offset: 4px;
 }
 
+/* Shapes: the next slide peeks in at the right / the current slide in the middle. */
+.wp-block-neco-slider.is-shape-peek {
+	--peek: var(--neco-slider-peek, 15%);
+}
+.wp-block-neco-slider.is-shape-peek .neco-slider__track {
+	grid-auto-columns: calc((100% - var(--peek) - var(--per) * var(--neco-slider-gap, 1rem)) / var(--per));
+}
+.wp-block-neco-slider.is-shape-center {
+	--center: var(--neco-slider-center, 70%);
+}
+.wp-block-neco-slider.is-shape-center .neco-slider__track {
+	/* The side padding leaves exactly the chosen width for the content box, so one slide is 100%
+	   of it (grid percentages are of the content box, padding percentages of the block). */
+	grid-auto-columns: 100%;
+	padding-inline: calc((100% - var(--center)) / 2);
+	scroll-padding-inline: calc((100% - var(--center)) / 2);
+}
+.wp-block-neco-slider.is-shape-center .neco-slider__track > * {
+	scroll-snap-align: center;
+}
+@media (max-width: 781px) {
+	.wp-block-neco-slider.is-shape-peek {
+		--peek: var(--neco-slider-peek-mobile, 12%);
+	}
+	.wp-block-neco-slider.is-shape-center {
+		--center: var(--neco-slider-center-mobile, 78%);
+	}
+}
+/* Slides beside the current one are lighter and a little smaller (once the script knows which
+   one is current; without it every slide stays as it is). */
+@media (prefers-reduced-motion: no-preference) {
+	.wp-block-neco-slider.is-shape-center.is-dim-sides .neco-slider__track > * {
+		transition: opacity 0.45s ease, scale 0.45s ease;
+	}
+}
+.wp-block-neco-slider.is-shape-center.is-dim-sides.is-neco-ready .neco-slider__track > :not(.is-current) {
+	opacity: 0.5;
+	scale: 0.92;
+}
+/* They shrink toward the middle slide, so the part that peeks in stays in view. */
+.wp-block-neco-slider.is-shape-center .neco-slider__track > .is-before {
+	transform-origin: right center;
+}
+.wp-block-neco-slider.is-shape-center .neco-slider__track > .is-after {
+	transform-origin: left center;
+}
+
 /* Editor: every slide visible in rows (no sideways scrolling), numbered. 「横並びで確認」
    (.is-previewing) shows the real one-row slider. */
 .wp-block-neco-slider.is-editing:not(.is-previewing) .neco-slider__track {
+	padding-inline: 0;
 	grid-auto-flow: row;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 	grid-auto-columns: auto;
@@ -164,4 +212,20 @@
 	max-width: none;
 	margin-right: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
 	margin-left: calc(50% - 50vw + var(--neco-sbw, 0px) / 2);
+}
+
+.neco-slider__shapes {
+	margin-bottom: 16px;
+}
+.neco-slider__shapes .components-base-control__label {
+	display: block;
+	margin-bottom: 8px;
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+}
+.neco-slider__shape-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
 }

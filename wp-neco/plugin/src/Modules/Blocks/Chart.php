@@ -113,7 +113,7 @@ final class Chart {
 	 * @return array<int,array<int,string>>
 	 */
 	public static function block_rows( array $block ): array {
-		$text = static fn( string $html ): string => trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( strip_tags( (string) preg_replace( '#<br\s*/?>#i', ' ', $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		$text = static fn( string $html ): string => trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) preg_replace( '#<br\s*/?>#i', ' ', $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
 		$rows = array();
 		if ( 'neco/table' === ( $block['blockName'] ?? '' ) ) {
 			foreach ( (array) ( $block['attrs']['data']['cells'] ?? array() ) as $r ) {

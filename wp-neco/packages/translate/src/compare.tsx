@@ -51,7 +51,9 @@ function buttons( doc: Document | null | undefined ): HTMLElement[] {
 		return [];
 	}
 	const root =
-		doc.querySelector( '.wp-block-post-content, .entry-content, main' ) ||
+		doc.querySelector( '.wp-block-post-content' ) ||
+		doc.querySelector( '.entry-content' ) ||
+		doc.querySelector( 'main' ) ||
 		doc.body;
 	return Array.from(
 		root.querySelectorAll< HTMLElement >( '.wp-block-button__link' )
@@ -279,13 +281,12 @@ export function CompareModal( {
 
 	useEffect( () => {
 		setContent( data.translations[ slug ]?.content || '' );
-		setIssues( null );
-		setLoaded( 0 );
+		setOwn( {} );
 	}, [ slug, data ] );
 	useEffect( () => {
 		setIssues( null );
 		setLoaded( 0 );
-	}, [ width, reload ] );
+	}, [ width, reload, slug ] );
 	useEffect( () => {
 		if ( loaded < 2 ) {
 			return;
@@ -317,8 +318,28 @@ export function CompareModal( {
 		setError( '' );
 		try {
 			const base = data.post.type === 'page' ? 'pages' : 'posts';
+			const path = `/wp/v2/${ base }/${ translation.id }`;
+			const [ latest, source ] = await Promise.all(
+				[ translation.id, data.post.id ].map( ( id ) =>
+					apiFetch< { content: { raw: string } } >( {
+						path: `/wp/v2/${ base }/${ id }?context=edit&_fields=content`,
+					} )
+				)
+			);
+			if (
+				latest.content.raw !== content ||
+				source.content.raw !== data.post.content
+			) {
+				setError(
+					__(
+						'原文または訳文が更新されています。比較画面を開き直して確認してください。',
+						'wp-neco'
+					)
+				);
+				return;
+			}
 			await apiFetch( {
-				path: `/wp/v2/${ base }/${ translation.id }`,
+				path,
 				method: 'POST',
 				data: { content: next },
 			} );
@@ -350,7 +371,7 @@ export function CompareModal( {
 		>
 			<figcaption>{ label }</figcaption>
 			<iframe
-				key={ `${ src }-${ width }-${ reload }` }
+				key={ `${ slug }-${ src }-${ width }-${ reload }` }
 				ref={ ref }
 				title={ label }
 				src={ src }

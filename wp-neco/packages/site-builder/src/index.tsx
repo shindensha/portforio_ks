@@ -300,6 +300,25 @@ function App() {
 		cancelled,
 	] );
 
+	// Reopened on the confirmation step (after a reload or a lost connection): the plan is
+	// not stored, so it is asked again; the same request id is kept for the build.
+	useEffect( () => {
+		if ( ! data || step !== 3 || plan ) {
+			return;
+		}
+		apiFetch< any >( {
+			path: '/neco/v1/site-builder/plan',
+			method: 'POST',
+			data: { template: templateId, scope, sections: chosen, materials },
+		} )
+			.then( setPlan )
+			.catch( ( e: any ) => {
+				setError( e?.message || String( e ) );
+				setStep( 2 );
+			} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- only when the step is reopened.
+	}, [ data, step, plan ] );
+
 	if ( error && ! data ) {
 		return (
 			<Notice status="error" isDismissible={ false }>
@@ -386,13 +405,12 @@ function App() {
 				{ STEPS.map( ( label, i ) => (
 					<li
 						key={ label }
-						className={
-							i + 1 === step
-								? 'is-current'
-								: i + 1 < step
-								? 'is-done'
-								: ''
-						}
+						className={ [
+							i + 1 === step && 'is-current',
+							i + 1 < step && 'is-done',
+						]
+							.filter( Boolean )
+							.join( ' ' ) }
 						aria-current={ i + 1 === step ? 'step' : undefined }
 					>
 						{ i + 1 }. { label }
@@ -411,6 +429,8 @@ function App() {
 							{ data.templates.map( ( item: Template ) => (
 								<label
 									key={ item.id }
+									htmlFor={ `neco-template-${ item.id }` }
+									aria-label={ item.title }
 									className={ `neco-sb__template${
 										item.id === templateId ? ' is-on' : ''
 									}` }
@@ -418,6 +438,7 @@ function App() {
 									<input
 										type="radio"
 										name="template"
+										id={ `neco-template-${ item.id }` }
 										checked={ item.id === templateId }
 										onChange={ () =>
 											setTemplateId( item.id )
@@ -433,10 +454,14 @@ function App() {
 								<legend>{ __( '作る範囲', 'wp-neco' ) }</legend>
 								{ Object.entries( template.scopes ).map(
 									( [ id, label ] ) => (
-										<label key={ id }>
+										<label
+											key={ id }
+											htmlFor={ `neco-scope-${ id }` }
+										>
 											<input
 												type="radio"
 												name="scope"
+												id={ `neco-scope-${ id }` }
 												checked={ scope === id }
 												onChange={ () =>
 													setScope( id )
@@ -471,7 +496,7 @@ function App() {
 										fields.current[ field.key ] = node;
 									} }
 								>
-									{ field.type === 'image' ? (
+									{ field.type === 'image' && (
 										<div>
 											<span className="neco-sb__label">
 												{ field.label }
@@ -524,49 +549,53 @@ function App() {
 												) }
 											</p>
 										</div>
-									) : field.multiline ? (
-										<TextareaControl
-											__nextHasNoMarginBottom
-											label={ `${ field.label }${
-												field.required ? ' ★' : ''
-											}` }
-											placeholder={ field.example }
-											value={
-												materials[ field.key ] || ''
-											}
-											onChange={ ( value: string ) =>
-												setMaterials( {
-													...materials,
-													[ field.key ]: value,
-												} )
-											}
-										/>
-									) : (
-										<TextControl
-											__nextHasNoMarginBottom
-											__next40pxDefaultSize
-											type={
-												field.type === 'url'
-													? 'url'
-													: field.type === 'email'
-													? 'email'
-													: 'text'
-											}
-											label={ `${ field.label }${
-												field.required ? ' ★' : ''
-											}` }
-											placeholder={ field.example }
-											value={
-												materials[ field.key ] || ''
-											}
-											onChange={ ( value: string ) =>
-												setMaterials( {
-													...materials,
-													[ field.key ]: value,
-												} )
-											}
-										/>
 									) }
+									{ field.type !== 'image' &&
+										field.multiline && (
+											<TextareaControl
+												__nextHasNoMarginBottom
+												label={ `${ field.label }${
+													field.required ? ' ★' : ''
+												}` }
+												placeholder={ field.example }
+												value={
+													materials[ field.key ] || ''
+												}
+												onChange={ ( value: string ) =>
+													setMaterials( {
+														...materials,
+														[ field.key ]: value,
+													} )
+												}
+											/>
+										) }
+									{ field.type !== 'image' &&
+										! field.multiline && (
+											<TextControl
+												__nextHasNoMarginBottom
+												__next40pxDefaultSize
+												type={
+													[ 'url', 'email' ].includes(
+														field.type || ''
+													)
+														? field.type
+														: 'text'
+												}
+												label={ `${ field.label }${
+													field.required ? ' ★' : ''
+												}` }
+												placeholder={ field.example }
+												value={
+													materials[ field.key ] || ''
+												}
+												onChange={ ( value: string ) =>
+													setMaterials( {
+														...materials,
+														[ field.key ]: value,
+													} )
+												}
+											/>
+										) }
 								</div>
 							) ) }
 							<fieldset className="neco-sb__sections">

@@ -23,10 +23,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class HeaderStudio {
 
-	public const PAGE       = 'wp-neco-parts';
-	public const CAP        = 'neco_edit_site_design';
-	public const PREVIEW    = 'neco_hs_preview';
-	private const HANDLE    = 'neco-header-studio';
+	public const PAGE    = 'wp-neco-parts';
+	public const CAP     = 'neco_edit_site_design';
+	public const PREVIEW = 'neco_hs_preview';
+	private const HANDLE = 'neco-header-studio';
 
 	/**
 	 * Settings used on this request (forced on in the studio preview).
@@ -35,7 +35,11 @@ final class HeaderStudio {
 	 */
 	private static ?array $settings = null;
 
-	/** Whether the page's own title block was taken out already. */
+	/**
+	 * Whether the page's own title block was taken out already.
+	 *
+	 * @var bool
+	 */
 	private static bool $title_removed = false;
 
 	/**
@@ -48,6 +52,8 @@ final class HeaderStudio {
 		add_action( 'admin_menu', array( self::class, 'menu' ), 22 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_admin' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_preview' ) );
+		add_action( 'wp_enqueue_scripts', array( self::class, 'bar_assets' ) );
+		add_action( 'wp_footer', array( self::class, 'print_bar' ), 5 );
 		if ( self::is_preview() ) {
 			add_filter( 'show_admin_bar', '__return_false' );
 		}
@@ -124,11 +130,37 @@ final class HeaderStudio {
 			return (string) $html;
 		}
 		$post_id = (int) ( $instance->context['postId'] ?? 0 );
-		if ( $post_id !== (int) get_queried_object_id() || ! HeaderStudioRender::hero_shown( $settings['header']['hero'], self::context() ) ) {
+		if ( (int) get_queried_object_id() !== $post_id || ! HeaderStudioRender::hero_shown( $settings['header']['hero'], self::context() ) ) {
 			return (string) $html;
 		}
 		self::$title_removed = true;
 		return '';
+	}
+
+	/**
+	 * スマホ下部の固定バー: its styles in the head (it is shown with or without the studio's
+	 * header and footer).
+	 */
+	public static function bar_assets(): void {
+		$settings = self::settings();
+		if ( ! empty( $settings['footer']['mobileBar']['show'] ) && ! is_admin() ) {
+			self::assets( $settings );
+		}
+	}
+
+	/**
+	 * Print the bottom bar at the end of the page.
+	 */
+	public static function print_bar(): void {
+		if ( is_admin() || is_embed() ) {
+			return;
+		}
+		$html = HeaderStudioRender::bottom_bar( self::settings(), self::context() );
+		if ( self::is_preview() ) {
+			// The studio swaps it with the unsaved settings.
+			$html = '<div data-neco-hs-slot="bar" style="display:contents">' . $html . '</div>';
+		}
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- bottom_bar() escapes.
 	}
 
 	/**
@@ -210,17 +242,26 @@ final class HeaderStudio {
 			'label' => $title,
 			'url'   => '',
 		);
-		$logo_id = (int) get_theme_mod( 'custom_logo' );
+		$logo_id  = (int) get_theme_mod( 'custom_logo' );
 		if ( ! $logo_id ) {
 			$logo_id = (int) get_option( 'site_logo' );
 		}
 		$languages = array();
 		if ( function_exists( 'pll_the_languages' ) ) {
-			foreach ( (array) pll_the_languages( array( 'raw' => 1 ) ) as $language ) {
+			foreach ( (array) pll_the_languages(
+				array(
+					'raw'           => 1,
+					'hide_if_empty' => 0,
+				)
+			) as $language ) {
 				$languages[] = array(
-					'slug'    => (string) ( $language['slug'] ?? '' ),
-					'url'     => (string) ( $language['url'] ?? '' ),
-					'current' => ! empty( $language['current_lang'] ),
+					'slug'       => (string) ( $language['slug'] ?? '' ),
+					'name'       => (string) ( $language['name'] ?? $language['slug'] ?? '' ),
+					'locale'     => (string) ( $language['locale'] ?? '' ),
+					'url'        => (string) ( $language['url'] ?? '' ),
+					'current'    => ! empty( $language['current_lang'] ),
+					// Without a translation of this page Polylang links to that language's home.
+					'translated' => empty( $language['no_translation'] ),
 				);
 			}
 		}
@@ -229,6 +270,7 @@ final class HeaderStudio {
 			'subtitle'    => $subtitle,
 			'featured'    => $featured,
 			'isFront'     => is_front_page(),
+			'blockHero'   => self::block_hero(),
 			'url'         => isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw.
 			'home'        => home_url( '/' ),
 			'siteName'    => get_bloginfo( 'name' ),
@@ -240,6 +282,51 @@ final class HeaderStudio {
 			'year'        => gmdate( 'Y' ),
 		);
 		return $context;
+	}
+
+	/** Blocks that count as a hero at the top of the page. */
+	public const HERO_BLOCKS = array( 'neco/hero', 'cover' );
+
+	/**
+	 * Whether the page shown starts with a hero block right under the header, so the header
+	 * can lie over it (「ページの先頭がヒーローブロックなら重ねる」).
+	 */
+	public static function block_hero(): bool {
+		if ( ! is_singular() || (int) get_query_var( 'page' ) > 1 ) {
+			return false;
+		}
+		$post = get_queried_object();
+		if ( ! $post instanceof \WP_Post || post_password_required( $post ) ) {
+			return false;
+		}
+		$template = isset( $GLOBALS['_wp_current_template_content'] ) && is_string( $GLOBALS['_wp_current_template_content'] ) ? $GLOBALS['_wp_current_template_content'] : '';
+		/**
+		 * Filters whether the page starts with a hero block under the header. Features that
+		 * put something above the content (PR notice, share buttons) turn it off.
+		 *
+		 * @param bool     $yes  Starts with a hero.
+		 * @param \WP_Post $post Post shown.
+		 */
+		return (bool) apply_filters( 'neco_hs_block_hero', self::starts_with_hero( (string) $post->post_content, $template ), $post );
+	}
+
+	/**
+	 * Whether the content's first block is a hero and the template puts nothing (title,
+	 * featured image …) between the header and the content.
+	 *
+	 * @param string $content  Post content.
+	 * @param string $template Block template markup ('' when not a block theme).
+	 */
+	public static function starts_with_hero( string $content, string $template ): bool {
+		if ( ! preg_match( '~^\s*<!--\s+wp:([a-z0-9-]+/)?([a-z0-9-]+)[\s/]~', $content, $m ) || ! in_array( $m[1] . $m[2], self::HERO_BLOCKS, true ) ) {
+			return false;
+		}
+		$at = strpos( $template, 'wp:post-content' );
+		if ( '' === $template || false === $at ) {
+			return false;
+		}
+		preg_match_all( '~<!--\s+wp:([a-z0-9/-]+)~', substr( $template, 0, $at ), $found );
+		return ! array_diff( $found[1], array( 'template-part', 'group' ) );
 	}
 
 	/**
@@ -261,9 +348,12 @@ final class HeaderStudio {
 		$languages = array();
 		foreach ( array_slice( (array) ( $raw['languages'] ?? array() ), 0, 20 ) as $language ) {
 			$languages[] = array(
-				'slug'    => sanitize_key( (string) ( $language['slug'] ?? '' ) ),
-				'url'     => esc_url_raw( (string) ( $language['url'] ?? '' ) ),
-				'current' => ! empty( $language['current'] ),
+				'slug'       => sanitize_key( (string) ( $language['slug'] ?? '' ) ),
+				'name'       => mb_substr( sanitize_text_field( (string) ( $language['name'] ?? '' ) ), 0, 40 ),
+				'locale'     => sanitize_text_field( (string) ( $language['locale'] ?? '' ) ),
+				'url'        => esc_url_raw( (string) ( $language['url'] ?? '' ) ),
+				'current'    => ! empty( $language['current'] ),
+				'translated' => ! isset( $language['translated'] ) || ! empty( $language['translated'] ),
 			);
 		}
 		return array(
@@ -271,6 +361,7 @@ final class HeaderStudio {
 			'subtitle'    => $text( $raw['subtitle'] ?? '' ),
 			'featured'    => esc_url_raw( (string) ( $raw['featured'] ?? '' ) ),
 			'isFront'     => ! empty( $raw['isFront'] ),
+			'blockHero'   => ! empty( $raw['blockHero'] ),
 			'url'         => esc_url_raw( (string) ( $raw['url'] ?? '' ) ),
 			'home'        => home_url( '/' ),
 			'siteName'    => get_bloginfo( 'name' ),
@@ -316,14 +407,45 @@ final class HeaderStudio {
 				'callback'            => static function ( WP_REST_Request $request ): array {
 					$settings = HeaderStudioSettings::clean( is_array( $request['settings'] ) ? $request['settings'] : array() );
 					$context  = self::clean_context( $request['context'] );
+					if ( ! empty( $settings['header']['language'] ) && count( $context['languages'] ) < 2 ) {
+						// Preview only: sample languages so the look can be chosen before Polylang is set up.
+						$context['languages'] = self::sample_languages();
+					}
 					return array(
 						'header' => HeaderStudioRender::header( $settings, $context ),
 						'footer' => HeaderStudioRender::footer( $settings, $context ),
+						'bar'    => HeaderStudioRender::bottom_bar( $settings, $context ),
 						'css'    => HeaderStudioRender::css( $settings ),
 					);
 				},
 				'permission_callback' => $can,
 			)
+		);
+	}
+
+	/**
+	 * Sample languages shown in the studio preview when the site has fewer than two.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function sample_languages(): array {
+		return array(
+			array(
+				'slug'       => 'ja',
+				'name'       => '日本語',
+				'locale'     => 'ja',
+				'url'        => '#',
+				'current'    => true,
+				'translated' => true,
+			),
+			array(
+				'slug'       => 'en',
+				'name'       => 'English',
+				'locale'     => 'en-US',
+				'url'        => '#',
+				'current'    => false,
+				'translated' => true,
+			),
 		);
 	}
 

@@ -134,7 +134,8 @@ if ( 'card' === $neco_kind && '' !== $neco_title ) {
 		'' !== $neco_image ? '<img class="neco-embed__image" src="' . esc_url( $neco_image, array( 'https' ) ) . '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '',
 		esc_html( $neco_title ),
 		! empty( $attributes['description'] ) ? '<span class="neco-embed__description">' . esc_html( (string) $attributes['description'] ) . '</span>' : '',
-		esc_html( (string) ( $attributes['siteName'] ?? wp_parse_url( $neco_url, PHP_URL_HOST ) ) )
+		( ! empty( $attributes['fileType'] ) ? '<span class="neco-embed__file">' . esc_html( (string) $attributes['fileType'] ) . '</span>' : '' )
+			. esc_html( '' !== (string) ( $attributes['siteName'] ?? '' ) ? (string) $attributes['siteName'] : (string) wp_parse_url( $neco_url, PHP_URL_HOST ) )
 	);
 	echo $neco_caption_html . '</figure>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	return;

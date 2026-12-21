@@ -14,6 +14,8 @@ import { EffectGallery } from './gallery';
 import { getUiMode, useUiMode } from '../../editor-core/src/ui-mode';
 import { TimelineDock, toggleTimeline } from './timeline-panel';
 import { computeOutput, data, type FxAttr } from './fx';
+import { PageImagesPanel, usePageImages, withPageImages } from './page-images';
+import { useSelect } from '@wordpress/data';
 import './editor.css';
 
 const timelineIcon = (
@@ -48,7 +50,26 @@ const withMotionPanel = createHigherOrderComponent(
 
 const withMotionPreview = createHigherOrderComponent(
 	( BlockListBlock: any ) => ( props: any ) => {
-		const fx = props.attributes?.necoFx as FxAttr | undefined;
+		// 「ページ内の画像の効果」 previewed on image / gallery blocks.
+		const page = usePageImages();
+		const image =
+			props.name === 'core/image' || props.name === 'core/gallery';
+		const inGallery = useSelect(
+			( select: any ) => {
+				if ( ! page || props.name !== 'core/image' ) {
+					return false;
+				}
+				const store = select( 'core/block-editor' );
+				const parent = store.getBlockRootClientId( props.clientId );
+				return (
+					!! parent && store.getBlockName( parent ) === 'core/gallery'
+				);
+			},
+			[ page, props.name, props.clientId ]
+		);
+		const fx = ( ( page && image
+			? withPageImages( page, props.name, props.attributes, inGallery )
+			: undefined ) || props.attributes?.necoFx ) as FxAttr | undefined;
 		if ( ! fx ) {
 			return <BlockListBlock { ...props } />;
 		}
@@ -147,4 +168,5 @@ function TimelinePlugin() {
 
 if ( data.canEdit ) {
 	registerPlugin( 'neco-timeline', { render: TimelinePlugin } );
+	registerPlugin( 'neco-page-images', { render: PageImagesPanel } );
 }

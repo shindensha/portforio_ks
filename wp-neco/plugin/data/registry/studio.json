@@ -2462,8 +2462,14 @@
 				"labels": {
 					"none": "飾りなし",
 					"underline": "下線",
+					"two-tone": "下線（2色）",
+					"double": "上下の線",
 					"bar": "左の線",
+					"bar-band": "左の線＋背景",
 					"band": "背景の帯",
+					"fill": "塗りつぶし（白い文字）",
+					"marker": "マーカー",
+					"stripe": "斜線の下線",
 					"dot": "先頭に丸",
 					"number": "番号付き"
 				}
@@ -2473,15 +2479,135 @@
 				"synonyms": [
 					"見出し 飾り",
 					"見出し デザイン",
-					"h2 線"
+					"h2 線",
+					"見出し 帯",
+					"見出し マーカー"
 				],
 				"cssNames": []
 			},
 			"options": [
 				"none",
 				"underline",
+				"two-tone",
+				"double",
 				"bar",
+				"bar-band",
 				"band",
+				"fill",
+				"marker",
+				"stripe",
+				"dot",
+				"number"
+			],
+			"default": "none"
+		},
+		{
+			"id": "studio.parts.heading3Style",
+			"label": "見出しの飾り（H3）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.heading3Style"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 21,
+				"labels": {
+					"none": "飾りなし",
+					"underline": "下線",
+					"two-tone": "下線（2色）",
+					"double": "上下の線",
+					"bar": "左の線",
+					"bar-band": "左の線＋背景",
+					"band": "背景の帯",
+					"fill": "塗りつぶし（白い文字）",
+					"marker": "マーカー",
+					"stripe": "斜線の下線",
+					"dot": "先頭に丸",
+					"number": "番号付き"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h3 飾り",
+					"見出し3 デザイン",
+					"小見出し"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"none",
+				"underline",
+				"two-tone",
+				"double",
+				"bar",
+				"bar-band",
+				"band",
+				"fill",
+				"marker",
+				"stripe",
+				"dot",
+				"number"
+			],
+			"default": "none"
+		},
+		{
+			"id": "studio.parts.heading4Style",
+			"label": "見出しの飾り（H4）",
+			"group": "studio",
+			"level": "basic",
+			"type": "enum",
+			"scopes": [
+				"site"
+			],
+			"storage": {
+				"site": "option:neco_site.design.heading4Style"
+			},
+			"studio": {
+				"section": "button",
+				"control": "enum",
+				"order": 22,
+				"labels": {
+					"none": "飾りなし",
+					"underline": "下線",
+					"two-tone": "下線（2色）",
+					"double": "上下の線",
+					"bar": "左の線",
+					"bar-band": "左の線＋背景",
+					"band": "背景の帯",
+					"fill": "塗りつぶし（白い文字）",
+					"marker": "マーカー",
+					"stripe": "斜線の下線",
+					"dot": "先頭に丸",
+					"number": "番号付き"
+				}
+			},
+			"since": "0.2.0",
+			"search": {
+				"synonyms": [
+					"h4 飾り",
+					"見出し4 デザイン",
+					"小見出し"
+				],
+				"cssNames": []
+			},
+			"options": [
+				"none",
+				"underline",
+				"two-tone",
+				"double",
+				"bar",
+				"bar-band",
+				"band",
+				"fill",
+				"marker",
+				"stripe",
 				"dot",
 				"number"
 			],

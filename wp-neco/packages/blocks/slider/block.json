@@ -24,6 +24,35 @@
 			"type": "number",
 			"default": 1
 		},
+		"shape": {
+			"type": "string",
+			"enum": [
+				"normal",
+				"peek",
+				"center"
+			],
+			"default": "normal"
+		},
+		"peek": {
+			"type": "number",
+			"default": 15
+		},
+		"peekMobile": {
+			"type": "number",
+			"default": 12
+		},
+		"centerWidth": {
+			"type": "number",
+			"default": 70
+		},
+		"centerWidthMobile": {
+			"type": "number",
+			"default": 78
+		},
+		"dimSides": {
+			"type": "boolean",
+			"default": true
+		},
 		"gap": {
 			"type": "string",
 			"default": "var:preset|spacing|m"
@@ -57,7 +86,10 @@
 		"interactivity": true,
 		"anchor": true,
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"color": {
 			"background": true,
 			"text": true

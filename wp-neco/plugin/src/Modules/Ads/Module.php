@@ -35,6 +35,8 @@ final class Module extends BaseModule {
 	 */
 	public function boot(): void {
 		AutoInsert::hooks();
+		AutoAds::hooks();
+		InFeed::hooks();
 		add_action(
 			'rest_api_init',
 			static function (): void {

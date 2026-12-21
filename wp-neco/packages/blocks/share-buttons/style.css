@@ -1,0 +1,151 @@
+/* WP-NECO シェアボタン */
+.wp-block-neco-share-buttons {
+	--neco-share-x: #000;
+	--neco-share-facebook: #1877f2;
+	--neco-share-hatena: #00a4de;
+	--neco-share-line: #06c755;
+	--neco-share-copy: #5b6472;
+	margin-block: 2em;
+}
+
+.wp-block-neco-share-buttons.is-top {
+	margin-block: 0 2em;
+}
+
+.neco-share__title {
+	margin: 0 0 0.6em;
+	font-size: 0.9em;
+	font-weight: 700;
+}
+
+.neco-share__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+	gap: 0.5em;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.neco-share__item {
+	margin: 0;
+}
+
+.neco-share__button {
+	--neco-share-c: var(--neco-share-copy);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45em;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 2.75em;
+	margin: 0;
+	padding: 0.45em 0.8em;
+	border: 2px solid var(--neco-share-c);
+	border-radius: 6px;
+	background: var(--neco-share-c);
+	color: #fff;
+	font: inherit;
+	font-size: 0.9em;
+	font-weight: 700;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: opacity 0.15s, transform 0.15s;
+}
+
+.neco-share__button:hover,
+.neco-share__button:focus-visible {
+	opacity: 0.85;
+	color: #fff;
+}
+
+.neco-share__button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.neco-share__button.is-x {
+	--neco-share-c: var(--neco-share-x);
+}
+
+.neco-share__button.is-facebook {
+	--neco-share-c: var(--neco-share-facebook);
+}
+
+.neco-share__button.is-hatena {
+	--neco-share-c: var(--neco-share-hatena);
+}
+
+.neco-share__button.is-line {
+	--neco-share-c: var(--neco-share-line);
+	--neco-share-line-text: var(--neco-share-line);
+}
+
+.neco-share__button.is-copied {
+	transform: scale(0.97);
+}
+
+.neco-share__icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+}
+
+/* 枠線 */
+[data-share-style="outline"] .neco-share__button {
+	background: transparent;
+	color: var(--neco-share-c);
+}
+
+[data-share-style="outline"] .neco-share__button.is-line {
+	--neco-share-line-text: #fff;
+}
+
+[data-share-style="outline"] .neco-share__button:hover,
+[data-share-style="outline"] .neco-share__button:focus-visible {
+	color: var(--neco-share-c);
+}
+
+/* アイコンだけ（丸） */
+[data-share-style="icon"] .neco-share__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6em;
+}
+
+[data-share-style="icon"] .neco-share__button {
+	width: 2.9em;
+	height: 2.9em;
+	min-height: 0;
+	padding: 0;
+	border-radius: 50%;
+}
+
+[data-share-style="icon"] .neco-share__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+.neco-share__status {
+	display: block;
+	min-height: 1.4em;
+	margin-top: 0.4em;
+	font-size: 0.85em;
+}
+
+.neco-share__status:empty {
+	min-height: 0;
+	margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.neco-share__button {
+		transition: none;
+	}
+}

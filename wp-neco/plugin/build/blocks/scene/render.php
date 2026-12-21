@@ -29,7 +29,7 @@ if ( ! empty( $attributes['simplifyMobile'] ) ) {
 if ( ! empty( $attributes['showProgress'] ) ) {
 	$neco_classes[] = 'has-progress';
 }
-echo SceneStudio::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+$neco_html = SceneStudio::render(
 	$neco_data,
 	get_block_wrapper_attributes( array( 'class' => implode( ' ', $neco_classes ) ) ),
 	array(
@@ -39,3 +39,4 @@ echo SceneStudio::render( // phpcs:ignore WordPress.Security.EscapeOutput.Output
 		'label'        => sanitize_text_field( (string) ( $attributes['label'] ?? '' ) ),
 	)
 );
+echo $neco_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SceneStudio escapes each field while rendering.

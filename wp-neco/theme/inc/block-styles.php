@@ -19,6 +19,7 @@ add_action(
 				'neco-quote'   => __( '引用風', 'wp-neco' ),
 				'neco-card'    => __( 'カード', 'wp-neco' ),
 				'neco-outline' => __( '枠線のみ', 'wp-neco' ),
+				'neco-sticky'  => __( 'スクロールに追従（サイドバー用）', 'wp-neco' ),
 			),
 			'core/heading' => array(
 				'neco-underline' => __( '下線', 'wp-neco' ),
@@ -37,6 +38,9 @@ add_action(
 				'neco-shadow'   => __( '影', 'wp-neco' ),
 				'neco-frame'    => __( '枠', 'wp-neco' ),
 				'neco-polaroid' => __( 'ポラロイド', 'wp-neco' ),
+			),
+			'core/columns' => array(
+				'neco-sidebar-left' => __( 'サイドバーを左に', 'wp-neco' ),
 			),
 			'core/table'   => array(
 				'neco-borderless' => __( '罫線なし', 'wp-neco' ),

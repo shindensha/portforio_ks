@@ -148,7 +148,7 @@ final class SceneStudio {
 			array(
 				'post_type'      => self::POST_TYPE,
 				'post_status'    => 'publish',
-				'posts_per_page' => 200,
+				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- The scene picker displays the latest 200 saved scenes.
 				'orderby'        => 'modified',
 				'order'          => 'DESC',
 			)
@@ -324,13 +324,13 @@ final class SceneStudio {
 	 * Number within bounds.
 	 *
 	 * @param mixed $value   Value.
-	 * @param float $default Default.
+	 * @param float $fallback Default.
 	 * @param float $min     Minimum.
 	 * @param float $max     Maximum.
 	 */
-	private static function num( $value, float $default, float $min, float $max ): float {
+	private static function num( $value, float $fallback, float $min, float $max ): float {
 		if ( ! is_numeric( $value ) ) {
-			return $default;
+			return $fallback;
 		}
 		return round( max( $min, min( $max, (float) $value ) ), 2 );
 	}
@@ -663,7 +663,7 @@ final class SceneStudio {
 	 *
 	 * @param array<int,array<string,mixed>> $list Clean backgrounds.
 	 */
-	public static function backgrounds_html( array $list ): string {
+	public static function backgrounds_html( array $list ): string { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.listFound -- Preserve the public PHP named argument.
 		$out = '';
 		foreach ( $list as $i => $bg ) {
 			$style = '';

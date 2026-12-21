@@ -87,3 +87,127 @@
 	margin: 0;
 	font-size: 0.9rem;
 }
+
+/* カテゴリーを画像の上に（ラベル） */
+.wp-block-neco-post-cards .neco-post-card__media {
+	position: relative;
+}
+
+.wp-block-neco-post-cards .neco-post-card__label {
+	position: absolute;
+	top: 0.6rem;
+	left: 0.6rem;
+	max-width: calc(100% - 1.2rem);
+	overflow: hidden;
+	padding: 0.2em 0.75em;
+	border-radius: 999px;
+	background: var(--wp--preset--color--accent-1, #0f6b5c);
+	color: #fff;
+	font-size: 0.72rem;
+	font-weight: 700;
+	line-height: 1.6;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* 「続きを読む」 */
+.wp-block-neco-post-cards .neco-post-card__more {
+	align-self: flex-end;
+	margin-top: auto;
+	padding-top: 0.4rem;
+	color: var(--wp--preset--color--accent-1, #0f6b5c);
+	font-size: 0.82rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.wp-block-neco-post-cards .neco-post-card__more::after {
+	content: " →";
+}
+
+/* 見せ方：リスト（画像が左） */
+.wp-block-neco-post-cards.is-neco-list .neco-post-card {
+	flex-direction: row;
+}
+
+.wp-block-neco-post-cards.is-neco-list .neco-post-card__media {
+	flex: 0 0 38%;
+	max-width: 280px;
+}
+
+.wp-block-neco-post-cards.is-neco-list .neco-post-card__media img {
+	height: 100%;
+	min-height: 100%;
+	aspect-ratio: 4 / 3;
+}
+
+.wp-block-neco-post-cards.is-neco-list .neco-post-card__body {
+	padding: 1rem 1.25rem;
+}
+
+@media (max-width: 781px) {
+	.wp-block-neco-post-cards.is-neco-list .neco-post-card__media {
+		flex-basis: 36%;
+	}
+
+	.wp-block-neco-post-cards.is-neco-list .neco-post-card__body {
+		gap: 0.25rem;
+		padding: 0.75rem 0.9rem;
+	}
+
+	.wp-block-neco-post-cards.is-neco-list .neco-post-card__title {
+		font-size: 0.95rem;
+	}
+
+	.wp-block-neco-post-cards.is-neco-list .neco-post-card__excerpt {
+		display: none;
+	}
+
+	.wp-block-neco-post-cards.is-neco-list .neco-post-card__label {
+		top: 0.35rem;
+		left: 0.35rem;
+		font-size: 0.65rem;
+	}
+}
+
+/* 見せ方：文字だけ */
+.wp-block-neco-post-cards.is-neco-text .neco-post-cards__list {
+	row-gap: 0;
+}
+
+.wp-block-neco-post-cards.is-neco-text .neco-post-card {
+	border-width: 0 0 1px;
+	border-radius: 0;
+	background: transparent;
+}
+
+.wp-block-neco-post-cards.is-neco-text .neco-post-card__body {
+	padding: 0.9rem 0.25rem;
+}
+
+.wp-block-neco-post-cards.is-neco-text .neco-post-card__title {
+	font-size: 1rem;
+}
+
+.wp-block-neco-post-cards.is-neco-text .neco-post-card:focus-within {
+	outline-offset: 0;
+}
+
+/* 関連記事（記事まわり → 関連記事を自動で入れる） */
+.neco-related {
+	margin-block: 3em 1em;
+}
+
+.neco-related__title {
+	margin: 0 0 1em;
+	font-size: 1.25em;
+}
+
+.neco-related .wp-block-neco-post-cards {
+	margin: 0;
+}
+
+/* NO IMAGE (記事まわり) */
+.neco-noimage {
+	object-fit: cover;
+}

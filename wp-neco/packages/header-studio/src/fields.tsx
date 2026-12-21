@@ -30,6 +30,9 @@ import {
 	entranceGroup,
 	GRADIENTS,
 	SNS_SERVICES,
+	BAR_ICONS,
+	BAR_KINDS,
+	BAR_MAX,
 	type Field,
 } from './schema';
 
@@ -666,17 +669,178 @@ export function SnsEditor( {
  * @param root0.onChange
  * @param root0.palette
  */
+export type BarTab = {
+	kind: string;
+	icon: string;
+	label: string;
+	url: string;
+};
+
+/** Default icon and label for a kind of bottom bar button. */
+const BAR_DEFAULTS: Record< string, [ string, string ] > = {
+	link: [ 'home', 'ホーム' ],
+	menu: [ 'menu', 'メニュー' ],
+	search: [ 'search', '検索' ],
+	toc: [ 'toc', '目次' ],
+	top: [ 'up', 'トップへ' ],
+};
+
+export function TabsEditor( {
+	list,
+	onChange,
+}: {
+	list: BarTab[];
+	onChange: ( list: BarTab[] ) => void;
+} ) {
+	const update = ( index: number, patch: Partial< BarTab > ) =>
+		onChange(
+			list.map( ( tab, i ) =>
+				i === index ? { ...tab, ...patch } : tab
+			)
+		);
+	return (
+		<div className="neco-hstudio-tabs">
+			{ list.map( ( tab, index ) => (
+				<div key={ index } className="neco-hstudio-tabs__row">
+					<div className="neco-hstudio-tabs__line">
+						<SelectControl
+							__nextHasNoMarginBottom
+							label="はたらき"
+							value={ tab.kind }
+							options={ BAR_KINDS.map( ( [ value, label ] ) => ( {
+								value,
+								label,
+							} ) ) }
+							onChange={ ( kind ) => {
+								const [ icon, label ] = BAR_DEFAULTS[
+									kind
+								] || [ tab.icon, tab.label ];
+								const known = Object.values(
+									BAR_DEFAULTS
+								).some( ( [ , l ] ) => l === tab.label );
+								update( index, {
+									kind,
+									icon,
+									label:
+										known || ! tab.label
+											? label
+											: tab.label,
+								} );
+							} }
+						/>
+						<SelectControl
+							__nextHasNoMarginBottom
+							label="アイコン"
+							value={ tab.icon }
+							options={ BAR_ICONS.map( ( [ value, label ] ) => ( {
+								value,
+								label,
+							} ) ) }
+							onChange={ ( icon ) => update( index, { icon } ) }
+						/>
+					</div>
+					<TextControl
+						__nextHasNoMarginBottom
+						label="文字"
+						value={ tab.label }
+						maxLength={ 20 }
+						onChange={ ( label ) => update( index, { label } ) }
+					/>
+					{ tab.kind === 'link' && (
+						<LinkField
+							label="リンク先（tel:・mailto: も可）"
+							value={ tab.url }
+							onChange={ ( url ) => update( index, { url } ) }
+						/>
+					) }
+					<div className="neco-hstudio-tabs__tools">
+						<Button
+							size="small"
+							icon="arrow-up-alt2"
+							label="前へ"
+							disabled={ index === 0 }
+							onClick={ () =>
+								onChange( move( list, index, -1 ) )
+							}
+						/>
+						<Button
+							size="small"
+							icon="arrow-down-alt2"
+							label="後へ"
+							disabled={ index === list.length - 1 }
+							onClick={ () => onChange( move( list, index, 1 ) ) }
+						/>
+						<Button
+							size="small"
+							icon="trash"
+							label="削除"
+							isDestructive
+							onClick={ () =>
+								onChange(
+									list.filter( ( _, i ) => i !== index )
+								)
+							}
+						/>
+					</div>
+				</div>
+			) ) }
+			<Button
+				variant="secondary"
+				size="small"
+				icon="plus"
+				disabled={ list.length >= BAR_MAX }
+				onClick={ () =>
+					onChange( [
+						...list,
+						{ kind: 'link', icon: 'home', label: '', url: '' },
+					] )
+				}
+			>
+				ボタンを追加
+			</Button>
+			{ list.some( ( tab ) => tab.kind === 'link' && ! tab.url ) && (
+				<p className="neco-hstudio-help">
+					リンク先が空のボタンは保存されません。
+				</p>
+			) }
+		</div>
+	);
+}
+
 export function GradientField( {
 	label,
 	value,
 	onChange,
 	palette,
+	optional = false,
+	help,
 }: {
 	label: string;
 	value: string;
 	onChange: ( v: string ) => void;
 	palette?: Config[ 'palette' ];
+	optional?: boolean;
+	help?: string;
 } ) {
+	// An optional gradient (a layer): empty means off, with a button to add one.
+	if ( optional && ! value ) {
+		return (
+			<div className="neco-hstudio-field neco-hstudio-gradient">
+				<span className="neco-hstudio-label">{ label }</span>
+				<Button
+					variant="secondary"
+					size="small"
+					icon="plus"
+					onClick={ () =>
+						onChange( 'linear-gradient(180deg, #000000, #0e4ea3)' )
+					}
+				>
+					グラデーションを重ねる
+				</Button>
+				{ help && <p className="neco-hstudio-help">{ help }</p> }
+			</div>
+		);
+	}
 	const parsed = parseGradient( value );
 	const g: Gradient = parsed || {
 		type: 'linear',
@@ -787,6 +951,15 @@ export function GradientField( {
 					help="例：linear-gradient(135deg, #0e4ea3, #3b7dd8)"
 				/>
 			</details>
+			{ optional && (
+				<Button
+					variant="link"
+					isDestructive
+					onClick={ () => onChange( '' ) }
+				>
+					重ねるのをやめる
+				</Button>
+			) }
 		</div>
 	);
 }
@@ -1073,11 +1246,16 @@ export function FieldControl( {
 			);
 		case 'media':
 			return (
-				<MediaField
-					label={ field.label }
-					value={ String( value ?? '' ) }
-					onChange={ set }
-				/>
+				<>
+					<MediaField
+						label={ field.label }
+						value={ String( value ?? '' ) }
+						onChange={ set }
+					/>
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+				</>
 			);
 		case 'gradient':
 			return (
@@ -1086,6 +1264,8 @@ export function FieldControl( {
 					value={ String( value ?? '' ) }
 					onChange={ set }
 					palette={ config.palette }
+					optional={ !! field.optional }
+					help={ field.help }
 				/>
 			);
 		case 'heading':
@@ -1136,6 +1316,19 @@ export function FieldControl( {
 						groups={ ( value as Group[] ) || [] }
 						onChange={ set }
 						languages={ config.languages }
+					/>
+				</div>
+			);
+		case 'tabs':
+			return (
+				<div className="neco-hstudio-field">
+					<span className="neco-hstudio-label">{ field.label }</span>
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+					<TabsEditor
+						list={ ( value as BarTab[] ) || [] }
+						onChange={ set }
 					/>
 				</div>
 			);

@@ -69,7 +69,13 @@ try {
  await publicPage.waitForFunction( () => document.readyState === 'loading' && ! document.querySelector( '.neco-loader:not(.is-done)' ), null, { timeout: 2200 } );
  t.ok( 'loader releases before a stalled script finishes', await publicPage.evaluate( () => document.readyState === 'loading' ) );
  await publicPage.waitForLoadState( 'load' );
- t.ok( 'failed ad script leaves the article readable', await publicPage.locator( 'p.neco-b-m3motion01' ).isVisible() );
+ // The paragraph has an entrance animation and starts below the fold: it is read after
+ // scrolling to it, with the ad script still blocked.
+ const article = publicPage.locator( 'p.neco-b-m3motion01' );
+ await article.scrollIntoViewIfNeeded();
+ await publicPage.waitForFunction( () => { const el = document.querySelector( 'p.neco-b-m3motion01' ); const cs = el && getComputedStyle( el ); return !! cs && cs.visibility === 'visible' && Number( cs.opacity ) > 0.99; }, null, { timeout: 8000 } ).catch( () => {} );
+ t.ok( 'failed ad script leaves the article readable', await article.isVisible() && await article.evaluate( el => { const cs = getComputedStyle( el ); return cs.visibility === 'visible' && Number( cs.opacity ) > 0.99; } ) );
+ await publicPage.evaluate( () => window.scrollTo( 0, 0 ) );
  t.ok( 'registered ad appears on the public page', await publicPage.locator( '[data-neco-audit-ad]' ).isVisible() );
  t.ok( 'anti-spam fields are attached to the comment form', await publicPage.locator( 'input[name="neco_ts"]' ).count() > 0 );
  t.ok( 'configured AntiSpam renders its widget', await publicPage.locator( '.neco-turnstile' ).count() > 0 );

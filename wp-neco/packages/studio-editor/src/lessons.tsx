@@ -32,6 +32,7 @@ import {
 	useOutline,
 	withStableIds,
 } from './design-bar/quick-fix-tool';
+import { chooseDevice } from '../../editor-core/src/editing-context';
 import { cardRow, hero } from './design-bar/plain';
 
 type LessonId = 'group' | 'order' | 'action' | 'device';
@@ -52,7 +53,8 @@ interface Lesson {
 	/** Changes for the page: per block attribute patches and their description. */
 	suggest: (
 		tree: PlainTree,
-		env: PlainEnv
+		env: PlainEnv,
+		background?: string
 	) => {
 		byBlock: Record< string, Record< string, unknown > >;
 		list: Suggestion[];
@@ -103,6 +105,22 @@ function fromPlan( text: string, tree: PlainTree, env: PlainEnv ) {
 	};
 }
 
+function whiteContrast( hex: string ): string {
+	const channels = [ 1, 3, 5 ].map( ( start ) => {
+		const value = parseInt( hex.slice( start, start + 2 ), 16 ) / 255;
+		return value <= 0.04045
+			? value / 12.92
+			: ( ( value + 0.055 ) / 1.055 ) ** 2.4;
+	} );
+	return (
+		1.05 /
+		( 0.05 +
+			0.2126 * channels[ 0 ] +
+			0.7152 * channels[ 1 ] +
+			0.0722 * channels[ 2 ] )
+	).toFixed( 1 );
+}
+
 const LESSONS: Lesson[] = [
 	{
 		id: 'group',
@@ -135,69 +153,54 @@ const LESSONS: Lesson[] = [
 		id: 'order',
 		title: __( '2. 読む順番', 'wp-neco' ),
 		point: __(
-			'見出し→説明→ボタンの順に読まれます。見出しの段（H1→H2→H3）を飛ばさず、大見出し（H1）はページに1つにすると、読み上げ機能や検索にも伝わります。',
+			'見出しの段を保ったまま文字の大小で読む順番を示し、本文の行間を広げます。適用後はPCとスマホで読み比べてください。',
 			'wp-neco'
 		),
 		bad: {
-			label: __( '見出しの段が飛んでいる', 'wp-neco' ),
+			label: __( '見出しと本文が同じ大きさで行間も狭い', 'wp-neco' ),
 			className: 'is-order-bad',
 		},
 		good: {
-			label: __( '段が順にそろっている', 'wp-neco' ),
+			label: __( '見出しを大きく、本文の行間を広く', 'wp-neco' ),
 			className: 'is-order-good',
 		},
 		suggest: ( tree ) => {
-			const headings: Array< { id: string; level: number } > = [];
-			const walk = ( ids: string[] ) => {
-				for ( const id of ids ) {
-					const node = tree.nodes[ id ];
-					if ( ! node ) {
-						continue;
-					}
-					if ( node.name === 'core/heading' ) {
-						headings.push( {
-							id,
-							level: Number( node.attributes.level || 2 ),
-						} );
-					}
-					walk( node.children );
-				}
-			};
-			walk( tree.roots );
+			const nodes = Object.values( tree.nodes );
 			const byBlock: Record< string, Record< string, unknown > > = {};
 			const list: Suggestion[] = [];
-			let previous = 0;
-			let seenH1 = false;
-			for ( const heading of headings ) {
-				let level = heading.level;
-				if ( level === 1 && seenH1 ) {
-					level = 2;
+			for ( const name of [ 'core/heading', 'core/paragraph' ] ) {
+				const node =
+					nodes.find(
+						( n ) => n.clientId === tree.selected && n.name === name
+					) || nodes.find( ( n ) => n.name === name );
+				if ( ! node ) {
+					continue;
 				}
-				if ( previous && level > previous + 1 ) {
-					level = previous + 1;
-				}
-				if ( level === 1 ) {
-					seenH1 = true;
-				}
-				if ( level !== heading.level ) {
-					byBlock[ heading.id ] = { level };
-					const text = String(
-						tree.nodes[ heading.id ].attributes.content || ''
-					)
-						.replace( /<[^>]+>/g, '' )
-						.slice( 0, 20 );
-					list.push( {
-						label: sprintf(
-							/* translators: %s: heading text */
-							__( '見出し「%s」の段', 'wp-neco' ),
-							text
-						),
-						before: `H${ heading.level }`,
-						after: `H${ level }`,
-						clientIds: [ heading.id ],
-					} );
-				}
-				previous = level;
+				const heading = name === 'core/heading';
+				const fontSize = heading ? '2rem' : '1rem';
+				const lineHeight = heading ? '1.25' : '1.7';
+				const style = node.attributes.style || {};
+				const typography = style.typography || {};
+				byBlock[ node.clientId ] = {
+					fontSize: undefined,
+					style: {
+						...style,
+						typography: { ...typography, fontSize, lineHeight },
+					},
+				};
+				list.push( {
+					label: heading
+						? '見出し（サイズ・行間）'
+						: '本文（サイズ・行間）',
+					before: [
+						typography.fontSize ||
+							node.attributes.fontSize ||
+							'継承',
+						typography.lineHeight || '継承',
+					].join( ' / ' ),
+					after: fontSize + ' / ' + lineHeight,
+					clientIds: [ node.clientId ],
+				} );
 			}
 			return { byBlock, list };
 		},
@@ -217,41 +220,87 @@ const LESSONS: Lesson[] = [
 			label: __( '塗りつぶしで目に入る', 'wp-neco' ),
 			className: 'is-action-good',
 		},
-		suggest: ( tree, env ) =>
-			fromPlan( 'スマホで予約ボタンが見つけやすいか', tree, env ),
+		suggest: ( tree, env, background = '#1e3a5f' ) => {
+			const buttons = Object.values( tree.nodes ).filter(
+				( n ) =>
+					n.name === 'core/button' &&
+					/予約|問い合わせ|book|reserv|contact/i.test(
+						String( n.attributes.text || '' )
+					)
+			);
+			const byBlock: Record< string, Record< string, unknown > > = {};
+			const list: Suggestion[] = [];
+			for ( const node of buttons ) {
+				const attrs = node.attributes;
+				const style = attrs.style || {};
+				byBlock[ node.clientId ] = {
+					backgroundColor: undefined,
+					textColor: undefined,
+					gradient: undefined,
+					style: {
+						...style,
+						color: {
+							...style.color,
+							gradient: undefined,
+							background,
+							text: '#ffffff',
+						},
+					},
+				};
+				list.push( {
+					label: String( attrs.text ).replace( /<[^>]+>/g, '' ),
+					before:
+						style.color?.background ||
+						attrs.backgroundColor ||
+						'継承',
+					after: background + ' / #ffffff',
+					clientIds: [ node.clientId ],
+				} );
+			}
+			return { byBlock, list };
+		},
 	},
 	{
 		id: 'device',
 		title: __( '4. 端末', 'wp-neco' ),
 		point: __(
-			'スマホでは画面が縦に長く、並んでいたカードは縦に積まれます。スマホだけ間隔を少し詰め、最初の画面にボタンまで入る高さにすると、指で迷わず進めます。PCの見た目は変わりません。',
+			'ヒーローの最低高を画面の70%に、本文の最大幅を720pxにします。長い文章を入れて高さが伸びることと、スマホで本文の幅が親に収まることを比べてください。',
 			'wp-neco'
 		),
 		bad: {
-			label: __( 'スマホで間が空きすぎ・ボタンが画面外', 'wp-neco' ),
+			label: __( '本文が画面の端まで広がる', 'wp-neco' ),
 			className: 'is-device-bad',
 		},
 		good: {
-			label: __( 'スマホだけ詰めて、ボタンが見える', 'wp-neco' ),
+			label: __( '本文幅に上限があり、長文で高さが伸びる', 'wp-neco' ),
 			className: 'is-device-good',
 		},
 		suggest: ( tree, env ) => {
-			const row = findRow( tree, env );
-			const parts: string[] = [];
-			if ( hero( tree ) ) {
-				parts.push( 'スマホではヒーローを画面の高さの3分の2に' );
-			}
-			if ( row ) {
-				parts.push( 'スマホだけカード同士のすき間を少し詰めて' );
-			}
-			if ( ! parts.length ) {
-				return { byBlock: {}, list: [] };
-			}
-			return fromPlan(
-				parts.join( '、' ),
-				{ ...tree, selected: row || tree.roots[ 0 ] || '' },
-				env
+			const target = hero( tree );
+			const body = Object.values( tree.nodes ).find(
+				( n ) => n.name === 'core/paragraph'
 			);
+			const height = target
+				? fromPlan(
+						'ヒーローの高さを70svhに',
+						{ ...tree, selected: target.clientId },
+						env
+				  )
+				: { byBlock: {}, list: [] };
+			const width = body
+				? fromPlan(
+						'本文は親幅いっぱい、最大720px',
+						{ ...tree, selected: body.clientId },
+						env
+				  )
+				: { byBlock: {}, list: [] };
+			return {
+				byBlock: {
+					...( target ? height.byBlock : {} ),
+					...width.byBlock,
+				},
+				list: [ ...( target ? height.list : [] ), ...width.list ],
+			};
 		},
 	},
 ];
@@ -312,13 +361,14 @@ function LessonCard( {
 		result ? result.list.flatMap( ( item ) => item.clientIds ) : []
 	);
 
+	const [ background, setBackground ] = useState( '#1e3a5f' );
 	const look = () => {
 		const selected =
 			(
 				select( 'core/block-editor' ) as any
 			 ).getSelectedBlockClientId() || '';
 		const tree = readTree( selected );
-		setResult( lesson.suggest( tree, env ) );
+		setResult( lesson.suggest( tree, env, background ) );
 		onSeen();
 	};
 	const use = () => {
@@ -327,7 +377,8 @@ function LessonCard( {
 		}
 		const editor = select( 'core/block-editor' ) as any;
 		const before: Record< string, Record< string, unknown > > = {};
-		for ( const [ id, patch ] of Object.entries( result.byBlock ) ) {
+		const changes = withStableIds( result.byBlock );
+		for ( const [ id, patch ] of Object.entries( changes ) ) {
 			const attributes = editor.getBlockAttributes( id ) || {};
 			before[ id ] = Object.fromEntries(
 				Object.keys( patch ).map( ( key ) => [
@@ -336,7 +387,7 @@ function LessonCard( {
 				] )
 			);
 		}
-		updateAll( withStableIds( result.byBlock ), true );
+		updateAll( changes, true );
 		setBackup( before );
 		setResult( null );
 		onUsed();
@@ -351,7 +402,9 @@ function LessonCard( {
 	return (
 		<PanelBody
 			title={ `${ lesson.title }${
-				state === 'used' ? ' ✓' : state === 'seen' ? ' ・' : ''
+				( state === 'used' && ' ✓' ) ||
+				( state === 'seen' && ' ・' ) ||
+				''
 			}` }
 			initialOpen={ false }
 			onToggle={ ( open: boolean ) => open && onSeen() }
@@ -383,6 +436,62 @@ function LessonCard( {
 					<figcaption>○ { lesson.good.label }</figcaption>
 				</figure>
 			</div>
+			{ lesson.id === 'action' && ! backup && (
+				<fieldset>
+					<legend>
+						{ __(
+							'予約ボタンの配色と文字のコントラスト比',
+							'wp-neco'
+						) }
+					</legend>
+					{ [
+						[ '#1e3a5f', '紺色' ],
+						[ '#7c2d12', '赤茶色' ],
+					].map( ( [ color, label ] ) => (
+						<label
+							key={ color }
+							htmlFor={ `neco-palette-${ color.slice( 1 ) }` }
+						>
+							<input
+								type="radio"
+								id={ `neco-palette-${ color.slice( 1 ) }` }
+								name="neco-lesson-palette"
+								checked={ background === color }
+								onChange={ () => {
+									setBackground( color );
+									setResult( null );
+								} }
+							/>
+							<span
+								style={ {
+									backgroundColor: color,
+									color: '#ffffff',
+									padding: '0.25em',
+								} }
+							>
+								{ label }・予約
+							</span>{ ' ' }
+							{ whiteContrast( color ) }:1
+						</label>
+					) ) }
+				</fieldset>
+			) }
+			{ ( lesson.id === 'order' || lesson.id === 'device' ) && (
+				<div>
+					<Button
+						variant="link"
+						onClick={ () => chooseDevice( 'base' ) }
+					>
+						{ __( 'PCで比較', 'wp-neco' ) }
+					</Button>
+					<Button
+						variant="link"
+						onClick={ () => chooseDevice( 'mobile' ) }
+					>
+						{ __( 'スマホで比較', 'wp-neco' ) }
+					</Button>
+				</div>
+			) }
 			{ ! result && ! backup && (
 				<Button variant="secondary" onClick={ look }>
 					{ __( 'このページで探す', 'wp-neco' ) }
@@ -391,7 +500,7 @@ function LessonCard( {
 			{ result && result.list.length === 0 && (
 				<p className="neco-lesson__ok" role="status">
 					{ __(
-						'このページには直す所がありませんでした（よい状態です）。',
+						'この課題で調整できるブロックが見つかりませんでした。',
 						'wp-neco'
 					) }
 				</p>
@@ -505,14 +614,15 @@ function DesignReasons() {
 
 /** Sidebar content: reasons of a template page, then the lessons. */
 export function LessonsPanel() {
-	const [ spacing, fontSizes ] = useSettings(
+	const [ spacing, fontSizes, palette ] = useSettings(
 		'spacing.spacingSizes',
-		'typography.fontSizes'
+		'typography.fontSizes',
+		'color.palette'
 	) as any[];
 	const [ env, setEnv ] = useState< PlainEnv | null >( null );
 	useEffect( () => {
-		setEnv( makeEnv( spacing, fontSizes ) );
-	}, [ spacing, fontSizes ] );
+		setEnv( makeEnv( spacing, fontSizes, palette ) );
+	}, [ spacing, fontSizes, palette ] );
 	const [ progress, mark ] = useProgress();
 	const done = LESSONS.filter(
 		( lesson ) => progress[ lesson.id ] === 'used'

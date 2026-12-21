@@ -1,0 +1,59 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/tabs",
+	"version": "0.1.0",
+	"title": "WP-NECO タブ",
+	"category": "neco-interactive",
+	"icon": "table-row-before",
+	"description": "タブで中身を切り替えます（キーボードでも操作でき、ページ内検索で見つかった中身は自動で開きます）。「新着記事」「人気記事」の切り替えなどにも使えます。",
+	"keywords": [
+		"tabs",
+		"tab",
+		"タブ",
+		"切り替え"
+	],
+	"textdomain": "wp-neco",
+	"allowedBlocks": [
+		"neco/tab"
+	],
+	"attributes": {
+		"tabStyle": {
+			"type": "string",
+			"enum": [
+				"underline",
+				"box",
+				"pill"
+			],
+			"default": "underline"
+		},
+		"justify": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"stretch"
+			],
+			"default": "start"
+		},
+		"label": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

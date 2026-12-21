@@ -20,6 +20,9 @@ defined( 'ABSPATH' ) || exit;
  */
 final class PartsStyle {
 
+	/** Heading decorations (H2, H3 and H4 each choose one). */
+	public const HEADINGS = array( 'none', 'underline', 'two-tone', 'double', 'bar', 'bar-band', 'band', 'fill', 'marker', 'stripe', 'dot', 'number' );
+
 	/**
 	 * Attach hooks.
 	 */
@@ -48,7 +51,9 @@ final class PartsStyle {
 			) : '';
 		};
 		return array(
-			'heading'   => $enum( 'headingStyle', array( 'none', 'underline', 'bar', 'band', 'dot', 'number' ), 'none' ),
+			'heading'   => $enum( 'headingStyle', self::HEADINGS, 'none' ),
+			'heading3'  => $enum( 'heading3Style', self::HEADINGS, 'none' ),
+			'heading4'  => $enum( 'heading4Style', self::HEADINGS, 'none' ),
 			'quote'     => $enum( 'quoteStyle', array( 'default', 'bar', 'box', 'large' ), 'default' ),
 			'table'     => $enum( 'tableStyle', array( 'default', 'stripe', 'border', 'minimal' ), 'default' ),
 			'card'      => $enum( 'cardStyle', array( 'default', 'shadow', 'border', 'flat' ), 'default' ),
@@ -69,22 +74,12 @@ final class PartsStyle {
 		$line   = 'var(--wp--preset--color--border, #ddd)';
 		$scope  = ':where(.wp-site-blocks, .editor-styles-wrapper, .is-root-container)';
 		$css    = '';
-		switch ( $v['heading'] ) {
-			case 'underline':
-				$css .= "{$scope} h2.wp-block-heading{padding-bottom:.35em;border-bottom:2px solid {$accent}}";
-				break;
-			case 'bar':
-				$css .= "{$scope} h2.wp-block-heading{padding-left:.6em;border-left:5px solid {$accent}}";
-				break;
-			case 'band':
-				$css .= "{$scope} h2.wp-block-heading{padding:.45em .7em;background:{$soft};border-radius:var(--wp--custom--radius--s,4px)}";
-				break;
-			case 'dot':
-				$css .= "{$scope} h2.wp-block-heading::before{content:\"\";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.12em;border-radius:50%;background:{$accent}}";
-				break;
-			case 'number':
-				$css .= "{$scope}{counter-reset:neco-h2}{$scope} h2.wp-block-heading{counter-increment:neco-h2}{$scope} h2.wp-block-heading::before{content:counter(neco-h2,decimal-leading-zero);margin-right:.5em;color:{$accent};font-variant-numeric:tabular-nums}";
-				break;
+		foreach ( array(
+			2 => $v['heading'],
+			3 => $v['heading3'],
+			4 => $v['heading4'],
+		) as $level => $kind ) {
+			$css .= self::heading( $level, $kind, $scope, $accent, $soft, $line );
 		}
 		switch ( $v['quote'] ) {
 			case 'bar':
@@ -151,6 +146,50 @@ final class PartsStyle {
 			$css .= "::selection{background:{$v['selection']};color:var(--wp--preset--color--base,#fff)}";
 		}
 		return $css;
+	}
+
+	/**
+	 * CSS of one heading level's decoration. Heading blocks anywhere, and the headings written
+	 * straight into the post content (older posts and classic content, which have no block
+	 * class). Headings with a block style of their own keep it.
+	 *
+	 * @param int    $level  2–4.
+	 * @param string $kind   One of HEADINGS.
+	 * @param string $scope  Page / editor scope.
+	 * @param string $accent Accent color.
+	 * @param string $soft   Soft background.
+	 * @param string $line   Line color.
+	 */
+	private static function heading( int $level, string $kind, string $scope, string $accent, string $soft, string $line ): string {
+		$h   = "{$scope} :is(h{$level}.wp-block-heading,.wp-block-post-content>h{$level}):not([class*=\"is-style-\"])";
+		$pad = 'var(--wp--custom--radius--s,4px)';
+		switch ( $kind ) {
+			case 'underline':
+				return "{$h}{padding-bottom:.35em;border-bottom:2px solid {$accent}}";
+			case 'two-tone':
+				return "{$h}{padding-bottom:.4em;background:linear-gradient({$accent},{$accent}) left bottom/4em 3px no-repeat,linear-gradient({$line},{$line}) left bottom/100% 3px no-repeat}";
+			case 'double':
+				return "{$h}{padding:.4em 0;border-top:2px solid {$accent};border-bottom:2px solid {$accent}}";
+			case 'bar':
+				return "{$h}{padding-left:.6em;border-left:5px solid {$accent}}";
+			case 'bar-band':
+				return "{$h}{padding:.45em .7em;border-left:5px solid {$accent};background:{$soft};border-radius:0 {$pad} {$pad} 0}";
+			case 'band':
+				return "{$h}{padding:.45em .7em;background:{$soft};border-radius:{$pad}}";
+			case 'fill':
+				return "{$h}{padding:.5em .8em;background:{$accent};color:var(--wp--preset--color--base,#fff);border-radius:{$pad}}{$h} a{color:inherit}";
+			case 'marker':
+				return "{$h}{text-decoration:underline;text-decoration-color:color-mix(in srgb,{$accent} 32%,transparent);text-decoration-thickness:.42em;text-underline-offset:-.22em;text-decoration-skip-ink:none}";
+			case 'stripe':
+				return "{$h}{padding-bottom:.55em;background:repeating-linear-gradient(-45deg,{$accent} 0 2px,transparent 2px 5px) left bottom/100% 6px no-repeat}";
+			case 'dot':
+				return "{$h}::before{content:\"\";display:inline-block;width:.5em;height:.5em;margin-right:.45em;vertical-align:.12em;border-radius:50%;background:{$accent}}";
+			case 'number':
+				// H2 counts through the page; H3 and H4 start again after each heading one level up.
+				$reset = 2 === $level ? $scope : "{$scope} :is(h" . ( $level - 1 ) . '.wp-block-heading,.wp-block-post-content>h' . ( $level - 1 ) . ')';
+				return "{$reset}{counter-reset:neco-h{$level}}{$h}{counter-increment:neco-h{$level}}{$h}::before{content:counter(neco-h{$level},decimal-leading-zero);margin-right:.5em;color:{$accent};font-variant-numeric:tabular-nums}";
+		}
+		return '';
 	}
 
 	/**

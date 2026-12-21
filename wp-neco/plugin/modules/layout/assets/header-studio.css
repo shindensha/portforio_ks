@@ -77,6 +77,15 @@
 	backdrop-filter: none;
 }
 
+/* Over a hero block at the top of the page (header.overlayBlockHero): the hero's content
+   moves down by the bar's height so the bar does not cover it. */
+body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-neco-hero:first-child .neco-hero-slide {
+	padding-top: calc(var(--neco-hs-over, 0px) + var(--wp--custom--block--section-pad-y, var(--wp--preset--spacing--xl, 3rem)));
+}
+body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-cover:first-child {
+	padding-top: calc(var(--neco-hs-over, 0px) + 1em);
+}
+
 /* Scrolled */
 .neco-hs.is-scrolled .neco-hs__bar {
 	background: var(--hs-s-bg);
@@ -162,6 +171,10 @@
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-original .neco-hs__logo { color: inherit; }
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-white .neco-hs__logo { color: #fff; }
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-black .neco-hs__logo { color: #111; }
+/* Another logo image while lying over the title area or a hero (shown as it is, no color change). */
+.neco-hs__logo-img.neco-hs__logo-over { display: none; }
+.neco-hs.is-overlay.has-logo-over:not(.is-scrolled) .neco-hs__logo > :is(.neco-hs__logo-img, .neco-hs__site-name):not(.neco-hs__logo-over) { display: none; }
+.neco-hs.is-overlay.has-logo-over:not(.is-scrolled) .neco-hs__logo-img.neco-hs__logo-over { display: block; filter: none; }
 
 /* ---------- Layouts ---------- */
 .neco-hs__nav { display: flex; flex: 1 1 auto; min-width: 0; }
@@ -340,6 +353,73 @@
 .neco-hs__menu > li.has-sub:is(:hover, .is-open) > .neco-hs__sub-toggle svg { transform: rotate(180deg); }
 
 /* ---------- Tools ---------- */
+/* Search as an icon: the search opens over the whole screen (<dialog>). */
+.neco-hs__search-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.4em;
+	height: 2.4em;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 1.05em;
+	cursor: pointer;
+}
+.neco-hs__search-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.neco-hs__search-btn svg { width: 1.2em; height: 1.2em; }
+.neco-hs__search-full {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 24px;
+	border: 0;
+	background: rgba(12, 16, 22, .94);
+	color: #fff;
+}
+.neco-hs__search-full[open] { display: flex; align-items: center; justify-content: center; animation: neco-hs-search-in .25s ease both; }
+.neco-hs__search-full::backdrop { background: transparent; }
+@keyframes neco-hs-search-in { from { opacity: 0; } }
+.neco-hs__search-close {
+	position: absolute;
+	box-sizing: border-box;
+	top: 20px;
+	right: 20px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, .35);
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 22px;
+	cursor: pointer;
+}
+.neco-hs__search-big { display: flex; align-items: center; box-sizing: border-box; width: min(680px, 100%); border-bottom: 2px solid currentColor; }
+.neco-hs__search-big label { flex: 1; }
+.neco-hs__search-big input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: .5em .2em;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: clamp(1.2rem, 4vw, 1.8rem);
+	outline: none;
+}
+.neco-hs__search-big input::placeholder { color: inherit; opacity: .55; }
+.neco-hs__search-big button { display: inline-flex; padding: .4em; border: 0; background: none; color: inherit; font-size: 1.6rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .neco-hs__search-full[open] { animation: none; } }
 .neco-hs__search { display: flex; align-items: center; position: relative; }
 .neco-hs__search input {
 	width: 9em;
@@ -358,9 +438,49 @@
 	position: absolute; right: 6px; display: inline-flex; padding: 4px;
 	border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer;
 }
-.neco-hs__langs { display: flex; gap: 2px; font-size: 12px; letter-spacing: .08em; }
-.neco-hs__langs a { padding: .3em .45em; opacity: .65; }
+.neco-hs__langs { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 12px; letter-spacing: .08em; }
+.neco-hs__langs li + li::before { content: "/"; opacity: .35; margin: 0 1px; }
+.neco-hs__langs a { padding: .3em .45em; opacity: .65; color: inherit; text-decoration: none; }
+.neco-hs__langs a:hover, .neco-hs__langs a:focus-visible { opacity: 1; }
 .neco-hs__langs a[aria-current] { opacity: 1; font-weight: 700; }
+.neco-hs__langs.is-name { font-size: 13px; letter-spacing: 0; }
+/* Language dropdown (details: keyboard and no-JS friendly) */
+.neco-hs__lang { position: relative; font-size: 13px; }
+.neco-hs__lang summary {
+	display: inline-flex; align-items: center; gap: .35em;
+	padding: .4em .7em; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px;
+	list-style: none; cursor: pointer; line-height: 1; white-space: nowrap;
+}
+.neco-hs__lang summary::-webkit-details-marker { display: none; }
+.neco-hs__lang summary:hover, .neco-hs__lang summary:focus-visible { border-color: currentColor; }
+.neco-hs__lang summary svg { flex: none; font-size: 1.15em; }
+.neco-hs__lang summary > svg:last-child { font-size: .9em; transition: rotate .2s ease; }
+.neco-hs__lang[open] summary > svg:last-child { rotate: 180deg; }
+.neco-hs__lang.is-globe summary { padding: .4em .55em; }
+.neco-hs__lang-code { font-weight: 700; letter-spacing: .06em; }
+.neco-hs__lang-list {
+	position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; min-width: 11em;
+	margin: 0; padding: 6px; list-style: none;
+	background: var(--hs-dd-bg, #fff); color: var(--hs-dd-text, #1e1e1e);
+	border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / 16%);
+}
+.neco-hs__lang-list a { display: flex; justify-content: space-between; gap: 1em; padding: .55em .8em; border-radius: 6px; color: inherit; text-decoration: none; }
+/* The list colours win over link colours of the theme or other plugins (they would make the
+   language names invisible on the list's background). */
+.neco-hs .neco-hs__lang .neco-hs__lang-list,
+.neco-hs .neco-hs__lang .neco-hs__lang-list li,
+.neco-hs .neco-hs__lang .neco-hs__lang-list a { color: var(--hs-dd-text, #1e1e1e); }
+.neco-hs .neco-hs__lang .neco-hs__lang-list a { opacity: 1; visibility: visible; font-size: 14px; line-height: 1.4; text-indent: 0; }
+.neco-hs__lang-list a:hover, .neco-hs__lang-list a:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); outline: none; }
+.neco-hs__lang-list .is-current a { font-weight: 700; }
+.neco-hs__lang-list .is-current a::after { content: "✓"; }
+.neco-hs__lang-list .is-untranslated a, .neco-hs__plangs .is-untranslated a { opacity: .6; }
+.neco-hs__lang-sp { display: none; margin-left: auto; margin-right: 8px; }
+.neco-hs__lang-sp .neco-hs__lang summary { padding: .35em .5em; }
+/* Phone menu: the languages as buttons */
+.neco-hs__plangs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; }
+.neco-hs__plangs a { display: inline-block; padding: .45em 1em; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 999px; color: inherit; text-decoration: none; font-size: 14px; }
+.neco-hs__plangs .is-current a { border-color: currentColor; font-weight: 700; }
 .neco-hs__sns { display: flex; gap: 12px; font-size: 18px; }
 .neco-hs__sns a { display: inline-flex; transition: opacity .2s, transform .2s; }
 .neco-hs__sns a:hover { opacity: .7; transform: translateY(-1px); }
@@ -548,6 +668,32 @@
 .neco-hs__panel .neco-hs__cta { align-self: flex-start; font-size: 15px; }
 .neco-hs.panel-align-center .neco-hs__panel .neco-hs__cta { align-self: center; }
 
+/* Phone number, contact button and note (menu panel and PC drawer) */
+.neco-hs__extra { display: flex; flex-direction: column; gap: 14px; }
+.neco-hs__tel { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; color: inherit; text-decoration: none; }
+.neco-hs__tel-label { font-size: 12px; opacity: .8; }
+.neco-hs__tel-number { display: inline-flex; align-items: center; gap: .35em; font-size: 22px; font-weight: 700; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.neco-hs__contact {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5em;
+	align-self: stretch;
+	max-width: 420px;
+	padding: .8em 1.2em;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	color: inherit;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background-color .2s, color .2s;
+}
+.neco-hs__contact:hover,
+.neco-hs__contact:focus-visible { background: var(--hs-panel-text); color: var(--hs-panel-bg); }
+.neco-hs__note { margin: 0; font-size: 13px; line-height: 1.7; opacity: .85; }
+.neco-hs.panel-align-center .neco-hs__tel { align-self: center; align-items: center; }
+.neco-hs.panel-align-center .neco-hs__contact { align-self: center; width: 100%; }
+
 /* Menu items coming in (each time the menu opens) */
 .neco-hs.has-item-anim.is-panel-open .neco-hs__pmenu > li {
 	animation: var(--in-name) .6s var(--in-ease) .2s both;
@@ -604,6 +750,22 @@
 }
 .neco-hs__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .neco-hs__hero-overlay { position: absolute; inset: 0; background: var(--hs-hero-overlay); }
+/* Decoration: a gradient layer and a pattern over the background (both move with it). */
+.neco-hs__hero-layer { position: absolute; inset: 0; background: var(--hs-layer); opacity: var(--hs-layer-o, .6); pointer-events: none; }
+.neco-hs__hero-pattern { position: absolute; inset: 0; opacity: var(--hs-pat-o, .25); pointer-events: none; --pc: var(--hs-pat-c, #fff); --pw: var(--hs-pat-w, 2px); --ps: var(--hs-pat-s, 8px); }
+.neco-hs.hero-pat-dots .neco-hs__hero-pattern { background-image: radial-gradient(circle, var(--pc) calc(var(--pw) * .5), transparent calc(var(--pw) * .5 + .6px)); background-size: var(--ps) var(--ps); }
+.neco-hs.hero-pat-stripes .neco-hs__hero-pattern { background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-cross .neco-hs__hero-pattern { background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)), repeating-linear-gradient(-45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-grid .neco-hs__hero-pattern { background-image: linear-gradient(var(--pc) 0 var(--pw), transparent var(--pw)), linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw)); background-size: var(--ps) var(--ps); }
+.neco-hs.hero-pat-lines-h .neco-hs__hero-pattern { background-image: repeating-linear-gradient(180deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-lines-v .neco-hs__hero-pattern { background-image: repeating-linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-check .neco-hs__hero-pattern { background-image: conic-gradient(var(--pc) 25%, transparent 0 50%, var(--pc) 0 75%, transparent 0); background-size: calc(var(--ps) * 2) calc(var(--ps) * 2); }
+.neco-hs.hero-filter-mono .neco-hs__hero-img { filter: grayscale(1); }
+.neco-hs.hero-filter-sepia .neco-hs__hero-img { filter: sepia(.75); }
+/* Blurred edges would fade: the image is a little larger than the area. */
+.neco-hs.hero-filter-soft .neco-hs__hero-img { filter: blur(3px); inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); }
+.neco-hs.hero-filter-vivid .neco-hs__hero-img { filter: saturate(1.5) contrast(1.05); }
+.neco-hs.hero-filter-light .neco-hs__hero-img { filter: brightness(1.15) saturate(.6); }
 .neco-hs__hero-body {
 	position: relative;
 	box-sizing: border-box;
@@ -939,3 +1101,107 @@
 	.neco-hs .neco-hs__hero-body { transform: none !important; opacity: 1 !important; filter: none !important; }
 	.neco-hs.title-split .neco-hs__title { opacity: 1 !important; }
 }
+
+/* スマホ下部の固定バー (shown up to the menu breakpoint by the inline CSS) */
+.neco-mbar {
+	display: none;
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 95;
+	padding-bottom: env(safe-area-inset-bottom, 0px);
+	background: var(--mbar-bg, #fff);
+	color: var(--mbar-color, #1e1e1e);
+	box-shadow: 0 -2px 12px rgba(0, 0, 0, .08);
+}
+.neco-mbar.has-border { border-top: 1px solid color-mix(in srgb, var(--mbar-color, #1e1e1e) 14%, transparent); }
+.neco-mbar__list {
+	display: grid;
+	grid-template-columns: repeat(var(--mbar-n, 5), minmax(0, 1fr));
+	height: var(--mbar-h, 60px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.neco-mbar__item { display: flex; margin: 0; min-width: 0; }
+.neco-mbar__item[hidden] { display: none; }
+.neco-mbar__btn {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	min-width: 0;
+	margin: 0;
+	padding: 4px 2px;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: inherit !important;
+	font: inherit;
+	font-size: 22px;
+	line-height: 1;
+	text-decoration: none !important;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.neco-mbar__btn:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.neco-mbar__btn[aria-current="page"],
+.neco-mbar__btn[aria-expanded="true"] { color: var(--mbar-accent) !important; }
+.neco-mbar__btn svg { flex: none; width: 1em; height: 1em; }
+.neco-mbar__label {
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: .02em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.neco-mbar.no-labels .neco-mbar__btn { font-size: 24px; }
+.neco-mbar.no-labels .neco-mbar__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+}
+.neco-mbar__search {
+	position: absolute;
+	right: 0;
+	bottom: 100%;
+	left: 0;
+	display: flex;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--mbar-bg, #fff);
+	box-shadow: 0 -6px 16px rgba(0, 0, 0, .1);
+}
+.neco-mbar__search[hidden] { display: none; }
+.neco-mbar__search input {
+	flex: 1;
+	min-width: 0;
+	padding: 8px 10px;
+	border: 1px solid color-mix(in srgb, var(--mbar-color, #1e1e1e) 30%, transparent);
+	border-radius: 6px;
+	background: #fff;
+	color: #1e1e1e;
+	font: inherit;
+	font-size: 16px;
+}
+.neco-mbar__search button {
+	padding: 8px 14px;
+	border: 0;
+	border-radius: 6px;
+	background: var(--mbar-accent, #1e1e1e);
+	color: var(--mbar-bg, #fff);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	cursor: pointer;
+}
+/* While the menu panel is open, the bar steps aside (the panel has its own close button). */
+html.neco-hs-lock .neco-mbar { visibility: hidden; }
+@media print { .neco-mbar { display: none !important; } }

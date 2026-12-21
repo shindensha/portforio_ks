@@ -1,0 +1,73 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/balloon",
+	"version": "0.1.0",
+	"title": "WP-NECO ふきだし",
+	"category": "neco-text",
+	"icon": "format-chat",
+	"description": "アイコンと名前のついたふきだしで、会話のように見せます。話す人は「WP-NECO → ふきだし」で登録して選びます。",
+	"keywords": [
+		"balloon",
+		"speech",
+		"chat",
+		"ふきだし",
+		"吹き出し",
+		"会話"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"speaker": {
+			"type": "string",
+			"default": ""
+		},
+		"name": {
+			"type": "string",
+			"default": ""
+		},
+		"image": {
+			"type": "number",
+			"default": 0
+		},
+		"position": {
+			"type": "string",
+			"enum": [
+				"",
+				"left",
+				"right"
+			],
+			"default": ""
+		},
+		"color": {
+			"type": "string",
+			"enum": [
+				"",
+				"gray",
+				"blue",
+				"green",
+				"red",
+				"yellow",
+				"white"
+			],
+			"default": ""
+		},
+		"bubble": {
+			"type": "string",
+			"enum": [
+				"speech",
+				"think"
+			],
+			"default": "speech"
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

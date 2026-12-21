@@ -31,6 +31,13 @@ final class PageMeta {
 		'transparentHeader' => array( 'inherit', 'on', 'off' ),
 	);
 
+	/** "ページ内の画像の効果" (Motion module): choices per kind, '' = none. */
+	public const IMAGES = array(
+		'hover'  => array( '', 'zoom', 'lift', 'tilt', 'glow', 'shine-sweep', 'lens' ),
+		'click'  => array( '', 'lightbox' ),
+		'reveal' => array( '', 'fade', 'fade-up', 'zoom-in', 'blur-up', 'clip-up', 'mask-up' ),
+	);
+
 	/**
 	 * Attach WordPress hooks.
 	 */
@@ -45,6 +52,13 @@ final class PageMeta {
 		$display_properties = array();
 		foreach ( self::DISPLAY as $key => $options ) {
 			$display_properties[ $key ] = array(
+				'type' => 'string',
+				'enum' => $options,
+			);
+		}
+		$images = array();
+		foreach ( self::IMAGES as $key => $options ) {
+			$images[ $key ] = array(
 				'type' => 'string',
 				'enum' => $options,
 			);
@@ -75,6 +89,45 @@ final class PageMeta {
 								'type'                 => 'object',
 								'additionalProperties' => false,
 								'properties'           => $display_properties,
+							),
+							'images'  => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => $images,
+							),
+							'seo'     => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'title'       => array(
+										'type'      => 'string',
+										'maxLength' => 200,
+									),
+									'description' => array(
+										'type'      => 'string',
+										'maxLength' => 400,
+									),
+									'noindex'     => array( 'type' => 'boolean' ),
+									'ogImage'     => array( 'type' => 'integer' ),
+								),
+							),
+							'toc'     => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'off' => array( 'type' => 'boolean' ),
+								),
+							),
+							'article' => array(
+								'type'                 => 'object',
+								'additionalProperties' => false,
+								'properties'           => array(
+									'noRelated' => array( 'type' => 'boolean' ),
+									'noShare'   => array( 'type' => 'boolean' ),
+									'pr'        => array( 'type' => 'boolean' ),
+									'noPr'      => array( 'type' => 'boolean' ),
+									'noAuthor'  => array( 'type' => 'boolean' ),
+								),
 							),
 							'header'  => array(
 								'type'                 => 'object',
@@ -148,9 +201,87 @@ final class PageMeta {
 			}
 		}
 
+		if ( isset( $value['images'] ) ) {
+			$images = array();
+			if ( is_array( $value['images'] ) ) {
+				foreach ( self::IMAGES as $key => $options ) {
+					$clean = Sanitizer::enum( $value['images'][ $key ] ?? '', $options );
+					if ( null !== $clean && '' !== $clean ) {
+						$images[ $key ] = $clean;
+					}
+				}
+			}
+			if ( $images ) {
+				$out['images'] = $images;
+			} else {
+				unset( $out['images'] );
+			}
+		}
+
+		if ( isset( $value['seo'] ) ) {
+			$seo = self::sanitize_seo( $value['seo'] );
+			if ( $seo ) {
+				$out['seo'] = $seo;
+			} else {
+				unset( $out['seo'] );
+			}
+		}
+
+		if ( isset( $value['toc'] ) ) {
+			if ( is_array( $value['toc'] ) && ! empty( $value['toc']['off'] ) ) {
+				$out['toc'] = array( 'off' => true );
+			} else {
+				unset( $out['toc'] );
+			}
+		}
+
+		if ( isset( $value['article'] ) ) {
+			$article = array();
+			foreach ( array( 'noRelated', 'noShare', 'pr', 'noPr', 'noAuthor' ) as $key ) {
+				if ( is_array( $value['article'] ) && ! empty( $value['article'][ $key ] ) ) {
+					$article[ $key ] = true;
+				}
+			}
+			if ( $article ) {
+				$out['article'] = $article;
+			} else {
+				unset( $out['article'] );
+			}
+		}
+
 		unset( $out['schema'] );
 		if ( $out ) {
 			$out['schema'] = Store::SCHEMA;
+		}
+		return $out;
+	}
+
+	/**
+	 * 「SEO」 page settings: search title / description, noindex, and SNS image.
+	 * Empty values are dropped so an untouched page stores nothing.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<string,mixed>
+	 */
+	public static function sanitize_seo( $value ): array {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		$out   = array();
+		$title = trim( sanitize_text_field( (string) ( $value['title'] ?? '' ) ) );
+		if ( '' !== $title ) {
+			$out['title'] = mb_substr( $title, 0, 200 );
+		}
+		$description = trim( (string) preg_replace( '/\s+/u', ' ', sanitize_textarea_field( (string) ( $value['description'] ?? '' ) ) ) );
+		if ( '' !== $description ) {
+			$out['description'] = mb_substr( $description, 0, 400 );
+		}
+		if ( ! empty( $value['noindex'] ) ) {
+			$out['noindex'] = true;
+		}
+		$image = absint( $value['ogImage'] ?? 0 );
+		if ( $image ) {
+			$out['ogImage'] = $image;
 		}
 		return $out;
 	}

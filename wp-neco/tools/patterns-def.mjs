@@ -5,6 +5,8 @@
  * Only existing blocks and the theme's tokens (colors, sizes, block styles) are used.
  */
 
+import { READY } from './patterns-ready.mjs';
+
 const P = ( content, attrs = {} ) => [ 'core/paragraph', { content, ...attrs } ];
 const H = ( content, level = 2, attrs = {} ) => [ 'core/heading', { content, level, ...attrs } ];
 const BTN = ( text, url = '#', attrs = {} ) => [ 'core/button', { text, url, ...attrs } ];
@@ -326,4 +328,6 @@ export const PATTERNS = [
 			] ),
 		],
 	},
+	// ---------- すぐ使えるブロック（tools/patterns-ready.mjs） ----------
+	...READY,
 ];

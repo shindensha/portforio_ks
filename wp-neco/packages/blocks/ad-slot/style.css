@@ -40,3 +40,32 @@
 .neco-ad-slot__off {
 	color: #b32d2e;
 }
+
+/* 一覧の中の広告 (広告 → 一覧の中の広告) */
+.neco-infeed {
+	list-style: none;
+	margin: 0;
+	min-width: 0;
+}
+
+.neco-infeed.is-full-row {
+	grid-column: 1 / -1;
+}
+
+.neco-infeed .neco-ad {
+	margin-block: 0;
+}
+
+@media (max-width: 781px) {
+	.neco-infeed__pc,
+	.neco-infeed:not(.has-mobile) {
+		display: none;
+	}
+}
+
+@media (min-width: 782px) {
+	.neco-infeed__mobile,
+	.neco-infeed:not(.has-pc) {
+		display: none;
+	}
+}

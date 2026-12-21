@@ -18,7 +18,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class AssetVersion {
 
-	/** @var array<string,string> Stamps per file in this request. */
+	/**
+	 * Stamps per file in this request.
+	 *
+	 * @var array<string,string>
+	 */
 	private static array $stamps = array();
 
 	/** Hook in. */

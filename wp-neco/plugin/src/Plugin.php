@@ -186,6 +186,7 @@ final class Plugin {
 
 		if ( is_admin() ) {
 			( new AdminPage( $plugin ) )->hooks();
+			( new \WPNeco\Core\Admin\Backup() )->hooks();
 		}
 
 		/**
