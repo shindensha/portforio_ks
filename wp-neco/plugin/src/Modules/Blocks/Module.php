@@ -26,6 +26,7 @@ final class Module extends BaseModule {
 		'ad-slot'       => 'ads',
 		'share-buttons' => 'article',
 		'balloon'       => 'article',
+		'author-box'    => 'article',
 	);
 
 	/** Core blocks that accept a vertical writing direction (F09). */
@@ -356,7 +357,7 @@ final class Module extends BaseModule {
 		),
 		'neco-text'        => array(
 			'title'  => 'WP-NECO：見出し・説明',
-			'blocks' => array( 'heading', 'toc', 'share-buttons', 'balloon', 'steps', 'step', 'timeline', 'timeline-item' ),
+			'blocks' => array( 'heading', 'caption-box', 'toc', 'share-buttons', 'balloon', 'author-box', 'steps', 'step', 'timeline', 'timeline-item' ),
 		),
 		'neco-media'       => array(
 			'title'  => 'WP-NECO：画像・動画',

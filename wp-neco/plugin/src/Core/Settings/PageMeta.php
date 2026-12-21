@@ -126,6 +126,7 @@ final class PageMeta {
 									'noShare'   => array( 'type' => 'boolean' ),
 									'pr'        => array( 'type' => 'boolean' ),
 									'noPr'      => array( 'type' => 'boolean' ),
+									'noAuthor'  => array( 'type' => 'boolean' ),
 								),
 							),
 							'header'  => array(
@@ -236,7 +237,7 @@ final class PageMeta {
 
 		if ( isset( $value['article'] ) ) {
 			$article = array();
-			foreach ( array( 'noRelated', 'noShare', 'pr', 'noPr' ) as $key ) {
+			foreach ( array( 'noRelated', 'noShare', 'pr', 'noPr', 'noAuthor' ) as $key ) {
 				if ( is_array( $value['article'] ) && ! empty( $value['article'][ $key ] ) ) {
 					$article[ $key ] = true;
 				}

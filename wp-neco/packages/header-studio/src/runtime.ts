@@ -366,6 +366,40 @@ function header( root: HTMLElement ) {
 		} );
 	}
 
+	// Search as an icon: a modal <dialog> over the whole screen (Escape and the focus return
+	// come with the dialog itself).
+	const searchButton = root.querySelector< HTMLButtonElement >(
+		'.neco-hs__search-btn'
+	);
+	const searchDialog = root.querySelector< HTMLDialogElement >(
+		'.neco-hs__search-full'
+	);
+	if ( searchButton && searchDialog ) {
+		on( searchButton, 'click', () => {
+			if ( typeof searchDialog.showModal !== 'function' ) {
+				return;
+			}
+			searchDialog.showModal();
+			searchDialog
+				.querySelector< HTMLInputElement >( 'input[type="search"]' )
+				?.focus();
+		} );
+		on( searchDialog, 'click', ( e: Event ) => {
+			const target = e.target as HTMLElement;
+			if (
+				target === searchDialog ||
+				target.closest( '.neco-hs__search-close' )
+			) {
+				searchDialog.close();
+			}
+		} );
+		cleanup.push( () => {
+			if ( searchDialog.open ) {
+				searchDialog.close();
+			}
+		} );
+	}
+
 	// Notice.
 	const notice = root.querySelector< HTMLElement >( '.neco-hs__notice' );
 	if ( notice ) {

@@ -212,6 +212,8 @@ require( '../../../packages/blocks/balloon/index.tsx' );
 require( '../../../packages/blocks/tabs/index.tsx' );
 require( '../../../packages/blocks/tab/index.tsx' );
 require( '../../../packages/blocks/smart-embed/index.tsx' );
+require( '../../../packages/blocks/caption-box/index.tsx' );
+require( '../../../packages/blocks/author-box/index.tsx' );
 
 // Drag adjustment (size handles) and the design bar tools 「余白」「形」, as in the editor.
 ( window as any ).neco = {

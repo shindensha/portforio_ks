@@ -71,8 +71,14 @@ $neco_query  = new WP_Query( $neco_args );
 $neco_level  = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
 $neco_length = max( 10, min( 300, (int) ( $attributes['excerptLength'] ?? 60 ) ) );
 
+// 見せ方: cards, a list (picture on the left) or text only.
+$neco_layout = in_array( $attributes['layout'] ?? '', array( 'list', 'text' ), true ) ? (string) $attributes['layout'] : 'card';
+$neco_label  = ! empty( $attributes['showCategory'] ) && 'image' === ( $attributes['categoryPlace'] ?? 'meta' ) && 'text' !== $neco_layout;
+$neco_more   = trim( wp_strip_all_tags( (string) ( $attributes['moreText'] ?? '' ) ) );
+
 $neco_wrapper = get_block_wrapper_attributes(
 	array(
+		'class' => 'is-neco-' . $neco_layout,
 		'style' => sprintf( '--neco-post-cards-columns:%d;--neco-post-cards-columns-mobile:%d', $neco_columns, $neco_mobile ),
 	)
 );
@@ -99,7 +105,7 @@ while ( $neco_query->have_posts() ) {
 	echo '<li class="' . esc_attr( trim( 'neco-post-cards__item ' . implode( ' ', $neco_hidden ) ) ) . '"><article class="neco-post-card">';
 	// The image comes through get_the_post_thumbnail() so the 「記事まわり」 fallback (first image
 	// of the post, NO IMAGE) is used for posts without a featured image.
-	$neco_image = ! empty( $attributes['showImage'] ) ? get_the_post_thumbnail(
+	$neco_image = ! empty( $attributes['showImage'] ) && 'text' !== $neco_layout ? get_the_post_thumbnail(
 		$neco_id,
 		'medium_large',
 		array(
@@ -107,8 +113,13 @@ while ( $neco_query->have_posts() ) {
 			'alt'     => '',
 		)
 	) : '';
+	$neco_terms = ! empty( $attributes['showCategory'] ) ? get_the_category( $neco_id ) : array();
 	if ( '' !== $neco_image ) {
-		echo '<div class="neco-post-card__media">' . $neco_image . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup.
+		// The category can sit on the picture (「カテゴリーの場所 → 画像の上」).
+		$neco_on_image = $neco_label && $neco_terms ? '<span class="neco-post-card__label">' . esc_html( $neco_terms[0]->name ) . '</span>' : '';
+		echo '<div class="neco-post-card__media">' . $neco_image . $neco_on_image . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup, escaped above.
+	} else {
+		$neco_on_image = '';
 	}
 	echo '<div class="neco-post-card__body">';
 	$neco_meta = array();
@@ -121,11 +132,8 @@ while ( $neco_query->have_posts() ) {
 			esc_html( $neco_modified ? (string) get_the_modified_date( '', $neco_id ) : (string) get_the_date( '', $neco_id ) )
 		);
 	}
-	if ( ! empty( $attributes['showCategory'] ) ) {
-		$neco_terms = get_the_category( $neco_id );
-		if ( $neco_terms ) {
-			$neco_meta[] = '<span class="neco-post-card__category">' . esc_html( $neco_terms[0]->name ) . '</span>';
-		}
+	if ( $neco_terms && '' === $neco_on_image ) {
+		$neco_meta[] = '<span class="neco-post-card__category">' . esc_html( $neco_terms[0]->name ) . '</span>';
 	}
 	if ( $neco_meta ) {
 		echo '<p class="neco-post-card__meta">' . implode( '', $neco_meta ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
@@ -139,6 +147,10 @@ while ( $neco_query->have_posts() ) {
 	if ( ! empty( $attributes['showExcerpt'] ) ) {
 		$neco_excerpt = wp_strip_all_tags( get_the_excerpt( $neco_id ) );
 		echo '<p class="neco-post-card__excerpt">' . esc_html( mb_strimwidth( $neco_excerpt, 0, $neco_length * 2, '…' ) ) . '</p>';
+	}
+	if ( '' !== $neco_more ) {
+		// Not a second link: the whole card is the link (the title's).
+		echo '<span class="neco-post-card__more" aria-hidden="true">' . esc_html( $neco_more ) . '</span>';
 	}
 	echo '</div></article></li>';
 }

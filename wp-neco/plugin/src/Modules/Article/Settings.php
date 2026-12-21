@@ -36,7 +36,7 @@ final class Settings {
 	 * Clean settings.
 	 *
 	 * @param array<string,mixed> $raw Raw.
-	 * @return array{noImage:array{mode:string,image:int,firstImage:bool},related:array<string,mixed>,share:array<string,mixed>,views:array<string,mixed>,pr:array<string,mixed>}
+	 * @return array{noImage:array{mode:string,image:int,firstImage:bool},related:array<string,mixed>,share:array<string,mixed>,views:array<string,mixed>,pr:array<string,mixed>,author:array<string,mixed>}
 	 */
 	public static function clean( array $raw ): array {
 		$no      = is_array( $raw['noImage'] ?? null ) ? $raw['noImage'] : array();
@@ -44,6 +44,7 @@ final class Settings {
 		$share   = is_array( $raw['share'] ?? null ) ? $raw['share'] : array();
 		$views   = is_array( $raw['views'] ?? null ) ? $raw['views'] : array();
 		$pr      = is_array( $raw['pr'] ?? null ) ? $raw['pr'] : array();
+		$author  = is_array( $raw['author'] ?? null ) ? $raw['author'] : array();
 		$text    = static function ( $value, string $fallback, int $max = 60 ): string {
 			$value = trim( sanitize_text_field( (string) $value ) );
 			return mb_substr( '' !== $value ? $value : $fallback, 0, $max );
@@ -99,6 +100,14 @@ final class Settings {
 				'text'      => $text( $pr['text'] ?? '', __( '当ページのリンクには広告が含まれています。', 'wp-neco' ), 200 ),
 				'style'     => $enum( $pr['style'] ?? '', array( 'box', 'line', 'small' ), 'box' ),
 			),
+			'author'  => array(
+				'auto'      => ! empty( $author['auto'] ),
+				'postTypes' => isset( $author['postTypes'] ) ? $types( $author['postTypes'] ) : array( 'post' ),
+				'title'     => mb_substr( trim( sanitize_text_field( (string) ( $author['title'] ?? __( 'この記事を書いた人', 'wp-neco' ) ) ) ), 0, 60 ),
+				'showBio'   => array_key_exists( 'showBio', $author ) ? (bool) $author['showBio'] : true,
+				'showSns'   => array_key_exists( 'showSns', $author ) ? (bool) $author['showSns'] : true,
+				'showPosts' => array_key_exists( 'showPosts', $author ) ? (bool) $author['showPosts'] : true,
+			),
 		);
 	}
 
@@ -106,7 +115,7 @@ final class Settings {
 	 * Whether a page turned a feature off (`_neco_page` → `article`).
 	 *
 	 * @param int    $post_id Post.
-	 * @param string $key     noRelated | noShare | pr | noPr.
+	 * @param string $key     noRelated | noShare | pr | noPr | noAuthor.
 	 */
 	public static function page_off( int $post_id, string $key ): bool {
 		$meta = get_post_meta( $post_id, Store::PAGE_META, true );

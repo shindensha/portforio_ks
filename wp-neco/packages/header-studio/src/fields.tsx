@@ -812,12 +812,35 @@ export function GradientField( {
 	value,
 	onChange,
 	palette,
+	optional = false,
+	help,
 }: {
 	label: string;
 	value: string;
 	onChange: ( v: string ) => void;
 	palette?: Config[ 'palette' ];
+	optional?: boolean;
+	help?: string;
 } ) {
+	// An optional gradient (a layer): empty means off, with a button to add one.
+	if ( optional && ! value ) {
+		return (
+			<div className="neco-hstudio-field neco-hstudio-gradient">
+				<span className="neco-hstudio-label">{ label }</span>
+				<Button
+					variant="secondary"
+					size="small"
+					icon="plus"
+					onClick={ () =>
+						onChange( 'linear-gradient(180deg, #000000, #0e4ea3)' )
+					}
+				>
+					グラデーションを重ねる
+				</Button>
+				{ help && <p className="neco-hstudio-help">{ help }</p> }
+			</div>
+		);
+	}
 	const parsed = parseGradient( value );
 	const g: Gradient = parsed || {
 		type: 'linear',
@@ -928,6 +951,15 @@ export function GradientField( {
 					help="例：linear-gradient(135deg, #0e4ea3, #3b7dd8)"
 				/>
 			</details>
+			{ optional && (
+				<Button
+					variant="link"
+					isDestructive
+					onClick={ () => onChange( '' ) }
+				>
+					重ねるのをやめる
+				</Button>
+			) }
 		</div>
 	);
 }
@@ -1214,11 +1246,16 @@ export function FieldControl( {
 			);
 		case 'media':
 			return (
-				<MediaField
-					label={ field.label }
-					value={ String( value ?? '' ) }
-					onChange={ set }
-				/>
+				<>
+					<MediaField
+						label={ field.label }
+						value={ String( value ?? '' ) }
+						onChange={ set }
+					/>
+					{ field.help && (
+						<p className="neco-hstudio-help">{ field.help }</p>
+					) }
+				</>
 			);
 		case 'gradient':
 			return (
@@ -1227,6 +1264,8 @@ export function FieldControl( {
 					value={ String( value ?? '' ) }
 					onChange={ set }
 					palette={ config.palette }
+					optional={ !! field.optional }
+					help={ field.help }
 				/>
 			);
 		case 'heading':

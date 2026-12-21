@@ -36,10 +36,13 @@ final class HeaderStudioSettings {
 		'header.menu.dropdown'         => array( 'fade', 'slide', 'scale' ),
 		'header.cta.style'             => array( 'fill', 'outline', 'text' ),
 		'header.langStyle'             => array( 'code', 'name', 'dropdown', 'globe' ),
+		'header.searchStyle'           => array( 'field', 'icon' ),
 		'header.langUntranslated'      => array( 'home', 'hide' ),
 		'header.hero.show'             => array( 'all', 'pages', 'front', 'none' ),
 		'header.hero.bgType'           => array( 'color', 'gradient', 'image' ),
 		'header.hero.imageEffect'      => array( 'none', 'zoom-out', 'kenburns' ),
+		'header.hero.imageFilter'      => array( 'none', 'mono', 'sepia', 'soft', 'vivid', 'light' ),
+		'header.hero.pattern'          => array( 'none', 'dots', 'stripes', 'cross', 'grid', 'lines-h', 'lines-v', 'check' ),
 		'header.hero.titleAlign'       => array( 'left', 'center', 'right' ),
 		'header.hero.titleVAlign'      => array( 'top', 'center', 'bottom' ),
 		'header.hero.scrollEffect'     => array( 'none', 'parallax', 'fade', 'zoom', 'blur' ),
@@ -85,6 +88,10 @@ final class HeaderStudioSettings {
 		'header.hero.heightFront'         => array( 10, 100 ),
 		'header.hero.heightMobile'        => array( 10, 100 ),
 		'header.hero.overlayOpacity'      => array( 0, 100 ),
+		'header.hero.layerOpacity'        => array( 0, 100 ),
+		'header.hero.patternOpacity'      => array( 0, 100 ),
+		'header.hero.patternSize'         => array( 4, 80 ),
+		'header.hero.patternWeight'       => array( 1, 20 ),
 		'header.hero.titleSize'           => array( 14, 120 ),
 		'header.hero.titleSizeMobile'     => array( 12, 80 ),
 		'header.hero.titleWeight'         => array( 100, 900 ),
@@ -133,10 +140,10 @@ final class HeaderStudioSettings {
 	/** Settings that take an edge shape of data/shapes.json (or "none"). */
 	public const SHAPE_PATHS = array( 'header.hero.shape', 'footer.shape' );
 
-	public const SNS = array( 'x', 'instagram', 'facebook', 'youtube', 'line', 'tiktok', 'note', 'github', 'linkedin' );
+	public const SNS = array( 'x', 'instagram', 'facebook', 'youtube', 'line', 'tiktok', 'note', 'github', 'linkedin', 'rss' );
 
 	/** Keys whose value is a URL. */
-	private const URLS = array( 'url', 'image', 'bgImage' );
+	private const URLS = array( 'url', 'image', 'bgImage', 'overlayUrl' );
 
 	/** Keys whose value is free text (one line / several lines). "text" is a color except in the notice. */
 	private const TEXTS     = array( 'label', 'title', 'frontTitle', 'frontSubtitle', 'copyright' );
@@ -324,6 +331,10 @@ final class HeaderStudioSettings {
 		if ( 'gradient' === $key ) {
 			$clean = self::gradient( $raw );
 			return '' !== $clean ? $clean : (string) $fallback;
+		}
+		if ( 'layerGradient' === $key ) {
+			// An optional layer: empty turns it off.
+			return self::gradient( $raw );
 		}
 		if ( in_array( $key, self::URLS, true ) ) {
 			return esc_url_raw( $raw );

@@ -1,0 +1,84 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/caption-box",
+	"version": "0.1.0",
+	"title": "WP-NECO 見出し付きの囲み枠",
+	"category": "neco-text",
+	"icon": "index-card",
+	"description": "「ポイント」「注意」などの見出しが付いた囲み枠。枠の形・線の種類・色・アイコンを選べます。",
+	"keywords": [
+		"caption",
+		"box",
+		"キャプションボックス",
+		"囲み",
+		"枠",
+		"ボックス",
+		"ポイント"
+	],
+	"textdomain": "wp-neco",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "ポイント"
+		},
+		"design": {
+			"type": "string",
+			"enum": [
+				"band",
+				"tab",
+				"legend",
+				"side",
+				"simple"
+			],
+			"default": "band"
+		},
+		"line": {
+			"type": "string",
+			"enum": [
+				"solid",
+				"dashed",
+				"dotted",
+				"double"
+			],
+			"default": "solid"
+		},
+		"tone": {
+			"type": "string",
+			"enum": [
+				"accent",
+				"blue",
+				"green",
+				"red",
+				"orange",
+				"gray"
+			],
+			"default": "accent"
+		},
+		"icon": {
+			"type": "string",
+			"enum": [
+				"",
+				"check",
+				"info",
+				"alert",
+				"question",
+				"memo",
+				"idea",
+				"star"
+			],
+			"default": ""
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

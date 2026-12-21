@@ -20,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 final class AutoInsert {
 
 	public const OPTION    = 'neco_ads_auto';
-	public const POSITIONS = array( 'first-paragraph', 'first-h2', 'each-h2', 'nth-h2', 'end' );
+	public const POSITIONS = array( 'first-paragraph', 'before-toc', 'first-h2', 'each-h2', 'nth-h2', 'end' );
 
 	/**
 	 * Attach the content filter.
@@ -177,12 +177,21 @@ final class AutoInsert {
 						$candidates[] = $index;
 					}
 					break;
+				case 'before-toc':
+					// Before the 目次 block, or else before the first heading (where the
+					// automatic 目次 goes).
+					if ( 'neco/toc' === $name ) {
+						array_unshift( $candidates, $index );
+					} elseif ( in_array( $name, array( 'core/heading', 'neco/heading' ), true ) ) {
+						$candidates[] = $index;
+					}
+					break;
 			}
 		}
 		if ( 'end' === $rules['position'] ) {
 			$candidates = array( count( $blocks ) );
 		}
-		if ( in_array( $rules['position'], array( 'first-paragraph', 'first-h2' ), true ) ) {
+		if ( in_array( $rules['position'], array( 'first-paragraph', 'first-h2', 'before-toc' ), true ) ) {
 			$candidates = array_slice( $candidates, 0, 1 );
 		}
 		// Keep at least `gap` paragraphs between ads, and at most `max` ads.

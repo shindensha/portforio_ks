@@ -422,6 +422,7 @@ final class AdminScreen {
 		echo '<tr><th><label for="neco-ads-exclude">' . esc_html__( '除外する投稿 ID（カンマ区切り）', 'wp-neco' ) . '</label></th><td><input id="neco-ads-exclude" name="exclude" class="regular-text" value="' . esc_attr( implode( ',', $rules['exclude'] ) ) . '"></td></tr>';
 		$positions = array(
 			'first-h2'        => __( '最初の見出し（H2）の前', 'wp-neco' ),
+			'before-toc'      => __( '目次の前（目次がない記事は最初の見出しの前）', 'wp-neco' ),
 			'each-h2'         => __( '各見出し（H2）の前', 'wp-neco' ),
 			'nth-h2'          => __( 'n 番目の見出し（H2）の前', 'wp-neco' ),
 			'first-paragraph' => __( '最初の段落の後', 'wp-neco' ),

@@ -82,6 +82,8 @@ final class SettingsScreen {
 		$views['postTypes'] = isset( $views['postTypes'] ) && is_array( $views['postTypes'] ) ? $views['postTypes'] : array();
 		$pr                 = $group( 'pr' );
 		$pr['postTypes']    = isset( $pr['postTypes'] ) && is_array( $pr['postTypes'] ) ? $pr['postTypes'] : array();
+		$author              = $bools( $group( 'author' ), array( 'auto', 'showBio', 'showSns', 'showPosts' ) );
+		$author['postTypes'] = isset( $author['postTypes'] ) && is_array( $author['postTypes'] ) ? $author['postTypes'] : array();
 		update_option(
 			Settings::OPTION,
 			Settings::clean(
@@ -91,6 +93,7 @@ final class SettingsScreen {
 					'share'   => $share,
 					'views'   => $views,
 					'pr'      => $pr,
+					'author'  => $author,
 				)
 			),
 			true
@@ -187,7 +190,7 @@ final class SettingsScreen {
 			/* translators: %d: number of posts */
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( sprintf( __( 'SWELL の閲覧数を %d 件の記事に引き継ぎました。', 'wp-neco' ), absint( $_GET['neco_imported'] ) ) ) . '</p></div>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
-		echo '<p>' . esc_html__( '記事の一覧やカードの画像、記事の下の関連記事、SNS シェアボタン、閲覧数、PR 表記を設定します。どれもオンにするまで表示は変わりません。記事ごとの切り替えは編集画面の右側「記事まわり（WP-NECO）」にあります。', 'wp-neco' ) . '</p>';
+		echo '<p>' . esc_html__( '記事の一覧やカードの画像、記事の下の関連記事、SNS シェアボタン、著者ボックス、閲覧数、PR 表記を設定します。どれもオンにするまで表示は変わりません。記事ごとの切り替えは編集画面の右側「記事まわり（WP-NECO）」にあります。', 'wp-neco' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'neco_article' );
 		echo '<input type="hidden" name="action" value="neco_article">';
@@ -252,6 +255,13 @@ final class SettingsScreen {
 			)
 		) . '</td></tr>';
 		echo '<tr><th><label for="neco-share-title">' . esc_html__( '見出し', 'wp-neco' ) . '</label></th><td><input id="neco-share-title" name="share[title]" class="regular-text" value="' . esc_attr( $sh['title'] ) . '"><p class="description">' . esc_html__( '空にすると見出しなしになります。', 'wp-neco' ) . '</p></td></tr>';
+		echo '</tbody></table>';
+
+		$au = $s['author'];
+		echo '<h2>' . esc_html__( '著者ボックス', 'wp-neco' ) . '</h2><table class="form-table" role="presentation"><tbody>';
+		echo '<tr><th>' . esc_html__( '自動で入れる', 'wp-neco' ) . '</th><td>' . $this->check( 'author[auto]', $au['auto'], __( '記事の本文の下に「この記事を書いた人」を入れる', 'wp-neco' ) ) . '<p>' . $this->types( 'author[postTypes]', $au['postTypes'] ) . '</p><p class="description">' . esc_html__( '関連記事の前に入ります。好きな場所に置きたいときは、ブロック「WP-NECO 著者ボックス」を使います（置いた記事には自動では入りません）。肩書き・SNS は「ユーザー → プロフィール」の「著者ボックス（WP-NECO）」で、写真は Gravatar で設定します。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th><label for="neco-author-title">' . esc_html__( '見出し', 'wp-neco' ) . '</label></th><td><input id="neco-author-title" name="author[title]" class="regular-text" value="' . esc_attr( $au['title'] ) . '"><p class="description">' . esc_html__( '空にすると見出しなしになります。', 'wp-neco' ) . '</p></td></tr>';
+		echo '<tr><th>' . esc_html__( '表示する項目', 'wp-neco' ) . '</th><td>' . $this->check( 'author[showBio]', $au['showBio'], __( 'プロフィール（紹介文）', 'wp-neco' ) ) . '　' . $this->check( 'author[showSns]', $au['showSns'], __( 'サイト・SNS のリンク', 'wp-neco' ) ) . '　' . $this->check( 'author[showPosts]', $au['showPosts'], __( '「○○ の記事一覧」のリンク', 'wp-neco' ) ) . '</td></tr>';
 		echo '</tbody></table>';
 
 		$v  = $s['views'];

@@ -19,6 +19,7 @@ add_action(
 				'neco-quote'   => __( '引用風', 'wp-neco' ),
 				'neco-card'    => __( 'カード', 'wp-neco' ),
 				'neco-outline' => __( '枠線のみ', 'wp-neco' ),
+				'neco-sticky'  => __( 'スクロールに追従（サイドバー用）', 'wp-neco' ),
 			),
 			'core/heading' => array(
 				'neco-underline' => __( '下線', 'wp-neco' ),

@@ -70,6 +70,56 @@
 		"bgInterval": {
 			"type": "number",
 			"default": 5000
+		},
+		"imageFilter": {
+			"type": "string",
+			"enum": [
+				"",
+				"mono",
+				"sepia",
+				"soft",
+				"vivid",
+				"light"
+			],
+			"default": ""
+		},
+		"layerGradient": {
+			"type": "string",
+			"default": ""
+		},
+		"layerOpacity": {
+			"type": "number",
+			"default": 0.6
+		},
+		"pattern": {
+			"type": "string",
+			"enum": [
+				"",
+				"dots",
+				"stripes",
+				"cross",
+				"grid",
+				"lines-h",
+				"lines-v",
+				"check"
+			],
+			"default": ""
+		},
+		"patternColor": {
+			"type": "string",
+			"default": "#ffffff"
+		},
+		"patternOpacity": {
+			"type": "number",
+			"default": 0.25
+		},
+		"patternSize": {
+			"type": "number",
+			"default": 8
+		},
+		"patternWeight": {
+			"type": "number",
+			"default": 2
 		}
 	},
 	"supports": {

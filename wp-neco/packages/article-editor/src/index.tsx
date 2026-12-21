@@ -1,7 +1,8 @@
 /**
  * 「記事まわり（WP-NECO）」 in the document sidebar: leave the automatic related posts and share
  * buttons out of this page (`_neco_page` → `article.noRelated` / `article.noShare`), and switch
- * the PR notice for this page (`article.pr` / `article.noPr`). Shown only while the feature is
+ * the PR notice for this page (`article.pr` / `article.noPr`), and leave out the author box
+ * (`article.noAuthor`). Shown only while the feature is
  * on for the post type.
  */
 import { __ } from '@wordpress/i18n';
@@ -19,10 +20,11 @@ interface Auto {
 interface Config {
 	related?: Auto;
 	share?: Auto;
+	author?: Auto;
 	pr?: { mode?: 'off' | 'all' | 'chosen'; postTypes?: string[] };
 }
 
-type Flag = 'noRelated' | 'noShare' | 'pr' | 'noPr';
+type Flag = 'noRelated' | 'noShare' | 'pr' | 'noPr' | 'noAuthor';
 
 function ArticlePanel() {
 	const config: Config = ( window as any ).necoArticle || {};
@@ -40,6 +42,7 @@ function ArticlePanel() {
 		!! auto?.auto && ( auto.postTypes || [] ).includes( postType );
 	const related = applies( config.related );
 	const share = applies( config.share );
+	const author = applies( config.author );
 	const prMode =
 		config.pr?.mode &&
 		config.pr.mode !== 'off' &&
@@ -47,7 +50,7 @@ function ArticlePanel() {
 			? config.pr.mode
 			: '';
 	if (
-		( ! related && ! share && ! prMode ) ||
+		( ! related && ! share && ! author && ! prMode ) ||
 		! meta ||
 		! ( '_neco_page' in meta )
 	) {
@@ -98,6 +101,17 @@ function ArticlePanel() {
 					label={ __( 'この記事には関連記事を出さない', 'wp-neco' ) }
 					checked={ !! page.article?.noRelated }
 					onChange={ ( value: boolean ) => set( 'noRelated', value ) }
+				/>
+			) }
+			{ author && (
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __(
+						'この記事には著者ボックスを自動で出さない',
+						'wp-neco'
+					) }
+					checked={ !! page.article?.noAuthor }
+					onChange={ ( value: boolean ) => set( 'noAuthor', value ) }
 				/>
 			) }
 			{ share && (

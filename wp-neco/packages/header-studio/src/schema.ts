@@ -33,6 +33,8 @@ export type Field = {
 	step?: number;
 	unit?: string;
 	help?: string;
+	/** A gradient that may be empty (off). */
+	optional?: boolean;
 	when?: ( s: Tree ) => boolean;
 };
 export type Section = {
@@ -52,6 +54,9 @@ const not =
 	( s: Tree ) =>
 		! values.includes( getAt( s, path ) );
 const on = ( path: string ) => ( s: Tree ) => !! getAt( s, path );
+const hasPattern = ( s: Tree ) =>
+	getAt( s, 'header.hero.show' ) !== 'none' &&
+	getAt( s, 'header.hero.pattern' ) !== 'none';
 
 const WIDTH: Option[] = [
 	[ 'full', '画面いっぱい' ],
@@ -311,6 +316,15 @@ export const HEADER: Section[] = [
 					on( 'header.overlayBlockHero' )( s ),
 			},
 			{
+				path: 'header.logo.overlayUrl',
+				label: '重なっているときに使う別のロゴ画像',
+				type: 'media',
+				help: '白抜きのロゴなど。選ぶと、重なっている間（スクロールする前）だけこの画像をそのまま表示します。',
+				when: ( s ) =>
+					on( 'header.overlayHero' )( s ) ||
+					on( 'header.overlayBlockHero' )( s ),
+			},
+			{
 				path: 'header.logo.showTagline',
 				label: 'キャッチフレーズも表示',
 				type: 'toggle',
@@ -523,6 +537,16 @@ export const HEADER: Section[] = [
 				type: 'toggle',
 			},
 			{
+				path: 'header.searchStyle',
+				label: '検索の形',
+				type: 'buttons',
+				options: [
+					[ 'field', '入力欄' ],
+					[ 'icon', 'アイコン（押すと全画面で検索）' ],
+				],
+				when: on( 'header.search' ),
+			},
+			{
 				path: 'header.language',
 				label: '言語の切り替えを置く',
 				type: 'toggle',
@@ -688,6 +712,96 @@ export const HEADER: Section[] = [
 					[ 'kenburns', 'ゆっくり動き続ける（ケン・バーンズ）' ],
 				],
 				when: is( 'header.hero.bgType', 'image' ),
+			},
+			{
+				path: 'header.hero.imageFilter',
+				label: '画像のフィルター',
+				type: 'select',
+				options: [
+					[ 'none', 'なし' ],
+					[ 'mono', '白黒' ],
+					[ 'sepia', 'セピア' ],
+					[ 'soft', 'ぼかす' ],
+					[ 'vivid', '鮮やかに' ],
+					[ 'light', '明るく淡く' ],
+				],
+				when: is( 'header.hero.bgType', 'image' ),
+			},
+			{
+				path: '',
+				label: '重ねる層と模様',
+				type: 'heading',
+				help: '背景の上に、グラデーションと模様を重ねられます（下から 背景 → 重ねる色 → グラデーション → 模様 の順）。',
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.layerGradient',
+				label: '重ねるグラデーション',
+				type: 'gradient',
+				optional: true,
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.layerOpacity',
+				label: 'グラデーションの濃さ',
+				type: 'range',
+				min: 0,
+				max: 100,
+				unit: '%',
+				when: ( s ) =>
+					getAt( s, 'header.hero.show' ) !== 'none' &&
+					!! getAt( s, 'header.hero.layerGradient' ),
+			},
+			{
+				path: 'header.hero.pattern',
+				label: '模様',
+				type: 'select',
+				options: [
+					[ 'none', 'なし' ],
+					[ 'dots', 'ドット' ],
+					[ 'stripes', '斜線' ],
+					[ 'cross', '斜めの格子' ],
+					[ 'grid', '方眼' ],
+					[ 'lines-h', '横線' ],
+					[ 'lines-v', '縦線' ],
+					[ 'check', 'チェック' ],
+				],
+				when: not( 'header.hero.show', 'none' ),
+			},
+			{
+				path: 'header.hero.patternColor',
+				label: '模様の色',
+				type: 'color',
+				when: hasPattern,
+			},
+			{
+				path: 'header.hero.patternOpacity',
+				label: '模様の濃さ',
+				type: 'range',
+				min: 0,
+				max: 100,
+				unit: '%',
+				when: hasPattern,
+			},
+			{
+				path: 'header.hero.patternWeight',
+				label: '線の太さ・点の大きさ',
+				type: 'range',
+				min: 1,
+				max: 20,
+				unit: 'px',
+				when: ( s ) =>
+					hasPattern( s ) &&
+					getAt( s, 'header.hero.pattern' ) !== 'check',
+			},
+			{
+				path: 'header.hero.patternSize',
+				label: '模様の間隔',
+				type: 'range',
+				min: 4,
+				max: 80,
+				unit: 'px',
+				when: hasPattern,
 			},
 			{
 				path: 'header.hero.frontTitle',
@@ -1694,6 +1808,7 @@ export const SNS_SERVICES: Option[] = [
 	[ 'note', 'note' ],
 	[ 'github', 'GitHub' ],
 	[ 'linkedin', 'LinkedIn' ],
+	[ 'rss', 'RSS' ],
 ];
 
 export const GRADIENTS: Option[] = [

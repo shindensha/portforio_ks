@@ -215,6 +215,41 @@ function Edit( { attributes: a, setAttributes }: any ) {
 					/>
 				</PanelBody>
 				<PanelBody title={ __( 'カード', 'wp-neco' ) }>
+					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '見せ方', 'wp-neco' ) }
+						value={ a.layout }
+						options={ [
+							{
+								value: 'card',
+								label: __( 'カード（画像が上）', 'wp-neco' ),
+							},
+							{
+								value: 'list',
+								label: __( 'リスト（画像が左）', 'wp-neco' ),
+							},
+							{
+								value: 'text',
+								label: __( '文字だけ（画像なし）', 'wp-neco' ),
+							},
+						] }
+						help={
+							a.layout === 'card'
+								? undefined
+								: __(
+										'リスト・文字だけは 1〜2 列がおすすめです。',
+										'wp-neco'
+								  )
+						}
+						onChange={ ( layout: string ) =>
+							setAttributes(
+								layout !== 'card' && a.columns > 2
+									? { layout, columns: 1 }
+									: { layout }
+							)
+						}
+					/>
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -296,6 +331,30 @@ function Edit( { attributes: a, setAttributes }: any ) {
 						/>
 					) }
 					{ toggle( 'showCategory', __( 'カテゴリー', 'wp-neco' ) ) }
+					{ a.showCategory && a.showImage && a.layout !== 'text' && (
+						<SelectControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'カテゴリーの場所', 'wp-neco' ) }
+							value={ a.categoryPlace }
+							options={ [
+								{
+									value: 'meta',
+									label: __( '日付の横', 'wp-neco' ),
+								},
+								{
+									value: 'image',
+									label: __(
+										'画像の上（ラベル）',
+										'wp-neco'
+									),
+								},
+							] }
+							onChange={ ( categoryPlace: string ) =>
+								setAttributes( { categoryPlace } )
+							}
+						/>
+					) }
 					{ toggle( 'showExcerpt', __( '抜粋', 'wp-neco' ) ) }
 					{ a.showExcerpt && (
 						<RangeControl
@@ -315,6 +374,19 @@ function Edit( { attributes: a, setAttributes }: any ) {
 							}
 						/>
 					) }
+					<TextControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
+						label={ __( '「続きを読む」の文字', 'wp-neco' ) }
+						help={ __(
+							'例：続きを読む、READ MORE。空にすると出しません（カード全体がリンクです）。',
+							'wp-neco'
+						) }
+						value={ a.moreText }
+						onChange={ ( moreText: string ) =>
+							setAttributes( { moreText } )
+						}
+					/>
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

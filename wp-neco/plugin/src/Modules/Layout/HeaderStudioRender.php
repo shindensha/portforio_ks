@@ -144,6 +144,8 @@ final class HeaderStudioRender {
 			'map'       => '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
 			'star'      => '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
 			'info'      => '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/>',
+			'rss'       => '<path d="M5 4.5a14.5 14.5 0 0 1 14.5 14.5M5 10.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="6.2" cy="17.8" r="1.7" fill="currentColor"/>',
+			'close'     => '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
 		);
 		return isset( $paths[ $name ] ) ? '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false">' . $paths[ $name ] . '</svg>' : '';
 	}
@@ -159,6 +161,7 @@ final class HeaderStudioRender {
 		'note'      => 'note',
 		'github'    => 'GitHub',
 		'linkedin'  => 'LinkedIn',
+		'rss'       => 'RSS',
 	);
 
 	/**
@@ -265,6 +268,10 @@ final class HeaderStudioRender {
 		$inner = '' !== $url
 			? '<img class="neco-hs__logo-img" src="' . esc_url( $url ) . '" alt="' . esc_attr( $name ) . '">'
 			: '<span class="neco-hs__site-name">' . esc_html( $name ) . '</span>';
+		// Another logo image while the header lies over the title area or a hero (not scrolled).
+		if ( '' !== (string) ( $logo['overlayUrl'] ?? '' ) ) {
+			$inner .= '<img class="neco-hs__logo-img neco-hs__logo-over" src="' . esc_url( (string) $logo['overlayUrl'] ) . '" alt="" aria-hidden="true">';
+		}
 		if ( ! empty( $logo['showTagline'] ) && '' !== (string) ( $context['tagline'] ?? '' ) ) {
 			$inner .= '<span class="neco-hs__tagline">' . esc_html( (string) $context['tagline'] ) . '</span>';
 		}
@@ -465,6 +472,9 @@ final class HeaderStudioRender {
 			'logo-over-' . $h['logo']['toneOverlay'],
 			'width-' . $h['width'],
 		);
+		if ( '' !== $h['logo']['overlayUrl'] ) {
+			$classes[] = 'has-logo-over';
+		}
 		$drawer = $h['drawer'];
 		if ( 'off' !== $drawer['pc'] ) {
 			$classes[] = 'has-pc-drawer';
@@ -502,6 +512,13 @@ final class HeaderStudioRender {
 			}
 			$classes[] = 'hero-scroll-' . $hero['scrollEffect'];
 			$classes[] = 'hero-img-' . $hero['imageEffect'];
+			// Decoration: a filter on the image, a gradient layer and a pattern over it.
+			if ( 'image' === $hero['bgType'] && 'none' !== $hero['imageFilter'] ) {
+				$classes[] = 'hero-filter-' . $hero['imageFilter'];
+			}
+			if ( 'none' !== $hero['pattern'] ) {
+				$classes[] = 'hero-pat-' . $hero['pattern'];
+			}
 			if ( 'none' !== $hero['titleAnimation'] ) {
 				$classes[] = 'title-anim';
 				if ( $hero['titleSplit'] ) {
@@ -547,7 +564,17 @@ final class HeaderStudioRender {
 			self::icon( 'search' ),
 			esc_attr( $css_class )
 		);
-		if ( $h['search'] ) {
+		if ( $h['search'] && 'icon' === $h['searchStyle'] ) {
+			// An icon; the search opens over the whole screen (a modal <dialog>, see runtime.ts).
+			$tools .= sprintf(
+				'<button type="button" class="neco-hs__search-btn" aria-haspopup="dialog" aria-controls="neco-hs-search" aria-label="%1$s">%2$s</button><dialog class="neco-hs__search-full" id="neco-hs-search" aria-label="%1$s"><button type="button" class="neco-hs__search-close" aria-label="%3$s">%4$s</button>%5$s</dialog>',
+				esc_attr__( 'サイト内を検索', 'wp-neco' ),
+				self::icon( 'search' ),
+				esc_attr__( '検索を閉じる', 'wp-neco' ),
+				self::icon( 'close' ),
+				$search( 'neco-hs__search-big' )
+			);
+		} elseif ( $h['search'] ) {
 			$tools .= $search( 'neco-hs__search' );
 		}
 		$languages = '';
@@ -598,12 +625,14 @@ final class HeaderStudioRender {
 			$title    = ! empty( $context['isFront'] ) && '' !== $hero['frontTitle'] ? $hero['frontTitle'] : (string) ( $context['title'] ?? '' );
 			$subtitle = ! empty( $context['isFront'] ) ? ( '' !== $hero['frontSubtitle'] ? $hero['frontSubtitle'] : (string) ( $context['tagline'] ?? '' ) ) : (string) ( $context['subtitle'] ?? '' );
 			$area     = sprintf(
-				'<div class="neco-hs__hero">%4$s<div class="neco-hs__hero-surface"><div class="neco-hs__hero-bg">%1$s</div></div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div></div>',
+				'<div class="neco-hs__hero">%4$s<div class="neco-hs__hero-surface"><div class="neco-hs__hero-bg">%1$s%5$s</div></div><div class="neco-hs__hero-body"><h1 class="neco-hs__title">%2$s</h1>%3$s</div></div>',
 				// The overlay color only darkens an image.
 				'' !== $image ? '<img class="neco-hs__hero-img" src="' . esc_url( $image ) . '" alt="" decoding="async" fetchpriority="high"><span class="neco-hs__hero-overlay"></span>' : '',
 				esc_html( $title ),
 				$hero['showSubtitle'] && '' !== $subtitle ? '<p class="neco-hs__subtitle">' . esc_html( $subtitle ) . '</p>' : '',
-				'' !== $hero['accent'] && 'none' !== $hero['shape'] && $hero['accentWidth'] > 0 ? '<span class="neco-hs__hero-accent" aria-hidden="true"></span>' : ''
+				'' !== $hero['accent'] && 'none' !== $hero['shape'] && $hero['accentWidth'] > 0 ? '<span class="neco-hs__hero-accent" aria-hidden="true"></span>' : '',
+				( '' !== $hero['layerGradient'] ? '<span class="neco-hs__hero-layer" aria-hidden="true"></span>' : '' )
+				. ( 'none' !== $hero['pattern'] ? '<span class="neco-hs__hero-pattern" aria-hidden="true"></span>' : '' )
 			);
 		}
 
@@ -933,6 +962,12 @@ final class HeaderStudioRender {
 			'--hs-hero-h-sp'        => $hero['heightMobile'] . 'vh',
 			'--hs-hero-bg'          => self::fallback( 'gradient' === $hero['bgType'] ? $hero['gradient'] : $hero['bgColor'], '#0e4ea3' ),
 			'--hs-hero-overlay'     => self::alpha( $hero['overlayColor'], $hero['overlayOpacity'] ),
+			'--hs-layer'            => '' !== $hero['layerGradient'] ? $hero['layerGradient'] : 'none',
+			'--hs-layer-o'          => (string) ( $hero['layerOpacity'] / 100 ),
+			'--hs-pat-c'            => self::fallback( $hero['patternColor'], '#ffffff' ),
+			'--hs-pat-o'            => (string) ( $hero['patternOpacity'] / 100 ),
+			'--hs-pat-s'            => $hero['patternSize'] . 'px',
+			'--hs-pat-w'            => $hero['patternWeight'] . 'px',
 			'--hs-title-size'       => $hero['titleSize'] . 'px',
 			'--hs-title-size-sp'    => $hero['titleSizeMobile'] . 'px',
 			'--hs-title-color'      => self::fallback( $hero['titleColor'], '#ffffff' ),

@@ -1,0 +1,49 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "neco/author-box",
+	"version": "0.1.0",
+	"title": "WP-NECO 著者ボックス",
+	"category": "neco-text",
+	"icon": "id-alt",
+	"description": "「この記事を書いた人」として、記事の著者の写真・名前・肩書き・プロフィール・SNS と記事一覧へのリンクを表示します。肩書きと SNS は「ユーザー → プロフィール」で設定します。",
+	"keywords": [
+		"author",
+		"profile",
+		"著者",
+		"プロフィール",
+		"書いた人"
+	],
+	"textdomain": "wp-neco",
+	"usesContext": [
+		"postId"
+	],
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": "この記事を書いた人"
+		},
+		"showBio": {
+			"type": "boolean",
+			"default": true
+		},
+		"showSns": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPosts": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

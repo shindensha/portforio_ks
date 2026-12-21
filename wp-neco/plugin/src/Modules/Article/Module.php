@@ -36,6 +36,7 @@ final class Module extends BaseModule {
 		Share::hooks();
 		Views::hooks();
 		Pr::hooks();
+		Author::hooks();
 		Speakers::hooks();
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_editor' ) );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'related_style' ) );
@@ -48,7 +49,7 @@ final class Module extends BaseModule {
 	 * The share buttons and ふきだし blocks belong to this module.
 	 */
 	public static function register_block(): void {
-		foreach ( array( 'share-buttons' => Share::BLOCK, 'balloon' => 'neco/balloon' ) as $folder => $name ) {
+		foreach ( array( 'share-buttons' => Share::BLOCK, 'balloon' => 'neco/balloon', 'author-box' => Author::BLOCK ) as $folder => $name ) {
 			$dir = NECO_DIR . 'build/blocks/' . $folder;
 			if ( is_readable( $dir . '/block.json' ) && ! \WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
 				register_block_type( $dir );
@@ -99,6 +100,10 @@ final class Module extends BaseModule {
 					'pr'      => array(
 						'mode'      => $s['pr']['mode'],
 						'postTypes' => $s['pr']['postTypes'],
+					),
+					'author'  => array(
+						'auto'      => $s['author']['auto'],
+						'postTypes' => $s['author']['postTypes'],
 					),
 				)
 			) . ';',

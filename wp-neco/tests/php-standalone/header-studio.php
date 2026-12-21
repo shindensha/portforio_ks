@@ -474,6 +474,56 @@ check( 'bar: menu button left out without the studio header', ! str_contains( R:
 $bcss = R::css( $bar );
 check( 'bar: shown up to the breakpoint, room kept for it', str_contains( $bcss, '@media (max-width:' . $bar['header']['mobile']['breakpoint'] . 'px){.neco-mbar{display:block}' ) && str_contains( $bcss, 'padding-bottom:calc(88px' ) && str_contains( $bcss, ':is(.neco-hf__top,.wp-block-neco-floating-cta){margin-bottom:calc(88px' ) );
 
+
+// ---------- ページタイトルエリアの飾り・検索の形・重なるときのロゴ・RSS ----------
+$plain = R::header( $on, $page );
+check( 'deco: nothing extra by default', ! str_contains( $plain, 'neco-hs__hero-layer' ) && ! str_contains( $plain, 'neco-hs__hero-pattern' ) && ! str_contains( $plain, 'hero-pat-' ) && ! str_contains( $plain, 'hero-filter-' ) );
+$deco = S::clean(
+	array_replace_recursive(
+		$on,
+		array(
+			'header' => array(
+				'hero' => array(
+					'bgType'         => 'image',
+					'imageFilter'    => 'mono',
+					'layerGradient'  => 'linear-gradient(180deg, #000000, #0e4ea3)',
+					'layerOpacity'   => 150,
+					'pattern'        => 'dots',
+					'patternColor'   => '#ffcc00',
+					'patternOpacity' => 40,
+					'patternSize'    => 2,
+					'patternWeight'  => 3,
+				),
+			),
+		)
+	)
+);
+$dhtml = R::header( $deco, $page );
+$dcss  = R::css( $deco );
+check( 'deco: classes and layers', str_contains( $dhtml, ' hero-filter-mono' ) && str_contains( $dhtml, ' hero-pat-dots' ) && str_contains( $dhtml, '<span class="neco-hs__hero-layer" aria-hidden="true"></span><span class="neco-hs__hero-pattern" aria-hidden="true"></span>' ), $dhtml );
+check( 'deco: values clamped and printed as vars', 100 === $deco['header']['hero']['layerOpacity'] && 4 === $deco['header']['hero']['patternSize'] && str_contains( $dcss, '--hs-layer:linear-gradient(180deg, #000000, #0e4ea3)' ) && str_contains( $dcss, '--hs-layer-o:1' ) && str_contains( $dcss, '--hs-pat-c:#ffcc00' ) && str_contains( $dcss, '--hs-pat-o:0.4' ) && str_contains( $dcss, '--hs-pat-s:4px' ) && str_contains( $dcss, '--hs-pat-w:3px' ), $dcss );
+$dcolor                                  = $deco;
+$dcolor['header']['hero']['bgType']      = 'color';
+check( 'deco: the filter only applies to an image background', ! str_contains( R::header( $dcolor, $page ), 'hero-filter-' ) && str_contains( R::header( $dcolor, $page ), ' hero-pat-dots' ) );
+$bad = S::clean( array( 'header' => array( 'hero' => array( 'layerGradient' => 'url(https://evil.example/x.png)', 'pattern' => 'evil', 'imageFilter' => 'evil' ) ) ) );
+check( 'deco: url() layer and unknown choices are dropped', '' === $bad['header']['hero']['layerGradient'] && 'none' === $bad['header']['hero']['pattern'] && 'none' === $bad['header']['hero']['imageFilter'] );
+check( 'search: a field by default', 'field' === $clean['header']['searchStyle'] );
+$sfield                       = $on;
+$sfield['header']['search']   = true;
+$sicon                        = $sfield;
+$sicon['header']['searchStyle'] = 'icon';
+check( 'search: field style keeps the inline form', str_contains( R::header( $sfield, $page ), '<form class="neco-hs__search"' ) && ! str_contains( R::header( $sfield, $page ), 'neco-hs-search' ) );
+$shtml = R::header( $sicon, $page );
+check( 'search: icon style opens a dialog', str_contains( $shtml, '<button type="button" class="neco-hs__search-btn" aria-haspopup="dialog" aria-controls="neco-hs-search"' ) && str_contains( $shtml, '<dialog class="neco-hs__search-full" id="neco-hs-search"' ) && str_contains( $shtml, 'neco-hs__search-close' ) && str_contains( $shtml, '<form class="neco-hs__search-big"' ) && ! str_contains( $shtml, '<form class="neco-hs__search"' ), $shtml );
+$lover                               = $on;
+$lover['header']['logo']['overlayUrl'] = 'https://example.com/white.png';
+$lhtml                               = R::header( $lover, $page );
+check( 'logo: another logo while overlaid', str_contains( $lhtml, ' has-logo-over' ) && str_contains( $lhtml, '<img class="neco-hs__logo-img neco-hs__logo-over" src="https://example.com/white.png" alt="" aria-hidden="true">' ) && ! str_contains( $plain, 'has-logo-over' ) );
+check( 'logo: javascript: overlay logo dropped', '' === S::clean( array( 'header' => array( 'logo' => array( 'overlayUrl' => 'javascript:alert(1)' ) ) ) )['header']['logo']['overlayUrl'] );
+$rss = S::clean( array( 'sns' => array( array( 'service' => 'rss', 'url' => 'https://example.com/feed/' ) ) ) );
+check( 'sns: RSS kept', 1 === count( $rss['sns'] ) && 'rss' === $rss['sns'][0]['service'] );
+check( 'sns: RSS link with a label', str_contains( R::sns( $rss['sns'], 'neco-hs__sns' ), 'aria-label="RSS"' ) && str_contains( R::sns( $rss['sns'], 'neco-hs__sns' ), 'https://example.com/feed/' ) );
+
 $out = $argv[1] ?? '';
 if ( '' !== $out ) {
 	@mkdir( $out, 0777, true ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -538,6 +588,24 @@ if ( '' !== $out ) {
 	$mask['footer']['shapeAccent']           = '#ff3366';
 	$mask['footer']['animation']             = 'none';
 	$write( 'mask', $mask, $page );
+	$dpage                                = $deco;
+	$dpage['header']['hero']['bgType']    = 'gradient';
+	$dpage['header']['hero']['layerOpacity'] = 50;
+	$dpage['header']['hero']['patternSize'] = 18;
+	$write( 'deco', $dpage, $page );
+	foreach ( array( 'stripes', 'cross', 'grid', 'lines-h', 'lines-v', 'check' ) as $pat ) {
+		$dp                                  = $dpage;
+		$dp['header']['hero']['pattern']     = $pat;
+		$dp['header']['hero']['layerGradient'] = '';
+		$write( 'deco-' . $pat, $dp, $page );
+	}
+	$swrite                                    = $sicon;
+	$swrite['header']['logo']['overlayUrl']    = 'data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><rect width="160" height="40" fill="#ffffff"/></svg>' );
+	$swrite['header']['logo']['source']        = 'custom';
+	$swrite['header']['logo']['url']           = 'data:image/svg+xml,' . rawurlencode( '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="40"><rect width="160" height="40" fill="#d63638"/></svg>' );
+	$swrite['sns'][]                           = array( 'service' => 'rss', 'url' => 'https://example.com/feed/' );
+	$swrite['header']['sns']                   = true;
+	$write( 'search-icon', $swrite, $page );
 	$write( 'mobile-extras', $ex, $page );
 	$drawer                                    = $on;
 	$drawer['header']['drawer']['pc']          = 'replace';

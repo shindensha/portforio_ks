@@ -171,6 +171,10 @@ body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-cover:fir
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-original .neco-hs__logo { color: inherit; }
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-white .neco-hs__logo { color: #fff; }
 .neco-hs.is-overlay:not(.is-scrolled).logo-over-black .neco-hs__logo { color: #111; }
+/* Another logo image while lying over the title area or a hero (shown as it is, no color change). */
+.neco-hs__logo-img.neco-hs__logo-over { display: none; }
+.neco-hs.is-overlay.has-logo-over:not(.is-scrolled) .neco-hs__logo > :is(.neco-hs__logo-img, .neco-hs__site-name):not(.neco-hs__logo-over) { display: none; }
+.neco-hs.is-overlay.has-logo-over:not(.is-scrolled) .neco-hs__logo-img.neco-hs__logo-over { display: block; filter: none; }
 
 /* ---------- Layouts ---------- */
 .neco-hs__nav { display: flex; flex: 1 1 auto; min-width: 0; }
@@ -349,6 +353,73 @@ body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-cover:fir
 .neco-hs__menu > li.has-sub:is(:hover, .is-open) > .neco-hs__sub-toggle svg { transform: rotate(180deg); }
 
 /* ---------- Tools ---------- */
+/* Search as an icon: the search opens over the whole screen (<dialog>). */
+.neco-hs__search-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.4em;
+	height: 2.4em;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 1.05em;
+	cursor: pointer;
+}
+.neco-hs__search-btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.neco-hs__search-btn svg { width: 1.2em; height: 1.2em; }
+.neco-hs__search-full {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 24px;
+	border: 0;
+	background: rgba(12, 16, 22, .94);
+	color: #fff;
+}
+.neco-hs__search-full[open] { display: flex; align-items: center; justify-content: center; animation: neco-hs-search-in .25s ease both; }
+.neco-hs__search-full::backdrop { background: transparent; }
+@keyframes neco-hs-search-in { from { opacity: 0; } }
+.neco-hs__search-close {
+	position: absolute;
+	box-sizing: border-box;
+	top: 20px;
+	right: 20px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, .35);
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 22px;
+	cursor: pointer;
+}
+.neco-hs__search-big { display: flex; align-items: center; box-sizing: border-box; width: min(680px, 100%); border-bottom: 2px solid currentColor; }
+.neco-hs__search-big label { flex: 1; }
+.neco-hs__search-big input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: .5em .2em;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: clamp(1.2rem, 4vw, 1.8rem);
+	outline: none;
+}
+.neco-hs__search-big input::placeholder { color: inherit; opacity: .55; }
+.neco-hs__search-big button { display: inline-flex; padding: .4em; border: 0; background: none; color: inherit; font-size: 1.6rem; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .neco-hs__search-full[open] { animation: none; } }
 .neco-hs__search { display: flex; align-items: center; position: relative; }
 .neco-hs__search input {
 	width: 9em;
@@ -679,6 +750,22 @@ body:has(.neco-hs.is-overlay-block) .wp-block-post-content > .wp-block-cover:fir
 }
 .neco-hs__hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .neco-hs__hero-overlay { position: absolute; inset: 0; background: var(--hs-hero-overlay); }
+/* Decoration: a gradient layer and a pattern over the background (both move with it). */
+.neco-hs__hero-layer { position: absolute; inset: 0; background: var(--hs-layer); opacity: var(--hs-layer-o, .6); pointer-events: none; }
+.neco-hs__hero-pattern { position: absolute; inset: 0; opacity: var(--hs-pat-o, .25); pointer-events: none; --pc: var(--hs-pat-c, #fff); --pw: var(--hs-pat-w, 2px); --ps: var(--hs-pat-s, 8px); }
+.neco-hs.hero-pat-dots .neco-hs__hero-pattern { background-image: radial-gradient(circle, var(--pc) calc(var(--pw) * .5), transparent calc(var(--pw) * .5 + .6px)); background-size: var(--ps) var(--ps); }
+.neco-hs.hero-pat-stripes .neco-hs__hero-pattern { background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-cross .neco-hs__hero-pattern { background-image: repeating-linear-gradient(45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)), repeating-linear-gradient(-45deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-grid .neco-hs__hero-pattern { background-image: linear-gradient(var(--pc) 0 var(--pw), transparent var(--pw)), linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw)); background-size: var(--ps) var(--ps); }
+.neco-hs.hero-pat-lines-h .neco-hs__hero-pattern { background-image: repeating-linear-gradient(180deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-lines-v .neco-hs__hero-pattern { background-image: repeating-linear-gradient(90deg, var(--pc) 0 var(--pw), transparent var(--pw) var(--ps)); }
+.neco-hs.hero-pat-check .neco-hs__hero-pattern { background-image: conic-gradient(var(--pc) 25%, transparent 0 50%, var(--pc) 0 75%, transparent 0); background-size: calc(var(--ps) * 2) calc(var(--ps) * 2); }
+.neco-hs.hero-filter-mono .neco-hs__hero-img { filter: grayscale(1); }
+.neco-hs.hero-filter-sepia .neco-hs__hero-img { filter: sepia(.75); }
+/* Blurred edges would fade: the image is a little larger than the area. */
+.neco-hs.hero-filter-soft .neco-hs__hero-img { filter: blur(3px); inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); }
+.neco-hs.hero-filter-vivid .neco-hs__hero-img { filter: saturate(1.5) contrast(1.05); }
+.neco-hs.hero-filter-light .neco-hs__hero-img { filter: brightness(1.15) saturate(.6); }
 .neco-hs__hero-body {
 	position: relative;
 	box-sizing: border-box;

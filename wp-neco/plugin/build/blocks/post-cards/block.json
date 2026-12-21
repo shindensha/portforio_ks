@@ -17,6 +17,15 @@
 	],
 	"textdomain": "wp-neco",
 	"attributes": {
+		"layout": {
+			"type": "string",
+			"enum": [
+				"card",
+				"list",
+				"text"
+			],
+			"default": "card"
+		},
 		"count": {
 			"type": "number",
 			"default": 6
@@ -73,6 +82,14 @@
 			"type": "boolean",
 			"default": true
 		},
+		"categoryPlace": {
+			"type": "string",
+			"enum": [
+				"meta",
+				"image"
+			],
+			"default": "meta"
+		},
 		"showExcerpt": {
 			"type": "boolean",
 			"default": true
@@ -80,6 +97,10 @@
 		"excerptLength": {
 			"type": "number",
 			"default": 60
+		},
+		"moreText": {
+			"type": "string",
+			"default": ""
 		},
 		"excludeCurrent": {
 			"type": "boolean",
